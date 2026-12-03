@@ -34,18 +34,78 @@
 #panel .skill-desc{display:block;margin-top:2px;color:#ffdc98}
 .frame .view img.unit.guarding{filter:drop-shadow(2px 0 0 #8fe3ff) drop-shadow(-2px 0 0 #8fe3ff) drop-shadow(0 2px 0 #8fe3ff) drop-shadow(0 -2px 0 #8fe3ff)}.frame .view img.unit.covering{filter:drop-shadow(2px 0 0 #ffd25e) drop-shadow(-2px 0 0 #ffd25e) drop-shadow(0 2px 0 #ffd25e) drop-shadow(0 -2px 0 #ffd25e)}.frame .view img.unit.enraged{filter:drop-shadow(2px 0 0 #ff4b2b) drop-shadow(-2px 0 0 #ff4b2b) drop-shadow(0 2px 0 #ff4b2b) drop-shadow(0 -2px 0 #ff4b2b) saturate(1.25);animation:enragePulse 1.2s ease-in-out infinite}@keyframes enragePulse{50%{filter:drop-shadow(2px 0 0 #ff4b2b) drop-shadow(-2px 0 0 #ff4b2b) drop-shadow(0 2px 0 #ff4b2b) drop-shadow(0 -2px 0 #ff4b2b) drop-shadow(0 0 9px #ff7a3c) saturate(1.4)}}
 @media(prefers-reduced-motion:reduce){#stats span.dropped,.frame .view img.unit.enraged{animation:none}}
-#panel .controls-hint{display:block;margin-top:4px;font:600 clamp(10px,1.1vw,12px) monospace;letter-spacing:.04em;text-transform:none;color:#d6b67e}</style></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
+#panel .controls-hint{display:block;margin-top:4px;font:600 clamp(10px,1.1vw,12px) monospace;letter-spacing:.04em;text-transform:none;color:#d6b67e}
+#unit-watcher,#unit-enemy.sentinel{--fade:linear-gradient(to bottom,transparent 2%,#000 30%,#000 88%,transparent),linear-gradient(to right,transparent,#000 13%);-webkit-mask-image:var(--fade);-webkit-mask-composite:source-in;mask-image:var(--fade);mask-composite:intersect}
+.view #unit-watcher{z-index:300;width:46%;height:auto!important;max-height:53%;object-fit:contain;object-position:right bottom}
+@media(orientation:portrait){.view #unit-watcher{width:96%;max-height:none;left:auto!important;right:-30%;translate:0 0}.frame .view img#unit-watcher.dormant{translate:0 5%}.frame .view.battlefield img#unit-enemy.sentinel:not(.wolf){width:90%;max-width:none;max-height:none;left:93%!important}}
+.frame .view img.unit.dormant{filter:grayscale(.6) brightness(.6) sepia(.25);translate:-50% 5%;animation:none;transition:filter 1.4s ease-out,translate 1.4s ease-out}
+#panel[data-kind=dialog] .kicker,#panel[data-kind=card] .kicker{display:none}#panel h2:empty{display:none}#panel[data-kind=dialog] p{font-style:normal}#panel[data-kind=dialog] .narration{font-style:italic;color:#f4e2bd}
+#panel[data-kind=dialog] .actions{display:flex;justify-content:flex-end}#panel[data-kind=dialog] .actions button{min-width:7.5em}
+.glow{position:absolute;z-index:250;width:max(3.4%,24px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#fffbe6,#ffd56e 32%,#ffb54700 70%);pointer-events:none;animation:glow 1.8s ease-in-out infinite}.glow.far{width:max(2.2%,16px);background:radial-gradient(#f2fbff,#9fe3ff 32%,#7fd0ff00 70%);animation-delay:.6s}.glow.new{animation:glowIn 1.4s ease-out,glow 1.8s ease-in-out 1.4s infinite}
+@keyframes glow{50%{scale:1.55;opacity:.7}}@keyframes glowIn{0%{scale:0;opacity:0}40%{scale:3.2;opacity:1}100%{scale:1}}
+@media(prefers-reduced-motion:reduce){.glow,.glow.new{animation:none}}
+.title.end{z-index:800;justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse at center,#12182cc4,#12182c33 75%)}</style></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
 <script>
 const art={"townSteps": "assets/townSteps.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/blade.webp", "hammer": "assets/hammer.webp", "wolf": "assets/wolf.webp", "wind": "assets/wind.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "courier": "assets/courier.webp", "smith": "assets/smith.webp", "battle": "assets/battle.webp", "road": "assets/road.webp", "village": "assets/village.webp", "forge": "assets/forge.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp"};
 const view=document.querySelector('#view'), panel=document.querySelector('#panel'), stats=document.querySelector('#stats');
 const key='bronze-horizon-stage1-v1';
 const fresh=()=>({scene:'village',lessons:0,joined:false,x:4,y:7,upgrade:'',complete:false});
-let state=fresh(),mode='title',fight,submenu=false,walkTimer,dialog=[],afterDialog,seed=1;
+let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','sentinel','beacon'].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
 function screen(bg,label=''){view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=['sky','sentinel','beacon'].includes(state.scene)?'CHAPTER II':'CHAPTER I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
-function controls(eyebrow,title,body,buttons){panel.className='';panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=fn;panel.lastChild.append(b)}let portrait=null;if(mode==='field'&&body.includes('hold this gate'))portrait='ilyanFace';else if(mode==='field'&&body.includes('Your sister took'))portrait='maraFace';else if(mode==='encounter'&&title.includes('turn'))portrait=['rowanFace','maraFace','ilyanFace'][combat.actor];if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}}
-function title(){mode='title';screen('plaza');view.innerHTML='<div class="title"><small>CHAPTER I</small><h1>The Bronze Horizon</h1><i>The First Bell</i></div>';controls('Midsummer · Vale of Aster','The last delivery','The festival is in full swing. Rowan has one parcel left, addressed to the smith at the eastern forge.',[[state.bossWon||state.scene==='beacon'?'Return to the east gate':['sky','sentinel'].includes(state.scene)?'Continue the crossing':state.complete?'Return to the eastern road':state.joined||state.scene!=='village'?'Continue chapter':'Begin adventure',resume],...(state.joined||state.complete?[['New adventure',()=>{if(confirm('Start again at the festival and replace this device’s saved game?')){state=fresh();save();openField('village')}}]]:[])])}
+function controls(eyebrow,title,body,buttons,face=null){panel.className='';panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=fn;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=['rowanFace','maraFace','ilyanFace'][combat.actor];if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}}
+function title(){mode='title';const done=state.bossWon||state.scene==='beacon',ch2=state.ch2||['sky','sentinel'].includes(state.scene);
+ const [bg,chapter,eyebrow,head,body]=done?['sky','CHAPTER II COMPLETE','Midsummer · The eastern gate','The bell has rung','The sentinel sleeps and the sky road is open. Far beyond the coast, a second light still burns.']
+  :ch2?['sky','CHAPTER II','Midsummer · The sky road','The eastern gate',state.mage?'A bronze sentinel holds the bridge. Rowan’s sister waits beyond it in the gate tower.':'The sky road climbs to the eastern gate, where Rowan’s sister went with the tower key.']
+  :state.joined?['plaza','CHAPTER I','Midsummer · Vale of Aster','After the tower key','Rowan’s sister has taken the tower key east to ring the First Bell. Rowan and Mara follow the mill road.']
+  :['village','CHAPTER I','Midsummer · Vale of Aster','The last delivery','The festival is in full swing. Rowan has one parcel left, addressed to the smith at the eastern forge.'];
+ screen(bg);view.innerHTML='<div class="title"><small>'+chapter+'</small><h1>The Bronze Horizon</h1><i>The First Bell</i></div>';
+ controls(eyebrow,head,body,[[done?'Return to the east gate':ch2?'Continue the crossing':state.complete?'Return to the eastern road':state.joined||state.scene!=='village'?'Continue chapter':'Begin adventure',resume],...(state.joined||state.complete?[['New adventure',()=>{if(confirm('Start again at the festival and replace this device’s saved game?')){state=fresh();save();openField('village')}}]]:[])])}
+// Story scenes: one line at a time over the current screen. Movement waits until the scene ends.
+function say(lines,done){
+ cancelAnimationFrame(raf);held.clear();if(field){field.target=null;field.vx=field.vy=0;field.drag=null}
+ mode='dialog';let i=0;
+ const next=()=>{const l=lines[i++];if(!l)return done();l.fx?.();
+  controls('Story',l.who||'',l.who?l.text:'<span class="narration">'+l.text+'</span>',[[i<lines.length?'Continue':(l.end||'Continue'),next]],l.face);
+  panel.querySelector('button')?.focus({preventScroll:true})};
+ next()
+}
+function backToField(msg=''){mode='field';field.last=0;fieldText(msg);controlsHint();raf=requestAnimationFrame(tick)}
+const MARA={who:'Mara',face:'maraFace'},ROWAN={who:'Rowan',face:'rowanFace'},ILYAN={who:'Ilyan',face:'ilyanFace'};
+const delivery=[
+ {...MARA,text:'The last parcel of the festival, and it’s for me? …Rowan, that’s your sister’s handwriting.'},
+ {text:'Inside are blue ribbons for the gate procession, and a folded note.'},
+ {...MARA,text:'“Mara — I’ve borrowed the tower key. Someone has to ring the First Bell at the east gate. Keep Rowan out of trouble.”'},
+ {...ROWAN,text:'The east gate? Nobody’s crossed the sky road in years. She went alone?'},
+ {...MARA,text:'Then we go after her. Come on, the mill road is quicker.',end:'Set off'}
+];
+const gatekeeper=[
+ {...ILYAN,text:'Hold there, travellers! Are you with the girl who ran through here with the tower key?'},
+ {...ROWAN,text:'She’s my sister. Where is she?'},
+ {...ILYAN,text:'In the gate tower, past the arch. The moment she crossed, the old bronze sentinel woke and closed its hand on the bridge.'},
+ {...ILYAN,text:'I’m Ilyan, keeper of this gate. While that hand holds, the bell can’t ring and the festival procession can’t cross.'},
+ {...MARA,text:'So we make it let go.'},
+ {...ILYAN,text:'If we hold this gate together, they can cross. Loosen its grip and my wind can lift its hand.',end:'Join forces'}
+];
+const finale=[
+ {text:'Ilyan’s wind lifts the bronze fingers from the bridge. The sentinel’s runes go dark, and its great head bows.'},
+ {...ILYAN,text:'The gate is free! Rowan, look up at the tower.'},
+ {text:'High in the gate tower, the First Bell rings out across the vale.',fx:()=>lights(true,'bell')},
+ {who:'Rowan’s sister',text:'Rowan! I knew you’d come. The procession can cross now… but listen. Out past the coast.'},
+ {text:'Far beyond the sky road, a second light flares. Another bell is answering.',fx:()=>lights(true,'far')},
+ {...MARA,text:'I thought ours was the only one.'},
+ {...ILYAN,text:'No bell has answered ours in a hundred years. Whatever lies across the sea is awake now too.',end:'Finish chapter'}
+];
+// The tower bell (on the arch) and the far light that answers it.
+function lights(burst=false,only=null){for(const [k,x,y] of [['bell',91.6,12.6],['far',32,36]]){if(only&&k!==only)continue;view.querySelector('.glow.'+k)?.remove();const g=document.createElement('span');g.className='glow '+k+(burst?' new':'');g.style.left=x+'%';g.style.top=y+'%';view.append(g)}}
+function chapterTwo(){cancelAnimationFrame(raf);held.clear();mode='card';screen('road');
+ view.innerHTML='<div class="title"><small>CHAPTER II</small><h1>The Sky Road</h1><i>The eastern gate</i></div>';
+ controls('Chapter II','','Above the old mill, a bronze road climbs through the clouds to the eastern gate, where the First Bell hangs silent.',[['Begin Chapter II',()=>{state.ch2=true;save();openField('sky',4)}]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
+function chapterEnd(){state.ended=true;state.bossWon=true;state.scene='beacon';save();cancelAnimationFrame(raf);mode='card';screen('sky');view.style.backgroundSize='100% 100%';
+ unit('watcher','bronze',96,42,53).classList.add('dormant');lights(false);
+ view.insertAdjacentHTML('beforeend','<div class="title end"><small>END OF CHAPTER II</small><h1>The First Bell</h1><i>To be continued…</i></div>');
+ controls('The Bronze Horizon','To be continued','The festival procession crosses the sky road. Somewhere past the coast, another bell is waiting.',[['Walk the sky road',()=>openField('sky',80)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
 const lessons=[
  {name:'Harvest mouse',art:'mouse',hp:22,x:48,size:13,cleared:'The mouse darts into the wheat. A horned beetle is scratching at the gate ahead.'},
  {name:'Gate beetle',art:'beetle',hp:44,x:82,size:18,cleared:'The beetle folds its wings and crawls under the gate. Beyond it, something much larger is pacing the mill bridge.'}
@@ -65,7 +125,7 @@ function resume(){if(state.scene==='lesson')return startEncounter(false,state.le
  if(state.scene==='sentinel')state.mage=true; if(state.scene==='battle'||state.scene==='sentinel')return startEncounter(state.scene==='sentinel');
  if(state.scene==='upgrade')return upgrade();
  const area=state.scene==='village'?'village':state.scene==='mill'||state.scene==='ending'?'mill':'sky';
- if(state.scene==='beacon')state.bossWon=true;
+ if(state.scene==='beacon'){state.bossWon=true;state.mage=true;if(!state.ended)return beacon()}
  if(state.scene==='sentinel'||state.scene==='beacon')state.mage=true;
  openField(area)
 }
@@ -85,7 +145,7 @@ function fieldText(message=''){
  if(f.area==='lane'){controls('Chapter I · Mill lane','The mill lane',message||['A harvest mouse has spilled grain across the lane. Walk up to it.','The beetle by the gate lowers its horn. Approach together.','Follow the lane east to the mill.'][state.lessons],[]);return}
  let name=sky?(state.bossWon?'The light beyond the sea':state.mage?'Hold the eastern gate':'The eastern crossing'):mill?(state.complete?'The road above the clouds':'The old mill'):(state.joined?'To the mill':'The last delivery');
  let goal=sky?(state.bossWon?'The gate is open. Follow the road back west or practise with the sentinel.':state.mage?'Approach the eastern arch to face the sentinel.':'Walk to Ilyan at the eastern gate.'):mill?(state.complete?'Cross the bridge east to reach the sky road.':'Approach the thorn wolf on the bridge.'):(state.joined?'Leave by the eastern road to reach the mill.':'Carry the parcel to Mara at the forge.');
- controls(sky?'Chapter II · The sky road':'Chapter I · The first bell',message?.includes('hold this gate')?'Ilyan':message?.includes('Your sister took')?'Mara':name,message||goal,sky&&state.bossWon?[['Practise sentinel battle',()=>startEncounter(true)],['Title screen',()=>{persistField();title()}]]:mill&&state.complete?[['Spar with the wolf',()=>{sparing=true;startEncounter(false)}]]:[]);
+ controls(sky?'Chapter II · The sky road':'Chapter I · The first bell',name,message||goal,sky&&state.bossWon?[['Practise sentinel battle',()=>startEncounter(true)],['Title screen',()=>{persistField();title()}]]:mill&&state.complete?[['Spar with the wolf',()=>{sparing=true;startEncounter(false)}]]:[]);
 }
 function controlsHint(){
  const tip=matchMedia('(pointer:coarse)').matches?'Tap where to walk · drag to steer':'Arrow keys / WASD to walk · or click where to go';
@@ -104,7 +164,7 @@ function openField(area,edge=null,msg=''){
  else if(area==='sky')f.npc=walker('gate-ilyan','ilyanSteps',76,55,25);
  if(area==='lane'&&state.lessons<2)f.wolf=smallFoe('wildling',state.lessons);
  if(area==='mill'&&!state.complete)f.wolf=millWolf('wild');
- if(area==='sky'&&state.mage&&!state.bossWon)unit('watcher','bronze',96,42,53);
+ if(area==='sky'){const w=unit('watcher','bronze',96,42,53);if(state.bossWon)w.classList.add('dormant');if(state.ended)lights()}
  f.spacing=clamp(f.hero.getBoundingClientRect().width/view.clientWidth*78,6,15);
  for(let i=0;i<=40;i++)f.trail.push({x:x-(40-i)*.8*f.face,y,face:f.face,d:(i-40)*.8});
  if(f.wolf||(area==='sky'&&state.mage&&!state.bossWon)){
@@ -189,7 +249,7 @@ function tick(now){
  });
  if(!moving&&f.wasMoving)persistField();f.wasMoving=moving;
  if(now-f.lastSave>850&&travel>.008){persistField();f.lastSave=now}
- if(f.area==='village'&&!state.joined&&Math.abs(nx-76)<6&&ny<61){state.joined=true;state.position={area:'village',x:nx,y:ny};return openField('village',null,'“Your sister took the tower key. Come on, the mill road is quicker.”')}
+ if(f.area==='village'&&!state.joined&&Math.abs(nx-76)<6&&ny<61){place(f.hero,nx,ny,nx<76?1:-1,1,1);return say(delivery,()=>{state.joined=true;state.position={area:'village',x:nx,y:ny};save();openField('village')})}
  if(f.area==='village'&&nx>97&&state.joined)return openField('lane',4);
  if(f.area==='lane'&&nx>97&&state.lessons>=2)return openField('mill',4);
  if(f.area==='lane'&&nx<2.5)return openField('village',94);
@@ -198,9 +258,9 @@ function tick(now){
   mode='approach';held.clear();place(f.hero,nx,ny,1,0);f.wolf.classList.add('warning');
   const training=f.area==='lane';state.scene=training?'lesson':'battle';save();setTimeout(()=>{if(mode==='approach')startEncounter(false,training?state.lessons:null)},480);return
  }
- if(f.area==='mill'&&state.complete&&nx>97)return openField('sky',4);
+ if(f.area==='mill'&&state.complete&&nx>97)return state.ch2?openField('sky',4):chapterTwo();
  if(f.area==='sky'&&nx<2.5)return openField('mill',94);
- if(f.area==='sky'&&!state.mage&&nx>70){state.mage=true;state.position={area:'sky',x:nx,y:ny};return openField('sky',null,'“If we hold this gate together, they can cross. Loosen its grip and I can lift its hand.”')}
+ if(f.area==='sky'&&!state.mage&&nx>70){place(f.hero,nx,ny,1,1,1);return say(gatekeeper,()=>{state.mage=true;state.position={area:'sky',x:nx,y:ny};save();openField('sky')})}
  if(f.area==='sky'&&state.mage&&!state.bossWon&&nx>87){state.scene='sentinel';save();return startEncounter(true)}
  raf=requestAnimationFrame(tick)
 }
@@ -210,7 +270,7 @@ document.addEventListener('keyup',e=>{if(keys[e.code])held.delete(keys[e.code])}
 function win(){if(sparing){sparing=false;return openField('mill',73,'The wolf slips back into the reeds. Training complete.')}state.scene='upgrade';save();upgrade()}
 function upgrade(){mode='upgrade';screen('mill','OLD MILL · VICTORY');unit('rowan','blade',35,27,32);unit('mara','hammer',50,27,33);controls('Victory · 1 Skill Point','Upgrade Hammerfall','The wolf frees its paw and disappears into the reeds. Choose Mara’s technique. Sunder hits for 19 and cracks armour: your next two hits deal +5. Fault Line hits for 27 at once and tears up briars.',[['Learn Sunder',()=>learn('Sunder')],['Learn Fault Line',()=>learn('Fault Line')]])}
 function learn(s){state.upgrade=s;state.complete=true;openField('mill',75,'Mara learned '+s+'. Above the mill a bronze road stretches towards the eastern gate.')}
-function beacon(){state.bossWon=true;state.mage=true;openField('sky',90,'Your sister signals from the gate. Beyond the coast, a second light answers. Chapter II complete.')}
+function beacon(){state.bossWon=true;state.mage=true;state.scene='beacon';save();openField('sky',80);say(finale,chapterEnd)}
 
 const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;
@@ -228,7 +288,7 @@ function startEncounter(boss=false,lesson=null){cancelAnimationFrame(raf);held.c
  const entry=lessons[lesson];const enemyHP=entry?.hp??(boss?160:96);
  combat={lesson,enemyName:entry?.name??(boss?'Sentinel':'Thorn wolf'),boss,n,hp,max:[...hp],sp:Array(n).fill(2),staggered:false,enemy:enemyHP,maxEnemy:enemyHP,round:1,actor:0,guards:[],cover:false,loose:false,delayed:false,weak:0,briars:!boss&&state.complete?14:0,log:entry?(lesson===0?'Rowan acts first. Choose Attack, then give Mara her command.':'Watch the beetle’s horn. Rowan can protect Mara with Skill → Cover.'):boss?'The sentinel grips the bridge.':'Mini-boss · Thorn wolf. Its thorns flare when its health drops below half.'};
  mode='encounter';busy=false;selectSkill=false;screen(entry?'lane':boss?'sky':'mill',entry?'MILL LANE':boss?'EAST GATE · SENTINEL':'MINI-BOSS · THORN WOLF');
- if(entry)smallFoe('enemy',lesson);else if(boss)unit('enemy','bronze',81,42,60);else millWolf('enemy');
+ if(entry)smallFoe('enemy',lesson);else if(boss)unit('enemy','bronze',81,42,60).classList.add('sentinel');else millWolf('enemy');
  view.classList.add('battlefield');
  const enemy=document.getElementById('unit-enemy');
  if(entry)enemy.style.left='79%';
@@ -286,7 +346,7 @@ async function resolveTurn(cmd){
  if(skill&&a===1&&state.upgrade==='Fault Line'&&hadBriars)msg+=' The briars are torn up.';
  }
  controls('Action',actors[a],msg,[]);if(!cover&&!guard){await strike(a,'enemy',a===2?'wind':a===1?'smash':'slash');numberAt('enemy','−'+msg.match(/for (\d+) damage/)[1]);c.showEnemy=c.enemy;renderStats(c);if(msg.split('. ').length>1)await hold(1100)}else await pause(370);
- if(!c.enemy){busy=false;if(c.lesson!==null){const e=lessons[c.lesson];state.lessons=c.lesson+1;openField('lane',e.x,e.cleared);return}if(c.boss){state.scene='beacon';save();beacon()}else win();return}
+ if(!c.enemy){busy=false;if(c.lesson!==null){const e=lessons[c.lesson];state.lessons=c.lesson+1;openField('lane',e.x,e.cleared);return}if(c.boss){const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');stats.replaceChildren();controls('Victory','The sentinel’s hand opens','',[]);await pause(1500);if(state.ended)return openField('sky',80,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}else win();return}
  c.log=msg;let next=a+1;while(next<c.n&&!c.hp[next])next++;
  if(next<c.n){c.actor=next;busy=false;renderEncounter();return}
  let targets=c.boss&&c.round%2?c.hp.map((_,i)=>i).filter(i=>c.hp[i]>0):[c.round%2?1:0];
