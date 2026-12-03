@@ -203,7 +203,7 @@ const keys={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp
 document.addEventListener('keydown',e=>{if(mode==='field'&&keys[e.code]){e.preventDefault();held.add(keys[e.code])}});
 document.addEventListener('keyup',e=>{if(keys[e.code])held.delete(keys[e.code])});window.addEventListener('blur',()=>held.clear());
 function win(){if(sparing){sparing=false;return openField('mill',73,'The wolf slips back into the reeds. Training complete.')}state.scene='upgrade';save();upgrade()}
-function upgrade(){mode='upgrade';screen('mill','OLD MILL · VICTORY');unit('rowan','blade',35,27,32);unit('mara','hammer',50,27,33);controls('Victory · 1 Skill Point','Upgrade Hammerfall','The wolf frees its paw and disappears into the reeds. Choose Mara’s technique. Sunder weakens armour for two hits. Fault Line hits surrounding briars.',[['Learn Sunder',()=>learn('Sunder')],['Learn Fault Line',()=>learn('Fault Line')]])}
+function upgrade(){mode='upgrade';screen('mill','OLD MILL · VICTORY');unit('rowan','blade',35,27,32);unit('mara','hammer',50,27,33);controls('Victory · 1 Skill Point','Upgrade Hammerfall','The wolf frees its paw and disappears into the reeds. Choose Mara’s technique. Sunder hits for 19 and cracks armour: your next two hits deal +5. Fault Line hits for 27 at once and tears up briars.',[['Learn Sunder',()=>learn('Sunder')],['Learn Fault Line',()=>learn('Fault Line')]])}
 function learn(s){state.upgrade=s;state.complete=true;openField('mill',75,'Mara learned '+s+'. Above the mill a bronze road stretches towards the eastern gate.')}
 function beacon(){state.bossWon=true;state.mage=true;openField('sky',90,'Your sister signals from the gate. Beyond the coast, a second light answers. Chapter II complete.')}
 
@@ -238,7 +238,14 @@ function renderEncounter(){
  stats.className='stats';stats.innerHTML=actors.slice(0,c.n).map((name,i)=>'<span>'+name+' <meter max="'+c.max[i]+'" value="'+c.hp[i]+'"></meter> '+c.hp[i]+' HP · '+c.sp[i]+' SP</span>').join('')+'<span>'+(c.enemyName)+' '+c.enemy+' HP'+(c.briars?' · Briars '+c.briars:'')+'</span>';
  const skill=['Cover',state.upgrade||'Hammerfall','Gust'][a];
  if(c.lesson===0){controls('Mill lane · First encounter',actors[a]+'’s turn',intent(c),[['Attack',()=>resolveTurn('attack')]]);return}
- controls('Round '+c.round+' · '+actors.slice(0,c.n).filter((_,i)=>c.hp[i]>0).join(' → ')+' → '+(c.enemyName),actors[a]+'’s turn',(selectSkill?'':intent(c))+(selectSkill?''+['Take the next single-target hit for an ally at half damage.','Break the sentinel’s grip with a hammer strike.','A gust against loosened fingers interrupts the sweep.'].map((v,i)=>!c.boss&&i===1?'Strike for 19 damage.':v)[a]:''),selectSkill?[[skill+' · 1 SP',()=>resolveTurn('skill')],['Back',()=>{selectSkill=false;renderEncounter()}]]:[['Attack',()=>resolveTurn('attack')],...(c.sp[a]>0?[['Skill',()=>{selectSkill=true;renderEncounter()}]]:[]),['Guard',()=>resolveTurn('guard')]])
+ controls('Round '+c.round+' · '+actors.slice(0,c.n).filter((_,i)=>c.hp[i]>0).join(' → ')+' → '+(c.enemyName),actors[a]+'’s turn',(selectSkill?'':intent(c))+(selectSkill?''+['Take the next single-target hit for an ally at half damage.',hammerText(c),'A gust against loosened fingers interrupts the sweep.'][a]:''),selectSkill?[[skill+' · 1 SP',()=>resolveTurn('skill')],['Back',()=>{selectSkill=false;renderEncounter()}]]:[['Attack',()=>resolveTurn('attack')],...(c.sp[a]>0?[['Skill',()=>{selectSkill=true;renderEncounter()}]]:[]),['Guard',()=>resolveTurn('guard')]])
+}
+function hammerText(c){
+ const dmg=state.upgrade==='Fault Line'?27:19;
+ let t=(c.boss?'Break the sentinel’s grip: ':'A hammer strike for ')+dmg+' damage.';
+ if(state.upgrade==='Sunder')t+=' Your next two hits deal +5.';
+ if(state.upgrade==='Fault Line'&&c.briars)t+=' Tears up the briars.';
+ return t
 }
 async function resolveTurn(cmd){
  if(busy||mode!=='encounter')return;busy=true;selectSkill=false;
@@ -248,12 +255,14 @@ async function resolveTurn(cmd){
  if(guard||cover){c.guards[a]=guard;if(guard)c.sp[a]=Math.min(3,c.sp[a]+1);else c.cover=true;
  spark(a,'#9ce8ff','ward');motion(a,[{transform:'none'},{transform:'scale(1.04,.94)'},{transform:'none'}],350);msg=actors[a]+(guard?' guards and recovers 1 SP.':' moves to shield an ally.');
  }else{
- const damage=(skill?(a===1?19:15):[11,12,8][a])+(c.weak?5:0);
+ const damage=(skill?(a===1?19+(state.upgrade==='Fault Line'?8:0):15):[11,12,8][a])+(c.weak?5:0);const hadBriars=c.briars>0;
  c.enemy=Math.max(0,c.enemy-damage);c.weak=Math.max(0,c.weak-1);
  if(skill&&a===1){c.loose=true;if(state.upgrade==='Sunder')c.weak=2;if(state.upgrade==='Fault Line')c.briars=0}
  if(skill&&a===2&&c.loose&&c.round%2)c.delayed=true;
  msg=actors[a]+' uses '+(skill?(a===1?state.upgrade||'Hammerfall':'Gust'):'Attack')+' for '+damage+' damage.';
  if(c.boss&&a===1&&skill&&c.round%2)msg+=' The bronze fingers come loose.';
+ if(skill&&a===1&&state.upgrade==='Sunder')msg+=' Its armour cracks.';
+ if(skill&&a===1&&state.upgrade==='Fault Line'&&hadBriars)msg+=' The briars are torn up.';
  }
  controls('Action',actors[a],msg,[]);if(!cover&&!guard){await strike(a,'enemy',a===2?'wind':a===1?'smash':'slash');numberAt('enemy','−'+msg.match(/for (\d+) damage/)[1])}else await pause(370);
  if(!c.enemy){busy=false;if(c.lesson!==null){const e=lessons[c.lesson];state.lessons=c.lesson+1;openField('lane',e.x,e.cleared);return}if(c.boss){state.scene='beacon';save();beacon()}else win();return}
