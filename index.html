@@ -65,7 +65,7 @@ function title(){mode='title';const done=state.bossWon||state.scene==='beacon',c
  controls(eyebrow,head,body,[[done?'Return to the east gate':ch2?'Continue the crossing':state.complete?'Return to the eastern road':state.joined||state.scene!=='village'?'Continue chapter':'Begin adventure',resume],...(state.joined||state.complete?[['New adventure',()=>{if(confirm('Start again at the festival and replace this device’s saved game?')){state=fresh();save();openField('village')}}]]:[])])}
 // Story scenes: one line at a time over the current screen. Movement waits until the scene ends.
 function say(lines,done){
- cancelAnimationFrame(raf);held.clear();if(field){field.target=null;field.vx=field.vy=0;field.drag=null}
+ cancelAnimationFrame(raf);held.clear();if(field){field.target=null;field.vx=field.vy=0;field.drag=null;if(field.banner)field.banner.hidden=true}
  mode='dialog';let i=0;
  const next=()=>{const l=lines[i++];if(!l)return done();l.fx?.();
   controls('Story',l.who||'',l.who?l.text:'<span class="narration">'+l.text+'</span>',[[i<lines.length?'Continue':(l.end||'Continue'),next]],l.face);
@@ -91,6 +91,14 @@ const gatekeeper=[
  {text:'Something small and bronze skitters out from between the sentinel’s fingers.',fx:()=>{if(!document.getElementById('unit-warden'))wardenUnit()}},
  {...ILYAN,text:'Its warden is awake too. Practise on that one first: Mara pries it loose, then my wind flips it.',end:'Join forces'}
 ];
+const laneTalk=[
+ {text:'Past the wheat, a line of stone arches runs along the hills towards the coast.'},
+ {...MARA,text:'There it is. The sky road.'},
+ {...ROWAN,text:'I’ve never seen anyone on it.'},
+ {...MARA,text:'Nobody’s crossed since the First Bell went quiet. Gran said the whole festival used to walk it to the eastern gate.'},
+ {...ROWAN,text:'And now my sister’s gone to ring it on her own.'},
+ {...MARA,text:'With a borrowed key and no plan. Sounds like her. Come on, and mind the grain carts. Something’s been at them.',end:'Onward'}
+];
 const afterWarden=[
  {...ILYAN,text:'That’s the rhythm: loosen, then Gust. The sentinel fights the same way, only far harder.'},
  {...ROWAN,text:'Then let’s get my sister her bell.',end:'Onward'}
@@ -114,8 +122,8 @@ function chapterEnd(){state.ended=true;state.bossWon=true;state.scene='beacon';s
  view.insertAdjacentHTML('beforeend','<div class="title end"><small>END OF CHAPTER II</small><h1>The First Bell</h1><i>To be continued…</i></div>');
  controls('The Bronze Horizon','To be continued','The festival procession crosses the sky road. Somewhere past the coast, another bell is waiting.',[['Walk the sky road',()=>openField('sky',80)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
 const lessons=[
- {name:'Harvest mouse',art:'mouse',hp:22,x:48,size:13,cleared:'The mouse darts into the wheat. A horned beetle is scratching at the gate ahead.'},
- {name:'Gate beetle',art:'beetle',hp:44,x:82,size:18,cleared:'The beetle folds its wings and crawls under the gate. Beyond it, something much larger is pacing the mill bridge.'}
+ {name:'Harvest mouse',art:'mouse',hp:22,x:48,size:13,cleared:'The mouse bolts into the wheat, cheeks stuffed with festival grain. At the mill gate, a horned beetle is gnawing the hinges.'},
+ {name:'Gate beetle',art:'beetle',hp:44,x:82,size:18,cleared:'The beetle grumbles off under the gate. Beyond it, something much larger is pacing the mill bridge.'}
 ];
 function smallFoe(id,index){const e=lessons[index];const img=unit(id,e.art,e.x,26,e.size);img.classList.add('small-foe');return img}
 const areas={
@@ -149,7 +157,7 @@ function place(el,x,y,face,step,heading=1){
 }
 function fieldText(message=''){
  const f=field,sky=f.area==='sky',mill=f.area==='mill';
- if(f.area==='lane'){controls('Chapter I · Mill lane','The mill lane',message||['A harvest mouse has spilled grain across the lane. Walk up to it.','The beetle by the gate lowers its horn. Approach together.','Follow the lane east to the mill.'][state.lessons],[]);return}
+ if(f.area==='lane'){controls('Chapter I · Mill lane','The mill lane',message||['A harvest mouse is raiding the festival grain carts. Chase it off.','A horned beetle is chewing through the mill gate. Clear the way.','Follow the lane east to the mill.'][state.lessons],[]);return}
  let name=sky?(state.bossWon?'The light beyond the sea':state.mage?(state.warden?'Hold the eastern gate':'The gate’s warden'):'The eastern crossing'):mill?(state.complete?'The road above the clouds':'The old mill'):(state.joined?'To the mill':'The last delivery');
  let goal=sky?(state.bossWon?'The gate is open. Follow the road back west or practise with the sentinel.':state.mage?(state.warden?'Approach the eastern arch to face the sentinel.':'Approach the bronze warden by the sentinel’s hand.'):'Walk to Ilyan on the bridge.'):mill?(state.complete?'Cross the bridge east to reach the sky road.':'Approach the thorn wolf on the bridge.'):(state.joined?'Leave by the eastern road to reach the mill.':'Carry the parcel to Mara at the forge.');
  controls(sky?'Chapter II · The sky road':'Chapter I · The first bell',name,message||goal,sky&&state.bossWon?[['Practise sentinel battle',()=>startEncounter(true)],['Title screen',()=>{persistField();title()}]]:mill&&state.complete?[['Spar with the wolf',()=>{sparing=true;startEncounter(false)}]]:[]);
@@ -259,6 +267,7 @@ function tick(now){
  if(now-f.lastSave>850&&travel>.008){persistField();f.lastSave=now}
  if(f.area==='village'&&!state.joined&&Math.abs(nx-76)<6&&ny<61){place(f.hero,nx,ny,nx<76?1:-1,1,1);return say(delivery,()=>{state.joined=true;state.position={area:'village',x:nx,y:ny};save();openField('village')})}
  if(f.area==='village'&&nx>97&&state.joined)return openField('lane',4);
+ if(f.area==='lane'&&!state.laneTalk&&state.lessons===0&&nx>14)return say(laneTalk,()=>{state.laneTalk=true;save();backToField()});
  if(f.area==='lane'&&nx>97&&state.lessons>=2)return openField('mill',4);
  if(f.area==='lane'&&nx<2.5)return openField('village',94);
  if(f.area==='mill'&&nx<2.5){state.lessons=2;return openField('lane',94)}
@@ -292,11 +301,11 @@ function animateUnit(id,name){
  const el=document.getElementById('unit-'+id);
  if(el){el.classList.remove('brace','lunge','hurt','pounce','intercept');void el.offsetWidth;el.classList.add(name)}
 }
-function startEncounter(boss=false,lesson=null,warden=false){cancelAnimationFrame(raf);held.clear();
+function startEncounter(boss=false,lesson=null,warden=false,retry=false){cancelAnimationFrame(raf);held.clear();
  const bronze=boss||warden,n=bronze?3:2,hp=[56,62,48].slice(0,n);
  const entry=lessons[lesson];const enemyHP=entry?.hp??(boss?160:warden?90:96);
- combat={lesson,enemyName:entry?.name??(boss?'Sentinel':warden?'Bronze warden':'Thorn wolf'),boss,warden,bronze,n,hp,max:[...hp],sp:Array(n).fill(2),staggered:false,enemy:enemyHP,maxEnemy:enemyHP,round:1,actor:0,guards:[],cover:false,loose:false,delayed:false,weak:0,briars:!bronze&&state.complete?14:0,log:entry?(lesson===0?'Rowan acts first. Choose Attack, then give Mara her command.':'Watch the beetle’s horn. Rowan can protect Mara with Skill → Cover.'):boss?'The sentinel grips the bridge.':warden?'The warden clamps onto the bridge stones.':'Mini-boss · Thorn wolf. Its thorns flare when its health drops below half.'};
- mode='encounter';busy=false;selectSkill=false;screen(entry?'lane':bronze?'sky':'mill',entry?'MILL LANE':boss?'EAST GATE · SENTINEL':warden?'EAST GATE · WARDEN':'MINI-BOSS · THORN WOLF');
+ combat={retry,lesson,enemyName:entry?.name??(boss?'Sentinel':warden?'Bronze warden':'Thorn wolf'),boss,warden,bronze,n,hp,max:[...hp],sp:Array(n).fill(2),staggered:false,enemy:enemyHP,maxEnemy:enemyHP,round:1,actor:0,guards:[],cover:false,loose:false,delayed:false,weak:0,briars:!bronze&&state.complete?14:0,log:entry?(lesson===0?'Rowan acts first. Choose Attack, then give Mara her command.':'Watch the beetle’s horn. Rowan can protect Mara with Skill → Cover.'):boss?'The sentinel grips the bridge.':warden?'The warden clamps onto the bridge stones.':'Mini-boss · Thorn wolf. Its thorns flare when its health drops below half.'};
+ mode='encounter';busy=false;selectSkill=false;screen(entry?'lane':bronze?'sky':'mill',entry?'MILL LANE':boss?'EAST GATE · SENTINEL':warden?'EAST GATE · WARDEN':'OLD MILL BRIDGE · THORN WOLF');
  if(entry)smallFoe('enemy',lesson);else if(boss)unit('enemy','bronze',81,42,60).classList.add('sentinel');else if(warden){const w=unit('enemy','beetle',79,44,20);w.classList.add('small-foe','bronze-foe')}else millWolf('enemy');
  view.classList.add('battlefield');
  const enemy=document.getElementById('unit-enemy');
@@ -306,7 +315,7 @@ function startEncounter(boss=false,lesson=null,warden=false){cancelAnimationFram
  
  renderEncounter()
 }
-function intent(c){if(c.lesson===0)return c.actor===0?'One hero acts at a time.':'Your turn passes to Mara. Use her hammer to finish the encounter.';if(c.lesson===1)return c.round%2?'Horn lowered towards Mara. Cover halves the hit and redirects it to Rowan.':'The beetle turns towards Rowan. Guard reduces damage and restores 1 SP.';if(!c.bronze&&c.enemy<=c.maxEnemy/2&&c.round%2)return 'The thorns flare. A stronger pounce is aimed at Mara!';if(c.warden){const odd=c.round%2;let t=odd?'The warden rears up for a sweep at everyone.':'The warden snaps at Rowan.';if(odd&&!selectSkill&&c.round<4)t+=' Mara’s skill pries it loose, then Ilyan’s Gust flips it before the sweep lands.';if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';else if(!odd&&!selectSkill)t+=' Guard to win back SP for the next sweep.';return t}if(c.boss){const odd=c.round%2,fury=c.enemy<=c.maxEnemy/2;let t=odd?(fury?'Its runes blaze: a stronger sweep at everyone!':'The sentinel anchors its hand for a sweep at everyone.'):(fury?'Its runes blaze: a stronger strike at Rowan!':'The sentinel sights Rowan for a heavy strike.');if(odd&&c.round===1&&!selectSkill)t+=' Mara’s skill loosens its grip, then Ilyan’s Gust breaks the sweep.';if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';else if(!odd&&c.round===2&&!selectSkill)t+=' Guard to win back SP for the next sweep.';return t}return (c.round%2?'The wolf lowers its shoulders towards Mara.':'The wolf turns its teeth towards Rowan.')}
+function intent(c){const odd=c.round%2,a=c.actor,coverTip=!selectSkill&&odd&&a===0&&c.sp[0]>0&&c.hp[1]>0&&(c.retry||c.coverTip)?' Rowan’s Cover can take that hit for her.':'',guardTip=!selectSkill&&!c.bronze&&(c.sp[a]===0||c.retry&&!odd)?' Guard halves the hit and restores 1 SP.':'';if(c.lesson===0)return (odd?'The mouse squeaks and bares its teeth at Mara.':'The mouse darts at Rowan’s boots.')+guardTip;if(c.lesson===1)return (odd?'The beetle lowers its horn towards Mara.':'The beetle turns towards Rowan.')+(coverTip||guardTip);if(!c.bronze&&c.enemy<=c.maxEnemy/2&&odd)return 'The thorns flare. A stronger pounce is aimed at Mara!'+(coverTip||guardTip);if(c.warden){const odd=c.round%2;let t=odd?'The warden rears up for a sweep at everyone.':'The warden snaps at Rowan.';if(odd&&!selectSkill&&c.round<4)t+=' Mara’s skill pries it loose, then Ilyan’s Gust flips it before the sweep lands.';if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';else if(!odd&&!selectSkill)t+=' Guard to win back SP for the next sweep.';return t}if(c.boss){const odd=c.round%2,fury=c.enemy<=c.maxEnemy/2;let t=odd?(fury?'Its runes blaze: a stronger sweep at everyone!':'The sentinel anchors its hand for a sweep at everyone.'):(fury?'Its runes blaze: a stronger strike at Rowan!':'The sentinel sights Rowan for a heavy strike.');if(odd&&c.round===1&&!selectSkill)t+=' Mara’s skill loosens its grip, then Ilyan’s Gust breaks the sweep.';if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';else if(!odd&&c.round===2&&!selectSkill)t+=' Guard to win back SP for the next sweep.';return t}return (odd?'The wolf lowers its shoulders towards Mara.':'The wolf turns its teeth towards Rowan.')+(coverTip||guardTip)}
 const enraged=c=>c.lesson===null&&!c.warden&&c.showEnemy<=c.maxEnemy/2&&c.showEnemy>0;
 // The HP bar shows c.showEnemy, which catches up with c.enemy when a hit lands on screen.
 function renderStats(c){
@@ -326,7 +335,6 @@ function renderEncounter(){
  const c=combat,a=c.actor;
  c.showEnemy=c.enemy;renderStats(c);
  const skill=['Cover',state.upgrade||'Hammerfall','Gust'][a];
- if(c.lesson===0){controls('Mill lane · First encounter',actors[a]+'’s turn',intent(c),[['Attack',()=>resolveTurn('attack')]]);return}
  controls('Round '+c.round+' · '+actors.slice(0,c.n).filter((_,i)=>c.hp[i]>0).join(' → ')+' → '+(c.enemyName),actors[a]+'’s turn',intent(c)+(selectSkill?'<span class="skill-desc">'+['Shield an ally: take their next single-target hit at half damage, and brace against the rest.',hammerText(c),'After Mara loosens its grip, breaks the sweep and staggers it. 10 damage.'][a]+'</span>':''),selectSkill?[[skill+' · 1 SP',()=>resolveTurn('skill')],['Back',()=>{selectSkill=false;renderEncounter()}]]:[['Attack',()=>resolveTurn('attack')],...(c.sp[a]>0?[['Skill',()=>{selectSkill=true;renderEncounter()}]]:[]),['Guard',()=>resolveTurn('guard')]])
 }
 function hammerText(c){
@@ -355,7 +363,7 @@ async function resolveTurn(cmd){
  if(skill&&a===1&&state.upgrade==='Fault Line'&&hadBriars)msg+=' The briars are torn up.';
  }
  controls('Action',actors[a],msg,[]);if(!cover&&!guard){await strike(a,'enemy',a===2?'wind':a===1?'smash':'slash');numberAt('enemy','−'+msg.match(/for (\d+) damage/)[1]);c.showEnemy=c.enemy;renderStats(c);if(msg.split('. ').length>1)await hold(1100)}else await pause(370);
- if(!c.enemy){busy=false;if(c.lesson!==null){const e=lessons[c.lesson];state.lessons=c.lesson+1;openField('lane',e.x,e.cleared);return}if(c.warden){state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');stats.replaceChildren();controls('Victory','The sentinel’s hand opens','',[]);await pause(1500);if(state.ended)return openField('sky',80,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}else win();return}
+ if(!c.enemy){busy=false;if(c.lesson!==null){const e=lessons[c.lesson];state.lessons=c.lesson+1;openField('lane',e.x,e.cleared);return}if(c.warden){state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');stats.replaceChildren();controls('Victory','The sentinel’s hand opens','',[]);await pause(1500);if(state.ended)return openField('sky',80,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}else win();return}
  c.log=msg;let next=a+1;while(next<c.n&&!c.hp[next])next++;
  if(next<c.n){c.actor=next;busy=false;renderEncounter();return}
  let targets=c.bronze&&c.round%2?c.hp.map((_,i)=>i).filter(i=>c.hp[i]>0):[c.round%2?1:0];
@@ -364,9 +372,9 @@ async function resolveTurn(cmd){
  if(c.delayed){spark('enemy','#91ffe8','wind');response=c.warden?'Ilyan’s gust flips the warden onto its back. The sweep misses and it staggers!':'Ilyan blows the loosened hand clear. The sweep misses and the sentinel staggers!';animateUnit('enemy','hurt')}
  else{
  const intercept=targets.length===1&&targets[0]!==0&&c.cover&&c.hp[0]>0;if(intercept){targets=[0];await motion(0,[{transform:"none"},{transform:"translateX(75%)"},{transform:"translateX(55%)"}],220);spark(0,"#9ce8ff","ward")};
- await strike("enemy",targets[0],targets.length>1?"sweep":"claw");response=targets.map(i=>{let hit=c.lesson===1?(c.round%2?10:6):(c.boss?(c.round%2?20:24):c.warden?(c.round%2?16:14):(c.round%2?24:14))+(c.briars?4:0);if(c.lesson===null&&!c.warden&&c.enemy<=c.maxEnemy/2)hit+=c.boss?4:(c.round%2?6:0);if(c.guards[i]||intercept)hit=Math.ceil(hit/2);c.hp[i]=Math.max(0,c.hp[i]-hit);numberAt(i,'−'+hit);if(targets.length>1&&i!==targets[0])spark(i,'#ffce78');const el=document.getElementById('unit-'+i);if(!c.hp[i]&&el)el.style.opacity='.32';return actors[i]+(intercept?' intercepts the blow for ':' takes ')+hit+' damage.'}).join(' ')}
+ await strike("enemy",targets[0],targets.length>1?"sweep":"claw");response=targets.map(i=>{let hit=c.lesson===0?(c.round%2?5:4):c.lesson===1?(c.round%2?10:6):(c.boss?(c.round%2?20:24):c.warden?(c.round%2?16:14):(c.round%2?24:14))+(c.briars?4:0);if(c.lesson===null&&!c.warden&&c.enemy<=c.maxEnemy/2)hit+=c.boss?4:(c.round%2?6:0);if(i===1&&targets.length===1&&!intercept)c.coverTip=true;if(c.guards[i]||intercept)hit=Math.ceil(hit/2);c.hp[i]=Math.max(0,c.hp[i]-hit);numberAt(i,'−'+hit);if(targets.length>1&&i!==targets[0])spark(i,'#ffce78');const el=document.getElementById('unit-'+i);if(!c.hp[i]&&el)el.style.opacity='.32';return actors[i]+(intercept?' intercepts the blow for ':' takes ')+hit+' damage.'}).join(' ')}
  renderStats(c);controls('Enemy turn',c.enemyName,response,[]);skipHint();await hold(clamp(900+response.length*18,1400,2600));busy=false;
- if(!c.hp.some(Boolean)){mode='defeat';controls('Party defeated','Regroup','The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>startEncounter(c.boss,c.lesson,c.warden)],['Step back',()=>retreat(c)]]);return}
+ if(!c.hp.some(Boolean)){mode='defeat';controls('Party defeated','Regroup','The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>startEncounter(c.boss,c.lesson,c.warden,true)],['Step back',()=>retreat(c)]]);return}
  c.round++;c.guards=[];c.staggered=c.bronze&&c.delayed;c.cover=c.loose=c.delayed=false;c.actor=c.hp.findIndex(x=>x>0);c.log=response;renderEncounter()
 }
 function skipHint(){const t=document.createElement('small');t.className='controls-hint';t.textContent=matchMedia('(pointer:coarse)').matches?'Tap to continue':'Click or press Enter to continue';panel.append(t)}
