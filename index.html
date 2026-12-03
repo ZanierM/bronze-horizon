@@ -29,6 +29,11 @@
 }
 @media(pointer:coarse) and (max-height:440px){.frame{--command-height:122px}#panel{padding:4px 9px}#panel h2{font-size:16px}#panel p{margin:1px 0;font-size:13px}}
 @media(pointer:coarse),(max-width:950px){.frame:has(.battlefield){background-image:linear-gradient(0deg,#131b3399,transparent 35%),var(--scene-art);background-size:100% 100%}.battlefield~#panel[data-kind=turn]{justify-content:flex-start;padding-bottom:53px}.battlefield~#panel[data-kind=turn] .actions{position:absolute;bottom:5px;right:8px;left:8px}.battlefield~#panel.has-face[data-kind=turn] .actions{left:clamp(65px,17%,116px)}}
+#stats .tag{display:inline-block;margin-left:4px;padding:0 4px;border-radius:2px;background:#2f5f7f;color:#e6f6ff;font-style:normal;font-weight:700}#stats .tag.foe{background:#7d3524;color:#ffe6d8}
+#stats span.dropped{animation:hpDrop .6s ease-out}@keyframes hpDrop{20%{background:#8a2a22;border-color:#ff9b7a}}
+#panel .skill-desc{display:block;margin-top:2px;color:#ffdc98}
+.frame .view img.unit.guarding{filter:drop-shadow(2px 0 0 #8fe3ff) drop-shadow(-2px 0 0 #8fe3ff) drop-shadow(0 2px 0 #8fe3ff) drop-shadow(0 -2px 0 #8fe3ff)}.frame .view img.unit.covering{filter:drop-shadow(2px 0 0 #ffd25e) drop-shadow(-2px 0 0 #ffd25e) drop-shadow(0 2px 0 #ffd25e) drop-shadow(0 -2px 0 #ffd25e)}.frame .view img.unit.enraged{filter:drop-shadow(2px 0 0 #ff4b2b) drop-shadow(-2px 0 0 #ff4b2b) drop-shadow(0 2px 0 #ff4b2b) drop-shadow(0 -2px 0 #ff4b2b) saturate(1.25);animation:enragePulse 1.2s ease-in-out infinite}@keyframes enragePulse{50%{filter:drop-shadow(2px 0 0 #ff4b2b) drop-shadow(-2px 0 0 #ff4b2b) drop-shadow(0 2px 0 #ff4b2b) drop-shadow(0 -2px 0 #ff4b2b) drop-shadow(0 0 9px #ff7a3c) saturate(1.4)}}
+@media(prefers-reduced-motion:reduce){#stats span.dropped,.frame .view img.unit.enraged{animation:none}}
 #panel .controls-hint{display:block;margin-top:4px;font:600 clamp(10px,1.1vw,12px) monospace;letter-spacing:.04em;text-transform:none;color:#d6b67e}</style></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
 <script>
 const art={"townSteps": "assets/townSteps.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/blade.webp", "hammer": "assets/hammer.webp", "wolf": "assets/wolf.webp", "wind": "assets/wind.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "courier": "assets/courier.webp", "smith": "assets/smith.webp", "battle": "assets/battle.webp", "road": "assets/road.webp", "village": "assets/village.webp", "forge": "assets/forge.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp"};
@@ -233,12 +238,27 @@ function startEncounter(boss=false,lesson=null){cancelAnimationFrame(raf);held.c
  renderEncounter()
 }
 function intent(c){if(c.lesson===0)return c.actor===0?'One hero acts at a time.':'Your turn passes to Mara. Use her hammer to finish the encounter.';if(c.lesson===1)return c.round%2?'Horn lowered towards Mara. Cover halves the hit and redirects it to Rowan.':'The beetle turns towards Rowan. Guard reduces damage and restores 1 SP.';if(!c.boss&&c.enemy<=c.maxEnemy/2&&c.round%2)return 'The thorns flare. A stronger pounce is aimed at Mara!';return c.boss?(c.round%2?'The sentinel anchors its hand for a sweeping blow.':'The sentinel sights Rowan for a heavy strike.'):(c.round%2?'The wolf lowers its shoulders towards Mara.':'The wolf turns its teeth towards Rowan.')}
+const enraged=c=>c.lesson===null&&!c.boss&&c.showEnemy<=c.maxEnemy/2&&c.showEnemy>0;
+// The HP bar shows c.showEnemy, which catches up with c.enemy when a hit lands on screen.
+function renderStats(c){
+ const tag=(t,foe)=>'<em class="tag'+(foe?' foe':'')+'">'+t+'</em>';
+ const party=i=>(c.guards[i]?tag('Guard'):'')+(i===0&&c.cover?tag('Covering'):'');
+ const foe=[c.weak?tag('Cracked ×'+c.weak,1):'',c.boss&&c.loose?tag(c.delayed?'Off balance':'Grip loose',1):'',c.briars?tag('Briars +4',1):'',enraged(c)?tag('Thorns flared',1):''].join('');
+ const last=c.lastShown||{hp:[...c.hp],enemy:c.showEnemy};
+ stats.className='stats';
+ stats.innerHTML=actors.slice(0,c.n).map((name,i)=>'<span'+(c.hp[i]<last.hp[i]?' class="dropped"':'')+'>'+name+' <meter max="'+c.max[i]+'" value="'+c.hp[i]+'"></meter> '+c.hp[i]+' HP · '+c.sp[i]+' SP'+party(i)+'</span>').join('')+'<span'+(c.showEnemy<last.enemy?' class="dropped"':'')+'>'+c.enemyName+' '+c.showEnemy+' HP'+foe+'</span>';
+ c.lastShown={hp:[...c.hp],enemy:c.showEnemy};
+ for(let i=0;i<c.n;i++){const el=document.getElementById('unit-'+i);if(el){el.classList.toggle('guarding',!!c.guards[i]&&c.hp[i]>0);el.classList.toggle('covering',i===0&&c.cover&&c.hp[0]>0)}}
+ document.getElementById('unit-enemy')?.classList.toggle('enraged',enraged(c));
+}
+// Wait so a message can be read; a click, Enter or Space moves on sooner.
+function hold(ms){return new Promise(res=>{let t;const end=()=>{clearTimeout(t);document.removeEventListener('click',end,true);document.removeEventListener('keydown',key,true);res()};const key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();end()}};t=setTimeout(end,ms);document.addEventListener('click',end,true);document.addEventListener('keydown',key,true)})}
 function renderEncounter(){
  const c=combat,a=c.actor;
- stats.className='stats';stats.innerHTML=actors.slice(0,c.n).map((name,i)=>'<span>'+name+' <meter max="'+c.max[i]+'" value="'+c.hp[i]+'"></meter> '+c.hp[i]+' HP · '+c.sp[i]+' SP</span>').join('')+'<span>'+(c.enemyName)+' '+c.enemy+' HP'+(c.briars?' · Briars '+c.briars:'')+'</span>';
+ c.showEnemy=c.enemy;renderStats(c);
  const skill=['Cover',state.upgrade||'Hammerfall','Gust'][a];
  if(c.lesson===0){controls('Mill lane · First encounter',actors[a]+'’s turn',intent(c),[['Attack',()=>resolveTurn('attack')]]);return}
- controls('Round '+c.round+' · '+actors.slice(0,c.n).filter((_,i)=>c.hp[i]>0).join(' → ')+' → '+(c.enemyName),actors[a]+'’s turn',(selectSkill?'':intent(c))+(selectSkill?''+['Take the next single-target hit for an ally at half damage.',hammerText(c),'A gust against loosened fingers interrupts the sweep.'][a]:''),selectSkill?[[skill+' · 1 SP',()=>resolveTurn('skill')],['Back',()=>{selectSkill=false;renderEncounter()}]]:[['Attack',()=>resolveTurn('attack')],...(c.sp[a]>0?[['Skill',()=>{selectSkill=true;renderEncounter()}]]:[]),['Guard',()=>resolveTurn('guard')]])
+ controls('Round '+c.round+' · '+actors.slice(0,c.n).filter((_,i)=>c.hp[i]>0).join(' → ')+' → '+(c.enemyName),actors[a]+'’s turn',intent(c)+(selectSkill?'<span class="skill-desc">'+['Take the next single-target hit for an ally at half damage.',hammerText(c),'A gust against loosened fingers interrupts the sweep.'][a]+'</span>':''),selectSkill?[[skill+' · 1 SP',()=>resolveTurn('skill')],['Back',()=>{selectSkill=false;renderEncounter()}]]:[['Attack',()=>resolveTurn('attack')],...(c.sp[a]>0?[['Skill',()=>{selectSkill=true;renderEncounter()}]]:[]),['Guard',()=>resolveTurn('guard')]])
 }
 function hammerText(c){
  const dmg=state.upgrade==='Fault Line'?27:19;
@@ -251,9 +271,10 @@ async function resolveTurn(cmd){
  if(busy||mode!=='encounter')return;busy=true;selectSkill=false;
  const c=combat,a=c.actor,skill=cmd==='skill',guard=cmd==='guard',cover=skill&&a===0;
  if(skill)c.sp[a]--;
+ renderStats(c);
  let msg;
  if(guard||cover){c.guards[a]=guard;if(guard)c.sp[a]=Math.min(3,c.sp[a]+1);else c.cover=true;
- spark(a,'#9ce8ff','ward');motion(a,[{transform:'none'},{transform:'scale(1.04,.94)'},{transform:'none'}],350);msg=actors[a]+(guard?' guards and recovers 1 SP.':' moves to shield an ally.');
+ spark(a,'#9ce8ff','ward');motion(a,[{transform:'none'},{transform:'scale(1.04,.94)'},{transform:'none'}],350);msg=actors[a]+(guard?' guards and recovers 1 SP.':' moves to shield an ally.');renderStats(c);
  }else{
  const damage=(skill?(a===1?19+(state.upgrade==='Fault Line'?8:0):15):[11,12,8][a])+(c.weak?5:0);const hadBriars=c.briars>0;
  c.enemy=Math.max(0,c.enemy-damage);c.weak=Math.max(0,c.weak-1);
@@ -264,7 +285,7 @@ async function resolveTurn(cmd){
  if(skill&&a===1&&state.upgrade==='Sunder')msg+=' Its armour cracks.';
  if(skill&&a===1&&state.upgrade==='Fault Line'&&hadBriars)msg+=' The briars are torn up.';
  }
- controls('Action',actors[a],msg,[]);if(!cover&&!guard){await strike(a,'enemy',a===2?'wind':a===1?'smash':'slash');numberAt('enemy','−'+msg.match(/for (\d+) damage/)[1])}else await pause(370);
+ controls('Action',actors[a],msg,[]);if(!cover&&!guard){await strike(a,'enemy',a===2?'wind':a===1?'smash':'slash');numberAt('enemy','−'+msg.match(/for (\d+) damage/)[1]);c.showEnemy=c.enemy;renderStats(c);if(msg.split('. ').length>1)await hold(1100)}else await pause(370);
  if(!c.enemy){busy=false;if(c.lesson!==null){const e=lessons[c.lesson];state.lessons=c.lesson+1;openField('lane',e.x,e.cleared);return}if(c.boss){state.scene='beacon';save();beacon()}else win();return}
  c.log=msg;let next=a+1;while(next<c.n&&!c.hp[next])next++;
  if(next<c.n){c.actor=next;busy=false;renderEncounter();return}
@@ -275,10 +296,11 @@ async function resolveTurn(cmd){
  else{
  const intercept=targets.length===1&&targets[0]!==0&&c.cover&&c.hp[0]>0;if(intercept){targets=[0];await motion(0,[{transform:"none"},{transform:"translateX(75%)"},{transform:"translateX(55%)"}],220);spark(0,"#9ce8ff","ward")};
  await strike("enemy",targets[0],targets.length>1?"sweep":"claw");response=targets.map(i=>{let hit=c.lesson===1?(c.round%2?10:6):(c.boss?(c.round%2?14:19):(c.round%2?23:14))+(c.briars?4:0);if(c.lesson===null&&!c.boss&&c.round%2&&c.enemy<=c.maxEnemy/2)hit+=4;if(c.guards[i]||intercept)hit=Math.ceil(hit/2);c.hp[i]=Math.max(0,c.hp[i]-hit);numberAt(i,'−'+hit);if(targets.length>1&&i!==targets[0])spark(i,'#ffce78');const el=document.getElementById('unit-'+i);if(!c.hp[i]&&el)el.style.opacity='.32';return actors[i]+(intercept?' intercepts the blow for ':' takes ')+hit+' damage.'}).join(' ')}
- controls('Enemy turn',c.enemyName,response,[]);await pause(650);busy=false;
+ renderStats(c);controls('Enemy turn',c.enemyName,response,[]);skipHint();await hold(clamp(900+response.length*18,1400,2600));busy=false;
  if(!c.hp.some(Boolean)){mode='defeat';controls('Party defeated','Regroup','The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>startEncounter(c.boss,c.lesson)],['Step back',()=>retreat(c)]]);return}
  c.round++;c.guards=[];c.cover=c.loose=c.delayed=false;c.actor=c.hp.findIndex(x=>x>0);c.log=response;renderEncounter()
 }
+function skipHint(){const t=document.createElement('small');t.className='controls-hint';t.textContent=matchMedia('(pointer:coarse)').matches?'Tap to continue':'Click or press Enter to continue';panel.append(t)}
 function retreat(c){
  if(sparing){sparing=false;return openField('mill',40,'The wolf slips back into the reeds. You can spar again any time.')}
  if(c.lesson!==null)return openField('lane',c.lesson===0?20:48,'You fall back along the lane to catch your breath.');
