@@ -1,0 +1,982 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Bronze Horizon · The First Bell</title><style>
+*{box-sizing:border-box}body{margin:0;color:#ffefd0;background:#101d26;font:16px Georgia,serif;min-height:100svh;display:grid;place-items:center;background-image:radial-gradient(ellipse at top,#304b52,transparent 70%)}main{width:min(980px,100%);padding:14px}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:0 2px 10px}header strong{letter-spacing:.13em;font-size:14px}small,.kicker,footer{color:#e9c98c;font: bold 11px/1.5 monospace;letter-spacing:.14em;text-transform:uppercase}.frame{border:2px solid #bd9554;box-shadow:0 10px 45px #061419;background:#172a35}.view{position:relative;aspect-ratio:2.05;background-position:center;background-size:cover;overflow:hidden}.view canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:manipulation}.title{position:absolute;inset:0;padding:6%;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(0deg,#092127ed,transparent 85%);text-shadow:2px 3px #193032}.title h1{font-size:clamp(38px,8vw,84px);line-height:.96;margin:8px 0}.title i{color:#ffe4a4;font-size:clamp(17px,3vw,30px)}section{padding:18px 24px;border-top:3px double #b99860;background:linear-gradient(125deg,#1c3440,#122331);min-height:162px}h2{font-size:25px;margin:4px 0}p{line-height:1.5;margin:7px 0 13px}.actions{display:flex;gap:8px;flex-wrap:wrap}button{cursor:pointer;background:#243e49;color:#fff1ce;border:1px solid #aa905c;box-shadow:inset 0 0 0 2px #172935;padding:10px 15px;font:bold 15px Georgia;border-radius:3px}button:hover,button:focus-visible{background:#47606a;outline:2px solid #ffcc68}button:first-child{border-color:#edc16a}footer{margin:10px 0;text-transform:none;letter-spacing:.02em}meter{width:76px;accent-color:#72bc7a}.stats{display:flex;gap:12px;flex-wrap:wrap;background:#0e202a;padding:9px 18px;font:bold 13px monospace}.badge{position:absolute;top:10px;left:10px;background:#172c36ed;border:1px solid #cda05c;padding:5px 10px;color:#fff2c6;font:bold 12px monospace}.pulse{animation:strike .32s}@keyframes strike{50%{filter:brightness(1.55);transform:translateX(3px)}}@media(max-width:600px){main{padding:6px}.view{aspect-ratio:1.65}section{padding:12px}.stats{gap:5px;padding:8px;font-size:11px}meter{width:43px}button{padding:10px}footer{font-size:10px}header strong{font-size:11px}}
+.effect{position:absolute;pointer-events:none;top:39%;font:bold clamp(19px,4vw,42px) Georgia;color:#ffeca2;text-shadow:2px 2px 0 #593121;animation:rise .8s both}.ward{left:18%}.impact{right:14%}.impact:before{content:"";position:absolute;left:32%;top:90%;width:55px;height:6px;background:#fff3c1;transform:rotate(-52deg);box-shadow:5px 6px 0 #eda944}@keyframes rise{0%{opacity:0;translate:0 12px}15%,65%{opacity:1}100%{opacity:0;translate:0 -26px}}.badge{pointer-events:none}.view:has(.unit){background-size:100% 100%}.unit{position:absolute;translate:-50% 0;width:auto;pointer-events:none;image-rendering:pixelated;transform-origin:bottom center;filter:drop-shadow(1px 3px 1px #45362366)}.lunge{animation:lunge .46s}.brace{animation:brace .5s}.hurt{animation:hurt .48s}.pounce{animation:pounce .48s}.intercept{animation:intercept .64s}@keyframes intercept{40%,60%{transform:translateX(65%) rotate(-6deg)}}@keyframes lunge{35%{transform:translate(26%,-5%) rotate(5deg)}}@keyframes pounce{40%{transform:translate(-25%,-9%) rotate(-4deg)}}@keyframes brace{45%{transform:scale(1.04,.9);filter:drop-shadow(0 0 7px #ffe39f)}}@keyframes hurt{25%,65%{transform:translateX(4%);filter:brightness(1.8)}45%{transform:translateX(-4%)}}@media(prefers-reduced-motion:reduce){.unit{animation-duration:.05s!important}} .field{background-size:100% 100%;touch-action:none;cursor:crosshair}.walker{position:absolute;background-repeat:no-repeat;background-size:800% 100%;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(1px 2px 1px #32252266);will-change:transform,left,top}.field .badge{z-index:1100}.field .unit{z-index:600}.streak,.spark,.ripple,.damage{position:absolute;z-index:1200;pointer-events:none}.spark,.streak{width:8px;height:3px;border-radius:50%;box-shadow:0 0 4px currentColor}.streak{width:42px;height:4px;transform-origin:left}.ripple{width:42px;height:26px;border:3px solid;border-radius:50%}.damage{font:bold 22px Georgia;color:#fff3bc;text-shadow:1px 2px #542913}.view:has(.unit),.field{isolation:isolate}.view img{user-select:none}.actions:empty{display:none}body{align-items:start}main{margin-block:clamp(4px,3vh,26px)}section{min-height:190px}@media(max-width:600px){main{margin-block:4px}section{min-height:202px}}html,body{margin:0;min-height:100svh;background:#10182c}body{display:grid;align-items:center;justify-items:center}main{width:min(1100px,100vw);padding:0;margin:0}header,footer{display:none}.frame{position:relative;overflow:hidden;border:0;box-shadow:0 12px 60px #0008;isolation:isolate}.view{aspect-ratio:1.81;background-size:100% 100%}.title{justify-content:flex-start;padding:7% 5%;background:linear-gradient(#18202e88,transparent 65%)}.title h1{font-size:clamp(30px,6vw,74px)}.badge{inset:clamp(6px,1vw,12px) auto auto clamp(6px,1vw,12px);background:#222546eb;border:2px ridge #e5bd71;letter-spacing:.05em;max-width:65%}#panel{box-sizing:border-box;position:absolute;z-index:1400;bottom:2.2%;left:2%;right:2%;min-height:0;margin:0;padding:clamp(6px,1vw,12px) clamp(10px,2vw,21px);border:3px double #edc88a;border-radius:5px;background:#202348f5;box-shadow:0 2px 0 #261722,inset 0 0 0 2px #80623e;pointer-events:none}#panel:before,#panel:after{content:'◆';position:absolute;color:#edc88a;font:10px Georgia;top:-6px}#panel:before{left:3px}#panel:after{right:3px}#panel h2{font-size:clamp(16px,2vw,24px);margin:0;color:#ffdc98}#panel .kicker{font:600 clamp(9px,1.1vw,12px) monospace;color:#d6b67e;margin-bottom:2px}#panel p{font-size:clamp(14px,1.65vw,20px);line-height:1.22;margin:3px 0}#panel .actions{gap:5px;margin-top:5px}#panel button{pointer-events:auto;padding:6px 11px;border:1px solid #d7b26e;background:#2c3158;color:#ffebbf;min-height:33px}#panel .face{position:absolute;left:3px;bottom:1px;height:108%;max-width:21%;object-fit:contain;object-position:left bottom;image-rendering:pixelated}#panel.has-face{padding-left:22%}#panel.has-face .kicker{display:none}.field+.stats{pointer-events:none}#stats.stats{position:absolute;z-index:1350;top:1.5%;right:1%;left:auto;display:flex;flex-wrap:wrap;justify-content:end;max-width:97%;gap:3px;padding:3px;background:transparent;pointer-events:none}#stats span{border:1px solid #c4a367;background:#202348e8;padding:3px 5px;border-radius:2px;font:600 clamp(9px,1.1vw,13px) monospace;color:#ffecbf}.frame:has(.stats) .badge{display:none}#stats meter{width:32px}#panel[data-kind=turn] .kicker{display:none}#panel[data-kind=turn] p{font-size:clamp(12px,1.45vw,17px)}#panel[data-kind=field] .kicker{display:none}.pose{image-rendering:pixelated;z-index:8;pointer-events:none;position:absolute;transform:translateX(-50%);background-repeat:no-repeat;background-size:400% 100%}
+@media(max-width:600px) and (orientation:portrait){.view{aspect-ratio:1.03}#panel{bottom:1.8%;left:1.5%;right:1.5%;padding-top:6px;padding-bottom:6px}#panel button{min-height:36px;font-size:14px}#panel .face{height:100%}.title{padding-top:13%}}
+@media(orientation:landscape) and (max-height:600px){main{width:min(100vw,181svh)}#panel{padding-top:3px;padding-bottom:3px}#panel button{min-height:28px;padding:4px 9px}}
+@media(max-width:600px) and (orientation:portrait){.frame:has(.stats) .unit{max-height:24vw}.frame:has(.stats) #unit-enemy{max-height:46vw}}#panel .face{width:20%;height:100%;object-fit:contain} .frame .view img.unit.wolf{max-width:39%;object-fit:contain;object-position:center bottom;height:auto!important;max-height:35%!important}.walker{max-height:24vw}.warning{animation:wolfReady .48s ease-out both;transform-origin:55% 100%}@keyframes wolfReady{36%{transform:translateX(-2px) scale(1.03,.90)}100%{transform:translateX(-3px) scale(1.02,.94)}}@media(prefers-reduced-motion:reduce){.warning{animation:none}} .frame .view .small-foe{max-width:18%;object-fit:contain;object-position:center bottom} .nearby{position:absolute;z-index:1180;top:3rem;left:50%;transform:translateX(-50%);padding:.35rem .65rem;border:2px ridge #ecc783;background:#432d2bf0;color:#ffe0a2;font:bold clamp(12px,1.4vw,16px) Georgia;white-space:nowrap;pointer-events:none}.frame .battlefield .unit[id^="unit-"]:not(#unit-enemy){max-width:16%;height:auto!important;max-height:36%}.frame .battlefield img#unit-enemy:not(.wolf):not(.small-foe){max-width:43%;height:auto!important;max-height:62%}.battlefield .unit{object-fit:contain}
+@media(pointer:coarse),(max-width:950px){
+ html,body{height:100%;min-height:0;background:#141d2b}
+ body{display:grid;place-items:center;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ main{width:100%;max-width:1100px;margin:0;padding:0}
+ .frame{height:calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:950px;background:#212549;overflow:hidden}
+ .view,.field{width:100%;height:100%;aspect-ratio:auto}
+ .view{background-size:cover}
+ .field,.view:has(.unit){background-size:100% 100%}
+ .view.battlefield{height:calc(100% - var(--command-height));background-size:100% 100%}
+ .frame{--command-height:clamp(142px,21dvh,170px)}
+ #panel{bottom:7px;left:7px;right:7px;padding:8px 12px}
+ .battlefield~#panel,.field~#panel{min-height:calc(var(--command-height) - 12px);display:flex;flex-direction:column;justify-content:center}
+ #panel .actions{margin:5px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #panel .actions:empty{display:none}
+ #panel button{padding:4px 5px;min-height:44px;line-height:1.05;font-size:clamp(13px,2vw,17px)}
+ #panel.has-face{padding-left:clamp(65px,17%,116px)}
+ #panel .face{width:clamp(52px,15%,102px);max-height:100%}
+ #panel[data-kind=turn] p{font-size:clamp(13px,1.6vw,17px);line-height:1.16}
+ #stats.stats{top:6px;left:6px;right:6px;max-width:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+ #stats span{min-width:0;white-space:normal;font-size:clamp(10px,1.35vw,13px);padding:3px 4px;text-align:center}#stats meter{display:block;width:100%;height:6px}
+ .nearby{top:43px}.title{padding-top:12%}
+ .frame .view.field{position:absolute;left:0;top:var(--stage-top,0px);width:var(--stage-w,100%);height:var(--stage-h,100%);max-width:none;aspect-ratio:auto;transform:translateX(var(--cam,0px));will-change:transform}
+ .frame .view.field .walker{max-height:none}
+ .frame .view.field .badge{top:calc(6px - var(--stage-top,0px))}.frame .view.field .nearby{top:calc(43px - var(--stage-top,0px))}
+ #panel:not([data-kind=turn]) .actions{grid-template-columns:repeat(auto-fit,minmax(85px,1fr))}
+}
+@media(pointer:coarse) and (max-height:440px){.frame{--command-height:130px}#panel{padding:4px 9px}#panel h2{font-size:16px}#panel p{margin:1px 0;font-size:13px}}
+@media(pointer:coarse),(max-width:950px){.frame:has(.battlefield){background-image:linear-gradient(0deg,#131b3399,transparent 35%),var(--scene-art);background-size:100% 100%}.battlefield~#panel[data-kind=turn]{justify-content:flex-start;padding-bottom:56px}.battlefield~#panel[data-kind=turn] .actions{position:absolute;bottom:5px;right:8px;left:8px}.battlefield~#panel.has-face[data-kind=turn] .actions{left:clamp(65px,17%,116px)}}
+#stats .tag{display:inline-block;margin-left:4px;padding:0 4px;border-radius:2px;background:#2f5f7f;color:#e6f6ff;font-style:normal;font-weight:700}#stats .tag.foe{background:#7d3524;color:#ffe6d8}
+#stats span.dropped{animation:hpDrop .6s ease-out}@keyframes hpDrop{20%{background:#8a2a22;border-color:#ff9b7a}}
+#panel .skill-desc{display:block;margin-top:2px;color:#ffdc98}
+.frame .view img.unit.guarding{filter:drop-shadow(2px 0 0 #8fe3ff) drop-shadow(-2px 0 0 #8fe3ff) drop-shadow(0 2px 0 #8fe3ff) drop-shadow(0 -2px 0 #8fe3ff)}.frame .view img.unit.covering{filter:drop-shadow(2px 0 0 #ffd25e) drop-shadow(-2px 0 0 #ffd25e) drop-shadow(0 2px 0 #ffd25e) drop-shadow(0 -2px 0 #ffd25e)}.frame .view img.unit.enraged{filter:drop-shadow(2px 0 0 #ff4b2b) drop-shadow(-2px 0 0 #ff4b2b) drop-shadow(0 2px 0 #ff4b2b) drop-shadow(0 -2px 0 #ff4b2b) saturate(1.25);animation:enragePulse 1.2s ease-in-out infinite}@keyframes enragePulse{50%{filter:drop-shadow(2px 0 0 #ff4b2b) drop-shadow(-2px 0 0 #ff4b2b) drop-shadow(0 2px 0 #ff4b2b) drop-shadow(0 -2px 0 #ff4b2b) drop-shadow(0 0 9px #ff7a3c) saturate(1.4)}}
+@media(prefers-reduced-motion:reduce){#stats span.dropped,.frame .view img.unit.enraged{animation:none}}
+#panel .controls-hint{display:block;margin-top:4px;font:600 clamp(10px,1.1vw,12px) monospace;letter-spacing:.04em;text-transform:none;color:#d6b67e}
+.unit.bronze-foe{filter:sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(.92) contrast(1.15) drop-shadow(1px 3px 1px #45362366)}
+#unit-watcher,#unit-enemy.sentinel{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 9%);mask-image:linear-gradient(to bottom,transparent,#000 9%)}
+.view #unit-watcher{z-index:300;width:46%;height:auto!important;max-height:53%;object-fit:contain;object-position:right bottom}
+@media(orientation:portrait){.view:not(.field) #unit-watcher{width:96%;max-height:none;left:auto!important;right:-30%;translate:0 0}.frame .view:not(.field) img#unit-watcher.dormant{translate:0 5%}}
+.frame .view img.unit.dormant{filter:grayscale(.6) brightness(.6) sepia(.25);translate:-50% 5%;animation:none;transition:filter 1.4s ease-out,translate 1.4s ease-out}
+#panel[data-kind=dialog] .kicker,#panel[data-kind=card] .kicker{display:none}#panel h2:empty{display:none}#panel[data-kind=dialog] p{font-style:normal}#panel[data-kind=dialog] .narration{font-style:italic;color:#f4e2bd}
+#panel[data-kind=dialog] .actions{display:flex;justify-content:flex-end}#panel[data-kind=dialog] .actions button{min-width:7.5em}
+.glow{position:absolute;z-index:250;width:max(3.4%,26px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#fff 0 16%,#fff1bf 30%,#ffd56e99 50%,#ffb54700 72%);box-shadow:0 0 22px 8px #ffe3907a;pointer-events:none;animation:glow 1.8s ease-in-out infinite}.glow.far{width:max(2.8%,22px);background:radial-gradient(#fff 0 16%,#fff7dc 30%,#ffe7a599 50%,#ffd76a00 72%);box-shadow:0 0 20px 7px #fff2c27a;animation-delay:.6s}.glow.new{animation:glowIn 1.4s ease-out,glow 1.8s ease-in-out 1.4s infinite}
+@keyframes glow{50%{scale:1.55;opacity:.7}}@keyframes glowIn{0%{scale:0;opacity:0}40%{scale:3.2;opacity:1}100%{scale:1}}
+@media(prefers-reduced-motion:reduce){.glow,.glow.new{animation:none}}
+.title.end{z-index:800;justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse at center,#12182cc4,#12182c33 75%)}
+/* Portrait phones: the field is a wide stage at the art's own shape that pans with Rowan; other scenes crop instead of stretching. */
+@media (orientation:portrait) and (pointer:coarse),(orientation:portrait) and (max-width:950px){
+ .frame .view:has(.unit):not(.field),.frame .view.battlefield,.frame:has(.battlefield){background-size:cover!important;background-position:center}
+ .frame .view:has(.title.end){background-position:right center}
+ .frame .battlefield .unit[id^="unit-"]:not(#unit-enemy){max-width:30%;max-height:36vw}
+ .frame .battlefield #unit-0{left:17%!important}.frame .battlefield #unit-1{left:42%!important}
+ .frame .battlefield:has(#unit-2) #unit-0{left:12%!important}.frame .battlefield:has(#unit-2) #unit-1{left:31%!important}.frame .battlefield:has(#unit-2) #unit-2{left:50%!important}
+ .frame .battlefield:has(#unit-2) .unit[id^="unit-"]:not(#unit-enemy){max-width:25%}
+ .frame .view.battlefield img.small-foe{max-width:32%;max-height:40vw}
+ .frame .view.battlefield img.unit.wolf{max-width:44%;left:80%!important}
+ .frame .view #unit-rowan,.frame .view #unit-mara{height:auto!important;width:40%;max-height:none}
+ .frame .view #unit-rowan{left:28%!important}.frame .view #unit-mara{left:68%!important}
+}
+/* Chapter III: the Grain Road */
+.chalk{position:absolute;z-index:530;width:4.2%;translate:-50% 0;pointer-events:none;opacity:.92;filter:drop-shadow(0 0 2px #fff8)}
+.notice{position:absolute;z-index:540;width:2.2%;height:12%;translate:-50% -100%;pointer-events:none}
+.notice:before{content:'';position:absolute;left:43%;width:14%;top:18%;bottom:0;background:#6b4426;box-shadow:inset -2px 0 #3f2716}
+.notice:after{content:'';position:absolute;left:0;right:0;top:0;height:50%;background:#efe1bf;border:1px solid #6b4426;box-shadow:inset 0 -5px 0 -3px #c9b58a}
+.notice i{position:absolute;z-index:1;left:50%;top:24%;width:30%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:#a3241d;box-shadow:0 0 0 1px #5a1410}
+.fire{position:absolute;z-index:560;width:2.6%;aspect-ratio:.8;translate:-50% -100%;pointer-events:none;background:radial-gradient(ellipse at 50% 85%,#fff3b0 0 16%,#ffb340 34%,#e2541c 56%,transparent 70%);animation:fire .45s steps(2) infinite alternate;filter:drop-shadow(0 0 10px #ff9b3d)}
+.fire:after{content:'';position:absolute;left:-25%;right:-25%;bottom:-6%;height:20%;background:linear-gradient(12deg,#5b3519 45%,#3c2210 55%);border-radius:3px}
+@keyframes fire{to{transform:scale(.88,1.14)}}
+.voss{position:absolute;z-index:520;height:28%;aspect-ratio:60/150;translate:-50% -100%;pointer-events:none;filter:drop-shadow(0 0 5px #ffcf6a99)}
+.voss svg{display:block;width:100%;height:100%}
+.bellring{position:absolute;z-index:1150;width:5%;aspect-ratio:1;translate:-50% -50%;border:3px solid #ffd36b;border-radius:50%;pointer-events:none;box-shadow:0 0 12px #ffb54a}
+.bellcap{position:absolute;z-index:1390;left:50%;top:22%;translate:-50% 0;padding:.15em .6em;background:#20234899;border:2px ridge #e5bd71;font:bold clamp(18px,4vw,38px) Georgia;color:#ffe4a0;letter-spacing:.12em;text-shadow:2px 2px 0 #5a1d16;pointer-events:none;white-space:nowrap}
+.unit.road-wolf{filter:sepia(.85) saturate(1.7) hue-rotate(-18deg) brightness(.78) contrast(1.1) drop-shadow(1px 3px 1px #45362366)}
+.frame .view.battlefield img.unit.wolf.road-wolf{max-height:27%!important;max-width:31%}
+.camp-dim{position:absolute;inset:0;z-index:1100;background:radial-gradient(ellipse at 46% 60%,#ff9b3d2e,#0c1022c4 55%);pointer-events:none}
+#stats .tag.prep{background:#2f6b3c}#stats .tag.bleed{background:#8a2a22}#stats .tag.ring{background:#5d3f8f}#stats .tag.shield{background:#4b5c80}
+#panel .pick{color:#ffdc98}
+.road-pose{background-size:300% 100%;z-index:900}
+.field img.road-wolf,.battlefield img.road-wolf{filter:contrast(1.12) saturate(.95) drop-shadow(1px 2px 0 #34213877)}
+/* The exploration plaque, dialogue window and technique card share the gate's enamel and brass trim. */
+.frame{--ink:#1c2044;--gold:#ecca86;--cream:#fff1ce}
+#panel,.field .badge,#quest-toggle{
+ background:linear-gradient(120deg,#28294e,#191c3c);
+ border:3px double var(--gold);color:var(--cream);
+ box-shadow:0 2px 0 #352437,inset 0 0 0 1px #7d603e;
+}
+.field .badge,#quest-toggle{font:bold clamp(12px,1.6vw,17px) Georgia;letter-spacing:.025em;text-transform:none}
+#quest-toggle{display:none;position:absolute;z-index:1310;right:10px;top:8px;padding:5px 12px;min-height:36px}
+.frame:has(.field):has(#panel[data-kind=field]) #quest-toggle{display:block}
+.frame .field~#panel[data-kind=field]{
+ width:max-content;max-width:calc(100% - 20px);left:auto;right:10px;bottom:10px;
+ min-height:0;padding:9px 15px;border-radius:3px;display:block;
+}
+#panel[data-kind=field] p{max-width:52ch}
+#panel.compact-field :is(h2,p,.controls-hint){display:none}
+.frame .field~#panel.compact-field:has(.actions:empty){display:none}
+#panel.compact-field .actions{margin:0}
+.frame #panel:is([data-kind=dialog],[data-kind=turn]).has-face{
+ --portrait:clamp(90px,22%,184px);
+ padding-left:calc(var(--portrait) + 15px);
+}
+.frame #panel:is([data-kind=dialog],[data-kind=turn]).has-face .face{
+ left:4px;bottom:2px;width:var(--portrait);max-width:none;height:115%;max-height:160px;
+ object-fit:contain;object-position:left bottom;
+}
+#panel[data-kind=dialog]{min-height:clamp(108px,16vh,145px);padding-top:10px;padding-bottom:9px}
+#panel[data-kind=dialog] h2{color:#f6d48c;font-size:clamp(15px,1.7vw,20px)}
+#panel[data-kind=dialog] p{font-size:clamp(16px,2.1vw,24px);line-height:1.24}
+.frame .battlefield.road-battle{--body-h:clamp(32px,min(12vw,21dvh),150px)}
+.frame #view.battlefield.road-battle img.unit.road-hero:not(#unit-enemy),
+.frame .battlefield.road-battle img#unit-enemy.harrow.unit{
+ height:var(--body-h)!important;width:auto;max-width:none;max-height:none;bottom:23%!important;
+}
+.frame .battlefield.road-battle img#unit-enemy.harrow.unit{height:calc(var(--body-h)*1.13)!important;left:84%!important}
+.frame #view.battlefield.road-battle #unit-0{left:10%!important}
+.frame #view.battlefield.road-battle #unit-1{left:28%!important}
+.frame #view.battlefield.road-battle #unit-2{left:46%!important}
+.frame:has(.road-battle){background:#171c37}
+.frame .view.battlefield.road-battle{background-position:68% center}
+.frame .technique-scene{background-color:#1c1931;background-size:auto 112%;background-position:right center;background-repeat:no-repeat}
+.frame .technique-scene:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#211a2d 5%,#211a2da8 30%,transparent 61%)}
+.frame #panel[data-kind=upgrade]{left:4%;right:auto;bottom:12%;width:43%;padding:clamp(12px,2.4vw,28px)}
+#panel[data-kind=upgrade] h2{font-size:clamp(28px,4vw,45px)}
+#panel[data-kind=upgrade] .actions{display:grid;grid-template-columns:1fr;gap:9px}
+#panel[data-kind=upgrade] button{text-align:left;padding:8px 12px;font-size:18px}
+#panel[data-kind=upgrade] button small{display:block;font:normal 14px/1.25 Georgia;color:var(--cream);text-transform:none;letter-spacing:0;margin-top:3px}
+@media (pointer:coarse),(max-width:950px){
+ #quest-toggle{min-height:44px}
+ .frame #panel.has-face[data-kind=turn] .actions{left:calc(var(--portrait) + 10px)}
+ .frame #panel[data-kind=field] .actions{display:flex;flex-wrap:wrap}
+}
+@media (orientation:portrait) and (max-width:950px){
+ .frame .battlefield.road-battle{--body-h:clamp(50px,18vw,120px)}
+ .frame .battlefield.road-battle img#unit-enemy.harrow.unit{height:calc(var(--body-h)*1.12)!important}
+ .frame #panel[data-kind=upgrade]{left:3%;width:94%;bottom:3%}
+ .frame .technique-scene{background-size:auto 65%;background-position:60% 0}
+ .frame .technique-scene:before{background:linear-gradient(0deg,#211a2d 21%,transparent 54%)}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .frame #panel[data-kind=dialog]{min-height:88px}
+ .frame #panel[data-kind=upgrade]{bottom:4%;padding:10px 14px;width:48%}
+ .frame #panel[data-kind=upgrade] .actions{gap:4px}
+}
+</style></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
+<script>
+const art={"townSteps": "assets/townSteps.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/blade.webp", "hammer": "assets/hammer.webp", "wolf": "assets/wolf.webp", "wind": "assets/wind.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/tessa.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/harrow.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp"};
+// First Warden Elian Voss: a tall bell-shaped mantle, a bell-crested helm and a bell staff, rim-lit in gold.
+const VOSS_SVG='<svg viewBox="0 0 60 150" xmlns="http://www.w3.org/2000/svg"><path d="M51 20v128" stroke="#e8b45a" stroke-width="4"/><path d="M51 20v128" stroke="#16121c" stroke-width="2"/><g fill="#16121c" stroke="#f0c063" stroke-width="2" stroke-linejoin="round"><path d="M46 21q5-11 10 0l1 6h-12z"/><path d="M17 44q11-10 22 0q5 42 15 98q-24 9-48 0q8-56 11-98z"/><path d="M19 32q0-14 9-14t9 14v9h-18z"/><path d="M24.5 18q3.5-10 7 0l1 3h-9z"/></g><path d="M22 31h12" stroke="#ffd47a" stroke-width="1.8"/><path d="M8 137q22 8 44 0" stroke="#e8b45a" stroke-width="2" fill="none"/><circle cx="51" cy="29" r="1.6" fill="#ffd47a"/></svg>';
+art.vossFace='data:image/svg+xml,'+encodeURIComponent('<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g fill="#16121c" stroke="#e8b45a" stroke-width="2.4" stroke-linejoin="round"><path d="M8 100q4-40 42-46q38 6 42 46z"/><path d="M31 54q0-28 19-28t19 28v11h-38z"/><path d="M43 26q7-17 14 0l2 5h-18z"/></g><path d="M38 48h24" stroke="#ffd47a" stroke-width="3.2"/><path d="M50 54v46" stroke="#e8b45a" stroke-width="1.4" opacity=".6"/></svg>');
+art.forge='assets/forge.webp';
+art.harrowFace='assets/harrowFace.webp';
+const roadPoses={
+ tessa:{src:'assets/tessaFrames.webp',ratio:207/112,anchor:-.020,reach:.916},
+ harrow:{src:'assets/harrowFrames.webp',ratio:230/112,anchor:.077,reach:1.018}
+};
+Object.assign(art,{tessaFrames:roadPoses.tessa.src,harrowFrames:roadPoses.harrow.src});
+const view=document.querySelector('#view'), panel=document.querySelector('#panel'), stats=document.querySelector('#stats');
+const key='bronze-horizon-stage1-v1';
+const fresh=()=>({scene:'village',lessons:0,joined:false,x:4,y:7,upgrade:'',complete:false});
+const CH3=['grain','roadwolf','harrow','ch3end'];
+let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
+try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end'].includes(s.scene))state={...fresh(),...s}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
+function screen(bg,label=''){view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=CH3.includes(state.scene)?'CHAPTER III':['sky','warden','sentinel','beacon'].includes(state.scene)?'CHAPTER II':'CHAPTER I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
+function controls(eyebrow,title,body,buttons,face=null){panel.className='';panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=fn;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=['rowanFace','maraFace','ilyanFace'][combat.actor];if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}}
+// Images load on demand: a scene waits only for its own pictures, and shows "Loading…" if they are not ready yet.
+const loaded={},loading={};
+function load(k){return loading[k]??=new Promise(res=>{const a=art[k],img=new Image();img.onload=img.onerror=()=>{img.decode().catch(()=>{}).finally(()=>{loaded[k]=true;res()})};img.src=a.src||a})}
+const needs={village:['plaza','townSteps','maraSteps','maraFace','rowanFace','bramSteps'],get grain(){return [state.harrowWon?'grainOpen':'grain','townSteps','maraSteps','ilyanSteps','tessaSteps','pellSteps','wennaSteps','pipSteps','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace','vossFace']},get road(){return ['tessaFrames','harrowFrames',state.harrowWon?'grainOpen':'grain','blade','hammer','wind','tessa','harrow','wolf','swordFrames','hammerFrames','rowanFace','maraFace','ilyanFace','tessaFace']},lane:['lane','mouse','beetle','townSteps','maraSteps'],mill:['mill','wolf','townSteps','maraSteps'],sky:['sky','bronze','beetle','townSteps','maraSteps','ilyanSteps','ilyanFace'],fight:['blade','hammer','swordFrames','hammerFrames','rowanFace','maraFace'],bronze:['wind','ilyanFace','sky','bronze','beetle']};
+function gate(keys,fn){const miss=keys.filter(k=>!loaded[k]);if(!miss.length)return fn();cancelAnimationFrame(raf);held.clear();mode='loading';panel.className='';panel.innerHTML='<p>Loading…</p>';Promise.all(miss.map(load)).then(fn)}
+const inCh3=()=>state.ch3||CH3.includes(state.scene);
+function titleArt(){return inCh3()?(state.harrowWon?'grainOpen':'grain'):state.bossWon||state.scene==='beacon'||state.ch2||['sky','warden','sentinel'].includes(state.scene)?'sky':state.joined?'plaza':'village'}
+function title(){gate([titleArt()],titleNow)}
+// A specific note on where the player left off, so a returning player knows the next step.
+function resumeNote(){
+ const sent=state.choice==='grain'?' You sent Pell’s grain through first.':state.choice==='family'?' You sent Wenna’s family through first.':'';
+ if(state.ch3done)return 'Your sister’s chalk mark points down the coast to the Drowned Station.'+sent+' Chapter IV is next in the campaign plan.';
+ if(state.mark)return 'The toll gate is open and your sister’s trail runs east over the bridge.';
+ if(state.harrowWon)return 'The toll gate is open. There is fresh chalk on the guard hut by the bridge.';
+ if(state.choice)return 'Captain Harrow bars the toll gate.'+sent+' Rest at the camp fire to choose your party, then face him.';
+ if(state.tessa)return 'Tessa has joined. The toll gate ahead opens for one wagon before the Warden’s bell.';
+ if(state.wolfDown)return 'The road wolf is gone. Pip is still behind the third cart, and its brake is seized.';
+ if(state.metTessa)return 'Tessa is waiting for you to drive the road wolf away from the third cart.';
+ return 'Carts are backed up to a new toll gate. Someone is calling for help by the second cart.'
+}
+function titleNow(){mode='title';const done=state.bossWon||state.scene==='beacon',ch2=state.ch2||['sky','warden','sentinel'].includes(state.scene),ch3=inCh3();
+ const [bg,chapter,eyebrow,head,body]=ch3?[state.harrowWon?'grainOpen':'grain',state.ch3done?'CHAPTER III COMPLETE':'CHAPTER III','Late summer · The coast road','The Grain Road',resumeNote()]:done?['sky','CHAPTER II COMPLETE','Midsummer · The eastern gate','The bell has rung','The sentinel sleeps and the sky road is open. Far beyond the coast, a second light still burns.']
+  :ch2?['sky','CHAPTER II','Midsummer · The sky road','The eastern gate',state.mage?'A bronze sentinel holds the bridge. Rowan’s sister waits beyond it in the gate tower.':'The sky road climbs to the eastern gate, where Rowan’s sister went with the tower key.']
+  :state.joined?['plaza','CHAPTER I','Midsummer · Vale of Aster','After the tower key','Rowan’s sister has taken the tower key east to ring the First Bell. Rowan and Mara follow the mill road.']
+  :['village','CHAPTER I','Midsummer · Vale of Aster','The last delivery','The festival is in full swing. Rowan has one parcel left, addressed to the smith at the eastern forge.'];
+ screen(bg);view.innerHTML='<div class="title"><small>'+chapter+'</small><h1>The Bronze Horizon</h1><i>'+(ch3?'The Grain Road':'The First Bell')+'</i></div>';
+ controls(eyebrow,head,body,[[ch3?(state.ch3done?'Continue':'Continue Chapter III'):done?'Return to the east gate':ch2?'Continue the crossing':state.complete?'Return to the eastern road':state.joined||state.scene!=='village'?'Continue chapter':'Begin adventure',resume],...(state.joined||state.complete?[['New adventure',()=>{if(confirm('Start again at the festival and replace this device’s saved game?')){state=fresh();save();openField('village')}}]]:[]),['Sound: '+(state.mute?'off':'on'),()=>{state.mute=!state.mute;save();titleNow();sfx('ward')}]])}
+// Story scenes: one line at a time over the current screen. Movement waits until the scene ends.
+function say(lines,done){
+ cancelAnimationFrame(raf);held.clear();if(field){field.target=null;field.vx=field.vy=0;field.drag=null;if(field.banner)field.banner.hidden=true}
+ mode='dialog';let i=0;
+ const next=()=>{const l=lines[i++];if(!l)return done();l.fx?.();
+  controls('Story',l.who||'',l.who?l.text:'<span class="narration">'+l.text+'</span>',[[l.end||'Continue',next]],l.face);
+  panel.querySelector('button')?.focus({preventScroll:true})};
+ next()
+}
+function backToField(msg=''){mode='field';field.last=0;field.showGoal=true;field.goalStart=field.dist;fieldText(msg);controlsHint();raf=requestAnimationFrame(tick)}
+const MARA={who:'Mara',face:'maraFace'},ROWAN={who:'Rowan',face:'rowanFace'},ILYAN={who:'Ilyan',face:'ilyanFace'};
+const delivery=[
+ {...MARA,text:'The last parcel of the festival, and it’s for me? …Rowan, that’s your sister’s handwriting.'},
+ {text:'Inside are blue ribbons for the gate procession, and a folded note.'},
+ {...MARA,text:'“Mara — I’ve borrowed the tower key. Someone has to ring the First Bell at the east gate. Keep Rowan out of trouble.”'},
+ {...ROWAN,text:'The east gate? Nobody’s crossed the sky road in years. She went alone?'},
+ {...MARA,text:'Then we go after her. Come on, the mill road is quicker.',end:'Set off'}
+];
+const gatekeeper=[
+ {...ILYAN,text:'Hold there, travellers! Are you with the girl who ran through here with the tower key?'},
+ {...ROWAN,text:'She’s my sister. Where is she?'},
+ {...ILYAN,text:'In the gate tower, past the arch. The moment she crossed, the old bronze sentinel woke and closed its hand on the bridge.'},
+ {...ILYAN,text:'I’m Ilyan, keeper of this gate. While that hand holds, the bell can’t ring and the festival procession can’t cross.'},
+ {...MARA,text:'So we make it let go.'},
+ {...ILYAN,text:'If we hold this gate together, they can cross. Loosen its grip and my wind can lift its hand.'},
+ {text:'Something small and bronze skitters out from between the sentinel’s fingers.',fx:()=>{if(!document.getElementById('unit-warden'))wardenUnit();look(70)}},
+ {...ILYAN,fx:()=>look(),text:'Its warden is awake too. Practise on that one first: Mara pries it loose, then my wind flips it.',end:'Join forces'}
+];
+const laneTalk=[
+ {text:'Past the wheat, a line of stone arches runs along the hills towards the coast.',fx:()=>look(57)},
+ {...MARA,text:'There it is. The sky road.',fx:()=>look()},
+ {...ROWAN,text:'I’ve never seen anyone on it.'},
+ {...MARA,text:'Nobody’s crossed since the First Bell went quiet. Gran said the whole festival used to walk it to the eastern gate.'},
+ {...ROWAN,text:'And now my sister’s gone to ring it on her own.'},
+ {...MARA,text:'With a borrowed key and no plan. Sounds like her. Come on, and mind the grain carts. Something’s been at them.',end:'Onward'}
+];
+const afterWarden=[
+ {...ILYAN,text:'That’s the rhythm: loosen, then Gust. The sentinel fights the same way, only far harder.'},
+ {...ROWAN,text:'Then let’s get my sister her bell.',end:'Onward'}
+];
+const finale=[
+ {text:'Ilyan’s wind lifts the bronze fingers from the bridge. The sentinel’s runes go dark, and its great head bows.'},
+ {...ILYAN,text:'The gate is free! Rowan, look up at the tower.'},
+ {text:'High in the gate tower, the First Bell rings out across the vale.',fx:()=>{lights(true,'bell');look(86)}},
+ {who:'Rowan’s sister',fx:()=>look(86),text:'Rowan! I knew you’d come. The procession can cross now… but listen. Out past the coast.'},
+ {text:'Far beyond the sky road, a second light flares. Another bell is answering.',fx:()=>{lights(true,'far');look(32)}},
+ {...MARA,fx:()=>look(),text:'I thought ours was the only one.'},
+ {...ILYAN,text:'No bell has answered ours in a hundred years. Whatever lies across the sea is awake now too.'},
+ {text:'Below the arch, grain carts roll out onto the open road under crimson bell banners: the first convoy east in a hundred years.'},
+ {who:'Herald',text:'By order of First Warden Elian Voss: the coast road is open! Grain for Hollin crosses first. Every tower will answer the bell.'},
+ {...ILYAN,text:'Voss. I’d know that order anywhere. He was waiting for someone to ring it.'},
+ {who:'Rowan’s sister',fx:()=>look(32),text:'That light is the Drowned Station, on the coast. I’m going with the convoy. Don’t follow me, Rowan. Not yet.'},
+ {...ROWAN,fx:()=>look(),text:'She’s gone again. Of course she has.',end:'Finish chapter'}
+];
+// The tower bell (on the arch) and the far light that answers it.
+function artPoint(x,y){const cs=getComputedStyle(view);if(!cs.backgroundSize.includes('cover'))return [x,y];const W=view.clientWidth,H=view.clientHeight,k=Math.max(W/1360,H/680),dw=1360*k,dh=680*k,px=parseFloat(cs.backgroundPositionX)/100,py=parseFloat(cs.backgroundPositionY)/100;return [((W-dw)*px+x/100*dw)/W*100,((H-dh)*py+y/100*dh)/H*100]}
+function lights(burst=false,only=null){for(const [k,ax,ay] of [['bell',91.6,12.6],['far',32,36]]){if(only&&k!==only)continue;const [x,y]=artPoint(ax,ay);view.querySelector('.glow.'+k)?.remove();const g=document.createElement('span');g.className='glow '+k+(burst?' new':'');g.style.left=x+'%';g.style.top=y+'%';view.append(g)}}
+function chapterTwo(){gate(['road'],chapterTwoNow)}
+function chapterTwoNow(){cancelAnimationFrame(raf);held.clear();mode='card';screen('road');
+ view.innerHTML='<div class="title"><small>CHAPTER II</small><h1>The Sky Road</h1><i>The eastern gate</i></div>';
+ controls('Chapter II','','Above the old mill, a bronze road climbs through the clouds to the eastern gate, where the First Bell hangs silent.',[['Begin Chapter II',()=>{state.ch2=true;save();openField('sky',4)}]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
+function chapterEnd(){state.ended=true;state.bossWon=true;state.scene='beacon';save();cancelAnimationFrame(raf);mode='card';screen('sky');
+ unit('watcher','bronze',96,42,53).classList.add('dormant');
+ view.insertAdjacentHTML('beforeend','<div class="title end"><small>END OF CHAPTER II</small><h1>The First Bell</h1><i>Next: The Grain Road</i></div>');lights(false);
+ controls('The Bronze Horizon','The First Bell','The festival procession crosses the sky road. Voss’s first convoy rolls east, and your sister goes with it.',[[state.ch3?'Continue Chapter III':'Begin Chapter III',()=>state.ch3?openField('grain',4):chapterThree()],['Walk the sky road',()=>openField('sky',70)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
+const lessons=[
+ {name:'Harvest mouse',art:'mouse',hp:22,x:48,size:13,cleared:'The mouse bolts into the wheat, cheeks stuffed with festival grain. At the mill gate, a horned beetle is gnawing the hinges.'},
+ {name:'Gate beetle',art:'beetle',hp:44,x:82,size:18,cleared:'The beetle grumbles off under the gate. Beyond it, something much larger is pacing the mill bridge.'}
+];
+function smallFoe(id,index,bottom=26){const e=lessons[index];const img=unit(id,e.art,e.x,bottom,e.size);img.classList.add('small-foe');return img}
+const areas={
+ lane:{art:'lane',name:'MILL LANE',top:77,bottom:88,start:5,feet:82,size:25},
+ village:{art:'plaza',name:'ASTER · FESTIVAL SQUARE',top:51,bottom:93,start:16,feet:73,size:20},
+ mill:{art:'mill',name:'OLD MILL BRIDGE',top:69,bottom:77,start:6,feet:73,size:31},
+ sky:{art:'sky',name:'THE SKY ROAD',top:53,bottom:59,start:6,feet:56,size:25},
+ grain:{get art(){return state.harrowWon?'grainOpen':'grain'},name:'THE GRAIN ROAD',top:63,bottom:78,start:4,feet:71,size:25}
+};
+let field=null,raf=0,held=new Set(),sparing=false;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function persistField(){if(mode==='field'&&field){state.position={area:field.area,x:field.x,y:field.y};save()}}
+window.addEventListener('pagehide',persistField);
+function resume(){if(CH3.includes(state.scene)){state.ch3=true;if(state.scene==='roadwolf')return startRoad('wolf');if(state.scene==='harrow')return startRoad('harrow');if(state.scene==='ch3end')return chapterThreeEnd();return openField('grain')}
+ if(state.scene==='lesson')return startEncounter(false,state.lessons);if(state.scene==='lane')return openField('lane');
+ if(state.scene==='sentinel'||state.scene==='warden')state.mage=true; if(state.scene==='warden')return startEncounter(false,null,true); if(state.scene==='battle'||state.scene==='sentinel')return startEncounter(state.scene==='sentinel');
+ if(state.scene==='upgrade')return upgrade();
+ const area=state.scene==='village'?'village':state.scene==='mill'||state.scene==='ending'?'mill':'sky';
+ if(state.scene==='beacon'){state.bossWon=true;state.mage=true;if(!state.ended)return beacon()}
+ if(state.scene==='sentinel'||state.scene==='beacon')state.mage=true;
+ openField(area)
+}
+function walker(id,sheet,x,y,size){
+ const el=document.createElement('span');el.className='walker';el.id=id;el.dataset.travelSheet=sheet;
+ Object.assign(el.style,{backgroundImage:'url('+art[sheet]+')',aspectRatio:'1',backgroundSize:'400% 400%',height:Math.min(size,21)+'%'});
+ view.append(el);place(el,x,y,1,1,1);return el
+}
+function place(el,x,y,face,step,heading=1){
+ el.style.left=x+'%';el.style.top=y+'%';el.style.zIndex=String(Math.round(y*10));
+ el.style.transform='translate(-50%,-100%) scaleX('+([1,3].includes(heading)?face:1)+')';
+ el.style.backgroundPosition=(step%4*100/3)+'% '+(heading*100/3)+'%';
+ if(field?.area==='village')el.style.height=(15+(y-40)*.15)*(el.dataset.scale||1)+'%';
+}
+function fieldText(message=''){
+ const f=field,sky=f.area==='sky',mill=f.area==='mill',spot=f.spot?[[f.spot.label,()=>f.spot?.act()]]:[];
+ if(f.area==='grain'){const [name,goal]=grainGoal();controls('Chapter III · The Grain Road',name,message||goal,spot);return}
+ if(f.area==='lane'){controls('Chapter I · Mill lane','The mill lane',message||['A harvest mouse is raiding the festival grain carts. Chase it off.','A horned beetle is chewing through the mill gate. Clear the way.','Follow the lane east to the mill.'][state.lessons],[]);return}
+ let name=sky?(state.bossWon?'The light beyond the sea':state.mage?(state.warden?'Hold the eastern gate':'The gate’s warden'):'The eastern crossing'):mill?(state.complete?'The road above the clouds':'The old mill'):state.ch3?'Aster · Festival square':(state.joined?'To the mill':'The last delivery');
+ let goal=sky?(state.bossWon?'The gate is open. East lies the Grain Road; west is home. You can also practise with the sentinel.':state.mage?(state.warden?'Approach the eastern arch to face the sentinel.':'Approach the bronze warden by the sentinel’s hand.'):'Walk to Ilyan on the bridge.'):mill?(state.complete?'Cross the bridge east to reach the sky road.':'Approach the thorn wolf on the bridge.'):state.ch3?(state.ch3done?'Home. Talk to Bram and anyone the toll gate sent back, or take the eastern road back to the coast.':'Home for a moment. The eastern road leads back to the Grain Road.'):(state.joined?'Leave by the eastern road to reach the mill.':'Carry the parcel to Mara at the forge.');
+ controls(sky?'Chapter II · The sky road':'Chapter I · The first bell',name,message||goal,spot.length?spot:sky&&state.bossWon?[['Practise sentinel battle',()=>startEncounter(true)],['Title screen',()=>{persistField();title()}]]:mill&&state.complete?[['Spar with the wolf',()=>{sparing=true;startEncounter(false)}]]:[]);
+}
+const questToggle=document.querySelector('#quest-toggle');
+function showObjective(open) {
+ field.showGoal=open;
+ questToggle.setAttribute('aria-expanded',String(open));
+ panel.classList.toggle('compact-field',!open);
+}
+questToggle.addEventListener('click',()=>{if(mode==='field'){field.goalStart=null;showObjective(!field.showGoal)}});
+function controlsHint(){
+ showObjective(field.showGoal!==false);
+ const tip=matchMedia('(pointer:coarse)').matches?'Tap where to walk · drag to steer':'Arrow keys / WASD to walk · E to act · or click where to go';
+ hint.textContent=tip;const t=document.createElement('small');t.className='controls-hint';t.textContent=tip;panel.append(t)
+}
+function openField(area,edge=null,msg='',after=null){gate([...needs[area],...(state.tessa?['tessaSteps']:[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
+function openFieldNow(area,edge=null,msg=''){
+ cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;
+ const x=clamp(edge??savedPos?.x??a.start,3,area==='grain'?grainLimit():97),fl=floorOf(area,x),y=clamp(savedPos?.y??(area==='grain'&&x>76?64:a.feet),fl.back,fl.front);
+ state.scene=area;mode='field';screen(a.art,a.name);view.classList.add('field');document.querySelector('header small').textContent=area==='grain'?'CHAPTER III':area==='sky'?'CHAPTER II':'CHAPTER I';
+ const f=field={area,x,y,vx:0,vy:0,face:edge===94?-1:1,target:null,dist:0,trail:[],followers:[],npcs:[],spots:[],spot:null,last:0,lastSave:0,showGoal:true,goalStart:0,drag:null,pace:0,partyMotion:[]};
+ f.heading=area==='village'?0:1;
+ f.hero=walker('walker-rowan','townSteps',x,y,a.size);
+ if(state.joined)f.followers.push(walker('walker-mara','maraSteps',x-5,y,a.size));
+ else if(area==='village')f.npc=walker('forge-smith','maraSteps',76,52,20);
+ if(state.mage)f.followers.push(walker('walker-ilyan','ilyanSteps',x-9,y,a.size));
+ if(state.tessa||(area==='grain'&&state.metTessa))f.followers.push(walker('walker-tessa','tessaSteps',x-13,y,a.size));
+ if(area==='grain')setupGrain(f);if(area==='village')setupVillage(f);
+ else if(area==='sky'&&!state.mage)f.npc=walker('gate-ilyan','ilyanSteps',52,55,25);
+ if(area==='lane'&&state.lessons<2)f.wolf=smallFoe('wildling',state.lessons,15);
+ if(area==='mill'&&!state.complete)f.wolf=millWolf('wild');
+ if(area==='sky'&&state.mage&&!state.warden&&!state.bossWon)f.wolf=wardenUnit();
+ if(area==='sky'){const w=unit('watcher','bronze',96,42,53);if(state.bossWon)w.classList.add('dormant');if(state.ended)lights()}
+ fitStage();
+ f.spacing=clamp(f.hero.getBoundingClientRect().width/view.clientWidth*78,6,15);
+ const trailLength=Math.ceil(f.spacing*f.followers.length+2);
+ for(let d=-trailLength;d<=0;d++)f.trail.push({x:clamp(x+d*f.face,1,99),y,face:f.face,d});
+ if(f.wolf||(area==='sky'&&state.mage&&!state.bossWon)){
+  f.banner=document.createElement('div');f.banner.className='nearby';f.banner.setAttribute('role','status');
+  f.banner.textContent='⚠ Enemy nearby · '+(area==='grain'?(state.wolfDown?'Captain Harrow':'Road wolf'):area==='lane'?lessons[state.lessons].name:area==='mill'?'Thorn wolf':f.wolf?'Bronze warden':'Bronze sentinel');f.banner.hidden=true;view.append(f.banner);
+ }
+ f.spot=spotAt(f,x,y);f.cam=null;camera(f);
+ fieldText(msg);controlsHint();persistField();
+ function aim(e){const r=view.getBoundingClientRect(),x=clamp((e.clientX-r.left)*100/r.width,1,99),floor=floorOf(area,x);f.target={x,y:clamp((e.clientY-r.top)*100/r.height,floor.back,floor.front)}}
+ view.onpointerdown=e=>{if(mode!=='field'||!e.isPrimary)return;f.dragStart={x:e.clientX,y:e.clientY};f.steering=false;f.drag=e.pointerId;view.setPointerCapture(e.pointerId);aim(e)};
+ view.onpointermove=e=>{if(e.pointerId===f.drag){if(Math.hypot(e.clientX-f.dragStart.x,e.clientY-f.dragStart.y)>8)f.steering=true;aim(e)}};
+ view.onpointerup=e=>{if(e.pointerId!==f.drag)return;f.drag=null;if(f.steering){f.target=null;f.vx=f.vy=0}};view.onpointercancel=()=>{f.drag=null;f.target=null;f.vx=f.vy=0};
+ raf=requestAnimationFrame(tick)
+}
+// Touch layouts: size the stage so the art keeps its shape and the walkable ground ends above the command panel.
+// It pans when wider than the screen and crops sky at the top when the screen is very wide.
+const ratios={village:2,lane:2,mill:1360/726,sky:2,grain:2},fronts={village:.96,lane:.92,mill:.82,sky:.64,grain:.8};
+const touchLayout=matchMedia('(pointer:coarse),(max-width:950px)');
+function fitStage(){
+ if(!field||!view.classList.contains('field'))return;const st=view.style;
+ if(!touchLayout.matches){for(const k of ['--stage-w','--stage-h','--stage-top'])st.removeProperty(k);return}
+ const W=view.parentElement.clientWidth,H=view.parentElement.clientHeight,ratio=ratios[field.area],front=fronts[field.area];
+ const avail=Math.max(80,H-Math.min(96,H*.13));
+ const h=Math.max(W/ratio,avail/front);
+ st.setProperty('--stage-h',h+'px');st.setProperty('--stage-w',h*ratio+'px');st.setProperty('--stage-top',Math.min(0,avail-front*h)+'px');
+}
+// The sentinel leans in from the top-right corner: fingers on the bridge deck, face clear of the party.
+function fitSentinel(){
+ const s=document.getElementById('unit-enemy');if(!s?.classList.contains('sentinel')||!view.classList.contains('battlefield'))return;
+ const V=view.clientWidth,H=view.clientHeight,cs=getComputedStyle(view),box=view.getBoundingClientRect();
+ let deck=.555*H;if(cs.backgroundSize.includes('cover')){const k=Math.max(V/1360,H/680),dh=680*k;deck=(H-dh)*(parseFloat(cs.backgroundPositionY)||50)/100+.555*dh}
+ const clear=Math.max(0,...[...view.querySelectorAll('.unit:not(#unit-enemy)')].map(u=>u.getBoundingClientRect().right-box.left))+V*.02;
+ let w=deck/.94*539/261,left=Math.max(clear,V-w*.92);
+ if(left>V-w*.42){w=(V-clear)/.42;left=clear}
+ const h=w*261/539;
+ for(const [k,v] of [['left',left+'px'],['top',deck-h*.94+'px'],['bottom','auto'],['width',w+'px'],['height','auto'],['max-width','none'],['max-height','none'],['translate','0']])s.style.setProperty(k,v,'important');
+}
+addEventListener('resize',()=>{if(mode==='field'||mode==='dialog'||mode==='camp'){fitStage();if(field)camera(field)}fitSentinel()});
+// Portrait stage camera: keep the party in view, or look at a point of interest during a scene.
+function camera(f,dt=1,at=null){
+ const fw=view.parentElement.clientWidth,vw=view.offsetWidth,badge=view.querySelector('.badge');
+ if(vw<=fw+2){if(f.cam){f.cam=0;view.style.removeProperty('--cam');if(badge)badge.style.left='';if(f.banner)f.banner.style.left=''}return}
+ const want=clamp((at??f.x)/100*vw-fw/2,0,vw-fw);
+ f.cam=f.cam==null||dt>=1?want:f.cam+(want-f.cam)*(1-Math.exp(-9*dt));
+ view.style.setProperty('--cam',(-f.cam)+'px');if(badge)badge.style.left=(f.cam+8)+'px';if(f.banner)f.banner.style.left=(f.cam+fw/2)+'px'
+}
+function look(x=null){if(!field||mode==='field'&&x!==null)return;view.style.transition='transform 1.1s ease-in-out';camera(field,1,x);setTimeout(()=>view.style.transition='',1150)}
+// Walkable band for each point along an area. The Grain Road climbs onto the bridge deck past the gate.
+function floorOf(area,x){if(area==='village')return townFloor(x);const a=areas[area];if(area==='grain'){const t=clamp((x-76)/6,0,1);return {back:a.top-3*t,front:a.bottom-10*t}}return {back:a.top,front:a.bottom}}
+function townFloor(x){
+ const left=Math.max(0,1-x/28),right=Math.max(0,(x-65)/35);
+ return {back:39+left*13+right*3,front:91-left*13-right*27}
+}
+function warn(f,on){
+ if(!f.banner||f.banner.hidden===!on)return;
+ f.banner.hidden=!on;
+}
+function tick(now){
+ if(mode!=='field')return;
+ const f=field,a=areas[f.area],dt=Math.min(.032,(now-(f.last||now))/1000);f.last=now;
+ let dx=Number(held.has('right'))-Number(held.has('left')),dy=Number(held.has('down'))-Number(held.has('up'));
+ let nxSnap=null;const ratio=view.clientWidth/view.clientHeight;let speed=20;
+ if(f.area==='village')speed=16+(f.y-40)*.08;
+ if(dx||dy){f.target=null}else if(f.target){
+ dx=f.target.x-f.x;dy=(f.target.y-f.y)/ratio;let d=Math.hypot(dx,dy);
+ if(d<.08){nxSnap=f.target;f.target=null;dx=dy=0;f.vx=f.vy=0}else speed=Math.min(speed,Math.sqrt(2*95*d))
+ }
+ const len=Math.hypot(dx,dy)||1,k=1-Math.exp(-(dx||dy?(dx*f.vx+dy*f.vy<0?42:20):56)*dt);
+ f.vx+=(speed*dx/len-f.vx)*k;f.vy+=(speed*dy/len-f.vy)*k;
+ let nx=clamp(f.x+f.vx*dt,1,f.area==='grain'?grainLimit():99),fl=floorOf(f.area,nx),ny=clamp(f.y+f.vy*dt*ratio,fl.back,fl.front);
+ if(f.target&&(f.target.x-f.x)*(f.target.x-nx)+(f.target.y-f.y)*(f.target.y-ny)/(ratio*ratio)<=0){nx=f.target.x;ny=f.target.y;f.target=null;f.vx=f.vy=0}
+ if(nxSnap){nx=nxSnap.x;ny=nxSnap.y}let alertWolf=false;
+ if(f.wolf&&f.wolf.naturalWidth){
+  const box=view.getBoundingClientRect(),wolf=f.wolf.getBoundingClientRect(),body=f.hero.getBoundingClientRect();
+  const stop=(wolf.left-box.left-body.width/2-Math.max(12,box.width*.035))*100/box.width;
+  warn(f,nx>=stop-28);if(nx>=stop&&f.vx>0){nx=Math.max(3,stop);f.target=null;f.vx=f.vy=0;alertWolf=true}
+ }
+ if(f.area==='sky'&&f.banner&&!f.wolf)warn(f,nx>66);
+ const travel=Math.hypot(nx-f.x,(ny-f.y)/ratio);if(Math.abs(f.vx)>1)f.face=Math.sign(f.vx);
+ f.x=nx;f.y=ny;f.dist+=travel;
+ if(f.showGoal&&f.goalStart!==null&&f.dist-f.goalStart>5){showObjective(false);f.goalStart=null}
+ const moving=travel>.004,ax=Math.abs(f.vx),ay=Math.abs(f.vy);
+ if(moving)f.heading=ay>ax*1.35?(f.vy<0?2:0):f.vy>0&&ay>ax*.42?3:1;
+ if(f.dist-f.trail.at(-1).d>.15){f.trail.push({x:nx,y:ny,face:f.face,heading:f.heading,d:f.dist});while(f.trail.length>2&&f.trail[1].d<f.dist-f.spacing*f.followers.length-2)f.trail.shift()}
+ // Advance the gait in proportion to leg length on screen, including after rotation.
+ const stride=Math.max(1,f.hero.offsetHeight/view.clientWidth*100*.49);
+ f.pace+=travel/stride;
+ const step=moving?Math.floor(f.pace*4)%4:1;
+ place(f.hero,nx,ny,f.face,step,f.heading);camera(f,dt);
+ const ahead=[{x:nx,y:ny}];
+ f.followers.forEach((el,i)=>{
+  const want=f.dist-(i+1)*f.spacing;
+  let j=f.trail.findIndex(point=>point.d>=want);
+  if(j<0)j=f.trail.length-1;
+  const end=f.trail[j],start=f.trail[Math.max(0,j-1)];
+  const t=clamp((want-start.d)/(end.d-start.d||1),0,1);
+  const x=start.x+(end.x-start.x)*t, baseY=start.y+(end.y-start.y)*t;
+  const track=f.partyMotion[i]??={x,y:baseY,offset:0,pace:i*.33,heading:end.heading??1,face:end.face,side:0};
+  const floor=floorOf(f.area,x);
+  // On a hairpin the lead and trailing paths meet. Step to the open side of the path.
+  let urgency=0;
+  for(const other of ahead){
+   const dist=Math.hypot(x-other.x,(baseY-other.y)/ratio);
+   urgency=Math.max(urgency,clamp(1-dist/(f.spacing*.94),0,1));
+  }
+  if(urgency>0&&!track.side)track.side=baseY-floor.back>floor.front-baseY?-1:1;
+  if(!urgency&&Math.abs(track.offset)<.08)track.side=0;
+  const offset=track.side*Math.sin(urgency*Math.PI/2)*Math.min(el.offsetHeight/view.clientHeight*46,13);
+  track.offset+=(offset-track.offset)*(1-Math.exp(-18*dt));
+  const y=clamp(baseY+track.offset,floor.back,floor.front);
+  const vx=x-track.x,vy=(y-track.y)/ratio,ds=Math.hypot(vx,vy);
+  if(ds>.003){
+   if(Math.abs(vx)>.003)track.face=Math.sign(vx);
+   track.heading=Math.abs(vy)>Math.abs(vx)*1.35?(vy<0?2:0):vy>Math.abs(vx)*.42?3:1;
+   track.pace+=ds/Math.max(1,el.offsetHeight/view.clientWidth*100*.49)
+  }
+  place(el,x,y,track.face,ds>.003?Math.floor(track.pace*4)%4:1,track.heading);
+  track.x=x;track.y=y;ahead.push({x,y});
+ });
+ if(!moving&&f.wasMoving)persistField();f.wasMoving=moving;
+ if(now-f.lastSave>850&&travel>.008){persistField();f.lastSave=now}
+ const spot=spotAt(f,nx,ny);
+ if(spot!==f.spot){f.spot=spot;fieldText();controlsHint()}
+ if(f.area==='grain'){
+  if(nx<2.5)return openField('sky',94);
+  if(!state.metTessa&&nx>23){place(f.hero,nx,ny,1,1,1);return say(tessaIntro(),()=>{state.metTessa=true;state.position={area:'grain',x:nx,y:ny};save();openField('grain')})}
+  if(state.tessa&&!state.choice&&nx>55)return gateScene(nx,ny);
+  if(state.mark&&nx>94.5)return chapterThreeEnd();
+ }
+ if(f.area==='village'&&!state.joined&&Math.abs(nx-76)<6&&ny<61){place(f.hero,nx,ny,nx<76?1:-1,1,1);return say(delivery,()=>{state.joined=true;state.position={area:'village',x:nx,y:ny};save();openField('village')})}
+ if(f.area==='village'&&nx>97&&state.joined)return openField('lane',4);
+ if(f.area==='lane'&&!state.laneTalk&&state.lessons===0&&nx>14)return say(laneTalk,()=>{state.laneTalk=true;save();backToField()});
+ if(f.area==='lane'&&nx>97&&state.lessons>=2)return openField('mill',4);
+ if(f.area==='lane'&&nx<2.5)return openField('village',94);
+ if(f.area==='mill'&&nx<2.5){state.lessons=2;return openField('lane',94)}
+ if(alertWolf){
+  mode='approach';held.clear();place(f.hero,nx,ny,1,0);f.wolf.classList.add('warning');
+  if(f.area==='grain'){const k=state.wolfDown?'harrow':'wolf';setTimeout(()=>{if(mode==='approach')startRoad(k)},480);return}
+  const training=f.area==='lane',warden=f.area==='sky';state.scene=training?'lesson':warden?'warden':'battle';save();setTimeout(()=>{if(mode==='approach')startEncounter(false,training?state.lessons:null,warden)},480);return
+ }
+ if(f.area==='mill'&&state.complete&&nx>97)return state.ch2?openField('sky',4):chapterTwo();
+ if(f.area==='sky'&&nx<2.5)return openField('mill',94);
+ if(f.area==='sky'&&state.ended&&nx>97)return state.ch3?openField('grain',4):chapterThree();
+ if(f.area==='sky'&&!state.mage&&nx>46){place(f.hero,nx,ny,1,1,1);return say(gatekeeper,()=>{state.mage=true;state.position={area:'sky',x:nx,y:ny};save();openField('sky')})}
+ if(f.area==='sky'&&state.mage&&state.warden&&!state.bossWon&&nx>80){state.scene='sentinel';save();return startEncounter(true)}
+ raf=requestAnimationFrame(tick)
+}
+const keys={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
+document.addEventListener('keydown',e=>{if(mode==='field'&&keys[e.code]){e.preventDefault();held.add(keys[e.code])}
+ else if(mode==='field'&&field?.spot&&(['KeyE','Enter','Space'].includes(e.code)||e.key==='e'||e.key==='E')&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();field.spot.act()}});
+document.addEventListener('keyup',e=>{if(keys[e.code])held.delete(keys[e.code])});window.addEventListener('blur',()=>held.clear());
+function win(){if(sparing){sparing=false;return openField('mill',73,'The wolf slips back into the reeds. Training complete.')}state.scene='upgrade';save();upgrade()}
+function upgrade(){
+ gate(['forge'],()=>{
+  mode='upgrade';
+  screen('forge');
+  view.classList.add('technique-scene');
+  controls('Mara · 1 skill point','Hammerfall','Choose a technique for Mara’s hammer.',[
+   ['Learn Sunder',()=>learn('Sunder')],['Learn Fault Line',()=>learn('Fault Line')]
+  ]);
+  const details=['Crack armour. Hit for 19, then add 5 damage to the next two hits.','Strike for 27 damage and tear up briars.'];
+  panel.querySelectorAll('button').forEach((button,i)=>{
+   const note=document.createElement('small');
+   note.textContent=details[i];
+   button.append(note);
+  });
+ });
+}
+function learn(s){state.upgrade=s;state.complete=true;openField('mill',75,'Mara learned '+s+'. Above the mill a bronze road stretches towards the eastern gate.')}
+function beacon(){state.bossWon=true;state.mage=true;state.scene='beacon';save();openField('sky',70);say(finale,chapterEnd)}
+
+// ───────── Chapter III · The Grain Road ─────────
+const TESSA={who:'Tessa',face:'tessaFace'},VOSS={who:'First Warden Voss',face:'vossFace'},HARROW={who:'Captain Harrow',face:'harrowFace'},PELL={who:'Pell'},WENNA={who:'Wenna'},BRAM={who:'Bram'};
+// Small synthesised sounds. Every sound also has an on-screen cue, so the game reads with sound off.
+let actx=null;
+function sfx(kind){if(state.mute)return;try{actx??=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime,out=actx.destination;
+ const tone=(f,at,dur,type='sine',vol=.16,slide=0)=>{const g=actx.createGain(),o=actx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t+at);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+at+dur);g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(vol,t+at+.01);g.gain.exponentialRampToValueAtTime(.001,t+at+dur);o.connect(g).connect(out);o.start(t+at);o.stop(t+at+dur+.05)};
+ const noise=(at,dur,freq,vol=.25)=>{const b=actx.createBuffer(1,Math.ceil(actx.sampleRate*dur),actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const src=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;src.connect(f).connect(g).connect(out);src.start(t+at)};
+ const bell=(f,at,vol=.14)=>{for(const [m,v,d] of [[1,1,2.6],[2.76,.42,1.4],[5.4,.22,.8],[.5,.5,3]])tone(f*m,at,d,'sine',vol*v)};
+ ({slash:()=>noise(0,.12,3200,.3),smash:()=>{noise(0,.18,500,.5);tone(90,0,.22,'triangle',.25,50)},wind:()=>noise(0,.38,1100,.24),claw:()=>noise(0,.15,1800,.3),sweep:()=>noise(0,.3,900,.3),ward:()=>tone(660,0,.25,'triangle',.08,880),heal:()=>{tone(523,0,.3,'sine',.1);tone(784,.08,.45,'sine',.09)},bell:()=>{bell(196,0);bell(196,.75);bell(294,1.5)},ring:()=>bell(330,0,.11),win:()=>{tone(523,0,.2,'triangle',.1);tone(659,.12,.2,'triangle',.1);tone(784,.24,.45,'triangle',.1)}}[kind]||(()=>{}))()}catch{}}
+// Voss's signal: low, low, high. Gold rings from the tower and a caption, so it is just as clear with the sound off.
+function bellSignal(){sfx('bell');const fr=view.parentElement;fr.querySelector('.bellcap')?.remove();const cap=document.createElement('div');cap.className='bellcap';cap.setAttribute('aria-hidden','true');fr.append(cap);
+ ['DONG','DONG','DING'].forEach((w,i,all)=>setTimeout(()=>{cap.textContent=all.slice(0,i+1).join(' · ');const r=document.createElement('i');r.className='bellring';r.style.left='90.8%';r.style.top='21%';view.append(r);r.animate([{transform:'scale(.3)',opacity:1},{transform:'scale('+(i===2?5:3.5)+')',opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>r.remove()},i*750));
+ setTimeout(()=>cap.remove(),3700)}
+function showVoss(on=true){let v=view.querySelector('.voss');if(!on){v?.animate([{opacity:1},{opacity:0}],{duration:900}).finished.then(()=>v.remove());return}
+ if(v)return;v=document.createElement('div');v.className='voss';v.innerHTML=VOSS_SVG;v.style.left='90.5%';v.style.top='62.5%';view.append(v);v.animate([{opacity:0,transform:'translateY(6%)'},{opacity:1,transform:'none'}],{duration:1200,easing:'ease-out'})}
+function spotAt(f,x,y){return f.spots.find(s=>Math.abs(x-s.x)<s.r&&(s.y==null||Math.abs(y-s.y)<11)&&(!s.when||s.when()))||null}
+function npc(id,sheet,x,y,face=1,size=25,scale=1){const el=walker(id,sheet,x,y,size*scale);el.dataset.scale=scale;place(el,x,y,face,1,1);field.npcs.push(el);return el}
+const grainLimit=()=>state.harrowWon?(state.mark?97:91):63;
+function setupGrain(f){
+ view.insertAdjacentHTML('beforeend','<span class="notice" style="left:12%;top:63.5%"><i></i></span>');
+ if(state.choice)view.insertAdjacentHTML('beforeend','<span class="fire" style="left:46%;top:64.5%"></span>');
+ if(!state.metTessa)npc('n-tessa','tessaSteps',29,67,1);
+ if(!state.choice||state.choice==='family')npc('n-pell','pellSteps',33,68,-1);
+ if(!state.choice){npc('n-wenna','wennaSteps',state.wolfDown?44:39,65,1);npc('n-pip','pipSteps',state.tessa?47:54,64.5,-1,25,.68)}
+ else if(state.choice==='grain'){npc('n-wenna','wennaSteps',20,65,1);npc('n-pip','pipSteps',22.5,66,-1,25,.68)}
+ if(!state.wolfDown){f.wolf=unit('roadwolf','wolf',48,32,15);f.wolf.classList.add('road-wolf')}
+ if(state.harrowWon){unit('harrow','harrow',64,37,20);view.insertAdjacentHTML('beforeend','<svg class="chalk" viewBox="0 0 60 22" style="left:83.6%;top:46.5%" aria-hidden="true"><g fill="none" stroke="#f4f1e6" stroke-width="2.2" stroke-linecap="round"><path d="M2 12q3-5 6 0t6 0"/><path d="M22 17h10M24 17q0-11 3-11t3 11M21 4l12 15"/><path d="M40 11h17M52 6l5 5-5 5"/></g></svg>')}
+ else{const h=unit('harrow','harrow',69,30,21);if(state.choice)f.wolf=h}
+ f.spots=[
+  {x:12,r:5,label:'Rowan · Read the order',act:()=>say(orderLines,()=>{state.readOrder=true;save();backToField()})},
+  {x:47,r:7,label:'Mara · Release the brake',when:()=>state.wolfDown&&!state.tessa,act:brakeScene},
+  {x:46,r:5,label:'Rest at the camp fire',when:()=>!!state.choice,act:camp},
+  {x:84,r:8,label:'Rowan · Read the chalk mark',when:()=>state.harrowWon,act:markScene}
+ ]
+}
+function grainGoal(){
+ if(state.ch3done)return ['The Grain Road','The gate stands open. West leads home; east is the coast road to the Drowned Station.'];
+ if(state.mark)return ['Down the coast','Cross the bridge east to follow your sister.'];
+ if(state.harrowWon)return ['The open gate','The gate is open. There is chalk on the guard hut wall by the bridge.'];
+ if(state.choice)return ['Captain Harrow','Harrow bars the gate. Rest at the camp fire to choose your party, then face him.'];
+ if(state.tessa)return ['The toll gate','Take the road to the toll gate.'];
+ if(state.wolfDown)return ['The seized brake','Pip is behind the third cart. Mara can release its seized brake.'];
+ if(state.metTessa)return ['A wolf in the grain','Drive the road wolf away from the third cart so Tessa can reach Pip.'];
+ return ['The Grain Road','Carts are backed up to a new toll gate. Someone is calling for help by the second cart.']
+}
+const ch3Intro=[
+ {text:'Three days after the First Bell, the coast road east of the gate is choked with grain carts. A new toll gate stands at the bridge, hung with crimson bell banners.'},
+ {...MARA,text:'Those banners weren’t here at midsummer.'},
+ {...ILYAN,text:'The crimson bell. That’s the First Warden’s mark.'},
+ {...ROWAN,text:'Every cart is facing the gate and nobody’s moving. And someone’s shouting for a medic by the second cart.',end:'Go'}
+];
+const orderLines=[
+ {text:'A notice is nailed to the post, sealed in crimson wax.'},
+ {...ROWAN,text:'The seal’s real. I carry enough of these to know: the Warden’s bell, pressed hard, no smudge. Forgeries always smudge.'},
+ {...ROWAN,text:'“By order of First Warden Elian Voss: grain for Hollin crosses first. One wagon per bell. Carts that wait are impounded. Every tower will answer the master bell.”'},
+ {...MARA,text:'Every tower. Ours too?'},
+ {...ILYAN,text:'Ours first, I’d guess.'}
+];
+function tessaIntro(){return [
+ {text:'A woman in a wide straw hat, a medic’s satchel at her hip, kneels by the second cart, binding a carter’s forearm.'},
+ {...TESSA,text:'Hold still, Pell. The guards shoved the cart line and your arm took the axle. Cracked, not broken.'},
+ {...PELL,text:'I can still drive.'},
+ {...TESSA,text:'One-handed, after I splint it. You, courier: steady hands. Hold this end.'},
+ {...ROWAN,text:'I’m Rowan. This is Mara, and Ilyan.'},
+ {...TESSA,text:'Tessa. Field medic, when there’s a field. Today there’s a road.'},
+ ...(state.honey?[{...PELL,text:'Rowan from Aster? Is that… a festival honey cake? Da sent it! He never forgets.'},{...TESSA,text:'Honey. Good, that’s a salve. I’ll keep a little back for later.',fx:()=>{state.salve=true}}]:[]),
+ {...TESSA,text:'There’s worse. Wenna’s girl Pip is behind the third cart with a fever, and a road wolf is rooting in the spilled grain beside her. I can’t get past it.'},
+ {...MARA,text:'Then we move the wolf.'},
+ {...TESSA,text:'I’m coming with you. You keep it busy, I’ll keep you standing. Watch for its bite: it makes you bleed.',end:'Help Tessa'}
+]}
+const afterWolf=[
+ {...TESSA,text:'Good. It won’t come back while there’s easier grain in the ditch.'},
+ {...WENNA,text:'Pip! Pip, love, I’m coming! …It won’t move. The cart brake’s seized solid.'},
+ {...MARA,text:'Seized brakes I can do. Give me room.',end:'Continue'}
+];
+function brakeScene(){
+ say([
+  {text:'Mara taps the brake pin twice, listens, then strikes once. The shoe drops free and the cart rolls a hand’s width.',fx:()=>{sfx('smash');const p=document.createElement('i');p.className='ripple';p.style.cssText+=';left:47%;top:60%;color:#ffbc59';view.append(p);p.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(2.2)',opacity:0}],{duration:600}).onfinish=()=>p.remove()}},
+  {...TESSA,text:'That’s enough room. Pip? It’s Tessa. Let’s see that forehead.'},
+  {text:'Tessa kneels behind the cart: willow bark, cool water, a blanket from her pack. After a while the little girl stops shivering.',fx:()=>sfx('heal')},
+  {...WENNA,text:'Thank you. All of you.'},
+  {...MARA,text:'You worked out that wolf faster than we did.'},
+  {...TESSA,text:'Patients are like that. Watch what hurts twice.'},
+  {...ROWAN,text:'You asked to treat Pip before you asked anything of us.'},
+  {...TESSA,text:'Patients first, couriers second. Rowan, the road past that gate is going to need a medic, and so are you. Can I walk with you?',end:'Welcome Tessa'}
+ ],()=>{state.tessa=true;state.party??=['rowan','mara','tessa'];state.position={area:'grain',x:46,y:70};save();openField('grain',null,'Tessa joined the party. Four can travel; three fight at a time.')})
+}
+function gateScene(nx,ny){place(field.hero,nx,ny,1,1,1);
+ say([
+  {text:'At the toll gate, a captain in a red plume plants his halberd across the road.',fx:()=>look(66)},
+  {...HARROW,text:'That’s far enough. The gate opens for one wagon before the Warden’s bell. One.'},
+  {text:'From the bell tower beyond the bridge: DONG… DONG… DING.',fx:()=>{bellSignal();look(88)}},
+  {...ILYAN,text:'Low, low, high. That’s his signal.',fx:()=>showVoss()},
+  {text:'A tall figure stands under the bell tower: a bell-crested helm, a heavy mantle, a staff with a small bell at its head.',fx:()=>look(88)},
+  {...HARROW,fx:()=>look(60),text:'You heard him. Pell’s grain for Hollin, or Wenna’s family cart home to Saltmere. The other waits for the next convoy, and the order says what happens to carts that wait.'},
+  {...WENNA,text:'Saltmere is home. Pip needs her own bed, not a ditch.'},
+  {...PELL,text:'And Hollin needs this grain tonight. I’m sorry, Wenna.'}
+ ],()=>{mode='dialog';controls('Story','One wagon before the bell','Grain first: Pell’s wagon feeds Hollin, and Wenna turns back. Family first: Wenna’s family goes home, and Pell’s grain is impounded.',[['Grain first',()=>choose('grain')],['Family first',()=>choose('family')]]);panel.querySelector('button').focus({preventScroll:true})})
+}
+function choose(k){state.choice=k;save();
+ const grain=k==='grain';
+ say([
+  ...(grain?[{text:'Pell’s wagon rattles through the gate. Wenna lifts Pip back down, jaw tight.'},{...WENNA,text:'We’ll go back to Aster. My sister has a spare room.'}]
+   :[{text:'Wenna’s cart rolls through. Behind it, two guards chalk a crimson bell on Pell’s wagon and unhitch his horse.'},{...PELL,text:'Impounded. That’s the whole harvest.'}]),
+  {...ILYAN,text:'He’s too far to hear us. Hold still, I’ll carry it.',end:'Ilyan · Carry our voices'},
+  {text:'Ilyan lifts a hand. The wind turns and carries the next words across the bridge.',fx:()=>{sfx('wind');showVoss();look(88)}},
+  grain?{...VOSS,text:'Courier. Grain to Hollin feeds four hundred tonight. Well chosen.'}:{...VOSS,text:'Courier. Hollin goes short tonight, and that wagon is mine now. Every kindness keeps a ledger.'},
+  {...ROWAN,text:'You closed the road behind your own convoy.'},
+  {...VOSS,text:'I opened it. For a hundred years this road was a ditch with a bell at each end. Soon every tower in three kingdoms answers one bell, and nobody starves waiting for a quarrel to end.'},
+  {...VOSS,text:'Aster refused my garrison. Until it accepts, Aster folk do not cross my bridges. Captain.'},
+  {text:'The figure turns away. The crimson banners stir, though there is no wind.',fx:()=>{showVoss(false);look(60)}},
+  {...ROWAN,text:'Ilyan. You knew him.'},
+  {...ILYAN,text:'I trained under him. He taught me that wind carries orders further than shouting. He isn’t wrong about the hunger, Rowan. That’s what frightens me.'},
+  {...HARROW,text:'You heard the Warden. Aster folk turn back. I won’t say it twice.'},
+  {...TESSA,text:'There’s a fire by the hut. Catch your breath and pick who stands with you before you do anything brave.',end:'Continue'}
+ ],()=>{state.position={area:'grain',x:52,y:71};save();openField('grain')})
+}
+const afterHarrow=[
+ {text:'Harrow drops to one knee, his shield cracked across the crimson bell.'},
+ {...HARROW,text:'Enough. Go, then. The Warden will know an Aster courier crossed his bridge.'},
+ {...HARROW,text:'You think this is about a toll? He means every tower: Aster’s, the eastern gate, the Drowned Station. One master bell, and every bridge opens or closes when it rings.'},
+ {...TESSA,text:'Hold still, Captain. You’re bleeding on your own orders.'},
+ {text:'Harrow’s men swing the gate wide. Up and down the line, carts begin to move.'},
+ {...MARA,text:'Rowan. The guard hut, by the bridge. Is that chalk?',end:'Continue'}
+];
+function markScene(){
+ say([
+  {text:'Low on the guard hut wall, a courier’s route mark in white chalk: a wave, a bell, an arrow pointing down the coast.',fx:()=>look(84)},
+  {...ROWAN,text:'That’s hers. Wave means coast. A bell with a line through it means a station that doesn’t ring any more.'},
+  {...ROWAN,text:'And underneath, small: “They’re all connected. I rang ours anyway. Don’t follow. R.”'},
+  {...MARA,text:'She knew. When she brought me that broken key, she knew what ringing it would start.'},
+  {...ILYAN,text:'Ringing it opened the road for Voss’s first convoy. She chose that.'},
+  {...TESSA,text:'Then she’ll want someone who knows how to stop the rest. The Drowned Station is two days down the coast.'},
+  {...ROWAN,fx:()=>look(),text:'Then we walk.',end:'Follow the coast'}
+ ],()=>{state.mark=true;state.position={area:'grain',x:86,y:64};save();backToField('Cross the bridge east to follow your sister.')})
+}
+function chapterThree(){gate(['grain'],()=>{cancelAnimationFrame(raf);held.clear();mode='card';state.scene='grain';screen('grain');
+ view.innerHTML='<div class="title"><small>CHAPTER III</small><h1>The Grain Road</h1><i>One wagon per bell</i></div>';
+ controls('Chapter III','','Beyond the eastern gate, the coast road is jammed with grain carts, and a new toll gate flies the First Warden’s crimson bell.',[['Begin Chapter III',()=>{state.ch3=true;state.position=null;save();openField('grain',4,'',()=>say(ch3Intro,()=>backToField()))}]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})})}
+function chapterThreeEnd(){gate(['grainOpen'],()=>{cancelAnimationFrame(raf);held.clear();state.ch3done=true;state.scene='ch3end';state.position={area:'grain',x:88,y:64};save();mode='card';screen('grainOpen');
+ view.innerHTML='<div class="title end"><small>END OF CHAPTER III</small><h1>The Grain Road</h1><i>Next: The Drowned Station</i></div>';
+ const after=state.choice==='grain'?'Hollin eats tonight. Wenna and Pip have gone back to Aster.':'Wenna and Pip are home in Saltmere. Pell’s grain sits impounded under a crimson bell.';
+ controls('The Bronze Horizon','The road is open',after+' Down the coast, the Drowned Station waits.',[['Walk the Grain Road',()=>openField('grain',86)],['Visit Aster',()=>openField('village',94)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})})}
+// Aster remembers: Bram's festival favour, and whoever the gate turned back.
+function setupVillage(f){
+ if(state.ch3done&&state.choice==='grain'){npc('n-wenna','wennaSteps',36,58,1,20);npc('n-pip','pipSteps',39.5,59,-1,20,.68)}
+ if(state.ch3done&&state.choice==='family')npc('n-pell','pellSteps',27,65,-1,20);
+ npc('n-bram','bramSteps',21,64,1,20);
+ f.spots=[{x:21,y:64,r:6,label:'Talk to Bram',act:bramTalk},
+  ...(state.ch3done&&state.choice==='grain'?[{x:37,y:58,r:5,label:'Talk to Wenna',act:()=>say([{...WENNA,text:'We’re staying with my sister until the coast road opens to Aster folk again.'},{...WENNA,text:'Pip asks about the medic every day. Tell Tessa she’s eating again.'}],()=>backToField())}]:[])]
+}
+function bramTalk(){
+ if(state.ch3done)return say(state.choice==='family'?[{...PELL,text:'They took the wagon at the toll gate. Da’s lending me his old one.'},{...BRAM,text:state.honey?'And he ate my cake before he even said hello. Thank you, courier.':'At least he came home. Thank you, courier.'}]
+  :[{...BRAM,text:state.honey?'Pell sent word: the grain got through, and the honey cake did too. You’re a good courier, Rowan.':'Pell sent word: the grain got through to Hollin. That’s my lad.'}],()=>backToField());
+ if(state.honeyAsked)return say([{...BRAM,text:state.honey?'Mind that cake doesn’t get squashed! Pell drives the coast road, east of the gate.':'Safe roads, courier.'}],()=>backToField());
+ say([{...BRAM,text:'Courier! Festival honey cake, fresh this morning. My lad Pell drives grain on the coast road and he never gets home for the festival.'},{...BRAM,text:'Would you carry it, if your road ever goes that way?'}],()=>{mode='dialog';controls('Story','Bram’s honey cake','It’s small and wrapped in a blue ribbon.',[['Carry the cake',()=>{state.honey=true;state.honeyAsked=true;save();say([{...BRAM,text:'Bless you. Tell him his da says eat something.'}],()=>backToField('Rowan tucks the honey cake into his satchel.'))}],['Not this time',()=>{state.honeyAsked=true;save();backToField()}]])})
+}
+// ───────── Camp: choose three of four, swap techniques, talk ─────────
+const HEROES={rowan:{name:'Rowan',hp:56,atk:11,art:'blade',face:'rowanFace',role:'protects'},mara:{name:'Mara',hp:62,atk:12,art:'hammer',face:'maraFace',role:'breaks armour'},ilyan:{name:'Ilyan',hp:48,atk:8,art:'wind',face:'ilyanFace',role:'interrupts'},tessa:{name:'Tessa',hp:52,atk:7,art:'tessa',face:'tessaFace',role:'heals and prepares'}};
+const TECH={rowan:{Riposte:'Cover strikes back for 14 instead of 8.',Bulwark:'Cover takes the hit at a quarter instead of half.'},mara:{Sunder:'Hits for 19, breaks shields and cracks armour: the next two hits deal +5.','Fault Line':'Hits for 27 at once and breaks shields.'},ilyan:{Gale:'Gust hits for 16 and interrupts a wind-up.',Crosswind:'Gust hits for 10, interrupts a wind-up and gives the ally lowest on SP +1 SP.'},tessa:{Poultice:'Mend restores 24 HP to the most hurt ally, even a fallen one, and cures them.','Field Kit':'Mend restores 12 HP to everyone standing and cures them all.'}};
+const techOf=h=>h==='mara'?(state.upgrade||'Sunder'):(state.tech?.[h]||Object.keys(TECH[h])[0]);
+const nameList=l=>l.map(h=>HEROES[h].name).join(', ');
+function camp(){cancelAnimationFrame(raf);held.clear();persistField();if(field.banner)field.banner.hidden=true;if(!view.querySelector('.camp-dim'))view.insertAdjacentHTML('beforeend','<div class="camp-dim"></div>');sfx('heal');campMenu()}
+function leaveCamp(){view.querySelector('.camp-dim')?.remove();backToField()}
+function campMenu(msg=''){mode='camp';state.party??=['rowan','mara','tessa'];
+ controls('Camp','By the camp fire',msg||'Fighting: '+nameList(state.party)+'. Everyone rests to full here. Change the party, swap techniques, or talk.',[['Party',campParty],['Techniques',()=>campTech()],['Talk',campTalk],['Mastery spar',campMastery],['Leave',leaveCamp]]);panel.querySelector('button').focus({preventScroll:true})}
+function campParty(){let pick=[...state.party];const order=Object.keys(HEROES);
+ const draw=()=>controls('Camp · Party',pick.length===3?'Party of three':'Choose '+(3-pick.length)+' more',order.map(h=>'<span class="'+(pick.includes(h)?'pick':'')+'">'+HEROES[h].name+' '+HEROES[h].role+'</span>').join(' · '),[...order.map(h=>[(pick.includes(h)?'✓ ':'')+HEROES[h].name,()=>{pick=pick.includes(h)?pick.filter(x=>x!==h):pick.length<3?order.filter(x=>pick.includes(x)||x===h):pick;draw()}]),['Done',()=>{if(pick.length!==3)return;state.party=pick;save();campMenu('Fighting: '+nameList(pick)+'.')}]]);draw()}
+function campTech(h=null){
+ if(!h)return controls('Camp · Techniques','Techniques','Each hero has one technique. Swap them freely here: the next screen previews what each one does.',[...Object.keys(HEROES).map(k=>[HEROES[k].name+': '+techOf(k),()=>campTech(k)]),['Back',()=>campMenu()]]);
+ const opts=Object.keys(TECH[h]);
+ controls('Camp · '+HEROES[h].name,HEROES[h].name+'’s technique',opts.map(o=>'<b>'+o+(techOf(h)===o?' ✓':'')+'</b>: '+TECH[h][o]).join('<br>'),[...opts.map(o=>[(techOf(h)===o?'✓ ':'')+o,()=>{if(h==='mara')state.upgrade=o;else (state.tech??={})[h]=o;save();campTech(h)}]),['Back',()=>campTech()]],HEROES[h].face)}
+const TALKS=[
+ ['Rowan and Mara',[{...ROWAN,text:'You fixed the tower key for her. Before the festival.'},{...MARA,text:'She brought it to the forge in pieces. Said if it stayed broken, the Warden’s men would take it.'},{...ROWAN,text:'And you didn’t tell me.'},{...MARA,text:'She asked me not to. I chose her over you that night, Rowan. I’d do it again, and I’m still sorry.'},{...ROWAN,text:'She does that. Makes people choose.'}]],
+ ['Mara and Ilyan',[{...ILYAN,text:'That brake you released. You didn’t break it.'},{...MARA,text:'Breaking’s easy. A smith learns to undo things so they can be used again.'},{...ILYAN,text:'Voss used to say a broken order is better than none.'},{...MARA,text:'Then he’s never mended anything.'}]],
+ ['Ilyan and Tessa',[{...TESSA,text:'You flinch every time that bell rings.'},{...ILYAN,text:'He trained us to answer it. Low, low, high: drop what you’re doing and run.'},{...TESSA,text:'And now?'},{...ILYAN,text:'Now I don’t know if I’m running towards it or away.'},{...TESSA,text:'Towards. You keep walking towards it. I’ve been watching.'}]],
+ ['Rowan and Tessa',[{...TESSA,text:'You read that notice like a letter from home.'},{...ROWAN,text:'Couriers read everything twice. Seals, chalk, the way a man holds a dispatch.'},{...TESSA,text:'Medics too. Which of us is lying, which of us is hurt.'},{...ROWAN,text:'And which am I?'},{...TESSA,text:'Hurt. Ask me again when we find her.'}]]
+];
+function campTalk(){const seen=state.talks??=[];const i=TALKS.findIndex((_,k)=>!seen.includes(k));const k=i<0?(seen.length?seen.at(-1):0):i;
+ say(TALKS[k][1],()=>{if(!seen.includes(k))seen.push(k);save();campMenu(i<0?'Everyone has talked. The fire crackles.':TALKS[k][0]+' talked by the fire.')})}
+function campMastery(){mode='camp';controls('Camp · Mastery','Mastery spar: the road wolf',(state.steady?'Already mastered. ':'')+'The road wolf is back, angrier: 130 HP and a frenzy that makes everyone bleed. Win for Steady Hands: every hero starts battles with 3 SP.',[['Spar',()=>startRoad('wolf',false,true)],['Back',()=>campMenu()]])}
+// ───────── Grain Road battles: party by hero id, statuses, readable enemy plans ─────────
+function startRoad(kind,retry=false,mastery=false){gate(needs.road,()=>startRoadNow(kind,retry,mastery))}
+function startRoadNow(kind,retry,mastery){cancelAnimationFrame(raf);held.clear();
+ const party=kind==='wolf'&&!mastery?['rowan','mara','tessa']:(state.party??=['rowan','mara','tessa']);
+ const hp=party.map(h=>HEROES[h].hp),foe=kind==='wolf'?(mastery?130:90):150;
+ combat={road:kind,mastery,retry,party,n:3,hp,max:[...hp],sp:party.map(h=>(state.steady?3:2)+(h==='tessa'&&kind==='harrow'&&state.salve?1:0)),enemy:foe,maxEnemy:foe,showEnemy:foe,round:1,actor:0,guards:[],cover:-1,weak:0,shield:kind==='harrow',bleed:[0,0,0],ring:[0,0,0],prep:[0,0,0],interrupted:false,enemyName:kind==='wolf'?'Road wolf':'Captain Harrow'};
+ if(!mastery){state.scene=kind==='wolf'?'roadwolf':'harrow';save()}
+ mode='encounter';busy=false;selectSkill=false;screen(state.harrowWon?'grainOpen':'grain',kind==='wolf'?'GRAIN ROAD · ROAD WOLF':'TOLL GATE · CAPTAIN HARROW');view.classList.add('battlefield','road-battle');
+ if(kind==='wolf'){const w=unit('enemy','wolf',78,22,33);w.classList.add('wolf','road-wolf')}else unit('enemy','harrow',79,21,58).classList.add('harrow')
+ party.forEach((h,i)=>unit(i,HEROES[h].art,[12,28,44][i],22+(i%2)*2,36).classList.add('road-hero'));
+ renderRoad()}
+const heroName=(c,i)=>HEROES[c.party[i]].name,aliveIdx=c=>c.party.map((_,i)=>i).filter(i=>c.hp[i]>0),standing=(c,h)=>c.party.some((p,i)=>p===h&&c.hp[i]>0);
+function roadPlan(c){const alive=aliveIdx(c),fury=c.enemy<=c.maxEnemy/2;
+ if(c.road==='wolf'){
+  if(c.round%2){const t=alive[((c.round-1)/2)%alive.length];return {targets:[t],dmg:c.mastery?15:13,bleed:true,text:'The wolf fixes its eyes on '+heroName(c,t)+': a bleeding bite is coming.',tip:standing(c,'tessa')?' Tessa’s Prepare stops bleeding before it starts; Mend cures it.':' Guard halves the bite.'}}
+  if(c.mastery)return {targets:alive,dmg:8,bleed:true,text:'The wolf whirls into a frenzy: a bleeding rake at everyone!',tip:standing(c,'tessa')?' Prepare protects the whole party.':' Guard halves it.'};
+  return {targets:[alive[0]],dmg:10,text:'The wolf crouches to lunge at '+heroName(c,alive[0])+'.',tip:' Guard halves the hit and restores 1 SP.'}
+ }
+ const p=(c.round-1)%3;
+ if(p===0)return {targets:[alive[0]],dmg:12,text:'Harrow sets his shield wall'+(c.shield?': your hits are halved until it breaks':'')+'. Then a shield bash at '+heroName(c,alive[0])+'.',tip:c.shield?(standing(c,'mara')?' Mara’s skill breaks the wall.':' Without Mara, the wall stays up until Harrow is knocked off balance.'):''};
+ if(p===1){const t=alive.at(-1);return {targets:[t],dmg:fury?28:24,text:'Harrow levels his halberd at '+heroName(c,t)+': a heavy thrust.',tip:standing(c,'rowan')&&c.party[t]!=='rowan'?' Rowan’s Cover can take it.':' Guard halves it.'}}
+ return {targets:alive,dmg:fury?12:9,ring:true,windup:true,text:'Harrow reaches for his signal bell. It will deafen everyone: no skills next round.',tip:(standing(c,'ilyan')?' Ilyan’s Gust can knock it away and drop his guard.':'')+(standing(c,'tessa')?' Tessa’s Prepare plugs ears.':'')||' Guard softens it.'}
+}
+function roadStats(c){const tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:[...c.hp],enemy:c.showEnemy};stats.className='stats';
+ stats.innerHTML=c.party.map((h,i)=>'<span'+(c.hp[i]<last.hp[i]?' class="dropped"':'')+'>'+HEROES[h].name+' <meter max="'+c.max[i]+'" value="'+c.hp[i]+'"></meter> '+c.hp[i]+' HP · '+c.sp[i]+' SP'+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(c.prep[i]?tag('Ready','prep'):'')+(c.bleed[i]?tag('Bleed','bleed'):'')+(c.ring[i]?tag('Deaf','ring'):'')+'</span>').join('')
+  +'<span'+(c.showEnemy<last.enemy?' class="dropped"':'')+'>'+c.enemyName+' '+c.showEnemy+' HP'+(c.shield?tag('Shield wall','shield'):'')+(c.weak?tag('Cracked ×'+c.weak,'foe'):'')+(c.interrupted?tag('Off balance','foe'):'')+'</span>';
+ c.lastShown={hp:[...c.hp],enemy:c.showEnemy};
+ c.party.forEach((_,i)=>{const el=document.getElementById('unit-'+i);if(el){el.classList.toggle('guarding',!!c.guards[i]&&c.hp[i]>0&&c.cover!==i);el.classList.toggle('covering',c.cover===i&&c.hp[i]>0)}})}
+function roadSkillName(h){return {rowan:'Cover',mara:techOf('mara'),ilyan:'Gust',tessa:'Mend'}[h]}
+function renderRoad(){const c=combat,a=c.actor,h=c.party[a],H=HEROES[h],plan=c.plan=roadPlan(c);c.showEnemy=c.enemy;roadStats(c);
+ const deaf=c.ring[a]>0;let body=(c.interrupted?'The signal bell is knocked away. Harrow is off balance. ':plan.text+(selectSkill||deaf?'':plan.tip))+(deaf?' <b>'+H.name+' is deafened: no skills this round.</b>':'');
+ let buttons;
+ if(selectSkill){
+  if(h==='tessa'){body+='<span class="skill-desc">Mend ('+techOf('tessa')+'): '+TECH.tessa[techOf('tessa')]+' Prepare: everyone ignores the next bleed or bell and takes 4 less from the next hit; Tessa recovers 1 SP.</span>';buttons=[...(c.sp[a]>0?[['Mend · 1 SP',()=>roadTurn('skill')]]:[]),['Prepare · free',()=>roadTurn('prepare')],['Back',()=>{selectSkill=false;renderRoad()}]]}
+  else{body+='<span class="skill-desc">'+(h==='rowan'?'Shield an ally: take their next single hit for them, then strike back. '+TECH.rowan[techOf('rowan')]:TECH[h][techOf(h)])+'</span>';buttons=[[roadSkillName(h)+' · 1 SP',()=>roadTurn('skill')],['Back',()=>{selectSkill=false;renderRoad()}]]}
+ }else buttons=[['Attack',()=>roadTurn('attack')],...(!deaf&&(c.sp[a]>0||h==='tessa')?[['Skill',()=>{selectSkill=true;renderRoad()}]]:[]),['Guard',()=>roadTurn('guard')]];
+ controls('Round '+c.round,H.name+'’s turn',body,buttons,H.face)}
+function cure(c,i){c.bleed[i]=0;c.ring[i]=0}
+async function roadTurn(cmd){if(busy||mode!=='encounter')return;busy=true;selectSkill=false;
+ const c=combat,a=c.actor,h=c.party[a],H=HEROES[h],t=techOf(h);let msg,dmg=0,type='slash';
+ if(cmd==='skill')c.sp[a]--;
+ if(cmd==='guard'){c.guards[a]=true;c.sp[a]=Math.min(3,c.sp[a]+1);spark(a,'#9ce8ff','ward');sfx('ward');msg=H.name+' guards and recovers 1 SP.'}
+ else if(cmd==='prepare'){aliveIdx(c).forEach(i=>{c.prep[i]=1;spark(i,'#a8f0b0','ward')});c.sp[a]=Math.min(3,c.sp[a]+1);sfx('heal');msg='Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell, and Tessa recovers 1 SP.'}
+ else if(cmd==='skill'&&h==='rowan'){c.guards[a]=true;c.cover=a;spark(a,'#ffd25e','ward');sfx('ward');msg='Rowan moves to shield an ally.'}
+ else if(cmd==='skill'&&h==='tessa'){sfx('heal');
+  if(t==='Poultice'){const i=c.party.map((_,k)=>k).sort((x,y)=>c.hp[x]/c.max[x]-c.hp[y]/c.max[y])[0],was=c.hp[i];c.hp[i]=Math.min(c.max[i],c.hp[i]+24);cure(c,i);const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(c.hp[i]-was));msg='Tessa’s poultice restores '+(c.hp[i]-was)+' HP to '+heroName(c,i)+(was?'':' and gets them back on their feet')+'.'}
+  else{aliveIdx(c).forEach(i=>{const was=c.hp[i];c.hp[i]=Math.min(c.max[i],c.hp[i]+12);cure(c,i);spark(i,'#a8f0b0','ward');numberAt(i,'+'+(c.hp[i]-was))});msg='Tessa’s field kit restores up to 12 HP to everyone standing and cures them.'}}
+ else{
+  if(cmd==='attack'){dmg=H.atk;type=h==='mara'?'smash':h==='ilyan'?'wind':'slash'}
+  else if(h==='mara'){dmg=t==='Fault Line'?27:19;type='smash'}
+  else{dmg=t==='Gale'?16:10;type='wind'}
+  dmg+=c.weak?5:0;const breaks=cmd==='skill'&&h==='mara'&&c.shield,halved=c.shield&&!breaks;if(halved)dmg=Math.ceil(dmg/2);
+  c.weak=Math.max(0,c.weak-1);if(cmd==='skill'&&h==='mara'){c.shield=false;if(t==='Sunder')c.weak=2}
+  c.enemy=Math.max(0,c.enemy-dmg);
+  msg=H.name+' uses '+(cmd==='skill'?roadSkillName(h):'Attack')+' for '+dmg+' damage.'+(breaks?' The shield wall splits!':halved?' The shield wall halves it.':'')+(cmd==='skill'&&h==='mara'&&t==='Sunder'&&c.road==='harrow'?' His armour cracks.':'');
+  if(cmd==='skill'&&h==='ilyan'){if(c.plan.windup&&!c.interrupted){c.interrupted=true;msg+=' The gust tears the bell from Harrow’s hand'+(c.shield?' and his shield wall drops!':'!');c.shield=false}else if(c.road==='wolf')msg+=' The wolf skids back a step.';
+   if(t==='Crosswind'){const j=aliveIdx(c).filter(i=>i!==a).sort((x,y)=>c.sp[x]-c.sp[y])[0];if(j!=null){c.sp[j]=Math.min(3,c.sp[j]+1);msg+=' '+heroName(c,j)+' gains 1 SP.'}}}
+ }
+ controls('Action',H.name,msg,[],H.face);
+ if(dmg){await strike(a,'enemy',type);numberAt('enemy','−'+dmg);c.showEnemy=c.enemy;roadStats(c)}else{roadStats(c);await pause(380)}
+ await hold(clamp(500+msg.length*12,800,1900));
+ if(!c.enemy)return roadVictory(c);
+ let next=a+1;while(next<3&&!c.hp[next])next++;
+ if(next<3){c.actor=next;busy=false;renderRoad();return}
+ const p=c.plan,lines=[];
+ if(c.interrupted){spark('enemy','#91ffe8','wind');animateUnit('enemy','hurt');lines.push('Harrow grabs for the bell and misses. Nothing rings.')}
+ else{
+  let targets=p.targets.filter(i=>c.hp[i]>0);if(!targets.length)targets=[aliveIdx(c)[0]];
+  let intercept=-1;if(targets.length===1&&c.cover>=0&&c.cover!==targets[0]&&c.hp[c.cover]>0){intercept=c.cover;targets=[c.cover];await motion(c.cover,[{transform:'none'},{transform:'translateX(75%)'},{transform:'translateX(55%)'}],220);spark(c.cover,'#ffd25e','ward')}
+  if(p.ring){sfx('ring');const r=document.createElement('i');r.className='bellring';const q=centre('enemy');r.style.left=q.x+'px';r.style.top=q.y+'px';view.append(r);r.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(6)',opacity:0}],{duration:900}).onfinish=()=>r.remove()}
+  await strike('enemy',targets[0],targets.length>1?'sweep':'claw');
+  for(const i of targets){let d=p.dmg;const ready=c.prep[i];if(ready)d=Math.max(0,d-4);
+   if(i===intercept)d=Math.ceil(d/(techOf('rowan')==='Bulwark'?4:2));else if(c.guards[i])d=Math.ceil(d/2);
+   c.hp[i]=Math.max(0,c.hp[i]-d);numberAt(i,'−'+d);if(targets.length>1)spark(i,'#ffce78');c.prep[i]=0;
+   let note='';if((p.bleed||p.ring)&&c.hp[i]>0){if(ready)note=p.bleed?' (no bleeding)':' (ears plugged)';else{if(p.bleed)c.bleed[i]=2;if(p.ring)c.ring[i]=2}}
+   const el=document.getElementById('unit-'+i);if(!c.hp[i]&&el)el.style.opacity='.32';
+   lines.push(heroName(c,i)+(i===intercept?' intercepts for ':' takes ')+d+note+'.')}
+  if(intercept>=0&&c.hp[intercept]>0){await pause(240);const r=techOf('rowan')==='Riposte'?14:8;c.enemy=Math.max(0,c.enemy-r);spark('enemy','#ffd25e');animateUnit('enemy','hurt');numberAt('enemy','−'+r);sfx('slash');c.showEnemy=c.enemy;lines.push('Rowan strikes back for '+r+'.')}
+  if(p.ring&&targets.some(i=>c.ring[i]))lines.push('Ears ringing: no skills next round.')
+ }
+ const bled=[];c.party.forEach((_,i)=>{if(c.bleed[i]&&c.hp[i]>0){c.hp[i]=Math.max(0,c.hp[i]-4);c.bleed[i]--;numberAt(i,'−4');bled.push(heroName(c,i));const el=document.getElementById('unit-'+i);if(!c.hp[i]&&el)el.style.opacity='.32'}});
+ if(bled.length)lines.push(bled.join(' and ')+' bleed'+(bled.length>1?'':'s')+' for 4.');
+ const response=lines.join(' ');roadStats(c);controls('Enemy turn',c.enemyName,response,[]);skipHint();await hold(clamp(900+response.length*18,1400,2800));busy=false;
+ if(!c.enemy)return roadVictory(c);
+ if(!c.hp.some(Boolean)){mode='defeat';controls('Party defeated','Regroup','The party is restored to full health. Try again, or step back to the road and visit the camp fire.',[['Retry battle',()=>startRoad(c.road,true,c.mastery)],['Step back',()=>openField('grain',c.mastery?44:c.road==='wolf'?36:48,'You fall back along the road to catch your breath.')]]);return}
+ c.round++;c.guards=[];c.cover=-1;c.interrupted=false;c.ring=c.ring.map(v=>Math.max(0,v-1));if(c.road==='harrow'&&(c.round-1)%3===0)c.shield=true;
+ c.actor=c.hp.findIndex(x=>x>0);renderRoad()}
+async function roadVictory(c){busy=false;mode='victory';stats.replaceChildren();sfx('win');
+ document.getElementById('unit-enemy')?.animate([{opacity:1},{opacity:0,transform:'translateX(25%)'}],{duration:800,fill:'forwards'});
+ controls('Victory',c.road==='wolf'?'The wolf slinks off':'Harrow yields','',[]);await pause(1300);
+ if(c.mastery){const first=!state.steady;state.steady=true;save();return openField('grain',44,first?'Mastered. Steady Hands: every hero now starts battles with 3 SP.':'Mastery spar won again.',()=>first&&say([{...MARA,text:'It changed its pattern halfway through. You saw it before I did.'},{...ROWAN,text:'Couriers watch dogs. Same thing, with more teeth.'}],()=>backToField('Steady Hands: every hero now starts battles with 3 SP.')))}
+ if(c.road==='wolf'){state.wolfDown=true;state.position={area:'grain',x:43,y:69};save();return openField('grain',null,'',()=>say(afterWolf,()=>backToField()))}
+ state.harrowWon=true;state.position={area:'grain',x:66,y:70};save();openField('grain',null,'',()=>say(afterHarrow,()=>backToField()))}
+
+const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
+let combat=null, selectSkill=false, busy=false;
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function unit(id,asset,x,bottom,height){
+ const img=document.createElement('img');img.src=art[asset];img.alt=id;img.className='unit';img.id='unit-'+id;img.style.left=x+'%';img.style.bottom=bottom+'%';img.style.height=height+'%';view.append(img);return img;
+}
+function wardenUnit(){const w=unit('warden','beetle',80,44,14);w.classList.add('small-foe','bronze-foe');w.animate([{transform:'translate(18%,-30%) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});return w}
+function millWolf(id){const wolf=unit(id,'wolf',78,26,35);wolf.classList.add('wolf');return wolf}
+function animateUnit(id,name){
+ const el=document.getElementById('unit-'+id);
+ if(el){el.classList.remove('brace','lunge','hurt','pounce','intercept');void el.offsetWidth;el.classList.add(name)}
+}
+function startEncounter(boss=false,lesson=null,warden=false,retry=false){gate([...needs.fight,...(boss||warden?needs.bronze:lesson!==null?['lane',lessons[lesson].art]:['mill','wolf'])],()=>startEncounterNow(boss,lesson,warden,retry))}
+function startEncounterNow(boss=false,lesson=null,warden=false,retry=false){cancelAnimationFrame(raf);held.clear();
+ const bronze=boss||warden,n=bronze?3:2,hp=[56,62,48].slice(0,n);
+ const entry=lessons[lesson];const enemyHP=entry?.hp??(boss?160:warden?90:96);
+ combat={retry,lesson,enemyName:entry?.name??(boss?'Sentinel':warden?'Bronze warden':'Thorn wolf'),boss,warden,bronze,n,hp,max:[...hp],sp:Array(n).fill(2),staggered:false,enemy:enemyHP,maxEnemy:enemyHP,round:1,actor:0,guards:[],cover:false,loose:false,delayed:false,weak:0,briars:!bronze&&state.complete?14:0,log:entry?(lesson===0?'Rowan acts first. Choose Attack, then give Mara her command.':'Watch the beetle’s horn. Rowan can protect Mara with Skill → Cover.'):boss?'The sentinel grips the bridge.':warden?'The warden clamps onto the bridge stones.':'Mini-boss · Thorn wolf. Its thorns flare when its health drops below half.'};
+ mode='encounter';busy=false;selectSkill=false;screen(entry?'lane':bronze?'sky':'mill',entry?'MILL LANE':boss?'EAST GATE · SENTINEL':warden?'EAST GATE · WARDEN':'OLD MILL BRIDGE · THORN WOLF');
+ if(entry)smallFoe('enemy',lesson);else if(boss)unit('enemy','bronze',81,42,60).classList.add('sentinel');else if(warden){const w=unit('enemy','beetle',79,44,20);w.classList.add('small-foe','bronze-foe')}else millWolf('enemy');
+ view.classList.add('battlefield');
+ const enemy=document.getElementById('unit-enemy');
+ if(entry)enemy.style.left='79%';
+ if(boss)enemy.style.left='84%';
+ for(let i=0;i<n;i++)unit(i,portraits[i],(bronze?[10,25,41]:[14,33])[i],(bronze?44:27)+(i%2)*2,[35,37,36][i]);
+ if(boss)Promise.all([...view.querySelectorAll('img.unit')].map(i=>i.decode().catch(()=>0))).then(fitSentinel);
+ 
+ renderEncounter()
+}
+function intent(c){const odd=c.round%2,a=c.actor,coverTip=!selectSkill&&odd&&a===0&&c.sp[0]>0&&c.hp[1]>0&&(c.retry||c.coverTip)?' Rowan’s Cover can take that hit for her.':'',guardTip=!selectSkill&&!c.bronze&&(c.sp[a]===0||c.retry&&!odd)?' Guard halves the hit and restores 1 SP.':'';if(c.lesson===0)return (odd?'The mouse squeaks and bares its teeth at Mara.':'The mouse darts at Rowan’s boots.')+guardTip;if(c.lesson===1)return (odd?'The beetle lowers its horn towards Mara.':'The beetle turns towards Rowan.')+(coverTip||guardTip);if(!c.bronze&&c.enemy<=c.maxEnemy/2&&odd)return 'The thorns flare. A stronger pounce is aimed at Mara!'+(coverTip||guardTip);if(c.warden){const odd=c.round%2;let t=odd?'The warden rears up for a sweep at everyone.':'The warden snaps at Rowan.';if(odd&&!selectSkill&&c.round<4)t+=' Mara’s skill pries it loose, then Ilyan’s Gust flips it before the sweep lands.';if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';else if(!odd&&!selectSkill)t+=' Guard to win back SP for the next sweep.';return t}if(c.boss){const odd=c.round%2,fury=c.enemy<=c.maxEnemy/2;let t=odd?(fury?'Its runes blaze: a stronger sweep at everyone!':'The sentinel anchors its hand for a sweep at everyone.'):(fury?'Its runes blaze: a stronger strike at Rowan!':'The sentinel sights Rowan for a heavy strike.');if(odd&&c.round===1&&!selectSkill)t+=' Mara’s skill loosens its grip, then Ilyan’s Gust breaks the sweep.';if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';else if(!odd&&c.round===2&&!selectSkill)t+=' Guard to win back SP for the next sweep.';return t}return (odd?'The wolf lowers its shoulders towards Mara.':'The wolf turns its teeth towards Rowan.')+(coverTip||guardTip)}
+const enraged=c=>c.lesson===null&&!c.warden&&c.showEnemy<=c.maxEnemy/2&&c.showEnemy>0;
+// The HP bar shows c.showEnemy, which catches up with c.enemy when a hit lands on screen.
+function renderStats(c){
+ const tag=(t,foe)=>'<em class="tag'+(foe?' foe':'')+'">'+t+'</em>';
+ const party=i=>i===0&&c.cover?tag('Covering'):c.guards[i]?tag('Guard'):'';
+ const foe=[c.weak?tag('Cracked ×'+c.weak,1):'',c.bronze&&c.loose?tag(c.delayed?'Off balance':'Grip loose',1):'',c.staggered?tag('Staggered +6',1):'',c.briars?tag('Briars +4',1):'',enraged(c)?tag(c.boss?'Runes blaze +4':'Thorns flared',1):''].join('');
+ const last=c.lastShown||{hp:[...c.hp],enemy:c.showEnemy};
+ stats.className='stats';
+ stats.innerHTML=actors.slice(0,c.n).map((name,i)=>'<span'+(c.hp[i]<last.hp[i]?' class="dropped"':'')+'>'+name+' <meter max="'+c.max[i]+'" value="'+c.hp[i]+'"></meter> '+c.hp[i]+' HP · '+c.sp[i]+' SP'+party(i)+'</span>').join('')+'<span'+(c.showEnemy<last.enemy?' class="dropped"':'')+'>'+c.enemyName+' '+c.showEnemy+' HP'+foe+'</span>';
+ c.lastShown={hp:[...c.hp],enemy:c.showEnemy};
+ for(let i=0;i<c.n;i++){const el=document.getElementById('unit-'+i);if(el){el.classList.toggle('guarding',!!c.guards[i]&&c.hp[i]>0&&!(i===0&&c.cover));el.classList.toggle('covering',i===0&&c.cover&&c.hp[0]>0)}}
+ document.getElementById('unit-enemy')?.classList.toggle('enraged',enraged(c));
+}
+// Wait so a message can be read; a click, Enter or Space moves on sooner.
+function hold(ms){return new Promise(res=>{let t;const end=()=>{clearTimeout(t);document.removeEventListener('click',end,true);document.removeEventListener('keydown',key,true);res()};const key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();end()}};t=setTimeout(end,ms);document.addEventListener('click',end,true);document.addEventListener('keydown',key,true)})}
+function renderEncounter(){
+ const c=combat,a=c.actor;
+ c.showEnemy=c.enemy;renderStats(c);
+ const skill=['Cover',state.upgrade||'Hammerfall','Gust'][a];
+ controls('Round '+c.round+' · '+actors.slice(0,c.n).filter((_,i)=>c.hp[i]>0).join(' → ')+' → '+(c.enemyName),actors[a]+'’s turn',intent(c)+(selectSkill?'<span class="skill-desc">'+['Shield an ally: take their next single-target hit at half damage, then strike back for 8.',hammerText(c),'After Mara loosens its grip, breaks the sweep and staggers it. 10 damage.'][a]+'</span>':''),selectSkill?[[skill+' · 1 SP',()=>resolveTurn('skill')],['Back',()=>{selectSkill=false;renderEncounter()}]]:[['Attack',()=>resolveTurn('attack')],...(c.sp[a]>0?[['Skill',()=>{selectSkill=true;renderEncounter()}]]:[]),['Guard',()=>resolveTurn('guard')]])
+}
+function hammerText(c){
+ const dmg=state.upgrade==='Fault Line'?27:19;
+ let t=(c.boss?'Break the sentinel’s grip: ':c.warden?'Pry the warden loose: ':'A hammer strike for ')+dmg+' damage.';
+ if(state.upgrade==='Sunder')t+=' Your next two hits deal +5.';
+ if(state.upgrade==='Fault Line'&&c.briars)t+=' Tears up the briars.';
+ return t
+}
+async function resolveTurn(cmd){
+ if(busy||mode!=='encounter')return;busy=true;selectSkill=false;
+ const c=combat,a=c.actor,skill=cmd==='skill',guard=cmd==='guard',cover=skill&&a===0;
+ if(skill)c.sp[a]--;
+ renderStats(c);
+ let msg;
+ if(guard||cover){c.guards[a]=true;if(guard)c.sp[a]=Math.min(3,c.sp[a]+1);else c.cover=true;
+ spark(a,'#9ce8ff','ward');motion(a,[{transform:'none'},{transform:'scale(1.04,.94)'},{transform:'none'}],350);msg=actors[a]+(guard?' guards and recovers 1 SP.':' moves to shield an ally.');renderStats(c);
+ }else{
+ const damage=(skill?(a===1?19+(state.upgrade==='Fault Line'?8:0):10):[11,12,8][a])+(c.weak?5:0)+(c.staggered?6:0);const hadBriars=c.briars>0;
+ c.enemy=Math.max(0,c.enemy-damage);c.weak=Math.max(0,c.weak-1);
+ if(skill&&a===1){c.loose=true;if(state.upgrade==='Sunder')c.weak=2;if(state.upgrade==='Fault Line')c.briars=0}
+ if(skill&&a===2&&c.loose&&c.round%2)c.delayed=true;
+ msg=actors[a]+' uses '+(skill?(a===1?state.upgrade||'Hammerfall':'Gust'):'Attack')+' for '+damage+' damage.';
+ if(c.boss&&a===1&&skill&&c.round%2)msg+=' The bronze fingers come loose.';if(c.warden&&a===1&&skill&&c.round%2)msg+=' Its legs come loose from the stones.';
+ if(skill&&a===1&&state.upgrade==='Sunder')msg+=' Its armour cracks.';
+ if(skill&&a===1&&state.upgrade==='Fault Line'&&hadBriars)msg+=' The briars are torn up.';
+ }
+ controls('Action',actors[a],msg,[]);if(!cover&&!guard){await strike(a,'enemy',a===2?'wind':a===1?'smash':'slash');numberAt('enemy','−'+msg.match(/for (\d+) damage/)[1]);c.showEnemy=c.enemy;renderStats(c);if(msg.split('. ').length>1)await hold(1100)}else await pause(370);
+ if(!c.enemy)return victory(c);
+ c.log=msg;let next=a+1;while(next<c.n&&!c.hp[next])next++;
+ if(next<c.n){c.actor=next;busy=false;renderEncounter();return}
+ let targets=c.bronze&&c.round%2?c.hp.map((_,i)=>i).filter(i=>c.hp[i]>0):[c.round%2?1:0];
+ if(!c.hp[targets[0]])targets=[c.hp.findIndex(x=>x>0)];
+ let response;
+ if(c.delayed){spark('enemy','#91ffe8','wind');response=c.warden?'Ilyan’s gust flips the warden onto its back. The sweep misses and it staggers!':'Ilyan blows the loosened hand clear. The sweep misses and the sentinel staggers!';animateUnit('enemy','hurt')}
+ else{
+ const intercept=targets.length===1&&targets[0]!==0&&c.cover&&c.hp[0]>0;if(intercept){targets=[0];await motion(0,[{transform:"none"},{transform:"translateX(75%)"},{transform:"translateX(55%)"}],220);spark(0,"#9ce8ff","ward")};
+ await strike("enemy",targets[0],targets.length>1?"sweep":"claw");response=targets.map(i=>{let hit=c.lesson===0?(c.round%2?5:4):c.lesson===1?(c.round%2?10:6):(c.boss?(c.round%2?20:24):c.warden?(c.round%2?16:14):(c.round%2?24:12))+(c.briars?4:0);if(c.lesson===null&&!c.warden&&c.enemy<=c.maxEnemy/2)hit+=c.boss?4:(c.round%2?6:0);if(i===1&&targets.length===1&&!intercept)c.coverTip=true;if(c.guards[i]||intercept)hit=Math.ceil(hit/2);c.hp[i]=Math.max(0,c.hp[i]-hit);numberAt(i,'−'+hit);if(targets.length>1&&i!==targets[0])spark(i,'#ffce78');const el=document.getElementById('unit-'+i);if(!c.hp[i]&&el)el.style.opacity='.32';return actors[i]+(intercept?' intercepts the blow for ':' takes ')+hit+' damage.'}).join(' ');
+ if(intercept&&c.hp[0]>0){await pause(260);c.enemy=Math.max(0,c.enemy-8);spark('enemy','#9ce8ff');animateUnit('enemy','hurt');numberAt('enemy','−8');c.showEnemy=c.enemy;response+=' Rowan strikes back for 8 damage.'}}
+ renderStats(c);controls('Enemy turn',c.enemyName,response,[]);skipHint();await hold(clamp(900+response.length*18,1400,2600));busy=false;
+ if(!c.enemy)return victory(c);
+ if(!c.hp.some(Boolean)){mode='defeat';controls('Party defeated','Regroup','The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>startEncounter(c.boss,c.lesson,c.warden,true)],['Step back',()=>retreat(c)]]);return}
+ c.round++;c.guards=[];c.staggered=c.bronze&&c.delayed;c.cover=c.loose=c.delayed=false;c.actor=c.hp.findIndex(x=>x>0);c.log=response;renderEncounter()
+}
+async function victory(c){busy=false;if(c.lesson!==null){const e=lessons[c.lesson];state.lessons=c.lesson+1;openField('lane',e.x,e.cleared);return}if(c.warden){state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');stats.replaceChildren();controls('Victory','The sentinel’s hand opens','',[]);await pause(1500);if(state.ended)return openField('sky',70,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}else win();return}
+function skipHint(){const t=document.createElement('small');t.className='controls-hint';t.textContent=matchMedia('(pointer:coarse)').matches?'Tap to continue':'Click or press Enter to continue';panel.append(t)}
+function retreat(c){
+ if(sparing){sparing=false;return openField('mill',40,'The wolf slips back into the reeds. You can spar again any time.')}
+ if(c.lesson!==null)return openField('lane',c.lesson===0?20:48,'You fall back along the lane to catch your breath.');
+ if(c.boss||c.warden)return openField('sky',state.bossWon?90:60,'You fall back from the arch to catch your breath.');
+ openField('mill',40,'You fall back from the bridge to catch your breath.')
+}
+async function motion(id,frames,ms){
+ const el=document.getElementById('unit-'+id);if(!el)return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const a=el.animate(frames,{duration:reduced?45:ms,easing:'cubic-bezier(.28,.02,.22,1)'});await a.finished.catch(()=>{})
+}
+function centre(id){const r=document.getElementById('unit-'+id).getBoundingClientRect(),v=view.getBoundingClientRect();return {x:r.left+r.width*.5-v.left,y:r.top+r.height*.53-v.top}}
+function spark(id,colour,kind='hit'){
+ const p=centre(id),quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(let i=0;i<(quiet?1:9);i++){
+ const e=document.createElement('i');e.className='spark';e.style.background=colour;e.style.color=colour;e.style.left=p.x+'px';e.style.top=p.y+'px';view.append(e);
+ const angle=(i/9)*Math.PI*2;const distance=24+11*(i%3);
+ const fx=e.animate([{transform:'rotate('+angle+'rad) scaleX(.25)',opacity:.9},{transform:'translate('+Math.cos(angle)*distance+'px,'+Math.sin(angle)*distance+'px) rotate('+angle+'rad) scaleX(1.5)',opacity:0}],{duration:quiet?80:380+i*10,easing:'ease-out'});fx.onfinish=()=>e.remove()
+ }
+ if(kind==='smash'||kind==='ward'||kind==='wind'){
+ const r=document.createElement('i');r.className='ripple';r.style.cssText+=';left:'+p.x+'px;top:'+p.y+'px;color:'+colour;view.append(r);
+ const a=r.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(1.8)',opacity:0}],{duration:quiet?70:480});a.onfinish=()=>r.remove()
+ }
+}
+async function strike(from,to,type){const who=typeof from==='number'?(combat?.party?.[from]??['rowan','mara','ilyan'][from]):null;if(who==='rowan'||who==='mara')return weaponSwing(from,to,type,who==='mara');
+ if(who==='tessa')return roadWeapon(from,to,'tessa','jab');
+ if(from==='enemy'&&combat.road==='harrow'){
+  const action=['bash','thrust','bell'][(combat.round-1)%3];
+  return roadWeapon(from,to,'harrow',action);
+ }
+ const a=centre(from),b=centre(to),dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1;
+ const ranged=type==='wind'||type==='sweep'||(from==='enemy'&&combat.boss),reach=ranged?0:Math.max(0,dist-view.clientWidth*.105)/dist;
+ const travel=motion(from,[{transform:'none'},{offset:.22,transform:'translate('+(-Math.sign(dx)*5)+'px,2px) rotate(-3deg)'},{offset:.51,transform:'translate('+dx*reach+'px,'+(dy*reach-5)+'px) rotate(5deg)'},{offset:.64,transform:'translate('+dx*reach+'px,'+dy*reach+'px)'},{transform:'none'}],530);
+ await pause(165);const colour={slash:'#fff0a8',smash:'#ffa548',wind:'#91ffe8',claw:'#ffc4aa',sweep:'#ffce78'}[type];
+ const trail=document.createElement('i');trail.className='streak';trail.style.left=(ranged?a.x:b.x-23)+'px';trail.style.top=(ranged?a.y:b.y)+'px';trail.style.background=colour;view.append(trail);
+ const ang=ranged?Math.atan2(dy,dx):-.75;
+ const end=ranged?'translate('+dx+'px,'+dy+'px) ':'translate(12px,-7px) ';
+ const t=trail.animate([{transform:'rotate('+ang+'rad) scaleX(.25)',opacity:0},{offset:.22,opacity:1},{transform:end+'rotate('+ang+'rad) scaleX(1.4)',opacity:.1}],{duration:200});t.onfinish=()=>trail.remove();
+ await pause(ranged?155:72);spark(to,colour,type);sfx(type);motion(to,[{filter:'brightness(1.55)'},{transform:'translateX('+Math.sign(dx)*5+'px)'},{transform:'none'}],230);await travel
+}
+// Anchor each pose at the feet; only close the distance beyond the reach of the drawn weapon.
+async function roadWeapon(from,to,actor,move){
+ const source=document.getElementById('unit-'+from),target=document.getElementById('unit-'+to);
+ const scene=view.getBoundingClientRect(),r=source.getBoundingClientRect(),t=target.getBoundingClientRect();
+ const sheet=roadPoses[actor],sign=actor==='harrow'?-1:1;
+ const origin=r.left+r.width/2+r.height*sheet.anchor;
+ const contact=sign>0?t.left+t.width*.20:t.right-t.width*.20;
+ const reach=move==='bash'?r.height*.32:sheet.reach*r.height;
+ const advance=move==='bell'?0:sign*Math.max(0,sign*(contact-origin)-reach);
+ const pose=document.createElement('div');
+ pose.className='pose road-pose';
+ Object.assign(pose.style,{left:(origin-scene.left)+'px',bottom:(scene.bottom-r.bottom)+'px',
+  width:(r.height*sheet.ratio)+'px',height:r.height+'px',backgroundImage:'url('+sheet.src+')'});
+ view.append(pose);source.style.visibility='hidden';
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const ms=quiet?220:move==='bash'?530:680;
+ const travel=pose.animate([{transform:'translateX(-50%)'},
+  {offset:.31,transform:'translateX(calc(-50% + '+(quiet?0:-sign*4)+'px))'},
+  {offset:.56,transform:'translateX(calc(-50% + '+advance+'px))'},
+  {offset:.72,transform:'translateX(calc(-50% + '+advance+'px))'},
+  {transform:'translateX(-50%)'}],{duration:ms,easing:'ease-in-out'});
+ try{
+  pose.style.backgroundPosition='50% 0';await pause(ms*.39);
+  pose.style.backgroundPosition=move==='bash'?'0% 0':move==='bell'?'50% 0':'100% 0';
+  await pause(ms*.17);
+  spark(to,actor==='tessa'?'#ffdd8a':'#ffe6a8',move==='bell'?'ward':move==='bash'?'smash':'hit');
+  if(move!=='bell')sfx(move==='bash'?'smash':'slash');
+  motion(to,[{filter:'brightness(1.65)'},{transform:'translateX('+(sign*4)+'px)'},{transform:'none'}],190);
+  await pause(ms*.18);pose.style.backgroundPosition='0% 0';
+  await travel.finished.catch(()=>{});
+ }finally{pose.remove();source.style.visibility=''}
+}
+async function weaponSwing(from,to,type,hammer=from===1){
+ const src=document.getElementById('unit-'+from),foe=document.getElementById('unit-'+to);
+ const zone=view.getBoundingClientRect(),r=src.getBoundingClientRect(),e=foe.getBoundingClientRect();
+ const atlas=art[hammer?'hammerFrames':'swordFrames'];
+ const pose=document.createElement('div');pose.className='pose';pose.setAttribute('aria-hidden','true');
+ const height=r.height*atlas.scale,width=height*atlas.ratio;
+ const origin=r.left+r.width*.5-zone.left,foot=r.bottom-zone.top;
+ const contact=e.left-zone.left+e.width*.23;
+ const stop=Math.max(origin,contact-width*.42),advance=stop-origin;
+ pose.style.cssText+=';left:'+origin+'px;bottom:'+(zone.height-foot)+'px;width:'+width+'px;height:'+height+'px;background-image:url('+atlas.src+')';
+ view.append(pose);src.style.visibility='hidden';
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const period=quiet?260:hammer?780:630;
+ const movement=pose.animate([{transform:'translateX(-50%)'},{offset:.29,transform:'translateX(calc(-50% + '+(advance*.3)+'px))'},{offset:.53,transform:'translateX(calc(-50% + '+advance+'px))'},{offset:.75,transform:'translateX(calc(-50% + '+advance+'px))'},{transform:'translateX(-50%)'}],{duration:period,easing:'ease-in-out'});
+ try{
+  pose.style.backgroundPosition='0% 0';await pause(period*.22);
+  pose.style.backgroundPosition='33.333333% 0';await pause(period*.30);
+  pose.style.backgroundPosition='66.666667% 0';spark(to,hammer?'#ffbc59':'#fff2b5',type);sfx(hammer?'smash':'slash');
+  motion(to,[{filter:'brightness(1.75)'},{transform:'translateX(6px) rotate(2deg)'},{transform:'none'}],220);
+  await pause(period*.22);pose.style.backgroundPosition='100% 0';await movement.finished.catch(()=>{})
+ }finally{pose.remove();src.style.visibility=''}
+}
+
+function numberAt(id,text){const p=centre(id),el=document.createElement('b');el.className='damage';el.textContent=text;el.style.left=p.x+'px';el.style.top=p.y+'px';view.append(el);const a=el.animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(-50%,-32px)',opacity:0}],{duration:800});a.onfinish=()=>el.remove()}
+
+// Images live in assets/. Load them all before the title screen so sizes are known
+// (the field uses the wolf's width to stop Rowan in front of it).
+panel.innerHTML='<p>Loading…</p>';
+title();
+// Then fetch everything else in the order the story needs it, a few at a time.
+{const queue=[...new Set([...needs.village,...needs.lane,...needs.fight,...needs.mill,'road',...needs.sky,...needs.bronze,...Object.keys(art)])];let next=0;const worker=()=>next<queue.length&&load(queue[next++]).then(worker);load(titleArt()).then(()=>{for(let i=0;i<3;i++)worker()})}
+</script></body></html>
