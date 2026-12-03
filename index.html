@@ -15,7 +15,7 @@
  .view.battlefield{height:calc(100% - var(--command-height));background-size:100% 100%}
  .frame{--command-height:clamp(142px,21dvh,170px)}
  #panel{bottom:7px;left:7px;right:7px;padding:8px 12px}
- .battlefield~#panel{height:calc(var(--command-height) - 12px);display:flex;flex-direction:column;justify-content:center}
+ .battlefield~#panel,.field~#panel{min-height:calc(var(--command-height) - 12px);display:flex;flex-direction:column;justify-content:center}
  #panel .actions{margin:5px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
  #panel .actions:empty{display:none}
  #panel button{padding:4px 5px;min-height:44px;line-height:1.05;font-size:clamp(13px,2vw,17px)}
@@ -25,10 +25,13 @@
  #stats.stats{top:6px;left:6px;right:6px;max-width:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
  #stats span{min-width:0;white-space:normal;font-size:clamp(10px,1.35vw,13px);padding:3px 4px;text-align:center}#stats meter{display:block;width:100%;height:6px}
  .nearby{top:43px}.title{padding-top:12%}
+ .frame .view.field{position:absolute;left:0;top:var(--stage-top,0px);width:var(--stage-w,100%);height:var(--stage-h,100%);max-width:none;aspect-ratio:auto;transform:translateX(var(--cam,0px));will-change:transform}
+ .frame .view.field .walker{max-height:none}
+ .frame .view.field .badge{top:calc(6px - var(--stage-top,0px))}.frame .view.field .nearby{top:calc(43px - var(--stage-top,0px))}
  #panel:not([data-kind=turn]) .actions{grid-template-columns:repeat(auto-fit,minmax(85px,1fr))}
 }
 @media(pointer:coarse) and (max-height:440px){.frame{--command-height:130px}#panel{padding:4px 9px}#panel h2{font-size:16px}#panel p{margin:1px 0;font-size:13px}}
-@media(pointer:coarse),(max-width:950px){.frame:has(.battlefield){background-image:linear-gradient(0deg,#131b3399,transparent 35%),var(--scene-art);background-size:100% 100%}.battlefield~#panel[data-kind=turn]{justify-content:flex-start;padding-bottom:53px}.battlefield~#panel[data-kind=turn] .actions{position:absolute;bottom:5px;right:8px;left:8px}.battlefield~#panel.has-face[data-kind=turn] .actions{left:clamp(65px,17%,116px)}}
+@media(pointer:coarse),(max-width:950px){.frame:has(.battlefield){background-image:linear-gradient(0deg,#131b3399,transparent 35%),var(--scene-art);background-size:100% 100%}.battlefield~#panel[data-kind=turn]{justify-content:flex-start;padding-bottom:56px}.battlefield~#panel[data-kind=turn] .actions{position:absolute;bottom:5px;right:8px;left:8px}.battlefield~#panel.has-face[data-kind=turn] .actions{left:clamp(65px,17%,116px)}}
 #stats .tag{display:inline-block;margin-left:4px;padding:0 4px;border-radius:2px;background:#2f5f7f;color:#e6f6ff;font-style:normal;font-weight:700}#stats .tag.foe{background:#7d3524;color:#ffe6d8}
 #stats span.dropped{animation:hpDrop .6s ease-out}@keyframes hpDrop{20%{background:#8a2a22;border-color:#ff9b7a}}
 #panel .skill-desc{display:block;margin-top:2px;color:#ffdc98}
@@ -36,9 +39,9 @@
 @media(prefers-reduced-motion:reduce){#stats span.dropped,.frame .view img.unit.enraged{animation:none}}
 #panel .controls-hint{display:block;margin-top:4px;font:600 clamp(10px,1.1vw,12px) monospace;letter-spacing:.04em;text-transform:none;color:#d6b67e}
 .unit.bronze-foe{filter:sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(.92) contrast(1.15) drop-shadow(1px 3px 1px #45362366)}
-#unit-watcher,#unit-enemy.sentinel{--fade:linear-gradient(to bottom,transparent 2%,#000 30%,#000 88%,transparent),linear-gradient(to right,transparent,#000 13%);-webkit-mask-image:var(--fade);-webkit-mask-composite:source-in;mask-image:var(--fade);mask-composite:intersect}
+#unit-watcher,#unit-enemy.sentinel{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 9%);mask-image:linear-gradient(to bottom,transparent,#000 9%)}
 .view #unit-watcher{z-index:300;width:46%;height:auto!important;max-height:53%;object-fit:contain;object-position:right bottom}
-@media(orientation:portrait){.view:not(.field) #unit-watcher{width:96%;max-height:none;left:auto!important;right:-30%;translate:0 0}.frame .view:not(.field) img#unit-watcher.dormant{translate:0 5%}.frame .view.battlefield img#unit-enemy.sentinel:not(.wolf){width:90%;max-width:none;max-height:none;left:93%!important}}
+@media(orientation:portrait){.view:not(.field) #unit-watcher{width:96%;max-height:none;left:auto!important;right:-30%;translate:0 0}.frame .view:not(.field) img#unit-watcher.dormant{translate:0 5%}}
 .frame .view img.unit.dormant{filter:grayscale(.6) brightness(.6) sepia(.25);translate:-50% 5%;animation:none;transition:filter 1.4s ease-out,translate 1.4s ease-out}
 #panel[data-kind=dialog] .kicker,#panel[data-kind=card] .kicker{display:none}#panel h2:empty{display:none}#panel[data-kind=dialog] p{font-style:normal}#panel[data-kind=dialog] .narration{font-style:italic;color:#f4e2bd}
 #panel[data-kind=dialog] .actions{display:flex;justify-content:flex-end}#panel[data-kind=dialog] .actions button{min-width:7.5em}
@@ -48,8 +51,6 @@
 .title.end{z-index:800;justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse at center,#12182cc4,#12182c33 75%)}
 /* Portrait phones: the field is a wide stage at the art's own shape that pans with Rowan; other scenes crop instead of stretching. */
 @media (orientation:portrait) and (pointer:coarse),(orientation:portrait) and (max-width:950px){
- .frame .view.field{position:absolute;top:0;left:0;height:100%;width:auto;max-width:none;aspect-ratio:var(--art-ratio,2);transform:translateX(var(--cam,0px));will-change:transform}
- .frame .view.field .walker{max-height:none}
  .frame .view:has(.unit):not(.field),.frame .view.battlefield,.frame:has(.battlefield){background-size:cover!important;background-position:center}
  .frame .view:has(.title.end){background-position:right center}
  .frame .battlefield .unit[id^="unit-"]:not(#unit-enemy){max-width:30%;max-height:36vw}
@@ -145,14 +146,14 @@ function chapterTwoNow(){cancelAnimationFrame(raf);held.clear();mode='card';scre
 function chapterEnd(){state.ended=true;state.bossWon=true;state.scene='beacon';save();cancelAnimationFrame(raf);mode='card';screen('sky');
  unit('watcher','bronze',96,42,53).classList.add('dormant');
  view.insertAdjacentHTML('beforeend','<div class="title end"><small>END OF CHAPTER II</small><h1>The First Bell</h1><i>To be continued…</i></div>');lights(false);
- controls('The Bronze Horizon','To be continued','The festival procession crosses the sky road. Somewhere past the coast, another bell is waiting.',[['Walk the sky road',()=>openField('sky',80)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
+ controls('The Bronze Horizon','To be continued','The festival procession crosses the sky road. Somewhere past the coast, another bell is waiting.',[['Walk the sky road',()=>openField('sky',70)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
 const lessons=[
  {name:'Harvest mouse',art:'mouse',hp:22,x:48,size:13,cleared:'The mouse bolts into the wheat, cheeks stuffed with festival grain. At the mill gate, a horned beetle is gnawing the hinges.'},
  {name:'Gate beetle',art:'beetle',hp:44,x:82,size:18,cleared:'The beetle grumbles off under the gate. Beyond it, something much larger is pacing the mill bridge.'}
 ];
-function smallFoe(id,index){const e=lessons[index];const img=unit(id,e.art,e.x,26,e.size);img.classList.add('small-foe');return img}
+function smallFoe(id,index,bottom=26){const e=lessons[index];const img=unit(id,e.art,e.x,bottom,e.size);img.classList.add('small-foe');return img}
 const areas={
- lane:{art:'lane',name:'MILL LANE',top:68,bottom:78,start:5,feet:74,size:25},
+ lane:{art:'lane',name:'MILL LANE',top:77,bottom:88,start:5,feet:82,size:25},
  village:{art:'plaza',name:'ASTER · FESTIVAL SQUARE',top:51,bottom:93,start:16,feet:73,size:20},
  mill:{art:'mill',name:'OLD MILL BRIDGE',top:69,bottom:77,start:6,feet:73,size:31},
  sky:{art:'sky',name:'THE SKY ROAD',top:53,bottom:59,start:6,feet:56,size:25}
@@ -203,7 +204,7 @@ function openFieldNow(area,edge=null,msg=''){
  else if(area==='village')f.npc=walker('forge-smith','maraSteps',76,52,20);
  if(state.mage)f.followers.push(walker('walker-ilyan','ilyanSteps',x-9,y,a.size));
  else if(area==='sky')f.npc=walker('gate-ilyan','ilyanSteps',52,55,25);
- if(area==='lane'&&state.lessons<2)f.wolf=smallFoe('wildling',state.lessons);
+ if(area==='lane'&&state.lessons<2)f.wolf=smallFoe('wildling',state.lessons,15);
  if(area==='mill'&&!state.complete)f.wolf=millWolf('wild');
  if(area==='sky'&&state.mage&&!state.warden&&!state.bossWon)f.wolf=wardenUnit();
  if(area==='sky'){const w=unit('watcher','bronze',96,42,53);if(state.bossWon)w.classList.add('dormant');if(state.ended)lights()}
@@ -213,7 +214,7 @@ function openFieldNow(area,edge=null,msg=''){
   f.banner=document.createElement('div');f.banner.className='nearby';f.banner.setAttribute('role','status');
   f.banner.textContent='⚠ Enemy nearby · '+(area==='lane'?lessons[state.lessons].name:area==='mill'?'Thorn wolf':f.wolf?'Bronze warden':'Bronze sentinel');f.banner.hidden=true;view.append(f.banner);
  }
- view.style.setProperty('--art-ratio',ratios[area]);f.cam=null;camera(f);
+ fitStage();f.cam=null;camera(f);
  fieldText(msg);controlsHint();persistField();
  function aim(e){const r=view.getBoundingClientRect(),x=clamp((e.clientX-r.left)*100/r.width,1,99),floor=area==='village'?townFloor(x):{back:a.top,front:a.bottom};f.target={x,y:clamp((e.clientY-r.top)*100/r.height,floor.back,floor.front)}}
  view.onpointerdown=e=>{if(mode!=='field'||!e.isPrimary)return;f.dragStart={x:e.clientX,y:e.clientY};f.steering=false;f.drag=e.pointerId;view.setPointerCapture(e.pointerId);aim(e)};
@@ -221,8 +222,31 @@ function openFieldNow(area,edge=null,msg=''){
  view.onpointerup=e=>{if(e.pointerId!==f.drag)return;f.drag=null;if(f.steering){f.target=null;f.vx=f.vy=0}};view.onpointercancel=()=>{f.drag=null;f.target=null;f.vx=f.vy=0};
  raf=requestAnimationFrame(tick)
 }
+// Touch layouts: size the stage so the art keeps its shape and the walkable ground ends above the command panel.
+// It pans when wider than the screen and crops sky at the top when the screen is very wide.
+const ratios={village:2,lane:2,mill:1360/726,sky:2},fronts={village:.96,lane:.92,mill:.82,sky:.64};
+const touchLayout=matchMedia('(pointer:coarse),(max-width:950px)');
+function fitStage(){
+ if(!field||!view.classList.contains('field'))return;const st=view.style;
+ if(!touchLayout.matches){for(const k of ['--stage-w','--stage-h','--stage-top'])st.removeProperty(k);return}
+ const W=view.parentElement.clientWidth,H=view.parentElement.clientHeight,ratio=ratios[field.area],front=fronts[field.area];
+ const avail=Math.max(80,H-(parseFloat(getComputedStyle(panel).minHeight)||130)-14);
+ const h=Math.max(W/ratio,avail/front);
+ st.setProperty('--stage-h',h+'px');st.setProperty('--stage-w',h*ratio+'px');st.setProperty('--stage-top',Math.min(0,avail-front*h)+'px');
+}
+// The sentinel leans in from the top-right corner: fingers on the bridge deck, face clear of the party.
+function fitSentinel(){
+ const s=document.getElementById('unit-enemy');if(!s?.classList.contains('sentinel')||!view.classList.contains('battlefield'))return;
+ const V=view.clientWidth,H=view.clientHeight,cs=getComputedStyle(view),box=view.getBoundingClientRect();
+ let deck=.555*H;if(cs.backgroundSize.includes('cover')){const k=Math.max(V/1360,H/680),dh=680*k;deck=(H-dh)*(parseFloat(cs.backgroundPositionY)||50)/100+.555*dh}
+ const clear=Math.max(0,...[...view.querySelectorAll('.unit:not(#unit-enemy)')].map(u=>u.getBoundingClientRect().right-box.left))+V*.02;
+ let w=deck/.94*539/261,left=Math.max(clear,V-w*.92);
+ if(left>V-w*.42){w=(V-clear)/.42;left=clear}
+ const h=w*261/539;
+ for(const [k,v] of [['left',left+'px'],['top',deck-h*.94+'px'],['bottom','auto'],['width',w+'px'],['height','auto'],['max-width','none'],['max-height','none'],['translate','0']])s.style.setProperty(k,v,'important');
+}
+addEventListener('resize',()=>{if(mode==='field'||mode==='dialog'){fitStage();if(field)camera(field)}fitSentinel()});
 // Portrait stage camera: keep the party in view, or look at a point of interest during a scene.
-const ratios={village:2,lane:2,mill:1360/726,sky:2};
 function camera(f,dt=1,at=null){
  const fw=view.parentElement.clientWidth,vw=view.offsetWidth,badge=view.querySelector('.badge');
  if(vw<=fw+2){if(f.cam){f.cam=0;view.style.removeProperty('--cam');if(badge)badge.style.left='';if(f.banner)f.banner.style.left=''}return}
@@ -315,7 +339,7 @@ function tick(now){
  if(f.area==='mill'&&state.complete&&nx>97)return state.ch2?openField('sky',4):chapterTwo();
  if(f.area==='sky'&&nx<2.5)return openField('mill',94);
  if(f.area==='sky'&&!state.mage&&nx>46){place(f.hero,nx,ny,1,1,1);return say(gatekeeper,()=>{state.mage=true;state.position={area:'sky',x:nx,y:ny};save();openField('sky')})}
- if(f.area==='sky'&&state.mage&&state.warden&&!state.bossWon&&nx>87){state.scene='sentinel';save();return startEncounter(true)}
+ if(f.area==='sky'&&state.mage&&state.warden&&!state.bossWon&&nx>80){state.scene='sentinel';save();return startEncounter(true)}
  raf=requestAnimationFrame(tick)
 }
 const keys={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
@@ -324,7 +348,7 @@ document.addEventListener('keyup',e=>{if(keys[e.code])held.delete(keys[e.code])}
 function win(){if(sparing){sparing=false;return openField('mill',73,'The wolf slips back into the reeds. Training complete.')}state.scene='upgrade';save();upgrade()}
 function upgrade(){mode='upgrade';screen('mill','OLD MILL · VICTORY');unit('rowan','blade',35,27,32);unit('mara','hammer',50,27,33);controls('Victory · 1 Skill Point','Upgrade Hammerfall','The wolf frees its paw and disappears into the reeds. Choose Mara’s technique. Sunder hits for 19 and cracks armour: your next two hits deal +5. Fault Line hits for 27 at once and tears up briars.',[['Learn Sunder',()=>learn('Sunder')],['Learn Fault Line',()=>learn('Fault Line')]])}
 function learn(s){state.upgrade=s;state.complete=true;openField('mill',75,'Mara learned '+s+'. Above the mill a bronze road stretches towards the eastern gate.')}
-function beacon(){state.bossWon=true;state.mage=true;state.scene='beacon';save();openField('sky',80);say(finale,chapterEnd)}
+function beacon(){state.bossWon=true;state.mage=true;state.scene='beacon';save();openField('sky',70);say(finale,chapterEnd)}
 
 const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;
@@ -350,6 +374,7 @@ function startEncounterNow(boss=false,lesson=null,warden=false,retry=false){canc
  if(entry)enemy.style.left='79%';
  if(boss)enemy.style.left='84%';
  for(let i=0;i<n;i++)unit(i,portraits[i],(bronze?[10,25,41]:[14,33])[i],(bronze?44:27)+(i%2)*2,[35,37,36][i]);
+ if(boss)Promise.all([...view.querySelectorAll('img.unit')].map(i=>i.decode().catch(()=>0))).then(fitSentinel);
  
  renderEncounter()
 }
@@ -417,7 +442,7 @@ async function resolveTurn(cmd){
  if(!c.hp.some(Boolean)){mode='defeat';controls('Party defeated','Regroup','The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>startEncounter(c.boss,c.lesson,c.warden,true)],['Step back',()=>retreat(c)]]);return}
  c.round++;c.guards=[];c.staggered=c.bronze&&c.delayed;c.cover=c.loose=c.delayed=false;c.actor=c.hp.findIndex(x=>x>0);c.log=response;renderEncounter()
 }
-async function victory(c){busy=false;if(c.lesson!==null){const e=lessons[c.lesson];state.lessons=c.lesson+1;openField('lane',e.x,e.cleared);return}if(c.warden){state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');stats.replaceChildren();controls('Victory','The sentinel’s hand opens','',[]);await pause(1500);if(state.ended)return openField('sky',80,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}else win();return}
+async function victory(c){busy=false;if(c.lesson!==null){const e=lessons[c.lesson];state.lessons=c.lesson+1;openField('lane',e.x,e.cleared);return}if(c.warden){state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');stats.replaceChildren();controls('Victory','The sentinel’s hand opens','',[]);await pause(1500);if(state.ended)return openField('sky',70,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}else win();return}
 function skipHint(){const t=document.createElement('small');t.className='controls-hint';t.textContent=matchMedia('(pointer:coarse)').matches?'Tap to continue':'Click or press Enter to continue';panel.append(t)}
 function retreat(c){
  if(sparing){sparing=false;return openField('mill',40,'The wolf slips back into the reeds. You can spar again any time.')}
