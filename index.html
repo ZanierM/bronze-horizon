@@ -358,6 +358,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 /* very narrow phones: the battle text and commands take the full width so no word breaks */
 @media(max-width:360px){.frame #panel[data-kind=turn].has-face{padding-left:12px}.frame #panel[data-kind=turn].has-face .face{display:none}
 .frame .battlefield~#panel.has-face[data-kind=turn] .actions{left:8px;display:flex;flex-wrap:wrap;gap:5px}.frame .battlefield~#panel[data-kind=turn] .actions button{flex:1 1 auto;white-space:nowrap}}
+/* turn order strip, under the stats bar */
+#order{position:absolute;z-index:1340;left:6px;right:6px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;pointer-events:none;font:bold clamp(11px,1.2vw,13px) Georgia}
+#order span{padding:2px 7px;border:1px solid #7d603ecc;border-radius:3px;background:#1f1a33e0;color:#e9dcc0;white-space:nowrap}
+#order span.now{border-color:#edc77c;color:#ffe3a0;box-shadow:0 0 0 1px #edc77c66}#order span.foe{background:#432d2be8;border-color:#b0574a;color:#ffc9b0}#order span.foe i{font-style:normal;color:#ffe0a2}
+#order b{color:#c9b48e;font-size:.9em}
 /* battle commands: one row of equal buttons that never break a label onto two lines */
 .frame #panel[data-kind=turn] .actions{display:flex;flex-wrap:wrap;gap:5px}.frame #panel[data-kind=turn] .actions button{flex:1 1 0;min-width:max-content;white-space:nowrap}
 /* a lone enemy stands a little further in on portrait screens so its tail stays on screen */
@@ -492,8 +497,13 @@ const CH3=['grain','roadwolf','harrow','ch3end'];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle'].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
-function screen(bg,label=''){view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=CH3.includes(state.scene)?'CHAPTER III':['sky','warden','sentinel','beacon'].includes(state.scene)?'CHAPTER II':'CHAPTER I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
-function controls(eyebrow,title,body,buttons,face=null){panel.className='';if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=fn;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=['rowanFace','maraFace','ilyanFace'][combat.actor];if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
+// Turn order for the rest of this round: whose turn it is, who follows, and what the enemy will do.
+function orderStrip(list){let el=document.getElementById('order');if(!el){el=document.createElement('div');el.id='order';el.setAttribute('aria-label','Turn order');document.querySelector('.frame').append(el)}
+ el.innerHTML=list.map((e,i)=>'<span class="'+(e.foe?'foe':'hero')+(i===0?' now':'')+'">'+(i===0?'▶ ':'')+e.name+(e.note?' · <i>'+e.note+'</i>':'')+'</span>').join('<b>→</b>');
+ const st=document.getElementById('stats'),fr=el.parentElement.getBoundingClientRect(),r=st.getBoundingClientRect();el.style.top=Math.round((r.height?r.bottom:fr.top)-fr.top+4)+'px'}
+function clearOrder(){document.getElementById('order')?.remove()}
+function screen(bg,label=''){clearOrder();view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=CH3.includes(state.scene)?'CHAPTER III':['sky','warden','sentinel','beacon'].includes(state.scene)?'CHAPTER II':'CHAPTER I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
+function controls(eyebrow,title,body,buttons,face=null){panel.className='';if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=fn;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=['rowanFace','maraFace','ilyanFace'][combat.actor];if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
  if(mode==='encounter'){if(turnLock?.c!==combat)turnLock={c:combat,h:0};turnLock.h=Math.max(turnLock.h,panel.offsetHeight);panel.style.minHeight=turnLock.h+'px'}}
 // In battle the command panel keeps the tallest size it has reached, so it never jumps between steps or heroes.
 let turnLock=null;addEventListener('resize',()=>{turnLock=null});
@@ -1059,6 +1069,7 @@ function renderRoad(){const c=combat,a=c.actor,h=c.party[a],H=HEROES[h],plan=c.p
   if(h==='tessa')buttons=[...(c.sp[a]>0?[['Mend · 1 SP',()=>roadTurn('skill')]]:[]),['Prepare',()=>roadTurn('prepare')],['Back',()=>{selectSkill=false;renderRoad()}]];
   else buttons=[[roadSkillName(h)+' · 1 SP',()=>roadTurn('skill')],['Back',()=>{selectSkill=false;renderRoad()}]]
  }else buttons=[['Attack',()=>roadTurn('attack')],...(!deaf&&(c.sp[a]>0||h==='tessa')?[['Skill',()=>{selectSkill=true;renderRoad()}]]:[]),['Guard',()=>roadTurn('guard')]];
+ orderStrip([...c.party.map((p,i)=>({i,name:HEROES[p].name})).filter(e=>e.i>=a&&c.hp[e.i]>0),{name:c.enemyName,foe:1}]);
  controls('Round '+c.round,H.name+'’s turn',body,buttons,H.face)}
 function cure(c,i){c.bleed[i]=0;c.ring[i]=0}
 async function roadTurn(cmd){if(busy||mode!=='encounter')return;busy=true;selectSkill=false;
@@ -1164,6 +1175,7 @@ function renderEncounter(){
  const c=combat,a=c.actor;
  c.showEnemy=c.enemy;renderStats(c);
  const skill=['Cover',state.upgrade||'Hammerfall','Gust'][a];
+ orderStrip([...actors.slice(0,c.n).map((n,i)=>({i,name:n})).filter(e=>e.i>=a&&c.hp[e.i]>0),{name:c.enemyName,foe:1}]);
  controls('Round '+c.round+' · '+actors.slice(0,c.n).filter((_,i)=>c.hp[i]>0).join(' → ')+' → '+(c.enemyName),actors[a]+'’s turn',intent(c)+skillLine(skill,['take an ally’s next single-target hit at half damage, then strike back for 8.',hammerText(c),'After Mara loosens its grip, breaks the sweep and staggers it. 10 damage.'][a],selectSkill),selectSkill?[[skill+' · 1 SP',()=>resolveTurn('skill')],['Back',()=>{selectSkill=false;renderEncounter()}]]:[['Attack',()=>resolveTurn('attack')],...(c.sp[a]>0?[['Skill',()=>{selectSkill=true;renderEncounter()}]]:[]),['Guard',()=>resolveTurn('guard')]])
 }
 function hammerText(c){

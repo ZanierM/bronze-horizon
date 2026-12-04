@@ -778,8 +778,11 @@ function renderVale() {
   buttons = H.id === 'rowan' ? [['Cover · 1 SP', () => vAct('cover')], ['Back', () => { c.step = 'cmd'; renderVale() }]] : [['Hammerfall · 1 SP', () => vChoose('skill')], ['Back', () => { c.step = 'cmd'; renderVale() }]];
  } else {
   const canSkill = H.sp > 0 && (H.id === 'mara' || c.heroes[1].hp > 0);
+  const lone = c.foes.filter(f => f.hp > 0); const one = lone.length === 1 ? lone[0] : null;
+  if (one) body += '<span class="skill-desc preview">Attack · ' + vPreview(c, H, false, one) + '</span>';
   buttons = [['Attack', () => vChoose('attack')], ...(canSkill ? [['Skill', () => { c.step = 'skill'; renderVale() }]] : []), ['Guard', () => vAct('guard')], ...(c.kind === 'wolf' && strain(c) ? [[c.wheel.free ? 'Kick sluice · free' : 'Kick the sluice', () => vAct('sluice')]] : [])];
  }
+ valeOrder(c);
  controls('Round ' + c.round, H.name + '’s turn', body, buttons, face);
 }
 const houndLine = f => f.plan.act === 'lunge' ? 'The ' + f.short.toLowerCase() + ' crouches to lunge at ' + combat.heroes[f.plan.t].name + '.' : f.plan.act === 'horse' ? 'The ' + f.short.toLowerCase() + ' circles the cart horse, snapping at her legs.' : 'The ' + f.short.toLowerCase() + ' snaps at ' + combat.heroes[f.plan.t].name + '.';
@@ -795,7 +798,7 @@ function renderTarget() {
  valeStats(c); valeMarks(c);
  const what = f.plan.act === 'horse' ? 'circling the horse' : f.plan.act === 'lunge' ? 'about to lunge at ' + c.heroes[f.plan.t].name : f.plan.chip.toLowerCase();
  const effect = hammer && c.kind === 'hounds' ? (f.plan.act === 'horse' ? 'The hammer knocks it away from the horse; it will snap at Mara instead.' : f.plan.act === 'lunge' ? 'The hammer knocks it off its lunge; it can only snap at Mara.' : 'It is already off its line.') : c.kind === 'hounds' ? 'A sword cut hurts it but won’t stop what it is doing.' : '';
- controls('Choose a target', H.name + ' · ' + (c.pending === 'skill' ? 'Hammerfall' : 'Attack'), '<b class="pick">▶ ' + f.short + '</b> · ' + f.hp + ' HP · ' + what + '. ' + effect + ' <span class="skill-desc">Tap an enemy, or use ◀ ▶, then Confirm.</span>',
+ controls('Choose a target', H.name + ' · ' + (c.pending === 'skill' ? 'Hammerfall' : 'Attack'), '<b class="pick">▶ ' + f.short + '</b> · ' + what + '. ' + effect + ' <span class="skill-desc">' + (c.pending === 'skill' ? 'Hammerfall' : 'Attack') + ': ' + vPreview(c, H, c.pending === 'skill', f) + '. Tap an enemy, or use ◀ ▶, then Confirm.</span>',
   [['◀ Prev', () => cycleFoe(-1)], ['Confirm', () => vAct(c.pending, c.sel)], ['Next ▶', () => cycleFoe(1)], ['Back', () => { c.step = c.pending === 'skill' ? 'skill' : 'cmd'; renderVale() }]], HEROES[H.id].face);
  panel.querySelectorAll('button')[1]?.focus({preventScroll: true});
 }
@@ -812,6 +815,22 @@ function knock(c, f, lines) {
  const was = f.plan.act; f.plan = {act: 'snap', t: 1, dmg: 4, tell: 'knocked', chip: 'Knocked off line · snap → Mara'};
  lines.push(was === 'horse' ? 'The blow knocks the ' + f.short.toLowerCase() + ' away from the horse. It turns on Mara instead.' : 'The blow knocks the ' + f.short.toLowerCase() + ' off its lunge. It can only snap at Mara now.');
 }
+// Damage a hero would deal to a foe right now: used for the hit itself and for the preview.
+function vDamage(c, H, skill, foe) {
+ const hammer = H.id === 'mara', bonus = []; let dmg = skill ? 18 : H.atk;
+ if (skill && hammer && foe.armour && hasSkill('mara', 'Split Shell')) { dmg += 6; bonus.push('Split Shell +6') }
+ if (c.weak) { dmg += 5; bonus.push('off balance +5') }
+ if (foe.crack) { dmg += 3; bonus.push('cracked +3') }
+ if (foe.exposed) { const e = c.kind === 'gate' ? (hammer ? 8 : 4) : 6; dmg += e; bonus.push((c.kind === 'gate' ? 'underside' : 'open') + ' +' + e) }
+ const breaks = !!foe.shell && hammer && (skill || hasSkill('mara', 'Split Shell'));
+ if (foe.shell && !breaks) dmg = Math.ceil(dmg / 2);
+ return {dmg, bonus, breaks};
+}
+const vPreview = (c, H, skill, foe) => { const d = vDamage(c, H, skill, foe).dmg; return d + ' dmg · ' + foe.short.replace(/^(Left|Right) /, '') + ' ' + foe.hp + ' → ' + Math.max(0, foe.hp - d) + ' HP' };
+function valeOrder(c) {
+ orderStrip([...c.heroes.map((h, i) => ({i, name: h.name})).filter(e => e.i >= c.actor && c.heroes[e.i].hp > 0),
+  ...c.foes.filter(f => f.hp > 0).map(f => ({name: f.short, foe: 1, note: f.plan?.chip || (c.kind === 'hounds' ? (f.plan?.act === 'horse' ? 'Horse' : f.plan?.act === 'lunge' ? 'Lunge → ' + c.heroes[f.plan.t].name : 'Snap → ' + c.heroes[f.plan?.t]?.name) : '')}))]);
+}
 async function vAct(cmd, ti = null) {
  const c = combat; if (busy || mode !== 'encounter') return; busy = true;
  const a = c.actor, H = c.heroes[a], face = HEROES[H.id].face, lines = []; c.step = 'cmd';
@@ -824,13 +843,10 @@ async function vAct(cmd, ti = null) {
   foe = c.foes[ti ?? c.foes.findIndex(f => f.hp > 0)];
   const skill = cmd === 'skill', hammer = H.id === 'mara', bonus = [];
   if (skill) H.sp--;
-  dmg = skill ? 18 : H.atk;
-  if (skill && hammer && foe.armour && hasSkill('mara', 'Split Shell')) { dmg += 6; bonus.push('Split Shell +6') }
-  if (c.weak) { dmg += 5; c.weak = 0; bonus.push('off balance +5') }
-  if (foe.crack) { dmg += 3; bonus.push('cracked +3') }
-  if (foe.exposed) { const e = c.kind === 'gate' ? (hammer ? 8 : 4) : 6; dmg += e; bonus.push((c.kind === 'gate' ? 'underside' : 'open') + ' +' + e) }
+  const hit = vDamage(c, H, skill, foe); dmg = hit.dmg; bonus.push(...hit.bonus);
+  if (c.weak) c.weak = 0;
   let shellNote = '';
-  if (foe.shell) { if (hammer && (skill || hasSkill('mara', 'Split Shell'))) { foe.shell = false; shellNote = ' The shell cracks open!' } else { dmg = Math.ceil(dmg / 2); shellNote = ' The shell turns half of it.' } }
+  if (foe.shell) { if (hit.breaks) { foe.shell = false; shellNote = ' The shell cracks open!' } else shellNote = ' The shell turns half of it.' }
   foe.hp = Math.max(0, foe.hp - dmg);
   lines.push(H.name + (skill ? ' brings down Hammerfall' : ' attacks') + ': ' + dmg + ' damage to the ' + foe.short.replace(/^(Left|Right)/, m => m.toLowerCase()) + (bonus.length ? ' (' + bonus.join(', ') + ')' : '') + '.' + shellNote);
   if (c.kind === 'hounds' && hammer) { knock(c, foe, lines); if (skill && hasSkill('mara', 'Ringing Blow')) { const o = c.foes.find(x => x !== foe && x.hp > 0); if (o) knock(c, o, lines) } }
