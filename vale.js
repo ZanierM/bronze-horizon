@@ -21,11 +21,11 @@ Object.assign(ratios, {cartroad: 2, riverside: 2, tollhouse: 2, pond: 2});
 Object.assign(fronts, {cartroad: .92, riverside: .97, tollhouse: .92, pond: .9});
 Object.assign(needs, {
  village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'adaSteps', 'orenSteps', 'wagon', 'horse'],
- cartroad: ['lane', 'townSteps', 'maraSteps', 'milljaw', 'mouse'],
+ cartroad: ['lane', 'ruts', 'harness', 'townSteps', 'maraSteps', 'milljaw', 'mouse'],
  riverside: ['riverside', 'riverDoorShut', 'riverDoorOpen', 'townSteps', 'maraSteps', 'nellSteps', 'milljaw'],
  tollhouse: ['tollhouse', 'tollDoorOpen', 'townSteps', 'maraSteps'],
  pond: ['pond', 'townSteps', 'maraSteps', 'eddaSteps', 'wagon', 'horse', 'hound'],
- mill: ['mill', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps'],
+ mill: ['mill', 'thorns', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps'],
  vfight: ['blade', 'hammer', 'swordFrames', 'hammerFrames', 'rowanFace', 'maraFace']
 });
 
@@ -180,7 +180,12 @@ function prop(cls, x, y, w, html, z = null, h = null) {
  if (h) el.style.height = h + '%';
  el.innerHTML = html; view.append(el); return el;
 }
-function signpost(x, y, text) { return prop('signpost', x, y, 0, '<b>' + text + '</b>') }
+function signpost(x, y, text) {
+ // Signs near an edge hang inwards from it, so the arrow and text are never cut off.
+ const el = prop('signpost', x, y, 0, '<b>' + text + '</b>');
+ if (x < 12) { el.classList.add('edge-l'); el.style.left = '.8%' } else if (x > 88) { el.classList.add('edge-r'); el.style.left = '99.2%' }
+ return el;
+}
 const px = (vb, body, ar = '') => '<svg viewBox="' + vb + '" ' + ar + ' shape-rendering="crispEdges" aria-hidden="true">' + body + '</svg>';
 function scatter(n, w, h, colours, seed) {
  let s = seed, out = ''; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
@@ -188,10 +193,8 @@ function scatter(n, w, h, colours, seed) {
  return out;
 }
 const SVG = {
- ruts: px('0 0 400 40', '<g fill="none" stroke="#7d5432" stroke-width="3" opacity=".55" stroke-dasharray="18 5"><path d="M0 12 C70 12 110 4 190 9 S320 26 400 18"/><path d="M0 30 C80 30 125 21 195 26 S318 40 400 34"/></g>', 'preserveAspectRatio="none"'),
  grain: px('0 0 60 14', scatter(70, 58, 12, ['#f2c95c', '#d9a640', '#ffe08a'], 3)),
  splitSack: px('0 0 26 20', '<path d="M3 19 L2 9 Q3 3 9 2 L17 2 Q23 3 24 9 L23 19 Z" fill="#e7d8b2" stroke="#5d4630"/><path d="M6 6 H18 M5 10 H20" stroke="#c9b48a"/><path d="M15 12 L19 16 L16 19 L20 19" fill="#5d4630"/>' + scatter(14, 8, 3, ['#f2c95c', '#d9a640'], 5).replaceAll('<rect x="', '<rect transform="translate(17 16)" x="')),
- harness: px('0 0 34 14', '<path d="M1 10 Q8 2 17 6 T31 4" fill="none" stroke="#4e321c" stroke-width="3"/><path d="M1 10 Q8 2 17 6 T31 4" fill="none" stroke="#7d5432" stroke-width="1"/><rect x="14" y="3" width="5" height="6" fill="none" stroke="#e0b95e" stroke-width="2"/><path d="M30 2 L33 4 L31 5 L34 7 L30 6Z" fill="#4e321c"/>'),
  sacksEmpty: px('0 0 40 12', '<rect x="1" y="6" width="17" height="5" fill="#e6d7b0" stroke="#6b5436"/><rect x="12" y="3" width="17" height="5" fill="#ddcca2" stroke="#6b5436"/><rect x="22" y="7" width="16" height="4" fill="#e6d7b0" stroke="#6b5436"/><path d="M4 8 H14 M15 5 H25" stroke="#c7b086"/>'),
  sacksFull: px('0 0 40 30', '<g stroke="#6b5436"><path d="M2 29 Q1 17 6 14 H15 Q20 17 19 29Z" fill="#ece0bf"/><path d="M19 29 Q18 17 23 14 H32 Q37 17 36 29Z" fill="#e6d7b0"/><path d="M10 16 Q9 5 14 2 H24 Q29 5 28 16Z" fill="#f2e8cc"/></g><path d="M5 20 H14 M22 20 H32 M13 8 H24" stroke="#cdb88e"/>' + scatter(18, 38, 2, ['#fffaf0', '#f4ecd8'], 9).replaceAll('<rect x="', '<rect transform="translate(1 27)" x="')),
  loaves: px('0 0 30 10', '<g stroke="#5c3416"><ellipse cx="6" cy="6" rx="5" ry="3.5" fill="#c9823e"/><ellipse cx="15" cy="5" rx="5" ry="3.5" fill="#d8924a"/><ellipse cx="24" cy="6" rx="5" ry="3.5" fill="#c9823e"/></g><path d="M3 4 H8 M12 3 H17 M21 4 H26" stroke="#f3c27c"/>'),
@@ -199,7 +202,6 @@ const SVG = {
  highwater: px('0 0 100 30', '<defs><linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb0e4"/><stop offset="1" stop-color="#2a63ad"/></linearGradient></defs><rect width="100" height="30" fill="url(#hw)" opacity=".94"/><g stroke="#d6eefb" stroke-width=".5" opacity=".8"><path d="M4 3h7M30 5h9M62 2h6M84 6h8M14 11h6M47 13h9M75 10h7M22 20h8M55 23h6M88 18h7"/></g><rect width="100" height="1" fill="#e9f6ff" opacity=".9"/>', 'preserveAspectRatio="none"'),
  bridgeUp: px('0 0 24 60', '<rect x="2" y="2" width="20" height="56" fill="#8a5a32" stroke="#3f2614"/><path d="M7 2v56M12 2v56M17 2v56" stroke="#5e3a1e"/><rect x="2" y="10" width="20" height="3" fill="#5e3a1e"/><rect x="2" y="44" width="20" height="3" fill="#5e3a1e"/><path d="M22 6 L24 1 M22 54 L24 59" stroke="#8b8f99" stroke-width="2"/>'),
  bridgeDown: px('0 0 80 26', '<path d="M80 4 L0 22 L0 26 L80 9Z" fill="#8a5a32" stroke="#3f2614"/><path d="M60 8 L60 13 M40 12 L40 18 M20 17 L20 22" stroke="#5e3a1e"/><path d="M80 0 L0 15" stroke="#6e4524" stroke-width="2"/><path d="M80 0 V5 M56 5 V10 M32 10 V16 M8 15 V20" stroke="#6e4524" stroke-width="2"/>'),
- thorns: px('0 0 40 40', '<g fill="none" stroke-linecap="square"><path d="M4 30 Q12 8 24 14 T36 6" stroke="#4d3a1c" stroke-width="3"/><path d="M6 10 Q18 22 30 20 T38 34" stroke="#5a4a22" stroke-width="3"/><path d="M10 36 Q16 18 34 24" stroke="#3f5a26" stroke-width="2"/><path d="M14 4 Q20 30 8 22" stroke="#6b5426" stroke-width="2"/></g><g fill="#d8c48a"><path d="M11 16l-3-2 3-1zM24 14l1-4 2 3zM30 20l3-1-1 3zM18 25l-2 3-1-3zM33 9l3 1-2 2zM8 30l-3 1 1-3z"/></g>'),
  spokes: px('0 0 40 40', '<g stroke="#2c1a0c" stroke-width=".9" opacity=".35"><path d="M20 3V37M3 20H37M8 8L32 32M32 8L8 32"/></g><circle cx="20" cy="20" r="18.4" fill="none" stroke="#e9f4ff" stroke-width=".9" stroke-dasharray="2 4" opacity=".75"/><circle cx="20" cy="20" r="14" fill="none" stroke="#bfe6ff" stroke-width=".6" stroke-dasharray="1 5" opacity=".55"/>'),
  den: px('0 0 40 16', '<ellipse cx="20" cy="10" rx="18" ry="7" fill="#1a1410"/><path d="M3 9 l3 -3 l1 3 M34 7 l3 -2 l-1 4 M14 3 l2 -3 l1 3 M26 3 l2 -2 l0 3" stroke="#6b5426" fill="none"/><g fill="#ffe27a"><rect x="13" y="9" width="1" height="1"/><rect x="16" y="9" width="1" height="1"/><rect x="22" y="10" width="1" height="1"/><rect x="25" y="10" width="1" height="1"/></g>'),
  tooth: px('0 0 8 14', '<path d="M2 1 H6 L7 8 L4 13 L1 8Z" fill="#c98b3c" stroke="#5a3412"/><path d="M3 2 V8" stroke="#f6d38c"/>'),
@@ -228,7 +230,6 @@ function riverAim(f, x, raw) {
 // Between the two levels, only the steps go up and down.
 function riverX(f, nx) { return !state.v.wheel && f.y > 74.2 && f.y < 87.8 ? clamp(nx, RIVER.steps[0], RIVER.steps[1]) : nx }
 function newGame() { state.position = {area: 'village', x: 16, y: 73}; save(); openField('village', null, '', () => say(OPENING, () => { vset('intro'); backToField() })) }
-const rowanCoverText = () => (hasSkill('rowan', 'Bulwark') ? 'Cover takes the hit at a quarter.' : 'Cover takes the hit at half.') + ' Rowan strikes back for ' + (hasSkill('rowan', 'Riposte') ? 14 : 8) + '.' + (hasSkill('rowan', 'Brace') ? ' Brace: no bleeding or ringing for him.' : '') + (hasSkill('rowan', 'Rebuke') ? ' Rebuke: the next hit deals +5.' : '');
 const orderLinesNow = () => [...orderLines, ...(state.v?.ledger || state.v?.oren ? [{...ROWAN, text: 'One seal. The ledger at the old tollhouse needed three: Aster’s, the coast’s and the gate’s.'}, {...MARA, text: 'Oren said that was the whole point. No one kingdom could close a road alone. Now one can.'}] : [])];
 function go(area, x, y, msg = '', after = null) { state.position = {area, x, y}; save(); openField(area, null, msg, after) }
 function valeExit(f, x, y) {
@@ -354,14 +355,14 @@ function setupVillage(f) {
 }
 function setupCartroad(f) {
  const v = state.v;
- prop('ruts', 50, 92, 100, SVG.ruts, 5, 13);
+ prop('ruts', 50, 92, 100, '<img src="' + art.ruts + '" alt="">', 5, 13);
  signpost(5, 73.5, '← Aster'); signpost(94, 73.5, 'Mill →'); signpost(35.5, 72.5, 'Old tollhouse');
  prop('sack', 15.5, 80, 4.6, SVG.splitSack); prop('grain', 19.5, 82, 7, SVG.grain, 6);
- prop('harness', 57, 87, 7, SVG.harness, 7);
+ prop('harness', 57, 87, 7, '<img src="' + art.harness + '" alt="">', 7);
  if (v.mouse) prop('glint gap', 29, 74, 1.4, '');
  if (!v.milljaw) {
   const el = unit('milljaw', 'milljaw', 63, 16, 11); el.classList.add('field-foe', 'chewing');
-  fieldFoe(f, {kind: 'milljaw', name: 'Milljaw Beetle', el, x: 63, stop: 8, warn: 27, hint: 'chewing through a wagon trace. Walk on to fight, or turn back.'});
+  fieldFoe(f, {kind: 'milljaw', name: 'Milljaw Beetle', el, x: 63, stop: 8, warn: 27, hint: 'chewing a wagon trace. Walk on to fight, or turn back.'});
  }
  f.spots = [
   {x: 15.5, r: 3, label: 'Look at the split sack', act: sackLook},
@@ -431,7 +432,7 @@ function setupMill(f) {
  prop('footbridge', v.bridge ? 7 : 4.5, v.bridge ? 82 : 70, v.bridge ? 14 : 3.6, v.bridge ? SVG.bridgeDown : SVG.bridgeUp, 650);
  prop('lever', 48.6, 69.5, 1.5, SVG.lever, 640);
  if (v.wheel) prop('spokes', 40.6, 57.5, 21.5, SVG.spokes, 200, 41.5);
- else prop('thorns', 44.5, 58, 9, SVG.thorns, 200);
+ else prop('thorns', 39.5, 57, 10, '<img src="' + art.thorns + '" alt="">', 200);
  prop('den', 86, 99, 9, SVG.den, 640);
  if (v.wolf && !v.tooth) { prop('tooth', 74, 74.5, 1.1, SVG.tooth, 700); prop('glint', 74, 70, 1.2, '') }
  if (v.wheel) npc('n-edda', 'eddaSteps', 29, 71, -1, 26).classList.add('edda');
@@ -760,6 +761,7 @@ async function valeAdvance(c) {
   if (h.hp > 0 && h.down) { h.down = 0; valeStats(c); controls('Knocked down', h.name, h.name + ' is still getting up and loses this turn.', [], HEROES[h.id].face); skipHint(); await hold(1500); n++; continue }
   if (h.hp > 0) break; n++;
  }
+ if (combat !== c || mode !== 'encounter') return; // the battle ended or was replaced while waiting
  if (n < c.heroes.length) { c.actor = n; busy = false; c.step = 'cmd'; renderVale(); return }
  await vEnemies(c);
 }
@@ -769,9 +771,11 @@ function renderVale() {
  const plans = c.foes.filter(f => f.hp > 0).map(f => f.plan?.text || (c.kind === 'hounds' ? houndLine(f) : '')).join(' ');
  const tip = vTip(c);
  let body = plans + (tip ? ' <b class="tip">' + tip + '</b>' : ''), buttons;
+ const desc = H.id === 'rowan' ? 'take Mara’s next hit at ' + (hasSkill('rowan', 'Bulwark') ? 'a quarter' : 'half') + ' damage' + (hasSkill('rowan', 'Brace') ? ', blocking knock-downs,' : '') + ' then strike back for ' + (hasSkill('rowan', 'Riposte') ? 14 : 8) + '.'
+  : '18 damage and cracks a shell' + (hasSkill('mara', 'Split Shell') ? '; +6 to armoured beetles' : '') + (hasSkill('mara', 'Ringing Blow') ? '; dazes (next attack −6) and knocks the next hound too' : '') + '.';
+ body += skillLine(H.id === 'rowan' ? 'Cover' : 'Hammerfall', desc, c.step === 'skill');
  if (c.step === 'skill') {
-  if (H.id === 'rowan') { body += '<span class="skill-desc">Cover: take Mara’s next hit at ' + (hasSkill('rowan', 'Bulwark') ? 'a quarter' : 'half') + ' damage' + (hasSkill('rowan', 'Brace') ? ', blocking knock-downs,' : '') + ' then strike back for ' + (hasSkill('rowan', 'Riposte') ? 14 : 8) + '.</span>'; buttons = [['Cover · 1 SP', () => vAct('cover')], ['Back', () => { c.step = 'cmd'; renderVale() }]] }
-  else { body += '<span class="skill-desc">Hammerfall: 18 damage and cracks a shell' + (hasSkill('mara', 'Split Shell') ? '; +6 to armoured beetles' : '') + (hasSkill('mara', 'Ringing Blow') ? '; dazes (next attack −6) and knocks the next hound too' : '') + '.</span>'; buttons = [['Hammerfall · 1 SP', () => vChoose('skill')], ['Back', () => { c.step = 'cmd'; renderVale() }]] }
+  buttons = H.id === 'rowan' ? [['Cover · 1 SP', () => vAct('cover')], ['Back', () => { c.step = 'cmd'; renderVale() }]] : [['Hammerfall · 1 SP', () => vChoose('skill')], ['Back', () => { c.step = 'cmd'; renderVale() }]];
  } else {
   const canSkill = H.sp > 0 && (H.id === 'mara' || c.heroes[1].hp > 0);
   buttons = [['Attack', () => vChoose('attack')], ...(canSkill ? [['Skill', () => { c.step = 'skill'; renderVale() }]] : []), ['Guard', () => vAct('guard')], ...(c.kind === 'wolf' && strain(c) ? [[c.wheel.free ? 'Kick sluice · free' : 'Kick the sluice', () => vAct('sluice')]] : [])];
