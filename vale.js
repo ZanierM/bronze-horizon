@@ -333,8 +333,8 @@ function setupVillage(f) {
  if (v.flour) {
   prop('loaves', 44.5, 28.5, 3.6, SVG.loaves, 300);
   prop('smoke', 47.5, 8, 2.6, '<i></i><i></i><i></i>', 300);
-  prop('wagon', 56, 46, 9, '<img src="' + art.wagon + '" alt="">');
-  if (v.horse === 'saved' || v.horse === 'bolted') prop('horse', 62.5, 46.5, 6.5, '<img src="' + art.horse + '" alt="">');
+  prop('wagon', 56, 46, 11, '<img src="' + art.wagon + '" alt="">');
+  if (v.horse === 'saved' || v.horse === 'bolted') prop('horse', 65, 46.5, 9.5, '<img src="' + art.horse + '" alt="">');
  }
  npc('n-ada', 'adaSteps', 47, 38.5, -1, 20).classList.add('ada');
  npc('n-oren', 'orenSteps', 30, 47, 1, 20).classList.add('oren');
@@ -360,7 +360,7 @@ function setupCartroad(f) {
  prop('harness', 57, 87, 7, SVG.harness, 7);
  if (v.mouse) prop('glint gap', 29, 74, 1.4, '');
  if (!v.milljaw) {
-  const el = unit('milljaw', 'milljaw', 63, 16, 12); el.classList.add('field-foe', 'chewing');
+  const el = unit('milljaw', 'milljaw', 63, 16, 11); el.classList.add('field-foe', 'chewing');
   fieldFoe(f, {kind: 'milljaw', name: 'Milljaw Beetle', el, x: 63, stop: 8, warn: 27, hint: 'chewing through a wagon trace. Walk on to fight, or turn back.'});
  }
  f.spots = [
@@ -383,7 +383,7 @@ function setupRiverside(f) {
  prop('sidedoor', 46, 68.3, 4.6, '<img src="' + (v.door ? art.riverDoorOpen : art.riverDoorShut) + '" alt="">', 690);
  npc('n-nell', 'nellSteps', v.wheel ? 13 : 17, 72, 1, 24).classList.add('nell');
  if (!v.patrol && !v.wolf) {
-  const el = unit('patrol', 'milljaw', 64, 27, 9); el.classList.add('field-foe', 'chewing');
+  const el = unit('patrol', 'milljaw', 64, 27, 10.5); el.classList.add('field-foe', 'chewing');
   fieldFoe(f, {kind: 'patrol', name: 'Milljaw Beetle', el, x: 64, band: [60, 80], stop: 7, warn: 22, hint: 'patrolling the towpath. The river below is quieter.', move: t => 64 + 8 * Math.sin(t / 2300)});
  }
  f.spots = [
@@ -408,26 +408,26 @@ function setupTollhouse(f) {
 function setupPond(f) {
  const v = state.v;
  signpost(5, 59.5, '← Cart road'); signpost(5, 78, '← Reedbank'); signpost(95, 60, 'Mill →');
- if (!v.flourSent) prop('wagon', 24, 67, 9, '<img src="' + art.wagon + '" alt="">');
+ if (!v.flourSent) prop('wagon', 24, 67, 12.5, '<img src="' + art.wagon + '" alt="">');
  if (!v.wagon) { vset('wagon'); setTimeout(() => award('wagon', 20, 'Found the flour wagon'), 700) }
  if (!v.wheel) npc('n-edda', 'eddaSteps', 32.5, 69, -1, 22).classList.add('edda');
  if (!v.hounds) {
-  prop('horse fright', 60, 62.5, 6.2, '<img src="' + art.horse + '" alt="">', 610);
-  const a = unit('hound-a', 'hound', 53, 37, 10), b = unit('hound-b', 'hound', 66, 38.5, 9.5);
+  prop('horse fright', 60, 62.5, 12, '<img src="' + art.horse + '" alt="">', 610);
+  const a = unit('hound-a', 'hound', 50, 36.5, 12), b = unit('hound-b', 'hound', 70, 38, 11.5);
   a.classList.add('field-foe', 'prowl'); b.classList.add('field-foe', 'prowl', 'flip');
-  fieldFoe(f, {kind: 'hounds', name: 'Briar Hounds', el: a, x: 54, band: [58, 71], stop: 8, warn: 20, hint: 'circling the cart horse. Keep to the lower path to pass by.'});
- } else if (v.horse === 'saved' && !v.flourSent) prop('horse', 15.5, 67, 6.2, '<img src="' + art.horse + '" alt="">');
+  fieldFoe(f, {kind: 'hounds', name: 'Briar Hounds', el: a, x: 51, band: [58, 71], stop: 8, warn: 20, hint: 'circling the cart horse. Keep to the lower path to pass by.'});
+ } else if (v.horse === 'saved' && !v.flourSent) prop('horse', 14.5, 67, 12, '<img src="' + art.horse + '" alt="">');
  f.spots = [
   {x: 24, y: 66, r: 4, label: 'Look at the wagon', when: () => !v.flourSent, act: wagonLook},
   {x: 32.5, y: 69, r: 3.5, label: 'Talk to Edda', when: () => !v.wheel, act: eddaTalk},
-  {x: 15.5, y: 66, r: 3, label: 'Calm the cart horse', when: () => v.horse === 'saved' && !v.flourSent, act: () => say([{text: 'The cart horse stands close to the wagon, flanks still trembling. She lets Rowan lift the torn trace off her neck.'}, {...MARA, text: 'There, girl. Nobody’s chasing you now.'}], () => backToField())},
+  {x: 14.5, y: 66, r: 4, label: 'Calm the cart horse', when: () => v.horse === 'saved' && !v.flourSent, act: () => say([{text: 'The cart horse stands close to the wagon, flanks still trembling. She lets Rowan lift the torn trace off her neck.'}, {...MARA, text: 'There, girl. Nobody’s chasing you now.'}], () => backToField())},
   {x: 81, y: 63, r: 5, label: 'Rest under the apple trees', act: () => valeCamp()},
   {x: 93, y: 63, r: 4, label: 'Look down at the den', when: () => !v.wolf, act: denLook}
  ];
 }
 function setupMill(f) {
  const v = state.v;
- signpost(4, 66.5, '← Mill pond');
+ signpost(10.5, 66.5, '← Mill pond');
  prop('footbridge', v.bridge ? 7 : 4.5, v.bridge ? 82 : 70, v.bridge ? 14 : 3.6, v.bridge ? SVG.bridgeDown : SVG.bridgeUp, 650);
  prop('lever', 48.6, 69.5, 1.5, SVG.lever, 640);
  if (v.wheel) prop('spokes', 40.6, 57.5, 21.5, SVG.spokes, 200, 41.5);
@@ -436,11 +436,11 @@ function setupMill(f) {
  if (v.wolf && !v.tooth) { prop('tooth', 74, 74.5, 1.1, SVG.tooth, 700); prop('glint', 74, 70, 1.2, '') }
  if (v.wheel) npc('n-edda', 'eddaSteps', 29, 71, -1, 26).classList.add('edda');
  if (!v.gate) {
-  const el = unit('gatebeetle', 'beetle', 38, 25, 15); el.classList.add('field-foe');
+  const el = unit('gatebeetle', 'beetle', 38, 25, 16); el.classList.add('field-foe');
   fieldFoe(f, {kind: 'gate', name: 'Gate Beetle', el, x: 38, stop: 9, warn: 24, hint: 'braced across the sluice walkway.'});
  }
  if (!v.wolf) {
-  const el = unit('millwolf', 'wolf', 75, 25, 30); el.classList.add('wolf', 'field-foe');
+  const el = unit('millwolf', 'wolf', 75, 25, 24.5); el.classList.add('wolf', 'field-foe');
   fieldFoe(f, {kind: 'wolf', name: 'Thorn Wolf', el, x: 75, stop: 10, warn: 22, hint: 'pacing the bridge above its den. Mini-boss.'});
  }
  f.spots = [
@@ -662,10 +662,10 @@ const VKINDS = {
  wolf: {bg: 'mill', label: 'MILL BRIDGE · THORN WOLF', foes: ['wolf'], flag: 'wolf', xp: [90, 'Drove the Thorn Wolf off the bridge'], back: ['mill', 56, 73]}
 };
 const VFOE = {
- milljaw: {name: 'Milljaw Beetle', art: 'milljaw', hp: 34, h: 14, cls: 'beetle-foe'},
- gate: {name: 'Gate Beetle', art: 'beetle', hp: 72, h: 25, armour: true, cls: 'beetle-foe'},
- hound: {name: 'Briar Hound', art: 'hound', hp: 28, h: 18, cls: 'hound-foe'},
- wolf: {name: 'Thorn Wolf', art: 'wolf', hp: 180, h: 37, cls: 'wolf-foe'}
+ milljaw: {name: 'Milljaw Beetle', art: 'milljaw', hp: 34, h: 14, r: .58, cls: 'beetle-foe'},
+ gate: {name: 'Gate Beetle', art: 'beetle', hp: 72, h: 25, r: .86, armour: true, cls: 'beetle-foe'},
+ hound: {name: 'Briar Hound', art: 'hound', hp: 28, h: 18, r: .62, cls: 'hound-foe'},
+ wolf: {name: 'Thorn Wolf', art: 'wolf', hp: 180, h: 37, r: 1.32, cls: 'wolf-foe'}
 };
 const TELLS = ['plant', 'gnaw', 'lower', 'exposed', 'shell', 'crouch', 'circle', 'knocked', 'stalk', 'brace', 'recover', 'recoil'].map(t => 'tell-' + t);
 function startVale(kind, retry = false) { gate([...needs.vfight, VKINDS[kind].bg, ...VKINDS[kind].foes.map(k => VFOE[k].art), ...(kind === 'hounds' ? ['horse'] : [])], () => startValeNow(kind, retry)) }
@@ -680,10 +680,19 @@ function startValeNow(kind, retry) {
  state.scene = 'vbattle'; state.vbKind = kind; save();
  mode = 'encounter'; busy = false; screen(K.bg, K.label); view.classList.add('battlefield', 'vale-battle', 'vb-' + kind);
  const xs = multi ? [57, 77] : [77];
- foes.forEach((f, i) => { const F = VFOE[f.k]; const el = unit('f' + i, F.art, xs[i], kind === 'wolf' ? 26 : 27, F.h); el.classList.add('foe', F.cls); el.style.setProperty('--fh', F.h + '%'); el.onclick = () => pickFoe(i) });
- if (kind === 'hounds') unit('horse', 'horse', 93.5, 36, 12).classList.add('horse-unit');
+ foes.forEach((f, i) => { const F = VFOE[f.k]; const el = unit('f' + i, F.art, xs[i], kind === 'wolf' ? 26 : 28, F.h); el.classList.add('foe', F.cls); el.dataset.k = f.k; el.style.setProperty('--fh', F.h + '%'); el.onclick = () => pickFoe(i) });
+ if (kind === 'hounds') unit('horse', 'horse', 89, 36, 12).classList.add('horse-unit');
  heroes.forEach((h, i) => unit(i, HEROES[h.id].art, [14, 33][i], 27 + (i % 2) * 2, [35, 37][i]));
+ valeSizes();
  newRound();
+}
+// Enemies keep the same size beside the heroes on every screen: each is a set share of Rowan's height.
+function valeSizes() {
+ const hero = view.querySelector('#unit-0'); if (!hero) return;
+ if (!hero.complete) { hero.addEventListener('load', valeSizes, {once: true}); return }
+ const h = hero.offsetHeight;
+ view.querySelectorAll('img.unit.foe').forEach(el => el.style.setProperty('--fh', h * VFOE[el.dataset.k].r + 'px'));
+ view.querySelector('#unit-horse')?.style.setProperty('--fh', h * 1.02 + 'px');
 }
 function vPlans(c) {
  const H = c.heroes, up = i => H[i]?.hp > 0 ? i : H.findIndex(h => h.hp > 0), alive = c.foes.filter(f => f.hp > 0);
@@ -930,7 +939,7 @@ function valeMarks(c) {
   if (tgt && !(p.act === 'horse' && c.horse?.bolted)) above(tgt, 'threat' + (danger ? '' : ' light'), danger ? '!' : '·');
  });
 }
-addEventListener('resize', () => { if (mode === 'encounter' && combat?.vale) valeMarks(combat) });
+addEventListener('resize', () => { if (mode === 'encounter' && combat?.vale) { valeSizes(); valeMarks(combat) } });
 const AFTER = {
  milljaw: () => [{text: 'The Milljaw scuttles off into the wheat, leaving the trace chewed half through. The road east is clear.'}, {...MARA, text: 'It turned to me before it charged. You saw the scrape before I did.'}, {...ROWAN, text: 'Couriers watch for dogs and beetles. Mostly dogs.'}],
  patrol: () => [{text: 'The Milljaw tumbles off the towpath into the reeds and doesn’t come back. The path to the mill pond is clear.'}],
