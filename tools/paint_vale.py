@@ -372,52 +372,9 @@ def pond():
 
 # ───────── Creatures ─────────
 def milljaw():
-    b = load('beetle')
-    px = b.load()
-    w, h = b.size
-    # remove the great horn: the Milljaw is low and heavy, all jaw
-    for y in range(h):
-        for x in range(w):
-            if (x < 70 and y < 92) or (x < 108 and y < 58) or (x < 46 and y < 108):
-                px[x, y] = (0, 0, 0, 0)
-    # dusty brown shell, flour caught in every seam
-    for y in range(h):
-        for x in range(w):
-            r_, g, b_, a = px[x, y]
-            if a < 10:
-                continue
-            if b_ > r_ + 12 and b_ > g:          # blue shell -> dusty umber
-                lum = (r_ * .3 + g * .59 + b_ * .11) / 255
-                c = lerp((52, 34, 26), (176, 124, 78), min(1, lum * 1.6))
-                px[x, y] = c + (a,)
-            elif r_ > 150 and g < 80 and b_ < 70:  # red legs -> dark chitin
-                px[x, y] = (int(r_ * .55), int(g * .7 + 20), int(b_ * .6 + 14), a)
-    r = random.Random(51)
-    d = ImageDraw.Draw(b)
-    # chipped amber mandibles, as long as the head
-    for (oy, flip) in [(100, -1), (118, 1)]:
-        pts = [(70, oy), (52, oy - flip * 14), (24, oy - flip * 16), (2, oy - flip * 6), (4, oy + flip * 2),
-               (20, oy - flip * 4), (40, oy - flip * 4), (60, oy + flip * 8)]
-        d.polygon(pts, fill=(232, 160, 44, 255), outline=(84, 40, 12, 255))
-        d.line([(54, oy - flip * 10), (20, oy - flip * 12)], fill=(255, 226, 140, 255), width=3)
-        d.polygon([(30, oy - flip * 4), (38, oy - flip * 4), (34, oy - flip * 10)], fill=(84, 40, 12, 255))  # chip
-        d.line([(4, oy - flip * 4), (12, oy - flip * 10)], fill=(84, 40, 12, 255), width=2)
-    # flour in the joints and on the shell edge
-    for _ in range(160):
-        x, y = r.randint(40, 270), r.randint(95, 170)
-        if px[x, y][3] > 100:
-            d.point((x, y), fill=(250, 244, 226, 255))
-    for _ in range(90):
-        x = r.randint(80, 270)
-        for y in range(40, 170):
-            if px[x, y][3] > 100:
-                d.point((x, y + r.randint(0, 3)), fill=(246, 238, 214, 255))
-                break
-    # squat, heavy silhouette
-    bbox = b.getbbox()
-    b = b.crop(bbox)
-    b = b.resize((int(b.width * 1.08), int(b.height * .82)), Image.LANCZOS)
-    return b
+    # The Milljaw now has its own painter.
+    from paint_milljaw import milljaw as paint
+    return paint()
 
 
 def hound():
