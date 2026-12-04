@@ -6,7 +6,9 @@
 const VALE = ['village', 'cartroad', 'riverside', 'tollhouse', 'pond', 'mill'];
 Object.assign(art, {
  riverside: 'assets/riverside.webp', tollhouse: 'assets/tollhouse.webp', pond: 'assets/pond.webp',
- milljaw: 'assets/milljaw.webp', hound: 'assets/hound.webp', horse: 'assets/horse.webp', wagon: 'assets/wagon.webp'
+ milljaw: 'assets/milljaw.webp', hound: 'assets/hound.webp', horse: 'assets/horse.webp', wagon: 'assets/wagon.webp', tollDoorOpen: 'assets/tollDoorOpen.webp',
+ adaSteps: 'assets/adaSteps.webp', nellSteps: 'assets/nellSteps.webp', eddaSteps: 'assets/eddaSteps.webp', orenSteps: 'assets/orenSteps.webp',
+ riverDoorShut: 'assets/riverDoorShut.webp', riverDoorOpen: 'assets/riverDoorOpen.webp'
 });
 Object.assign(areas, {
  cartroad: {art: 'lane', name: 'EAST CART ROAD', top: 75, bottom: 89, start: 4, feet: 82, size: 25},
@@ -18,12 +20,12 @@ areas.mill.name = 'THE OLD MILL · SLUICE';
 Object.assign(ratios, {cartroad: 2, riverside: 2, tollhouse: 2, pond: 2});
 Object.assign(fronts, {cartroad: .92, riverside: .97, tollhouse: .92, pond: .9});
 Object.assign(needs, {
- village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'wennaSteps', 'wagon', 'horse'],
+ village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'adaSteps', 'orenSteps', 'wagon', 'horse'],
  cartroad: ['lane', 'townSteps', 'maraSteps', 'milljaw', 'mouse'],
- riverside: ['riverside', 'townSteps', 'maraSteps', 'wennaSteps', 'milljaw'],
- tollhouse: ['tollhouse', 'townSteps', 'maraSteps'],
- pond: ['pond', 'townSteps', 'maraSteps', 'wennaSteps', 'wagon', 'horse', 'hound'],
- mill: ['mill', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'wennaSteps'],
+ riverside: ['riverside', 'riverDoorShut', 'riverDoorOpen', 'townSteps', 'maraSteps', 'nellSteps', 'milljaw'],
+ tollhouse: ['tollhouse', 'tollDoorOpen', 'townSteps', 'maraSteps'],
+ pond: ['pond', 'townSteps', 'maraSteps', 'eddaSteps', 'wagon', 'horse', 'hound'],
+ mill: ['mill', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps'],
  vfight: ['blade', 'hammer', 'swordFrames', 'hammerFrames', 'rowanFace', 'maraFace']
 });
 
@@ -195,10 +197,6 @@ const SVG = {
  loaves: px('0 0 30 10', '<g stroke="#5c3416"><ellipse cx="6" cy="6" rx="5" ry="3.5" fill="#c9823e"/><ellipse cx="15" cy="5" rx="5" ry="3.5" fill="#d8924a"/><ellipse cx="24" cy="6" rx="5" ry="3.5" fill="#c9823e"/></g><path d="M3 4 H8 M12 3 H17 M21 4 H26" stroke="#f3c27c"/>'),
  stones: px('0 0 400 20', [18, 52, 86, 122, 158, 196, 232, 270, 306, 342, 378].map((x, i) => '<ellipse cx="' + x + '" cy="' + (10 + (i % 2) * 3) + '" rx="13" ry="5" fill="#9c9483" stroke="#4f4a40"/><path d="M' + (x - 8) + ' ' + (8 + (i % 2) * 3) + ' h12" stroke="#c9c2b0"/>').join(''), 'preserveAspectRatio="none"'),
  highwater: px('0 0 100 30', '<defs><linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb0e4"/><stop offset="1" stop-color="#2a63ad"/></linearGradient></defs><rect width="100" height="30" fill="url(#hw)" opacity=".94"/><g stroke="#d6eefb" stroke-width=".5" opacity=".8"><path d="M4 3h7M30 5h9M62 2h6M84 6h8M14 11h6M47 13h9M75 10h7M22 20h8M55 23h6M88 18h7"/></g><rect width="100" height="1" fill="#e9f6ff" opacity=".9"/>', 'preserveAspectRatio="none"'),
- doorShut: px('0 0 20 28', '<path d="M1 28 V8 Q1 1 10 1 Q19 1 19 8 V28Z" fill="#3e3026"/><path d="M3 28 V9 Q3 3 10 3 Q17 3 17 9 V28Z" fill="#7a5230"/><path d="M7 4 V28 M11 3 V28 M14 4 V28" stroke="#5a3a20"/><rect x="3" y="12" width="14" height="2" fill="#3b3b40"/><rect x="3" y="21" width="14" height="2" fill="#3b3b40"/>'),
- doorOpen: px('0 0 20 28', '<path d="M1 28 V8 Q1 1 10 1 Q19 1 19 8 V28Z" fill="#3e3026"/><path d="M3 28 V9 Q3 3 10 3 Q17 3 17 9 V28Z" fill="#17120f"/><path d="M6 28 V12 H14 V28Z" fill="#a37a4c" opacity=".45"/><path d="M15 28 V6 L19 9 V28Z" fill="#7a5230"/><path d="M16 8 V28" stroke="#5a3a20"/>'),
- boltShut: px('0 0 20 8', '<rect x="1" y="2" width="15" height="3" fill="#53555c" stroke="#26272b"/><rect x="15" y="1" width="4" height="6" fill="#3b3c42"/><rect x="4" y="0" width="2" height="2" fill="#26272b"/>'),
- daylight: px('0 0 40 60', '<rect width="40" height="60" fill="#1b1410"/><rect x="3" y="3" width="34" height="57" fill="#9cd0f0"/><rect x="3" y="36" width="34" height="24" fill="#6aa0c8"/><rect x="3" y="30" width="34" height="7" fill="#b8a37a"/><g stroke="#7fae4e"><path d="M8 36v-9M12 36v-6M27 36v-8M31 36v-5"/></g><path d="M36 60 V2 L40 6 V60Z" fill="#7a5230"/>'),
  bridgeUp: px('0 0 24 60', '<rect x="2" y="2" width="20" height="56" fill="#8a5a32" stroke="#3f2614"/><path d="M7 2v56M12 2v56M17 2v56" stroke="#5e3a1e"/><rect x="2" y="10" width="20" height="3" fill="#5e3a1e"/><rect x="2" y="44" width="20" height="3" fill="#5e3a1e"/><path d="M22 6 L24 1 M22 54 L24 59" stroke="#8b8f99" stroke-width="2"/>'),
  bridgeDown: px('0 0 80 26', '<path d="M80 4 L0 22 L0 26 L80 9Z" fill="#8a5a32" stroke="#3f2614"/><path d="M60 8 L60 13 M40 12 L40 18 M20 17 L20 22" stroke="#5e3a1e"/><path d="M80 0 L0 15" stroke="#6e4524" stroke-width="2"/><path d="M80 0 V5 M56 5 V10 M32 10 V16 M8 15 V20" stroke="#6e4524" stroke-width="2"/>'),
  thorns: px('0 0 40 40', '<g fill="none" stroke-linecap="square"><path d="M4 30 Q12 8 24 14 T36 6" stroke="#4d3a1c" stroke-width="3"/><path d="M6 10 Q18 22 30 20 T38 34" stroke="#5a4a22" stroke-width="3"/><path d="M10 36 Q16 18 34 24" stroke="#3f5a26" stroke-width="2"/><path d="M14 4 Q20 30 8 22" stroke="#6b5426" stroke-width="2"/></g><g fill="#d8c48a"><path d="M11 16l-3-2 3-1zM24 14l1-4 2 3zM30 20l3-1-1 3zM18 25l-2 3-1-3zM33 9l3 1-2 2zM8 30l-3 1 1-3z"/></g>'),
@@ -338,8 +336,8 @@ function setupVillage(f) {
   prop('wagon', 56, 46, 9, '<img src="' + art.wagon + '" alt="">');
   if (v.horse === 'saved' || v.horse === 'bolted') prop('horse', 62.5, 46.5, 6.5, '<img src="' + art.horse + '" alt="">');
  }
- npc('n-ada', 'wennaSteps', 47, 38.5, -1, 20).classList.add('ada');
- npc('n-oren', 'bramSteps', 30, 47, 1, 20).classList.add('oren');
+ npc('n-ada', 'adaSteps', 47, 38.5, -1, 20).classList.add('ada');
+ npc('n-oren', 'orenSteps', 30, 47, 1, 20).classList.add('oren');
  npc('n-bram', 'bramSteps', 21, 64, 1, 20);
  if (state.ch3done && state.choice === 'grain') { npc('n-wenna', 'wennaSteps', 36, 58, 1, 20); npc('n-pip', 'pipSteps', 39.5, 59, -1, 20, .68) }
  if (state.ch3done && state.choice === 'family') npc('n-pell', 'pellSteps', 27, 65, -1, 20);
@@ -382,8 +380,8 @@ function setupRiverside(f) {
  signpost(6.5, 66, '↑ Aster'); signpost(95, 66, 'Mill pond →');
  if (v.wheel) prop('highwater', 50, 100, 100, SVG.highwater, 860, 25.5);
  else { prop('stones', 59, 96, 78, SVG.stones, 870, 5); if (v.nell || v.waterline) prop('glint steps', 25, 79, 1.4, '') }
- prop('sidedoor', 46, 68.3, 4.6, v.door ? SVG.doorOpen : SVG.doorShut, 690);
- npc('n-nell', 'wennaSteps', v.wheel ? 13 : 17, 72, 1, 24).classList.add('nell');
+ prop('sidedoor', 46, 68.3, 4.6, '<img src="' + (v.door ? art.riverDoorOpen : art.riverDoorShut) + '" alt="">', 690);
+ npc('n-nell', 'nellSteps', v.wheel ? 13 : 17, 72, 1, 24).classList.add('nell');
  if (!v.patrol && !v.wolf) {
   const el = unit('patrol', 'milljaw', 64, 27, 9); el.classList.add('field-foe', 'chewing');
   fieldFoe(f, {kind: 'patrol', name: 'Milljaw Beetle', el, x: 64, band: [60, 80], stop: 7, warn: 22, hint: 'patrolling the towpath. The river below is quieter.', move: t => 64 + 8 * Math.sin(t / 2300)});
@@ -397,8 +395,8 @@ function setupRiverside(f) {
 }
 function setupTollhouse(f) {
  const v = state.v;
- if (v.door) prop('daylight', 88.4, 69.5, 9.8, SVG.daylight, 300, 37.5);
- else prop('bolt', 88, 53, 4, SVG.boltShut, 300);
+ // the shut, bolted door is painted into the room; once unbolted it stands open onto the reedbank
+ if (v.door) prop('daylight', 88.38, 69.41, 10.29, '<img src="' + art.tollDoorOpen + '" alt="">', 300, 38.82);
  f.spots = [
   {x: 7, r: 5, label: 'Out to the cart road', act: () => go('cartroad', 29, 77)},
   {x: 34, r: 6, label: 'Read the keeper’s ledger', act: ledgerRead},
@@ -412,7 +410,7 @@ function setupPond(f) {
  signpost(5, 59.5, '← Cart road'); signpost(5, 78, '← Reedbank'); signpost(95, 60, 'Mill →');
  if (!v.flourSent) prop('wagon', 24, 67, 9, '<img src="' + art.wagon + '" alt="">');
  if (!v.wagon) { vset('wagon'); setTimeout(() => award('wagon', 20, 'Found the flour wagon'), 700) }
- if (!v.wheel) npc('n-edda', 'wennaSteps', 32.5, 69, -1, 22).classList.add('edda');
+ if (!v.wheel) npc('n-edda', 'eddaSteps', 32.5, 69, -1, 22).classList.add('edda');
  if (!v.hounds) {
   prop('horse fright', 60, 62.5, 6.2, '<img src="' + art.horse + '" alt="">', 610);
   const a = unit('hound-a', 'hound', 53, 37, 10), b = unit('hound-b', 'hound', 66, 38.5, 9.5);
@@ -436,7 +434,7 @@ function setupMill(f) {
  else prop('thorns', 44.5, 58, 9, SVG.thorns, 200);
  prop('den', 86, 99, 9, SVG.den, 640);
  if (v.wolf && !v.tooth) { prop('tooth', 74, 74.5, 1.1, SVG.tooth, 700); prop('glint', 74, 70, 1.2, '') }
- if (v.wheel) npc('n-edda', 'wennaSteps', 29, 71, -1, 26).classList.add('edda');
+ if (v.wheel) npc('n-edda', 'eddaSteps', 29, 71, -1, 26).classList.add('edda');
  if (!v.gate) {
   const el = unit('gatebeetle', 'beetle', 38, 25, 15); el.classList.add('field-foe');
   fieldFoe(f, {kind: 'gate', name: 'Gate Beetle', el, x: 38, stop: 9, warn: 24, hint: 'braced across the sluice walkway.'});

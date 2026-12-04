@@ -342,7 +342,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(max-width:600px){.toast{font-size:13px;white-space:normal;width:max-content;max-width:80vw;text-align:center}}
 .prop{position:absolute;transform:translate(-50%,-100%);pointer-events:none;image-rendering:pixelated}
 .prop svg,.prop img{display:block;width:100%;height:auto;image-rendering:pixelated}
-.prop.ruts svg,.prop.highwater svg,.prop.stones svg,.prop.daylight svg,.prop.spokes svg{height:100%}
+.prop.ruts svg,.prop.highwater svg,.prop.stones svg,.prop.daylight img,.prop.spokes svg{height:100%}
 .prop.ruts{opacity:.9}.prop.stones{opacity:.95}
 .prop.spokes svg{animation:spin 7s linear infinite;transform-origin:50% 50%}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -359,10 +359,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @keyframes smoke{0%{translate:0 0;scale:.5;opacity:.9}100%{translate:40% -260%;scale:1.6;opacity:0}}
 .prop.horse.fright img{animation:fright .5s ease-in-out infinite alternate}
 @keyframes fright{to{translate:3% 0;rotate:-3deg}}
-.walker.ada{filter:saturate(1.3) brightness(1.1)}
-.walker.nell{filter:sepia(.35) brightness(1.12)}
-.walker.edda{filter:sepia(.65) brightness(.92) contrast(1.1)}
-.walker.oren{filter:grayscale(.75) brightness(1.05)}
 .unit.field-foe{z-index:700}
 .unit.chewing{animation:chew .9s ease-in-out infinite alternate}
 @keyframes chew{to{rotate:-3deg;translate:-50% -2%}}
@@ -468,7 +464,7 @@ let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle'].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
 function screen(bg,label=''){view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=CH3.includes(state.scene)?'CHAPTER III':['sky','warden','sentinel','beacon'].includes(state.scene)?'CHAPTER II':'CHAPTER I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
-function controls(eyebrow,title,body,buttons,face=null){panel.className='';panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=fn;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=['rowanFace','maraFace','ilyanFace'][combat.actor];if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}}
+function controls(eyebrow,title,body,buttons,face=null){panel.className='';if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=fn;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=['rowanFace','maraFace','ilyanFace'][combat.actor];if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}}
 // Images load on demand: a scene waits only for its own pictures, and shows "Loading…" if they are not ready yet.
 const loaded={},loading={};
 function load(k){return loading[k]??=new Promise(res=>{const a=art[k],img=new Image();img.onload=img.onerror=()=>{img.decode().catch(()=>{}).finally(()=>{loaded[k]=true;res()})};img.src=a.src||a})}
@@ -500,8 +496,7 @@ function titleNow(){mode='title';const done=state.bossWon||state.scene==='beacon
 function say(lines,done){
  cancelAnimationFrame(raf);held.clear();if(field){field.target=null;field.vx=field.vy=0;field.drag=null;if(field.banner)field.banner.hidden=true}
  mode='dialog';let i=0;
- const next=()=>{const l=lines[i++];if(!l)return done();l.fx?.();
-  controls('Story',l.who||'',l.who?l.text:'<span class="narration">'+l.text+'</span>',[[l.end||'Continue',next]],speakerPortraits[l.who]||l.face);
+ const show=l=>{controls('Story',l.who||'',l.who?l.text:'<span class="narration">'+l.text+'</span>',[[l.end||'Continue',next]],speakerPortraits[l.who]||l.face);
   const advance=panel.querySelector('button');
   if(!l.end||l.end==='Continue'){
    panel.classList.add('advance-line');
@@ -509,9 +504,19 @@ function say(lines,done){
    advance.setAttribute('aria-label','Continue dialogue');
    advance.textContent='';
   }
-  advance.focus({preventScroll:true})};
+  return advance};
+ // The window keeps one height for the whole conversation: lay out every line first and keep the tallest.
+ const lock=()=>{panel.style.minHeight='';let tall=0;for(const l of [DIALOG_REFERENCE,...lines]){show(l);tall=Math.max(tall,panel.getBoundingClientRect().height)}
+  const cs=getComputedStyle(panel),extra=cs.boxSizing==='border-box'?0:parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);
+  panel.style.minHeight=Math.ceil(Math.max(0,tall-extra))+'px'};
+ const next=()=>{const l=lines[i++];if(!l){dialogLock=null;return done()}l.fx?.();show(l).focus({preventScroll:true})};
+ lock();dialogLock=()=>{lock();show(lines[Math.max(0,i-1)])};
  next()
 }
+let dialogLock=null;
+// A typical long line: every conversation's window is at least this tall, so scenes share one size.
+const DIALOG_REFERENCE={who:'Mara',face:'maraFace',text:'Then we go after her. Every road east runs past the mill, and so does Ada’s missing flour. Two birds.',end:'Set off'};
+addEventListener('resize',()=>{if(mode==='dialog')dialogLock?.()});
 function backToField(msg=''){mode='field';field.last=0;field.showGoal=true;field.goalStart=field.dist;fieldText(msg);controlsHint();raf=requestAnimationFrame(tick)}
 const MARA={who:'Mara',face:'maraFace'},ROWAN={who:'Rowan',face:'rowanFace'},ILYAN={who:'Ilyan',face:'ilyanFace'};
 const delivery=[
