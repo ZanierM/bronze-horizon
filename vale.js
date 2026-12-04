@@ -32,27 +32,33 @@ const vset = (k, val = 1) => { state.v[k] = val; save() };
 
 // ───────── Saves: older saves gain the region's fields with sensible values ─────────
 function migrateSave() {
- const s = state;
+ const s = state, legacy = !s.v?.migrated && s.xpGot === undefined;
  s.v ??= {}; s.xp ??= 0; s.xpGot ??= []; s.skills ??= {}; s.skills.rowan ??= []; s.skills.mara ??= [];
+ if (s.v.migrated) return;
+ s.v.migrated = 1;
+ if (!legacy) return;
+ // A save from before the Vale: give it the region's fields with sensible values.
  if (s.position?.area === 'lane') s.position = {area: 'cartroad', x: s.position.x, y: 82};
  if (s.scene === 'lane' || s.scene === 'lesson') { s.scene = 'cartroad'; if (s.position?.area !== 'cartroad') s.position = null }
  if (s.scene === 'battle' || s.scene === 'ending') { s.scene = 'mill'; s.position = null }
  const past = s.complete || s.ch2 || s.ch3 || ['sky', 'warden', 'sentinel', 'beacon', 'upgrade', ...CH3].includes(s.scene);
  const give = (id, xp) => { if (!s.xpGot.includes(id)) { s.xpGot.push(id); s.xp += xp } };
- if (!s.v.migrated && past) {
+ if (past) {
   // The old Chapter I is behind them: the mill was won, so the Vale shows it.
-  for (const k of ['intro', 'milljaw', 'wagon', 'gate', 'wolf', 'tooth', 'wheel', 'bridge', 'flour', 'flourSent']) s.v[k] ??= 1;
-  for (const [id, xp] of [['parcel', 10], ['milljaw', 40], ['wagon', 20], ['gate', 45], ['wolf', 90], ['wheel', 20], ['bridge', 20], ['tooth', 10]]) give(id, xp);
+  for (const k of ['intro', 'milljaw', 'wagon', 'gate', 'wolf', 'tooth', 'wheel', 'bridge', 'flour', 'flourSent']) s.v[k] = 1;
+  for (const [id, xp] of [['parcel', 10], ['milljaw', 40], ['wagon', 20], ['gate', 45], ['wolf', 90], ['wheel', 20], ['bridge', 20], ['tooth', 10], ['home', 20]]) give(id, xp);
   s.xp = Math.max(s.xp, LEVELS[2]);
   if (s.complete) s.v.end = 1;
-  s.v.migrated = 1;
- } else if (!s.v.migrated && s.lessons >= 2) {
-  // Mid-chapter on the old mill lane: its beetle is beaten, so the cart road stays clear.
-  s.v.intro = 1; s.v.milljaw = 1; give('milljaw', 40); s.v.migrated = 1;
+  // Rowan's old Chapter III technique becomes his branch in the skill tree.
+  s.skills.rowan = s.tech?.rowan === 'Bulwark' ? ['Brace', 'Bulwark'] : ['Riposte'];
+ } else if (s.lessons >= 2) {
+  // Mid-chapter past the old mill lane.
+  // The old lane's two fights stand in for the cart road beetle and the sluice beetle.
+  for (const k of ['intro', 'milljaw', 'wagon', 'gate']) s.v[k] = 1;
+  give('milljaw', 40); give('wagon', 20); give('gate', 45);
  }
- if (s.joined) { s.v.intro ??= 1; give('parcel', 10) }
- // Rowan's old Chapter III technique becomes his branch in the skill tree.
- if (!s.skills.rowan.length && (s.tech?.rowan || past)) s.skills.rowan = s.tech?.rowan === 'Bulwark' ? ['Brace', 'Bulwark'] : ['Riposte'];
+ if (s.joined) { s.v.intro = 1; give('parcel', 10) }
+ else if (s.scene !== 'village' || s.lessons) s.v.intro = 1;
 }
 
 // ───────── Levels and experience ─────────
@@ -121,9 +127,9 @@ function openSkills(h = null, camp = false, back = null) {
  document.addEventListener('keydown', esc, true);
  const draw = () => {
   const T = TREE[h], next = LEVELS[level()] ?? null;
-  let html = '<header><b>Skills</b><span>Party level ' + level() + ' · ' + state.xp + (next ? ' / ' + next : '') + ' XP</span><button type="button" class="sk-close">Close</button></header><nav>' +
+  let html = '<div class="sk-head"><b>Skills</b><span>Party level ' + level() + ' · ' + state.xp + (next ? ' / ' + next : '') + ' XP</span><button type="button" class="sk-close">Close</button></div><nav>' +
    ids.map(x => '<button type="button" data-h="' + x + '" class="' + (x === h ? 'on' : '') + '">' + HEROES[x].name + (points(x) ? ' <i>' + points(x) + '</i>' : '') + '</button>').join('') + '</nav>';
-  html += '<div class="sk-base"><small>Current skill</small><b>' + T.base[0] + '</b> ' + T.base[1] + '</div>';
+  html += '<div class="sk-base"><small>Current skill</small><b>' + T.base[0] + '</b> · ' + T.base[1] + '</div>';
   if (T.tech) {
    const opts = Object.keys(TECH[h]);
    html += '<div class="sk-paths">' + opts.map(o => '<button type="button" data-tech="' + o + '" class="sk-node ' + (techOf(h) === o ? 'learned' : camp ? 'open' : 'locked') + '"><b>' + o + '</b><i>' + (techOf(h) === o ? 'In use' : camp ? 'Swap here' : 'Swap at a camp') + '</i></button>').join('') + '</div>';
@@ -136,12 +142,12 @@ function openSkills(h = null, camp = false, back = null) {
    if (pick) {
     const p = T.paths[pick[0]], t = p.tiers[pick[1]], [cls, why] = nodeState(h, pick[1], t, p);
     html += '<div class="sk-preview"><b>' + t.name + '</b> · ' + p.path + ' · ' + why + '<br>' + t.text + '<br><em>In battle: ' + t.ex + '</em></div>';
-    html += '<footer>' + (cls === 'open' ? '<button type="button" class="sk-learn">Learn ' + t.name + ' · 1 point</button>' : '') + (camp && state.skills[h].length ? '<button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button>' : '') + '</footer>';
+    html += '<div class="sk-foot">' + (cls === 'open' ? '<button type="button" class="sk-learn">Learn ' + t.name + ' · 1 point</button>' : '') + (camp && state.skills[h].length ? '<button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button>' : '') + '</div>';
    } else {
     html += '<div class="sk-preview">' + (points(h) ? HEROES[h].name + ' has ' + points(h) + ' skill point' + (points(h) > 1 ? 's' : '') + '. Choose a branch to see what changes before you spend it.' : 'Choose a branch to see what it does.') +
      (h === 'mara' ? '<br><em>Signature technique: ' + (state.v.end || state.complete ? (state.upgrade || 'Sunder') + ', learned at her own forge.' : 'Mara learns this at her own forge, not by levelling.') + '</em>' : '') +
      (camp ? '' : '<br><em>Learned skills can be reset at a camp: the forge, the orchard or a camp fire.</em>') + '</div>';
-    if (camp && state.skills[h].length) html += '<footer><button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button></footer>';
+    if (camp && state.skills[h].length) html += '<div class="sk-foot"><button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button></div>';
    }
   }
   box.innerHTML = html;
@@ -317,13 +323,13 @@ function setupVale(f) {
 const FIRST = {
  cartroad: () => 'Wheel ruts swing wide across the road. Spilled grain glints in them all the way east.',
  riverside: () => state.v.wheel ? '' : 'The river has shrunk from its wall. A pale band shows where the water stood yesterday.',
- tollhouse: () => 'Dust, a cold lamp and a desk under the window. The side door is bolted from inside.',
+ tollhouse: () => 'Dust, a cold lamp and a desk under the window.' + (state.v.door ? ' Daylight spills through the side door from the reedbank.' : ' The side door is bolted from inside.'),
  pond: () => 'The mill pond is brim-full while the river below runs thin. On the cart track: Ada’s wagon.',
  mill: () => state.v.wolf ? '' : 'The wheel groans, thumps, and slips with a bang. Something on the bridge flinches at every slip.'
 };
 function setupVillage(f) {
  const v = state.v;
- if (state.joined) { signpost(95, 49, 'East gate · Cart Road →'); signpost(4.5, 60, '↓ Riverside steps') }
+ if (state.joined) { signpost(91, 49, 'East gate · Cart Road →'); signpost(7, 60, '↓ Riverside steps') }
  signpost(34.5, 33, v.bridge ? 'Miller’s footbridge ↑' : 'Footbridge · raised');
  prop('sacks', 41, 37.5, v.flour ? 5 : 5.5, v.flour ? SVG.sacksFull : SVG.sacksEmpty);
  if (v.flour) {
@@ -869,7 +875,8 @@ async function vEnemies(c) {
   const verb = {charge: 'charges', snap: 'snaps', lunge: 'lunges', claw: 'rakes', pounce: 'pounces'}[p.act] || 'strikes';
   lines.push(intercept ? 'The ' + f.short.toLowerCase().replace('milljaw beetle', 'Milljaw').replace('gate beetle', 'Gate Beetle').replace('thorn wolf', 'wolf') + ' ' + verb + ' at Mara. Rowan steps in and takes ' + d + extra + '.' + after : 'The ' + f.short.toLowerCase().replace('thorn wolf', 'wolf') + ' ' + verb + ': ' + Hh.name + ' takes ' + d + extra + (c.guards[who] ? ' (guarded)' : '') + '.' + after);
   if (!Hh.hp) { const el = document.getElementById('unit-' + who); if (el) el.style.opacity = '.32'; lines.push(Hh.name + ' falls.') }
-  if (intercept && Hh.hp > 0) {
+  if (intercept && Hh.hp > 0 && Hh.down) lines.push('Flat on the boards, Rowan can’t strike back.');
+  if (intercept && Hh.hp > 0 && !Hh.down) {
    await pause(220); const r = hasSkill('rowan', 'Riposte') ? 14 : 8; f.hp = Math.max(0, f.hp - r); f.show = f.hp; spark(id, '#ffd25e'); animateUnit(id, 'hurt'); numberAt(id, '−' + r); sfx('slash');
    lines.push((r > 8 ? 'Riposte! ' : '') + 'Rowan strikes back for ' + r + '.');
    if (hasSkill('rowan', 'Rebuke') && f.hp > 0) { c.weak = 5; lines.push('Rebuke: it is off balance, so the next hit deals +5.') }
@@ -878,7 +885,7 @@ async function vEnemies(c) {
   valeStats(c);
  }
  const response = lines.filter(Boolean).join(' ') || 'Nothing reaches the party this turn.';
- valeStats(c); (window.__log ??= []).push('E' + c.round + ': ' + response); controls('Enemy turn', c.foes.length > 1 ? 'Briar Hounds' : c.foes[0].name, response, []); skipHint();
+ valeStats(c); const log = window.__log ??= []; log.push('E' + c.round + ': ' + response); if (log.length > 30) log.shift(); controls('Enemy turn', c.foes.length > 1 ? 'Briar Hounds' : c.foes[0].name, response, []); skipHint();
  await hold(clamp(900 + response.length * 17, 1600, 3200)); busy = false;
  if (c.foes.every(f => f.hp <= 0)) return valeVictory(c);
  if (c.heroes.every(h => h.hp <= 0)) return valeDefeat(c);

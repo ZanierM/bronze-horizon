@@ -338,6 +338,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .frame .battlefield~#panel[data-kind=turn] .actions{position:static;margin-top:6px}
 }
 /* ───────── The Vale of Aster ───────── */
+.view.field .nearby{white-space:normal;width:max-content;max-width:min(88%,560px);text-align:center}
+@media(max-width:600px){.toast{font-size:13px;white-space:normal;width:max-content;max-width:80vw;text-align:center}}
 .prop{position:absolute;transform:translate(-50%,-100%);pointer-events:none;image-rendering:pixelated}
 .prop svg,.prop img{display:block;width:100%;height:auto;image-rendering:pixelated}
 .prop.ruts svg,.prop.highwater svg,.prop.stones svg,.prop.daylight svg,.prop.spokes svg{height:100%}
@@ -368,7 +370,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @keyframes prowl{to{translate:-62% 0}}
 .unit.flip{scale:-1 1}
 .unit.critter{z-index:800}
-.toast{position:absolute;z-index:1450;left:50%;top:calc(52px + var(--n,0)*40px);transform:translateX(-50%);padding:6px 14px;background:linear-gradient(120deg,#28294e,#191c3c);border:3px double #ecca86;color:#fff1ce;font:bold clamp(13px,1.5vw,17px) 'Spectral',Georgia,serif;white-space:nowrap;pointer-events:none;animation:toastIn .35s ease-out both;transition:opacity .5s}
+.toast{position:absolute;z-index:1450;left:50%;top:calc(96px + var(--n,0)*40px);transform:translateX(-50%);padding:6px 14px;background:linear-gradient(120deg,#28294e,#191c3c);border:3px double #ecca86;color:#fff1ce;font:bold clamp(13px,1.5vw,17px) 'Spectral',Georgia,serif;white-space:nowrap;pointer-events:none;animation:toastIn .35s ease-out both;transition:opacity .5s}
 .toast.out{opacity:0}
 @keyframes toastIn{from{opacity:0;translate:0 -10px}}
 .levelup{position:absolute;z-index:1460;left:50%;top:28%;transform:translate(-50%,-50%);min-width:min(80%,330px);padding:14px 22px 16px;text-align:center;background:linear-gradient(120deg,#28294e,#191c3c);border:5px solid transparent;border-image:var(--dialog-trim) 13 stretch;color:#fff1ce;font-family:'Spectral',Georgia,serif;animation:lvl .6s cubic-bezier(.2,1.4,.4,1) both;transition:opacity .6s;pointer-events:none}
@@ -382,9 +384,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .frame:has(.field):has(#panel[data-kind=field]) #skills-toggle.ready{display:block}
 @media(pointer:coarse),(max-width:950px){#skills-toggle{top:60px;min-height:44px}}
 .skills{position:absolute;z-index:1400;inset:clamp(6px,2vw,22px);overflow:auto;padding:10px clamp(10px,2vw,20px) 14px;background:linear-gradient(160deg,#28294ef7,#14162ff7);border:5px solid transparent;border-image:var(--dialog-trim) 13 stretch;color:#fff1ce;font:clamp(14px,1.5vw,17px)/1.35 'Spectral',Georgia,serif}
-.skills header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #ecca8666;padding-bottom:6px}
-.skills header b{font-size:1.35em;color:#ecca86}
-.skills header span{flex:1;opacity:.85}
+.skills .sk-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #ecca8666;padding-bottom:6px}
+.skills .sk-head b{font-size:1.35em;color:#ecca86}
+.skills .sk-head span{flex:1;opacity:.85}
 .skills button{font:inherit;color:#fff1ce;background:#1d2046;border:2px solid #8a6d44;border-radius:3px;padding:6px 10px;min-height:44px;cursor:pointer}
 .skills button:focus-visible{outline:3px solid #ffd25e;outline-offset:1px}
 .skills nav{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -403,7 +405,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .skills .sk-node.sel{outline:3px solid #ffd25e}
 .skills .sk-preview{padding:8px;background:#00000033;border:1px solid #ecca8655;min-height:3.5em}
 .skills .sk-preview em{color:#cfe8ff}
-.skills footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.skills .sk-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .skills .sk-learn{background:#8a5a1e;border-color:#ffd25e;font-weight:bold}
 /* Vale battles: what each enemy prepares, who it threatens, and which enemy is targeted */
 .vale-battle .unit.foe{object-fit:contain;object-position:center bottom;pointer-events:auto;cursor:pointer;transition:filter .2s}
@@ -460,7 +462,7 @@ const roadPoses={
 Object.assign(art,{tessaFrames:roadPoses.tessa.src,harrowFrames:roadPoses.harrow.src});
 const view=document.querySelector('#view'), panel=document.querySelector('#panel'), stats=document.querySelector('#stats');
 const key='bronze-horizon-stage1-v1';
-const fresh=()=>({scene:'village',lessons:0,joined:false,x:4,y:7,upgrade:'',complete:false,v:{},xp:0,xpGot:[],skills:{rowan:[],mara:[]}});
+const fresh=()=>({scene:'village',lessons:0,joined:false,x:4,y:7,upgrade:'',complete:false});
 const CH3=['grain','roadwolf','harrow','ch3end'];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle'].includes(s.scene))state={...fresh(),...s}}catch{}
