@@ -505,9 +505,7 @@ def wagon():
 
 if __name__ == '__main__':
     save(riverside(), 'riverside')
-    save(tollhouse(), 'tollhouse')
     save(pond(), 'pond')
     save(milljaw(), 'milljaw', 92)
     save(hound(), 'hound', 92)
-    save(horse(), 'horse', 95)
-    save(wagon(), 'wagon', 95)
+    # the tollhouse, horse and wagon are now painted by paint_tollhouse.py and paint_shaded.py
