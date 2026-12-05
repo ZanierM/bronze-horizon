@@ -75,11 +75,11 @@ const hasSkill = (h, name) => !!state.skills?.[h]?.includes(name);
 const partyIds = () => ['rowan', ...(state.joined ? ['mara'] : []), ...(state.mage ? ['ilyan'] : []), ...(state.tessa ? ['tessa'] : [])];
 const points = h => TREE[h].tech ? 0 : Math.max(0, level() - 1 - (state.skills[h]?.length || 0));
 // Each discovery, rescue and first victory pays once, whatever is repeated or reloaded.
-function award(id, amount, label) {
+function award(id, amount, label, announce = true) {
  if (state.xpGot.includes(id)) return false;
  const before = level(); state.xpGot.push(id); state.xp += amount; save();
- if (amount) toast('+' + amount + ' XP · ' + label);
- if (level() > before) setTimeout(() => levelUp(level()), 700);
+ if (announce && amount) toast('+' + amount + ' XP · ' + label);
+ if (announce && level() > before) setTimeout(() => levelUp(level()), 700);
  updateSkillBadge(); return true;
 }
 function toast(text) {
@@ -287,7 +287,7 @@ function valeGuard(f, nx, ny) {
   if (d < o.warn && (!near || d < near.d)) near = {o, d};
   if (d < o.stop) { const side = Math.sign(f.x - o.x) || -1; nx = o.x + side * o.stop; f.target = null; f.next = null; f.vx = f.vy = 0; engage = o }
  }
- if (f.banner && f.foes) { if (near) f.banner.textContent = '⚠ ' + near.o.name + ' · ' + near.o.hint; f.banner.hidden = !near }
+ if (f.banner && f.foes) { if (near) { const message = '⚠ ' + near.o.name + ' nearby · ' + near.o.hint; if (f.banner.textContent !== message) f.banner.textContent = message } f.banner.hidden = !near }
  return {x: nx, y: ny, engage};
 }
 function valeTick(f, nx, ny, engage) {
@@ -333,6 +333,34 @@ const FIRST = {
  pond: () => 'The mill pond is brim-full while the river below runs thin. On the cart track: Ada’s wagon.',
  mill: () => state.v.wolf ? '' : 'The wheel groans, thumps, and slips with a bang. Something on the bridge flinches at every slip.'
 };
+// Use the visible sprite for picking and the walkable ground beside it for arrival.
+function aimAtVillager(f, event) {
+ const candidates = f.spots.filter(s => s.sprite && (!s.when || s.when()));
+ if (!state.joined) candidates.push({sprite:'forge-smith', x:76, y:52, r:6});
+ const hits = candidates.map(spot => {
+  const el = document.getElementById(spot.sprite);
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  const dx = event.clientX - (rect.left + rect.width/2);
+  const dy = event.clientY - (rect.top + rect.height*.52);
+  if (Math.abs(dx)>Math.max(17,rect.width*.38) || Math.abs(dy)>Math.max(20,rect.height*.48)) return null;
+  return {spot, distance:Math.hypot(dx,dy)};
+ }).filter(Boolean).sort((a,b)=>a.distance-b.distance);
+ const spot = hits[0]?.spot;
+ if (!spot && state.joined) {
+  const rect = view.getBoundingClientRect();
+  const x = (event.clientX-rect.left)*100/rect.width, y = (event.clientY-rect.top)*100/rect.height;
+  if (Math.abs(x-76)<4 && y>=43 && y<=54) {
+   const bench = f.spots.find(s => s.workbench && s.when());
+   if (bench) { f.target = {x:bench.x-2,y:bench.y+2}; f.tapSpot = bench }
+  }
+ }
+ if (!spot) return;
+ const x = spot.x + (f.x < spot.x ? -1 : 1)*Math.min(spot.r*.75,3.5);
+ const floor = townFloor(x);
+ f.target = {x,y:clamp(spot.y+2,floor.back,floor.front)};
+ f.tapSpot = spot.act ? spot : null;
+}
 function setupVillage(f) {
  const v = state.v;
  if (state.joined) { signpost(91, 49, 'East gate · Cart Road →'); signpost(7, 60, '↓ Riverside steps') }
@@ -350,14 +378,14 @@ function setupVillage(f) {
  if (state.ch3done && state.choice === 'grain') { npc('n-wenna', 'wennaSteps', 36, 58, 1, 20); npc('n-pip', 'pipSteps', 39.5, 59, -1, 20, .68) }
  if (state.ch3done && state.choice === 'family') npc('n-pell', 'pellSteps', 27, 65, -1, 20);
  f.spots = [
-  {x: 47, y: 39, r: 3.5, label: 'Talk to Ada', act: adaTalk},
+  {x: 47, y: 39, r: 3.5, sprite: 'n-ada', label: 'Talk to Ada', act: adaTalk},
   {x: 41, y: 39, r: 2.6, label: 'Look at the flour sacks', when: () => !v.flour, act: sacksLook},
   {x: 34.5, y: 38, r: 3, label: 'Cross the footbridge to the mill', when: () => v.bridge, act: () => go('mill', 9, 73)},
-  {x: 30, y: 47, r: 5, label: 'Talk to Oren', act: orenTalk},
-  {x: 21, y: 64, r: 6, label: 'Talk to Bram', act: bramTalk},
-  {x: 76, y: 52, r: 6, label: 'Mara · Set the tooth on the workbench', when: () => state.joined && v.tooth && v.bridge && !v.end, act: forgeEnding},
-  {x: 74, y: 54, r: 6, label: 'Rest at the forge', when: () => state.joined && !(v.tooth && v.bridge && !v.end), act: () => valeCamp()},
-  ...(state.ch3done && state.choice === 'grain' ? [{x: 37, y: 58, r: 5, label: 'Talk to Wenna', act: () => say([{...WENNA, text: 'We’re staying with my sister until the coast road opens to Aster folk again.'}, {...WENNA, text: 'Pip asks about the medic every day. Tell Tessa she’s eating again.'}], () => backToField())}] : [])
+  {x: 30, y: 47, r: 5, sprite: 'n-oren', label: 'Talk to Oren', act: orenTalk},
+  {x: 21, y: 64, r: 6, sprite: 'n-bram', label: 'Talk to Bram', act: bramTalk},
+  {x: 76, y: 52, r: 6, workbench: true, label: 'Mara · Set the tooth on the workbench', when: () => state.joined && v.tooth && v.bridge && !v.end, act: forgeEnding},
+  {x: 74, y: 54, r: 6, workbench: true, label: 'Rest at the forge', when: () => state.joined && !(v.tooth && v.bridge && !v.end), act: () => valeCamp()},
+  ...(state.ch3done && state.choice === 'grain' ? [{x: 37, y: 58, r: 5, sprite: 'n-wenna', label: 'Talk to Wenna', act: () => say([{...WENNA, text: 'We’re staying with my sister until the coast road opens to Aster folk again.'}, {...WENNA, text: 'Pip asks about the medic every day. Tell Tessa she’s eating again.'}], () => backToField())}] : [])
  ];
 }
 function setupCartroad(f) {
@@ -859,7 +887,7 @@ async function vAct(cmd, ti = null) {
    numberAt('f' + foe.i, '−' + dmg); foe.show = foe.hp; valeStats(c);
    controls('Action', H.name, msg, [], face);
    if (shellNote.includes('cracks')) { spark('f' + foe.i, '#8deaff', 'smash'); foe.plan.tell = 'gnaw'; foe.plan.chip = 'Snap → ' + c.heroes[foe.plan.t].name; foe.plan.text = 'Its shell is broken. It can still snap.'; valeMarks(c) }
-  });
+  }, cmd === 'skill' && H.id === 'mara');
   if (foe.hp <= 0) foeDown(foe.i);
  } else { controls('Action', H.name, msg, [], face); await pause(300) }
  valeStats(c); valeMarks(c); skipHint();
@@ -985,7 +1013,12 @@ function valeMarks(c) {
   const p = f.plan, danger = ['charge', 'pounce', 'lunge'].includes(p.act);
   const chip = c.kind === 'hounds' && matchMedia('(orientation: portrait)').matches ? ({horse: 'After horse', lunge: 'Lunge', snap: 'Snap'}[p.act] || p.chip) : p.chip;
   above(el, 'intent' + (danger ? ' danger' : p.act === 'none' ? ' open' : ''), (danger ? '⚠ ' : p.act === 'none' ? '◇ ' : '') + chip).title = p.chip;
-  if (c.step === 'target' && c.sel === f.i && !busy) above(el, 'cursor', '▼');
+  if (c.step === 'target' && c.sel === f.i && !busy) {
+   const r = el.getBoundingClientRect(), ring = document.createElement('i');
+   ring.className = 'cursor target-ring'; ring.setAttribute('aria-hidden','true');
+   ring.style.cssText = 'transform:none;left:'+(r.left+r.width/2-box.left)+'px;top:'+(r.bottom-box.top-2)+'px;width:'+r.width*.74+'px';
+   view.append(ring);
+  }
   const tgt = p.act !== 'none' && p.t != null ? document.getElementById('unit-' + p.t) : null;
   if (tgt && !(p.act === 'horse' && c.horse?.bolted)) above(tgt, 'threat' + (danger ? '' : ' light'), danger ? '!' : '·');
  });
@@ -1010,9 +1043,16 @@ async function valeVictory(c) {
  const K = VKINDS[c.kind]; state.v[K.flag] = 1; if (c.kind === 'hounds') state.v.horse = c.horse.bolted ? 'bolted' : 'saved';
  const [area, x, y] = K.back; state.position = {area, x, y}; state.scene = area; save();
  controls('Victory', {milljaw: 'The road is clear', patrol: 'The towpath is clear', gate: 'The walkway is open', hounds: 'The hounds scatter', wolf: 'The wolf retreats'}[c.kind], '', []);
- award(c.kind, K.xp[0], K.xp[1]); if (c.kind === 'hounds' && !c.horse.bolted) award('horse', 30, 'Saved the cart horse');
+ const startXP = state.xp, startLevel = level();
+ award(c.kind, K.xp[0], K.xp[1], false);
+ if (c.kind === 'hounds' && !c.horse.bolted) award('horse', 30, 'Saved the cart horse', false);
+ const earned = state.xp - startXP, gainedLevel = level() > startLevel;
  await pause(1300);
- openField(area, null, '', () => say(AFTER[c.kind](c), () => backToField()));
+ openField(area, null, '', () => say(AFTER[c.kind](c), () => {
+  backToField();
+  if (earned) toast('+' + earned + ' XP · ' + (c.horse && !c.horse.bolted ? 'Hounds driven off · Horse saved' : K.xp[1]));
+  if (gainedLevel) levelUp(level());
+ }));
 }
 function valeDefeat(c) {
  mode = 'defeat'; view.querySelectorAll('.intent,.threat,.cursor').forEach(e => e.remove());
