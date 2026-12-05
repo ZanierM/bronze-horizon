@@ -711,7 +711,7 @@ function startValeNow(kind, retry) {
  const heroes = ['rowan', 'mara'].map(h => { const [hp, atk] = h === 'rowan' ? [56, 11] : [62, 12]; return {id: h, name: HEROES[h].name, hp: hp + 6 * L, max: hp + 6 * L, sp: state.steady ? 3 : 2, atk: atk + L, down: 0} });
  const foes = K.foes.map((k, i) => { const F = VFOE[k]; return {k, i, name: F.name, short: multi ? ['Left hound', 'Right hound'][i] : F.name, hp: F.hp, max: F.hp, show: F.hp, armour: !!F.armour, plan: null, dazed: 0, crack: 0, exposed: false, shell: false} });
  combat = {vale: true, kind, retry, party: ['rowan', 'mara'], heroes, foes, round: 1, actor: -1, step: 'cmd', sel: 0, cover: -1, guards: [], weak: 0, gseq: 0, wseq: 0,
-  horse: kind === 'hounds' ? {fear: 0, bolted: false} : null,
+  horse: kind === 'hounds' ? {fear: 1, bolted: false} : null,
   wheel: kind === 'wolf' ? {intercepted: false, brokePounce: false, next: 2, period: 4, shown: !!(state.v.edda || state.v.channel || state.v.den || state.v.sluiceSeen), free: !!state.v.channel} : null};
  state.scene = 'vbattle'; state.vbKind = kind; save();
  mode = 'encounter'; busy = false; screen(K.bg, K.label); view.classList.add('battlefield', 'vale-battle', 'vb-' + kind);
@@ -796,10 +796,11 @@ function vTip(c) {
 }
 // The sluice can only be kicked into a slip while the wheel strains, the round before it slips by itself.
 const strain = c => c.wheel && (c.wheel.free || c.round >= c.wheel.next - 1);
-function newRound() { const c = combat; vPlans(c); c.actor = -1; busy = true; valeAdvance(c) }
+function newRound() { const c = combat; vPlans(c); if (c.kind === 'hounds') c.acted = new Set(); c.actor = -1; busy = true; valeAdvance(c) }
 async function valeAdvance(c) {
- let n = c.actor + 1;
+ let n = c.acted ? 0 : c.actor + 1;
  while (n < c.heroes.length) {
+  if (c.acted?.has(n)) { n++; continue }
   const h = c.heroes[n];
   if (h.hp > 0 && h.down) { h.down = 0; valeStats(c); controls('Knocked down', h.name, h.name + ' is still getting up and loses this turn.', [], HEROES[h.id].face); skipHint(); await hold(1500); n++; continue }
   if (h.hp > 0) break; n++;
@@ -812,7 +813,7 @@ function renderVale() {
  const c = combat, H = c.heroes[c.actor], face = HEROES[H.id].face; valeStats(c); valeMarks(c); setTimeout(() => { if (combat === c && !busy) valeMarks(c) }, 120); setTimeout(() => { if (combat === c && !busy) valeMarks(c) }, 600);
  if (c.step === 'target') return renderTarget();
  const plans = c.kind === 'hounds' ? c.foes.filter(f => f.hp > 0).map(f => f.short + ': ' + f.plan.chip + '.').join(' ') : c.foes.filter(f => f.hp > 0).map(f => f.plan?.text || (c.kind === 'hounds' ? houndLine(f) : '')).join(' ');
- const tip = vTip(c);
+ const tip = c.horse && !c.horse.bolted && c.foes.some(f => f.hp && f.plan.act === 'horse') ? 'One more snap and she bolts. Mara can knock the hound away.' : vTip(c);
  let body = plans + (tip ? ' <b class="tip">' + tip + '</b>' : ''), buttons;
  const desc = H.id === 'rowan' ? 'take Mara’s next hit at ' + (hasSkill('rowan', 'Bulwark') ? 'a quarter' : 'half') + ' damage' + (hasSkill('rowan', 'Brace') ? ', blocking knock-downs,' : '') + ' then strike back for ' + (hasSkill('rowan', 'Riposte') ? 14 : 8) + '.'
   : '18 damage and cracks a shell' + (hasSkill('mara', 'Split Shell') ? '; +6 to armoured beetles' : '') + (hasSkill('mara', 'Ringing Blow') ? '; dazes (next attack −6) and knocks the next hound too' : '') + '.';
@@ -894,6 +895,7 @@ async function vAct(cmd, ti = null) {
  await hold(clamp(700 + msg.length * 15, 1100, 2600));
  if (c.foes.every(f => f.hp <= 0)) return valeVictory(c);
  if (free) { busy = false; renderVale(); return }
+ c.acted?.add(a);
  valeAdvance(c);
 }
 // The mill wheel slips: a braced wolf recoils and loses its pounce.
@@ -986,6 +988,15 @@ function valeStats(c) {
   + c.foes.map((f, i) => '<span' + (f.show < last.foe[i] ? ' class="dropped"' : '') + (f.hp <= 0 ? ' style="opacity:.55"' : '') + '>' + f.short + ' ' + f.show + ' HP' + (f.hp > 0 ? (f.shell ? tag('Shell', 'shield') : '') + (f.exposed ? tag('Open', 'foe') : '') + (f.dazed ? tag('Dazed', 'ring') : '') + (f.crack ? tag('Cracked', 'foe') : '') : tag('Beaten')) + '</span>').join('')
   + (c.horse ? '<span>Horse ' + tag(c.horse.bolted ? 'Bolted' : c.horse.fear ? 'Frightened' : 'Calm', c.horse.bolted || c.horse.fear ? 'bleed' : 'prep') + '</span>' : '')
   + (c.wheel?.shown ? '<span>⚙ Wheel ' + tag(c.wheel.next - c.round <= 0 ? 'slips this turn' : c.wheel.next - c.round === 1 ? 'straining · kick to slip' : 'slips in ' + (c.wheel.next - c.round), 'ring') + '</span>' : '');
+ if (c.acted && !busy && c.step === 'cmd') {
+  c.heroes.forEach((hero, i) => {
+   if (hero.hp <= 0 || c.acted.has(i) || i === c.actor) return;
+   const tile = stats.children[i], button = document.createElement('button');
+   button.className = 'choose-hero'; button.textContent = 'Use ' + hero.name;
+   button.onclick = () => { if (combat !== c || busy || mode !== 'encounter' || c.acted.has(i)) return; c.actor = i; renderVale() };
+   tile.append(button);
+  });
+ }
  c.lastShown = {hp: c.heroes.map(h => h.hp), foe: c.foes.map(f => f.show)};
  c.heroes.forEach((h, i) => { const el = document.getElementById('unit-' + i); if (el) { el.classList.toggle('guarding', !!c.guards[i] && h.hp > 0 && c.cover !== i); el.classList.toggle('covering', c.cover === i && h.hp > 0); el.classList.toggle('downed', !!h.down) } });
 }
@@ -1011,7 +1022,7 @@ function valeMarks(c) {
   if (f.hp <= 0 || !f.plan) return;
   el.classList.add('tell-' + f.plan.tell);
   const p = f.plan, danger = ['charge', 'pounce', 'lunge'].includes(p.act);
-  const chip = c.kind === 'hounds' && matchMedia('(orientation: portrait)').matches ? ({horse: 'After horse', lunge: 'Lunge', snap: 'Snap'}[p.act] || p.chip) : p.chip;
+  const chip = c.kind === 'hounds' && matchMedia('(orientation: portrait)').matches ? ({horse: 'After horse', lunge: 'Lunge', snap: p.tell === 'knocked' ? 'Snap → Mara' : 'Snap'}[p.act] || p.chip) : p.chip;
   above(el, 'intent' + (danger ? ' danger' : p.act === 'none' ? ' open' : ''), (danger ? '⚠ ' : p.act === 'none' ? '◇ ' : '') + chip).title = p.chip;
   if (c.step === 'target' && c.sel === f.i && !busy) {
    const r = el.getBoundingClientRect(), ring = document.createElement('i');
