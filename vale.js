@@ -32,7 +32,7 @@ Object.assign(needs, {
  tollhouse: ['tollhouse', 'tollDoorOpen', 'townSteps', 'maraSteps'],
  pond: ['pond', 'townSteps', 'maraSteps', 'eddaSteps', 'eddaFace', 'wagon', 'horse', 'hound'],
  mill: ['mill', 'thorns', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps', 'eddaFace'],
- vfight: ['blade', 'hammer', 'swordFrames', 'hammerFrames', 'rowanFace', 'maraFace']
+ vfight: ['blade', 'hammer', 'rowanFace', 'maraFace']
 });
 
 const ADA = {who: 'Ada'}, NELL = {who: 'Nell'}, OREN = {who: 'Oren'}, EDDA = {who: 'Edda'};
@@ -718,7 +718,7 @@ function valeSizes() {
  if (!hero.complete) { hero.addEventListener('load', valeSizes, {once: true}); return }
  const h = hero.offsetHeight;
  view.querySelectorAll('img.unit.foe').forEach(el => el.style.setProperty('--fh', h * VFOE[el.dataset.k].r + 'px'));
- view.querySelector('#unit-horse')?.style.setProperty('--fh', h * 1.02 + 'px');
+ view.querySelector('#unit-horse')?.style.setProperty('--fh', h * 1.4 + 'px');
 }
 // A guarded hero sidesteps the towpath beetle's rush and the wolf's pounce, leaving the foe open.
 function valeDodge(c, f, H, lines) {
@@ -821,7 +821,7 @@ function wheelJolt() {
 }
 const vTag = (t, k) => '<em class="tag ' + k + '">' + t + '</em>';
 FIGHTS.vale = {vale: true,
- assets: o => [...needs.vfight, VKINDS[o.kind].bg, ...VKINDS[o.kind].foes.map(k => VFOE[k].art), ...(o.kind === 'hounds' ? ['horse', 'houndLow', 'houndCircle'] : [])],
+ assets: o => [...needs.vfight, VKINDS[o.kind].bg, ...VKINDS[o.kind].foes.map(k => VFOE[k].art), ...(o.kind === 'hounds' ? ['horse', 'horseRear', 'houndLow', 'houndCircle'] : [])],
  party: () => ['rowan', 'mara'],
  setup(c, o) {
   c.fast = o.kind === 'hounds' ? [0, 1] : null; c.gseq = 0; c.wseq = 0;
@@ -836,8 +836,8 @@ FIGHTS.vale = {vale: true,
    art: F.art, x: xs[i], bottom: o.kind === 'wolf' ? 26 : 28, h: F.h, fh: F.h, cls: ['foe', F.cls], armour: !!F.armour, style: 'vale', unbreakable: o.kind === 'patrol',
    openBonus: o.kind === 'gate' ? H => H.id === 'mara' ? 8 : 4 : null, openLabel: o.kind === 'gate' ? 'underside' : 'open'} });
  },
- heroAt: i => [[14, 33][i], 27 + (i % 2) * 2, [35, 37][i]],
- layout(c, resized) { if (!resized && c.horse) unit('horse', 'horse', 89, 36, 12).classList.add('horse-unit'); valeSizes() },
+ heroAt: i => [[14, 33][i], 27 + (i % 2) * 2, 36],
+ layout(c, resized) { if (!resized && c.horse) unit('horse', 'horseRear', 89, 36, 12).classList.add('horse-unit', 'flip'); valeSizes() },
  chooseOrder: c => c.kind === 'hounds',
  plans: vPlans,
  intent: c => c.foes.filter(f => f.hp > 0).map(f => c.kind === 'hounds' ? f.short + ': ' + f.plan.chip + '.' : f.plan.text).join(' '),

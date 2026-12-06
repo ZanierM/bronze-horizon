@@ -12,7 +12,7 @@ function paintTurnOrder(c){
  const heroes=c.heroes.map((h,i)=>({h,i})).filter(({h,i})=>h.hp>0&&(c.acted?i===c.actor||!c.acted.has(i):i>=c.actor));
  heroes.sort((x,y)=>(y.i===c.actor)-(x.i===c.actor));
  const icons=[...heroes.map(({h})=>[AFFI[AFF[h.id]]+' '+h.name,HEROES[h.id].face]),
-  ...(c.horse&&!c.horse.bolted?[['Cart horse · protect her','horse']]:[]),
+  ...(c.horse&&!c.horse.bolted?[['Cart horse · protect her','horseRear']]:[]),
   ...c.foes.filter(f=>f.hp>0).map(f=>[AFFI[f.aff]+' '+f.short+(f.plan?.chip?' · '+f.plan.chip:''),f.art])];
  rail.setAttribute('aria-label','Turn order: '+icons.map(([name])=>name).join(', '));
  rail.title='Turn order · Forge ⚒ beats Steel ⚔, Steel beats Wild ❦, Wild beats Forge';
@@ -152,8 +152,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();cycleFoe(1)}
  if(e.key==='Escape'){e.preventDefault();combat.step='cmd';renderBattle()}});
 async function heroStrike(c,a,foe,cmd,onContact){const H=c.heroes[a];
- if(H.id==='rowan'||H.id==='mara')return weaponSwing(a,foe.uid,H.id==='mara'?'smash':'slash',H.id==='mara',onContact,cmd==='skill'&&H.id==='mara');
- if(H.id==='tessa'){await roadWeapon(a,foe.uid,'tessa','jab');return onContact()}
+ // The three-quarter battle sprites lunge in on their own; the old side-on swing strips no longer match them.
+ if(H.id==='rowan'||H.id==='mara'||H.id==='tessa'){const heavy=cmd==='skill'&&H.id==='mara';return strike(a,foe.uid,H.id==='mara'?'smash':'slash',()=>{onContact?.();if(heavy)spark(foe.uid,'#ffdf91','impact')})}
  return strike(a,foe.uid,'wind',onContact)}
 async function act(cmd,ti=null){
  const c=combat;if(busy||mode!=='encounter')return;busy=true;selectSkill=false;
@@ -233,7 +233,7 @@ async function foeAttack(c,f,lines){
  if(intercept&&R.hp>0&&R.down)lines.push('Knocked down, Rowan can’t strike back.');
  if(intercept&&R.hp>0&&!R.down){
   await pause(220);const r=hasSkill('rowan','Riposte')?14:8;
-  await weaponSwing(targets[0],f.uid,'slash',false,()=>{f.hp=Math.max(0,f.hp-r);f.show=f.hp;numberAt(f.uid,'−'+r);battleStats(c)});
+  await strike(targets[0],f.uid,'slash',()=>{f.hp=Math.max(0,f.hp-r);f.show=f.hp;numberAt(f.uid,'−'+r);battleStats(c)});
   lines.push((r>8?'Riposte! ':'')+'Rowan strikes back for '+r+'.');
   if(hasSkill('rowan','Rebuke')&&f.hp>0){c.weak=Math.max(c.weak,1);lines.push('Rebuke: it is off balance, so the next hit deals +5.')}
   if(f.hp<=0)foeDown(f)}}
@@ -398,7 +398,7 @@ FIGHTS.gate={
  bg:()=>'gateCourt',label:o=>o.boss?'EAST GATE · SENTINEL':'EAST GATE · WARDEN',
  classes:o=>o.boss?['sentinel-stage']:[],
  foes:o=>[{...(o.boss?{k:'sentinel',name:'Sentinel',hp:160,art:'bronzePlanted',x:84,bottom:42,h:60,cls:['sentinel']}:{k:'warden',name:'Bronze warden',hp:90,art:'beetle',x:79,bottom:44,h:20,cls:['small-foe','bronze-foe']}),uid:'enemy',aff:'forge',openLabel:'staggered',openTag:'Staggered +6'}],
- heroAt:i=>[[10,25,41][i],44+(i%2)*2,[35,37,36][i]],
+ heroAt:i=>[[10,25,41][i],44+(i%2)*2,36],
  layout:c=>{if(c.warden)sizeWarden()},
  plans(c){const f=c.foes[0],fury=()=>c.boss&&f.hp<=f.max/2?4:0;f.exposed=c.staggered;
   f.plan=c.round%2?{act:'sweep',targets:aliveHeroes(c),dmg:()=>(c.boss?20:16)+fury(),chip:'Sweep → everyone'}:{act:'strike',t:0,dmg:()=>(c.boss?24:14)+fury(),danger:c.boss,chip:(c.warden?'Snap':'Heavy strike')+' → Rowan'}},
@@ -510,31 +510,6 @@ async function roadWeapon(from,to,actor,move){
   await travel.finished.catch(()=>{});
  }finally{pose.remove();source.style.visibility=''}
 }
-async function weaponSwing(from,to,type,hammer=from===1,onContact,heavy=false){
- const src=document.getElementById('unit-'+from),foe=document.getElementById('unit-'+to);
- const zone=view.getBoundingClientRect(),r=src.getBoundingClientRect(),e=foe.getBoundingClientRect();
- const atlas=art[hammer?'hammerFrames':'swordFrames'];
- const pose=document.createElement('div');pose.className='pose';pose.setAttribute('aria-hidden','true');
- const height=r.height*atlas.scale,width=height*atlas.ratio;
- const origin=r.left+r.width*.5-zone.left,foot=r.bottom-zone.top;
- const contact=e.left-zone.left+e.width*.23;
- const stop=Math.max(origin,contact-width*.42),advance=stop-origin;
- pose.style.cssText+=';left:'+origin+'px;bottom:'+(zone.height-foot)+'px;width:'+width+'px;height:'+height+'px;background-image:url('+atlas.src+')';
- view.append(pose);src.style.visibility='hidden';
- const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const period=quiet?260:heavy?980:hammer?780:630;
- const depth=clamp(e.bottom-r.bottom,-height*.42,height*.48);
- const step=(x,y)=>'translate(calc(-50% + '+x+'px),'+y+'px)';
- const movement=pose.animate([{transform:step(0,0)},{offset:.29,transform:step(heavy?-5:advance*.3,heavy?-4:depth*.3)},{offset:.52,transform:step(advance,depth)},{offset:.75,transform:step(advance,depth)},{transform:step(0,0)}],{duration:period,easing:'linear'});
- try{
-  pose.style.backgroundPosition='0% 0';await pause(period*.22);
-  pose.style.backgroundPosition='33.333333% 0';await pause(period*.30);
-  pose.style.backgroundPosition='66.666667% 0';onContact?.();if(heavy&&!quiet) spark(to,'#ffdf91','impact');spark(to,hammer?'#ffbc59':'#fff2b5',type);sfx(hammer?'smash':'slash');
-  motion(to,[{filter:'brightness(1.75)'},{transform:'translateX(6px) rotate(2deg)'},{transform:'none'}],220);
-  await pause(period*.22);pose.style.backgroundPosition='100% 0';await movement.finished.catch(()=>{})
- }finally{pose.remove();src.style.visibility=''}
-}
-
 function numberAt(id,text){const p=centre(id),el=document.createElement('b');el.className='damage';el.textContent=text;el.style.left=p.x+'px';el.style.top=p.y+'px';view.append(el);const a=el.animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(-50%,-32px)',opacity:0}],{duration:800});a.onfinish=()=>el.remove()}
 // Vale foes leap, charge and snap with their whole body.
 async function valeEnemyStrike(id, target, action, onContact, miss = false) {
