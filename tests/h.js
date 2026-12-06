@@ -52,7 +52,7 @@ async function fight(page,{policy='smart',maxSteps=400,log=[]}={}){
    if(c.kind==='wolf'&&alive[0].act==='pounce'&&has('Kick'))choice='Kick';
    else if(c.actor==='rowan'&&c.sp>0&&alive.some(f=>['charge','pounce','lunge'].includes(f.act)&&f.t===1)&&c.heroes[1]>0)choice='Cover';
    else if(c.actor==='mara'&&c.sp>0&&(alive.some(f=>f.exposed||f.shell)||c.kind==='hounds'||c.kind==='wolf'&&alive[0].exposed))choice='Hammerfall';
-   else if(c.sp===0&&!alive.some(f=>f.exposed))choice='Guard';
+   else if(c.sp===0&&!alive.some(f=>f.exposed)&&c.kind!=='hounds')choice='Guard'; // with a skill recharging; vs hounds, keep knocking them off the horse
    if(c.kind==='hounds'){const horse=alive.find(f=>f.act==='horse'),lunge=alive.find(f=>f.act==='lunge');target=c.actor==='mara'?(horse||lunge||alive[0]).i:(lunge||alive[0]).i}
   }
   log.push(`R${c.round} ${c.actor}: ${choice}${target!=null?' →'+target:''} | foes ${alive.map(f=>f.i+':'+f.hp+':'+f.tell).join(',')} heroes ${c.heroes}`);

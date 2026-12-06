@@ -675,7 +675,7 @@ function startValeNow(kind, retry) {
  const K = VKINDS[kind], L = level() - 1, multi = K.foes.length > 1;
  const heroes = ['rowan', 'mara'].map(h => { const [hp, atk] = h === 'rowan' ? [56, 11] : [62, 12]; return {id: h, name: HEROES[h].name, hp: hp + 6 * L, max: hp + 6 * L, atk: atk + L, down: 0} });
  const foes = K.foes.map((k, i) => { const F = VFOE[k]; return {k, i, aff: F.aff, name: F.name, short: multi ? ['Left hound', 'Right hound'][i] : F.name, hp: F.hp, max: F.hp, show: F.hp, armour: !!F.armour, plan: null, dazed: 0, crack: 0, exposed: false, shell: false} });
- combat = {vale: true, kind, retry, party: ['rowan', 'mara'], heroes, foes, cd: [0, 0], round: 1, actor: -1, step: 'cmd', sel: 0, cover: -1, guards: [], weak: 0, gseq: 0, wseq: 0,
+ combat = {vale: true, kind, retry, party: ['rowan', 'mara'], heroes, foes, cd: [0, 0], fast: kind === 'hounds' ? [0, 1] : null, round: 1, actor: -1, step: 'cmd', sel: 0, cover: -1, guards: [], weak: 0, gseq: 0, wseq: 0,
   horse: kind === 'hounds' ? {fear: 0, bolted: false} : null,
   wheel: kind === 'wolf' ? {next: 2, period: 4, shown: !!(state.v.edda || state.v.channel || state.v.den || state.v.sluiceSeen), free: !!state.v.channel} : null};
  state.scene = 'vbattle'; state.vbKind = kind; save();
@@ -745,7 +745,7 @@ function vTip(c) {
  }
  if (c.kind === 'hounds') return H.id === 'mara' ? 'A hammer blow knocks a hound off its line. Choose which threat to stop: the lunge, or the hound at the horse.' : 'Swords hurt the hounds but don’t turn them. ' + (coverable && c.foes.some(x => x.hp > 0 && x.plan?.act === 'lunge' && x.plan.t === 1) ? 'Cover can take the lunge for Mara.' : '');
  if (c.kind === 'wolf') {
-  if (p.act === 'pounce') return (c.round >= c.wheel.next ? 'The wheel is due to slip this turn by itself.' : strain(c) ? 'The wheel is straining: kick the sluice now and the slip throws a braced wolf off its pounce' + (c.wheel.free ? ' (first kick free).' : '.') : 'The wheel isn’t straining yet: Cover or Guard to blunt the pounce.') + (p.t === 1 && coverable ? ' Or Cover Mara.' : '');
+  if (p.act === 'pounce') return (c.round >= c.wheel.next ? 'The wheel will slip by itself, but only after the pounce: kick the sluice now to slip it first' + (c.wheel.free ? ' (first kick free).' : '.') : strain(c) ? 'The wheel is straining: kick the sluice now and the slip throws a braced wolf off its pounce' + (c.wheel.free ? ' (first kick free).' : '.') : 'The wheel isn’t straining yet: Cover or Guard to blunt the pounce.') + (p.t === 1 && coverable ? ' Or Cover Mara.' : '');
   if (p.tell === 'recover') return 'It’s open: hit hard (+6).';
   if (p.tell === 'stalk') return 'A stalk comes before a brace. Watch for it.';
  }
@@ -880,7 +880,6 @@ function wheelJolt() {
 }
 async function vEnemies(c) {
  const lines = []; busy = true;
- if (c.wheel && c.round >= c.wheel.next) { c.wheel.next = c.round + c.wheel.period; vSlip(c, '', lines); valeMarks(c); controls('The wheel', 'Old mill', lines.join(' '), []); await hold(1900) }
  for (const f of c.foes) {
   if (f.hp <= 0 || !f.plan) continue;
   const p = f.plan, id = 'f' + f.i;
@@ -913,6 +912,8 @@ async function vEnemies(c) {
   }
   valeStats(c);
  }
+ // The wheel's own slip comes after the wolf has moved: only a kick in time throws off a pounce.
+ if (c.wheel && c.round >= c.wheel.next) { c.wheel.next = c.round + c.wheel.period; c.wheel.shown = true; sfx('smash'); wheelJolt(); lines.push('Then the wheel slips by itself with a bang, too late to matter.') }
  const response = lines.filter(Boolean).join(' ') || 'Nothing reaches the party this turn.';
  valeStats(c); const log = window.__log ??= []; log.push('E' + c.round + ': ' + response); if (log.length > 30) log.shift(); controls('Enemy turn', c.foes.length > 1 ? 'Briar Hounds' : c.foes[0].name, response, []); skipHint();
  await hold(clamp(900 + response.length * 17, 1600, 3200)); busy = false;
@@ -929,7 +930,7 @@ function valeStats(c) {
  stats.innerHTML = c.heroes.map((h, i) => '<span' + (h.hp < last.hp[i] ? ' class="dropped"' : '') + '>' + h.name + ' <meter max="' + h.max + '" value="' + h.hp + '"></meter> ' + h.hp + ' HP · ' + cdText(c.cd[i]) + (c.cover === i ? tag('Cover') : c.guards[i] ? tag('Guard') : '') + (h.down ? tag('Down', 'bleed') : '') + '</span>').join('')
   + c.foes.map((f, i) => '<span' + (f.show < last.foe[i] ? ' class="dropped"' : '') + (f.hp <= 0 ? ' style="opacity:.55"' : '') + '>' + AFFI[f.aff] + ' ' + f.short + ' ' + f.show + ' HP' + (f.hp > 0 ? (f.shell ? tag('Shell', 'shield') : '') + (f.exposed ? tag('Open', 'foe') : '') + (f.dazed ? tag('Dazed', 'ring') : '') + (f.crack ? tag('Cracked', 'foe') : '') : tag('Beaten')) + '</span>').join('')
   + (c.horse ? '<span>Horse ' + tag(c.horse.bolted ? 'Bolted' : c.horse.fear ? 'Frightened' : 'Calm', c.horse.bolted || c.horse.fear ? 'bleed' : 'prep') + '</span>' : '')
-  + (c.wheel?.shown ? '<span>⚙ Wheel ' + tag(c.wheel.next - c.round <= 0 ? 'slips this turn' : c.wheel.next - c.round === 1 ? 'straining · kick to slip' : 'slips in ' + (c.wheel.next - c.round), 'ring') + '</span>' : '');
+  + (c.wheel?.shown ? '<span>⚙ Wheel ' + tag(c.wheel.next - c.round <= 0 ? 'slips late this turn · kick first' : c.wheel.next - c.round === 1 ? 'straining · kick to slip' : 'slips in ' + (c.wheel.next - c.round), 'ring') + '</span>' : '');
  c.lastShown = {hp: c.heroes.map(h => h.hp), foe: c.foes.map(f => f.show)};
  c.heroes.forEach((h, i) => { const el = document.getElementById('unit-' + i); if (el) { el.classList.toggle('guarding', !!c.guards[i] && h.hp > 0 && c.cover !== i); el.classList.toggle('covering', c.cover === i && h.hp > 0); el.classList.toggle('downed', !!h.down) } });
 }
