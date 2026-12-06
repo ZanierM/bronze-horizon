@@ -135,9 +135,9 @@ function openSkills(h = null, camp = false, back = null) {
  document.addEventListener('keydown', esc, true);
  const draw = () => {
   const T = TREE[h], next = LEVELS[level()] ?? null;
-  let html = '<div class="sk-head"><b>Skills</b><span>Party level ' + level() + ' · ' + state.xp + (next ? ' / ' + next : '') + ' XP</span><button type="button" class="sk-close">Close</button></div><nav>' +
+  let html = '<div class="sk-head"><img class="skill-portrait" src="'+art[HEROES[h].face]+'" alt=""><b>'+HEROES[h].name+'</b><span>Party level ' + level() + ' · ' + state.xp + (next ? ' / ' + next : '') + ' XP</span><button type="button" class="sk-close">Close</button></div><nav>' +
    ids.map(x => '<button type="button" data-h="' + x + '" class="' + (x === h ? 'on' : '') + '">' + HEROES[x].name + (points(x) ? ' <i>' + points(x) + '</i>' : '') + '</button>').join('') + '</nav>';
-  html += '<div class="sk-base"><small>Current skill</small><b>' + T.base[0] + '</b> · ' + T.base[1] + '</div>';
+  html += '<h2 class="skill-heading">Skills</h2><div class="sk-base"><small>Current skill</small><b>' + T.base[0] + '</b> · ' + T.base[1] + '</div>';
   if (T.tech) {
    const opts = Object.keys(TECH[h]);
    html += '<div class="sk-paths">' + opts.map(o => '<button type="button" data-tech="' + o + '" class="sk-node ' + (techOf(h) === o ? 'learned' : camp ? 'open' : 'locked') + '"><b>' + o + '</b><i>' + (techOf(h) === o ? 'In use' : camp ? 'Swap here' : 'Swap at a camp') + '</i></button>').join('') + '</div>';
@@ -783,13 +783,13 @@ function vTip(c) {
  if (c.kind === 'milljaw') {
   if (p.act === 'charge' && p.t === 1 && coverable) return 'Rowan’s Cover can take the charge for Mara.';
   if (p.act === 'charge' && p.t === a) return 'Guard halves the charge.';
-  return H.sp ? '' : 'Guard restores 1 SP.';
+  return H.sp ? '' : 'Guard restores 1 MP.';
  }
  if (c.kind === 'gate') {
   if (p.act === 'charge' && p.t === 1 && coverable) return 'Cover takes the charge for Mara' + (hasSkill('rowan', 'Brace') ? ', and Brace keeps Rowan on his feet.' : '. Whoever takes it is knocked flat.');
   if (p.act === 'charge' && p.t === a) return 'Guard halves it, but ' + H.name + ' will still be knocked flat.';
   if (p.tell === 'exposed') return H.id === 'mara' ? 'Hit the underside now: +8.' : 'Hit it while it’s over: +4.';
-  if (p.tell === 'shell') return H.id === 'mara' ? (hasSkill('mara', 'Split Shell') ? 'Split Shell: even Mara’s plain swing cracks the shell.' : 'Hammerfall cracks the shell; plain hits are halved.') : 'Sword cuts are halved by the shell. Guard to save SP?';
+  if (p.tell === 'shell') return H.id === 'mara' ? (hasSkill('mara', 'Split Shell') ? 'Split Shell: even Mara’s plain swing cracks the shell.' : 'Hammerfall cracks the shell; plain hits are halved.') : 'Sword cuts are halved by the shell. Guard to save MP?';
  }
  if (c.kind === 'hounds') return H.id === 'mara' ? 'Hit the hound whose attack you want to stop.' : '';
  if (c.kind === 'wolf') {
@@ -824,7 +824,7 @@ function renderVale() {
   : '18 damage and cracks a shell' + (hasSkill('mara', 'Split Shell') ? '; +6 to armoured beetles' : '') + (hasSkill('mara', 'Ringing Blow') ? '; dazes (next attack −6) and knocks the next hound too' : '') + '.';
  if (c.step === 'skill' || !matchMedia('(orientation: portrait)').matches) body += skillLine(H.id === 'rowan' ? 'Cover' : 'Hammerfall', desc, c.step === 'skill');
  if (c.step === 'skill') {
-  buttons = H.id === 'rowan' ? [['Cover · 1 SP', () => vAct('cover')], ['Back', () => { c.step = 'cmd'; renderVale() }]] : [['Hammerfall · 1 SP', () => vChoose('skill')], ['Back', () => { c.step = 'cmd'; renderVale() }]];
+  buttons = H.id === 'rowan' ? [['Cover · 1 MP', () => vAct('cover')], ['Back', () => { c.step = 'cmd'; renderVale() }]] : [['Hammerfall · 1 MP', () => vChoose('skill')], ['Back', () => { c.step = 'cmd'; renderVale() }]];
  } else {
   const canSkill = H.sp > 0 && (H.id === 'mara' || c.heroes[1].hp > 0);
   buttons = [...(c.practice ? [['End drill',()=>endPractice(c)]] : []), ['Attack', () => vChoose('attack')], ...(canSkill ? [['Skill', () => { c.step = 'skill'; renderVale() }]] : []), ['Guard', () => vAct('guard')], ...(c.kind === 'wolf' && strain(c) ? [[c.wheel.free ? 'Kick sluice · free' : 'Kick the sluice', () => vAct('sluice')]] : [])];
@@ -879,7 +879,7 @@ async function vAct(cmd, ti = null) {
  const a = c.actor, H = c.heroes[a], face = HEROES[H.id].face, lines = []; c.step = 'cmd';
  view.querySelectorAll('.cursor').forEach(e => e.remove()); view.querySelectorAll('.foe').forEach(e => e.classList.remove('targeted', 'dim'));
  let foe = null, dmg = 0, free = false, shellNote = '';
- if (cmd === 'guard') { c.guards[a] = true; H.sp = Math.min(3, H.sp + 1); animateUnit(a, 'brace'); spark(a, '#9ce8ff', 'ward'); sfx('ward'); lines.push(H.name + ' guards: the next hit on ' + (H.id === 'mara' ? 'her' : 'him') + ' is halved, and ' + H.name + ' recovers 1 SP.') }
+ if (cmd === 'guard') { c.guards[a] = true; H.sp = Math.min(3, H.sp + 1); animateUnit(a, 'brace'); spark(a, '#9ce8ff', 'ward'); sfx('ward'); lines.push(H.name + ' guards: the next hit on ' + (H.id === 'mara' ? 'her' : 'him') + ' is halved, and ' + H.name + ' recovers 1 MP.') }
  else if (cmd === 'cover') { H.sp--; c.cover = a; c.guards[a] = true; animateUnit(a, 'brace'); spark(a, '#ffd25e', 'ward'); sfx('ward'); lines.push('Rowan steps up beside Mara, sword raised. He will take the next hit meant for her.') }
  else if (cmd === 'sluice') { if (c.wheel.free) { c.wheel.free = false; free = true } controls('Action', H.name, H.name + ' kicks the sluice lever…', [], face); animateUnit(a, 'lunge'); await pause(350); vSlip(c, H.name + ' kicks the sluice. ', lines); c.wheel.next = c.round + c.wheel.period; if (free) lines.push('That cost no turn: ' + H.name + ' can still act.') }
  else {
@@ -1007,11 +1007,17 @@ function foeDown(i) { const el = document.getElementById('unit-f' + i); el?.anim
 function paintTurnOrder(c) {
  let rail=view.querySelector('.turn-diamonds');
  if(!rail){rail=document.createElement('div');rail.className='turn-diamonds';rail.setAttribute('role','img');view.append(rail)}
- const heroes=c.heroes.map((h,i)=>({i,h})).filter(({i,h})=>h.hp>0 && (c.acted?!c.acted.has(i):i>=c.actor));
+ const roster=c.heroes || (c.party || ['rowan','mara','ilyan'].slice(0,c.n)).map((id,i)=>({id,name:HEROES[id].name,hp:c.hp[i]}));
+ const heroes=roster.map((h,i)=>({i,h})).filter(({i,h})=>h.hp>0 && (c.acted?!c.acted.has(i):i>=c.actor));
  heroes.sort((a,b)=>Number(b.i===c.actor)-Number(a.i===c.actor));
- const order=[...heroes.map(({h})=>[h.name,HEROES[h.id].face]),...c.foes.filter(f=>f.hp>0).map(f=>[f.short,VFOE[f.k].art])];
+ const enemies=c.foes?c.foes.filter(f=>f.hp>0).map(f=>[f.short,VFOE[f.k].art]):
+  c.enemy>0?[[c.enemyName,c.road?(c.road==='wolf'?'wolf':'harrow'):(c.boss?'bronzePlanted':'beetle')]]:[];
+ const order=[...heroes.map(({h})=>[h.name,HEROES[h.id].face]),...enemies];
  rail.setAttribute('aria-label','Turn order: '+order.map(([name])=>name).join(', '));
- rail.replaceChildren(...order.map(([name,key])=>{
+ const icons=[...order];
+ if(c.horse && !c.horse.bolted)icons.splice(heroes.length,0,['Cart horse · protect','horse']);
+ if(c.horse && !c.horse.bolted)rail.setAttribute('aria-label',rail.getAttribute('aria-label')+'. Protect the cart horse.');
+ rail.replaceChildren(...icons.map(([name,key])=>{
   const tile=document.createElement('span'),img=document.createElement('img');img.src=art[key];img.alt='';tile.title=name;tile.append(img);return tile;
  }));
 }
@@ -1019,7 +1025,7 @@ function valeStats(c) {
  paintTurnOrder(c);
  const tag = (t, k = '') => '<em class="tag ' + k + '">' + t + '</em>', last = c.lastShown || {hp: c.heroes.map(h => h.hp), foe: c.foes.map(f => f.show)};
  stats.className = 'stats';
- stats.innerHTML = c.heroes.map((h, i) => '<span' + (h.hp < last.hp[i] ? ' class="dropped"' : '') + '>' + h.name + ' <meter max="' + h.max + '" value="' + h.hp + '"></meter> ' + h.hp + ' HP · ' + h.sp + ' SP' + (c.cover === i ? tag('Cover') : c.guards[i] ? tag('Guard') : '') + (h.down ? tag('Down', 'bleed') : '') + '</span>').join('')
+ stats.innerHTML = c.heroes.map((h, i) => '<span' + (h.hp < last.hp[i] ? ' class="dropped"' : '') + '>' + partyPlate(h.id,h.hp,h.max,h.sp) + (c.cover === i ? tag('Cover') : c.guards[i] ? tag('Guard') : '') + (h.down ? tag('Down', 'bleed') : '') + '</span>').join('')
   + c.foes.map((f, i) => '<span' + (f.show < last.foe[i] ? ' class="dropped"' : '') + (f.hp <= 0 ? ' style="opacity:.55"' : '') + '>' + f.short + ' ' + f.show + ' HP' + (f.hp > 0 ? (f.shell ? tag('Shell', 'shield') : '') + (f.exposed ? tag('Open', 'foe') : '') + (f.dazed ? tag('Dazed', 'ring') : '') + (f.crack ? tag('Cracked', 'foe') : '') : tag('Beaten')) + '</span>').join('')
   + (c.horse ? '<span>Horse ' + tag(c.horse.bolted ? 'Bolted' : c.horse.fear ? 'Frightened' : 'Calm', c.horse.bolted || c.horse.fear ? 'bleed' : 'prep') + '</span>' : '')
   + (c.wheel?.shown ? '<span>⚙ Wheel ' + tag(c.wheel.next - c.round <= 0 ? 'slips this turn' : c.wheel.next - c.round === 1 ? 'straining · kick to slip' : 'slips in ' + (c.wheel.next - c.round), 'ring') + '</span>' : '');

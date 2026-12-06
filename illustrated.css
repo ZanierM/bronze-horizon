@@ -29,3 +29,40 @@
 .turn-diamonds span:first-child{border-color:#ffe08a}
 .turn-diamonds img{width:132%;height:132%;margin:-16%;object-fit:contain;transform:rotate(-45deg)}
 @media(orientation:portrait){.turn-diamonds{top:44px;right:10px;gap:8px}}
+/* Keep party resources in the scene, immediately above the command area. */
+.frame:has(.battlefield) #stats.stats{
+ position:absolute;inset:auto 1% var(--hud-bottom,25%);width:auto;max-width:none;
+ display:flex;flex-wrap:wrap;align-items:end;justify-content:center;gap:4px;grid-template-columns:none;
+}
+.frame #stats.stats>span:has(.hud-face){
+ position:relative;min-width:clamp(105px,15vw,195px);padding:2px 6px 3px clamp(31px,4vw,55px);
+ border:2px solid #f3cd77;outline:1px solid #312331;border-radius:4px 12px 4px 10px;
+ background:linear-gradient(110deg,#25213c,#18233d);text-align:left;font:600 clamp(10px,1vw,15px)/1.1 Georgia,serif;
+}
+.hud-face{position:absolute;left:1px;bottom:2px;width:clamp(26px,3.5vw,46px);height:90%;object-fit:contain;object-position:center bottom}
+.hud-gauge{display:flex;align-items:center;gap:3px;margin-top:1px}
+.hud-gauge b,.hud-gauge small{font:bold clamp(9px,.85vw,12px)/1 Georgia,serif}
+.hud-gauge i{min-width:16px;flex:1;height:5px;background:#0b1121;border-radius:4px;overflow:hidden}
+.hud-gauge u{display:block;height:100%;background:#96dc63}
+.hud-gauge+.hud-gauge u{background:#43bcec}
+.frame:has(.stats) .battlefield .badge{display:block;max-width:47%}
+.frame .battlefield~#panel[data-kind=turn] .actions:not(:empty){
+ background:linear-gradient(#282d4b,#181e37);border:2px solid #efc56e;border-radius:12px 4px;
+ display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:0;padding:0 6px;
+}
+.frame .battlefield~#panel[data-kind=turn] .actions button{
+ flex:1 1 auto;border:0;border-radius:0;background:transparent;box-shadow:none;color:#fff0cc;text-transform:none;
+ font-family:Georgia,serif;min-height:44px;
+}
+.frame .battlefield~#panel[data-kind=turn] .actions button:is(:focus-visible,:hover){background:#42405b;color:#ffdb78}
+.frame .skills{border:9px solid transparent;border-image:url('assets/hud-trim.webp') 16 stretch;background:#1b203b}
+.frame .skills .sk-head b{font:bold clamp(18px,2vw,29px) Georgia}
+.skill-portrait{width:clamp(44px,6vw,76px);height:clamp(44px,6vw,76px);object-fit:contain}
+.skill-heading{text-align:center;font:bold 20px Georgia;color:#f9d383;margin:.4em 0}
+.skill-heading:before,.skill-heading:after{content:' ─❖─ ';color:#d8b466}
+.frame .skills .sk-node.sel,.frame .skills .sk-node:focus-visible{outline:2px solid #ffdf7b;outline-offset:-2px;background:#363a59}
+.frame:has(.skills) #panel{visibility:hidden}
+@media(orientation:landscape) and (min-width:620px){.frame .skills{inset:3% 2% 3% auto;width:clamp(320px,39%,540px);overscroll-behavior:contain}}
+@media(max-width:620px){.frame:has(.battlefield) #stats.stats{gap:2px}.frame #stats.stats>span:has(.hud-face){min-width:94px}.turn-diamonds{right:4%;top:12px}}
+.turn-diamonds:before{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:2px;background:#e9bc6e}
+.frame .battlefield~#panel[data-kind=turn] .actions button:focus-visible:before{content:'▸ ';color:#ffdc76}
