@@ -72,8 +72,7 @@
 .fire{position:absolute;z-index:560;width:2.6%;aspect-ratio:.8;translate:-50% -100%;pointer-events:none;background:radial-gradient(ellipse at 50% 85%,#fff3b0 0 16%,#ffb340 34%,#e2541c 56%,transparent 70%);animation:fire .45s steps(2) infinite alternate;filter:drop-shadow(0 0 10px #ff9b3d)}
 .fire:after{content:'';position:absolute;left:-25%;right:-25%;bottom:-6%;height:20%;background:linear-gradient(12deg,#5b3519 45%,#3c2210 55%);border-radius:3px}
 @keyframes fire{to{transform:scale(.88,1.14)}}
-.voss{position:absolute;z-index:520;height:23%;translate:-50% -100%;pointer-events:none;filter:drop-shadow(0 0 5px #ffcf6a99)}
-.voss img{display:block;height:100%;width:auto;image-rendering:auto}
+.walker.voss{filter:drop-shadow(0 0 5px #ffcf6a99)}
 .bellring{position:absolute;z-index:1150;width:5%;aspect-ratio:1;translate:-50% -50%;border:3px solid #ffd36b;border-radius:50%;pointer-events:none;box-shadow:0 0 12px #ffb54a}
 .bellcap{position:absolute;z-index:1390;left:50%;top:22%;translate:-50% 0;padding:.15em .6em;background:#20234899;border:2px ridge #e5bd71;font:bold clamp(18px,4vw,38px) Georgia;color:#ffe4a0;letter-spacing:.12em;text-shadow:2px 2px 0 #5a1d16;pointer-events:none;white-space:nowrap}
 .unit.road-wolf{filter:sepia(.85) saturate(1.7) hue-rotate(-18deg) brightness(.78) contrast(1.1) drop-shadow(1px 3px 1px #45362366)}
@@ -372,10 +371,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @keyframes spin{to{transform:rotate(360deg)}}
 .prop.highwater{animation:tide 3.5s ease-in-out infinite alternate}
 @keyframes tide{to{filter:brightness(1.08)}}
-.prop.signpost{width:max-content!important;min-width:62px;white-space:nowrap;z-index:540!important;height:clamp(40px,6vw,65px)}
+.prop.signpost{width:max-content!important;min-width:62px;white-space:nowrap;z-index:540!important;height:clamp(48px,7vw,78px)}
 .prop.signpost.edge-l{transform:translate(0,-100%)}.prop.signpost.edge-r{transform:translate(-100%,-100%)}
 .prop.signpost img{position:absolute;inset:0;width:100%;height:100%}
-.prop.signpost b{position:relative;display:block;top:var(--sign-label,35%);transform:translateY(-50%);padding:0 10px;font:bold clamp(10px,1vw,13px)/1 Georgia;color:#fff3c9;text-shadow:1px 1px 1px #271720}
+.prop.signpost b{position:relative;display:block;top:var(--sign-label,51%);transform:translateY(-50%);padding:0 14px;font:bold clamp(10px,1vw,13px)/1 Georgia;color:#3a2213;text-shadow:0 1px 0 #f7e2b0}
 .prop.smoke{height:14%;transform:translate(-50%,-100%)}
 .prop.smoke i{position:absolute;bottom:0;left:30%;width:40%;aspect-ratio:1;border-radius:50%;background:#efe7dacc;animation:smoke 3s linear infinite}
 .prop.smoke i:nth-child(2){animation-delay:1s}.prop.smoke i:nth-child(3){animation-delay:2s}
@@ -492,9 +491,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .forge-chimney i{position:absolute;left:47%;top:1%;width:2px;height:2px;background:#ffe4a3;box-shadow:3px -4px #ffad54,-3px 2px #ffb43c;animation:forge-embers 1.4s infinite}
 @keyframes forge-embers{to{transform:translate(6px,-13px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.wheel-face svg,.mill-foam,.forge-chimney i{animation:none!important}}
-</style><link rel="stylesheet" href="illustrated.css?v=20261206i"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
+</style><link rel="stylesheet" href="illustrated.css?v=20261206m"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
 <script>
-const art={"gateCourt":"assets/gateCourt.webp","horseRear":"assets/horseRear.webp","townSteps": "assets/townSteps.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/rowanBattle.webp", "hammer": "assets/maraBattle.webp", "wolf": "assets/wolf.webp", "wind": "assets/ilyanBattle.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/tessaBattle.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/harrowBattle.webp","guard": "assets/guard.webp","voss": "assets/voss.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp"};
+const art={"gateCourt":"assets/gateCourt.webp","townSteps": "assets/townSteps.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/frames/rowan-0.webp", "hammer": "assets/frames/mara-0.webp", "wolf": "assets/frames/wolf-0.webp", "wind": "assets/frames/ilyan-0.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/frames/tessa-0.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/frames/harrow-0.webp","guard": "assets/guard.webp","voss": "assets/voss.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp","vossSteps":"assets/vossSteps.webp","harrowSteps":"assets/harrowSteps.webp","guardSteps":"assets/guardSteps.webp"};
 // First Warden Elian Voss: a tall bell-shaped mantle, a bell-crested helm and a bell staff, rim-lit in gold.
 const VOSS_SVG='<svg viewBox="0 0 60 150" xmlns="http://www.w3.org/2000/svg"><path d="M51 20v128" stroke="#e8b45a" stroke-width="4"/><path d="M51 20v128" stroke="#16121c" stroke-width="2"/><g fill="#16121c" stroke="#f0c063" stroke-width="2" stroke-linejoin="round"><path d="M46 21q5-11 10 0l1 6h-12z"/><path d="M17 44q11-10 22 0q5 42 15 98q-24 9-48 0q8-56 11-98z"/><path d="M19 32q0-14 9-14t9 14v9h-18z"/><path d="M24.5 18q3.5-10 7 0l1 3h-9z"/></g><path d="M22 31h12" stroke="#ffd47a" stroke-width="1.8"/><path d="M8 137q22 8 44 0" stroke="#e8b45a" stroke-width="2" fill="none"/><circle cx="51" cy="29" r="1.6" fill="#ffd47a"/></svg>';
 art.forge='assets/forge.webp';
@@ -520,7 +519,14 @@ let turnLock=null;addEventListener('resize',()=>{turnLock=null});
 // Images load on demand: a scene waits only for its own pictures, and shows "Loading…" if they are not ready yet.
 const loaded={},loading={};
 function load(k){return loading[k]??=new Promise(res=>{const a=art[k],img=new Image();img.onload=img.onerror=()=>{img.decode().catch(()=>{}).finally(()=>{loaded[k]=true;res()})};img.src=a.src||a})}
-const needs={village:['plaza','townSteps','maraSteps','maraFace','rowanFace','bramSteps'],get grain(){return [state.harrowWon?'grainOpen':'grain','voss','guard','townSteps','maraSteps','ilyanSteps','tessaSteps','pellSteps','wennaSteps','pipSteps','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace','vossFace']},get road(){return [state.harrowWon?'grainOpen':'grain','blade','hammer','wind','tessa','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace']},mill:['mill','wolf','townSteps','maraSteps'],sky:['sky','bronze','beetle','townSteps','maraSteps','ilyanSteps','ilyanFace'],fight:['blade','hammer','rowanFace','maraFace'],bronze:['wind','ilyanFace','sky','bronze','beetle']};
+// Animation frames (assets/frames/<set>-<n>.webp). Every frame of a set shares one canvas with the feet
+// at the same point, so swapping frames never moves the character. top: where the body starts in frame 0.
+const FRAMESETS={rowan:{n:4,top:.269},mara:{n:4,top:.209},ilyan:{n:4,top:.244},tessa:{n:4,top:.209},harrow:{n:4,top:.026},
+ horse:{n:3,top:.275},wolf:{n:4,top:.177},milljaw:{n:3,top:.287},gate:{n:3,top:.104}};
+for(const [k,{n}] of Object.entries(FRAMESETS))for(let i=0;i<n;i++)art[k+'-'+i]='assets/frames/'+k+'-'+i+'.webp';
+const FRAME_OF={blade:'rowan',hammer:'mara',wind:'ilyan',tessa:'tessa',harrow:'harrow',wolf:'wolf',milljaw:'milljaw','gate-0':'gate','horse-0':'horse'};
+const FRAME_KEYS=Object.entries(FRAMESETS).flatMap(([k,{n}])=>Array.from({length:n},(_,i)=>k+'-'+i));
+const needs={village:['plaza','townSteps','maraSteps','maraFace','rowanFace','bramSteps'],get grain(){return [state.harrowWon?'grainOpen':'grain','vossSteps','guardSteps','harrowSteps','townSteps','maraSteps','ilyanSteps','tessaSteps','pellSteps','wennaSteps','pipSteps','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace','vossFace']},get road(){return [state.harrowWon?'grainOpen':'grain','blade','hammer','wind','tessa','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace']},mill:['mill','wolf','townSteps','maraSteps'],sky:['sky','bronze','beetle','townSteps','maraSteps','ilyanSteps','ilyanFace'],fight:['blade','hammer','rowanFace','maraFace'],bronze:['wind','ilyanFace','sky','bronze','beetle']};
 function gate(keys,fn){const miss=keys.filter(k=>!loaded[k]);if(!miss.length)return fn();cancelAnimationFrame(raf);held.clear();mode='loading';panel.className='';panel.innerHTML='<p>Loading…</p>';Promise.all(miss.map(load)).then(fn)}
 const inCh3=()=>state.ch3||CH3.includes(state.scene);
 function titleArt(){return inCh3()?(state.harrowWon?'grainOpen':'grain'):state.bossWon||state.scene==='beacon'||state.ch2||['sky','warden','sentinel'].includes(state.scene)?'sky':state.joined?'plaza':'village'}
@@ -767,7 +773,7 @@ function tick(now){
  let nx=clamp(f.x+f.vx*dt,1,f.area==='grain'?grainLimit():99);if(f.area==='riverside')nx=riverX(f,nx);nx=keepOnStage(f,nx);let fl=floorOf(f.area,nx,f.y),ny=clamp(f.y+f.vy*dt*ratio,fl.back,fl.front);
  if(f.target&&(f.target.x-f.x)*(f.target.x-nx)+(f.target.y-f.y)*(f.target.y-ny)/(ratio*ratio)<=0){nx=f.target.x;ny=f.target.y;f.target=null;f.vx=f.vy=0}
  if(nxSnap){nx=nxSnap.x;ny=nxSnap.y}let alertWolf=false;
- if(f.wolf&&f.wolf.naturalWidth){
+ if(f.wolf&&(f.wolf.naturalWidth||f.wolf.classList.contains('walker'))){
   const box=view.getBoundingClientRect(),wolf=f.wolf.getBoundingClientRect(),body=f.hero.getBoundingClientRect();
   const stop=(wolf.left-box.left-body.width/2-Math.max(12,box.width*.035))*100/box.width;
   warn(f,nx>=stop-28);if(nx>=stop&&f.vx>0){nx=Math.max(3,stop);f.target=null;f.vx=f.vy=0;alertWolf=true}
@@ -880,7 +886,7 @@ function bellSignal(){sfx('bell');const fr=view.parentElement;fr.querySelector('
  ['DONG','DONG','DING'].forEach((w,i,all)=>setTimeout(()=>{cap.textContent=all.slice(0,i+1).join(' · ');const r=document.createElement('i');r.className='bellring';r.style.left='90.8%';r.style.top='21%';view.append(r);r.animate([{transform:'scale(.3)',opacity:1},{transform:'scale('+(i===2?5:3.5)+')',opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>r.remove()},i*750));
  setTimeout(()=>cap.remove(),3700)}
 function showVoss(on=true){let v=view.querySelector('.voss');if(!on){v?.animate([{opacity:1},{opacity:0}],{duration:900}).finished.then(()=>v.remove());return}
- if(v)return;v=document.createElement('div');v.className='voss';v.innerHTML='<img src="'+art.voss+'" alt="">';v.style.left='90.5%';v.style.top='62.5%';view.append(v);v.animate([{opacity:0,transform:'translateY(6%)'},{opacity:1,transform:'none'}],{duration:1200,easing:'ease-out'})}
+ if(v)return;v=walker('n-voss','vossSteps',103,62.5,21);v.classList.add('voss');let x=103,step=0;const t=setInterval(()=>{if(!v.isConnected)return clearInterval(t);x=Math.max(90.5,x-.8);step++;if(x<=90.5){clearInterval(t);place(v,x,62.5,1,0,0)}else place(v,x,62.5,-1,step,1)},90)}
 function spotAt(f,x,y){
  const available=s=>!s.when||s.when();
  const within=(s,margin)=>Math.abs(x-s.x)<s.r+margin&&(s.y==null||Math.abs(y-s.y)<11+margin);
@@ -903,9 +909,10 @@ function setupGrain(f){
  else if(state.choice==='grain'){npc('n-wenna','wennaSteps',20,65,1);npc('n-pip','pipSteps',22.5,66,-1,25,.68)}
  if(!state.wolfDown){f.wolf=unit('roadwolf','wolf',48,32,19.5);f.wolf.classList.add('road-wolf')}
  // Two toll guards keep the gate, one on each side of it.
- unit('guard1','guard',58.5,34,17).classList.add('toll-guard');unit('guard2','guard',80,39,15).classList.add('toll-guard','flip');
- if(state.harrowWon){unit('harrow','harrow',64,37,20);view.insertAdjacentHTML('beforeend','<svg class="chalk" viewBox="0 0 60 22" style="left:83.6%;top:46.5%" aria-hidden="true"><g fill="none" stroke="#f4f1e6" stroke-width="2.2" stroke-linecap="round"><path d="M2 12q3-5 6 0t6 0"/><path d="M22 17h10M24 17q0-11 3-11t3 11M21 4l12 15"/><path d="M40 11h17M52 6l5 5-5 5"/></g></svg>')}
- else{const h=unit('harrow','harrow',69,30,21);if(state.choice)f.wolf=h}
+ const stand=(id,sheet,x,y,size,face=1,heading=0)=>{const el=npc(id,sheet,x,y,face,size);el.classList.add('toll-guard');place(el,x,y,face,0,heading);return el};
+ stand('n-guard1','guardSteps',58.5,66,19);stand('n-guard2','guardSteps',80,61,17,-1,1);
+ if(state.harrowWon){stand('n-harrow','harrowSteps',64,63,21);view.insertAdjacentHTML('beforeend','<svg class="chalk" viewBox="0 0 60 22" style="left:83.6%;top:46.5%" aria-hidden="true"><g fill="none" stroke="#f4f1e6" stroke-width="2.2" stroke-linecap="round"><path d="M2 12q3-5 6 0t6 0"/><path d="M22 17h10M24 17q0-11 3-11t3 11M21 4l12 15"/><path d="M40 11h17M52 6l5 5-5 5"/></g></svg>')}
+ else{const h=stand('n-harrow','harrowSteps',69,70,21,-1,1);if(state.choice)f.wolf=h}
  f.spots=[
   {x:16,r:3,label:'Ilyan · Hear the signal',when:()=>state.mage,act:()=>say([{...ILYAN,text:'Two low notes before the high one. He has to lift his bell arm. That is when I can catch it.'}],()=>{vset('heardSignal');backToField()})},
   {x:33,r:4,label:'Tessa · Check Pell’s splint',when:()=>state.tessa && (!state.choice || state.choice==='family'),act:()=>say([{...TESSA,text:'See the bruise on the inside of his arm? He was holding the axle back. Pell was holding the cart back from the family behind him. His dressing is clean. I can keep one bandage in reserve.'}],()=>{if(!state.v.splint)award('splint',10,'Checked Pell’s splint');vset('splint');backToField('Tessa has a spare dressing. She starts the Harrow fight with 1 extra SP.')})},
@@ -1075,5 +1082,5 @@ const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;
 </script>
 <!-- Bump ?v= on these three links whenever battle.js, vale.js or illustrated.css change, so browsers never mix old and new files. -->
-<script src="battle.js?v=20261206i"></script>
-<script src="vale.js?v=20261206i"></script></body></html>
+<script src="battle.js?v=20261206m"></script>
+<script src="vale.js?v=20261206m"></script></body></html>

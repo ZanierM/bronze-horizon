@@ -12,7 +12,7 @@ function paintTurnOrder(c){
  const heroes=c.heroes.map((h,i)=>({h,i})).filter(({h,i})=>h.hp>0&&(c.acted?i===c.actor||!c.acted.has(i):i>=c.actor));
  heroes.sort((x,y)=>(y.i===c.actor)-(x.i===c.actor));
  const icons=[...heroes.map(({h})=>[AFFI[AFF[h.id]]+' '+h.name,HEROES[h.id].face]),
-  ...(c.horse&&!c.horse.bolted?[['Cart horse · protect her','horseRear']]:[]),
+  ...(c.horse&&!c.horse.bolted?[['Cart horse · protect her','horse-0']]:[]),
   ...c.foes.filter(f=>f.hp>0).map(f=>[AFFI[f.aff]+' '+f.short+(f.plan?.chip?' · '+f.plan.chip:''),f.art])];
  rail.setAttribute('aria-label','Turn order: '+icons.map(([name])=>name).join(', '));
  rail.title='Turn order · Forge ⚒ beats Steel ⚔, Steel beats Wild ❦, Wild beats Forge';
@@ -55,7 +55,7 @@ const VERB={charge:'charges',snap:'snaps',lunge:'lunges',claw:'rakes',pounce:'po
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const aliveHeroes=c=>c.heroes.map((_,i)=>i).filter(i=>c.heroes[i].hp>0);
 const standing=(c,id)=>c.heroes.some(h=>h.id===id&&h.hp>0);
-function startBattle(key,o={}){gate(FIGHTS[key].assets(o),()=>startBattleNow(key,o))}
+function startBattle(key,o={}){gate([...FIGHTS[key].assets(o),...FRAME_KEYS],()=>startBattleNow(key,o))}
 function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();
  const D=FIGHTS[key],ids=D.party(o),L=level()-1;
  const heroes=ids.map(id=>{const H=HEROES[id],hp=H.hp+6*L;return {id,name:H.name,hp,max:hp,atk:H.atk+(D.vale?L:0),down:0,bleed:0,ring:0,prep:0}});
@@ -153,8 +153,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();combat.step='cmd';renderBattle()}});
 async function heroStrike(c,a,foe,cmd,onContact){const H=c.heroes[a];
  // The three-quarter battle sprites lunge in on their own; the old side-on swing strips no longer match them.
- if(H.id==='rowan'||H.id==='mara'||H.id==='tessa'){const heavy=cmd==='skill'&&H.id==='mara';return strike(a,foe.uid,H.id==='mara'?'smash':'slash',()=>{onContact?.();if(heavy)spark(foe.uid,'#ffdf91','impact')})}
- return strike(a,foe.uid,'wind',onContact)}
+ const type=H.id==='ilyan'?'wind':H.id==='mara'?'smash':'slash',heavy=cmd==='skill'&&H.id==='mara';
+ return framed(a,hit=>strike(a,foe.uid,type,()=>{hit();onContact?.();if(heavy)spark(foe.uid,'#ffdf91','impact')}))}
 async function act(cmd,ti=null){
  const c=combat;if(busy||mode!=='encounter')return;busy=true;selectSkill=false;
  const D=c.def,a=c.actor,H=c.heroes[a],face=HEROES[H.id].face,lines=[];c.step='cmd';
@@ -163,7 +163,7 @@ async function act(cmd,ti=null){
  if(cmd==='guard'){c.guards[a]=true;animateUnit(a,'brace');spark(a,'#9ce8ff','ward');sfx('ward');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
  else if(cmd==='cover'){c.cover=a;c.guards[a]=true;animateUnit(a,'brace');spark(a,'#ffd25e','ward');sfx('ward');lines.push(c.heroes.length===2?'Rowan steps up beside '+c.heroes.find(h=>h!==H).name+', sword raised. He will take the next hit meant for her.':'Rowan moves to shield an ally. He will take the next single hit meant for one of them.')}
  else if(cmd==='prepare'){aliveHeroes(c).forEach(i=>{c.heroes[i].prep=1;spark(i,'#a8f0b0','ward')});sfx('heal');lines.push('Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.')}
- else if(cmd==='skill'&&H.id==='tessa'){sfx('heal');const heal=(i,n)=>{const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
+ else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');setTimeout(()=>{pose(a,3);setTimeout(()=>pose(a,0),220)},520);const heal=(i,n)=>{const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
   if(techOf('tessa')==='Poultice'){const i=c.heroes.map((_,k)=>k).sort((x,y)=>c.heroes[x].hp/c.heroes[x].max-c.heroes[y].hp/c.heroes[y].max)[0],[h,was]=heal(i,24);lines.push('Tessa’s poultice restores '+(h.hp-was)+' HP to '+h.name+(was?'':' and gets them back on their feet')+'.')}
   else{aliveHeroes(c).forEach(i=>heal(i,12));lines.push('Tessa’s field kit restores up to 12 HP to everyone standing and cures them.')}}
  else if(D.command?.[cmd])free=await D.command[cmd](c,H,lines);
@@ -203,7 +203,7 @@ function bellRing(id){sfx('ring');const r=document.createElement('i');r.classNam
 async function foeStrike(c,f,who,p,apply,miss=false){
  if(f.style==='vale')return valeEnemyStrike(f.uid,who,p.act,apply,miss);
  if(miss){await motion(who,[{transform:'none'},{transform:'translateY(-12px)'},{transform:'none'}],350);numberAt(who,'Miss');return}
- if(f.k==='harrow')return p.act==='bell'?harrowBell(f.uid,who):strike(f.uid,who,'smash');
+ if(f.k==='harrow')return p.act==='bell'?harrowBell(f.uid,who):framed(f.uid,hit=>strike(f.uid,who,'smash',()=>{hit();apply?.()}));
  await strike(f.uid,who,p.targets?.length>1?'sweep':'claw',apply)}
 // One foe carries out its plan: cover, dodges, guard, statuses and Rowan's counter all work the same in every fight.
 async function foeAttack(c,f,lines){
@@ -233,7 +233,7 @@ async function foeAttack(c,f,lines){
  if(intercept&&R.hp>0&&R.down)lines.push('Knocked down, Rowan can’t strike back.');
  if(intercept&&R.hp>0&&!R.down){
   await pause(220);const r=hasSkill('rowan','Riposte')?14:8;
-  await strike(targets[0],f.uid,'slash',()=>{f.hp=Math.max(0,f.hp-r);f.show=f.hp;numberAt(f.uid,'−'+r);battleStats(c)});
+  await framed(targets[0],hit=>strike(targets[0],f.uid,'slash',()=>{hit();f.hp=Math.max(0,f.hp-r);f.show=f.hp;numberAt(f.uid,'−'+r);battleStats(c)}));
   lines.push((r>8?'Riposte! ':'')+'Rowan strikes back for '+r+'.');
   if(hasSkill('rowan','Rebuke')&&f.hp>0){c.weak=Math.max(c.weak,1);lines.push('Rebuke: it is off balance, so the next hit deals +5.')}
   if(f.hp<=0)foeDown(f)}}
@@ -294,13 +294,16 @@ function battleStats(c){
  c.heroes.forEach((h,i)=>{const el=document.getElementById('unit-'+i);if(el){el.classList.toggle('guarding',!!c.guards[i]&&h.hp>0&&c.cover!==i);el.classList.toggle('covering',c.cover===i&&h.hp>0);el.classList.toggle('downed',!!h.down)}});
  paintTurnOrder(c);alignPartyHUD();D.onStats?.(c)}
 // Intent labels above enemies, a mark over each threatened hero, and the target cursor.
+// Which frame each animated enemy holds while it winds up (frame 0 otherwise).
+const FOE_POSE={milljaw:p=>p.tell==='plant'?1:0,gate:p=>p.tell==='exposed'?2:['lower','shell'].includes(p.tell)?1:0,
+ wolf:p=>p.tell==='brace'?1:['recover','recoil','knocked'].includes(p.tell)?3:0,harrow:p=>['bash','bell'].includes(p.act)?1:0};
 function battleMarks(c){
  if(!c?.def)return;
  clearMarks();
  const box=view.getBoundingClientRect(),stack={},placed=[];
  const above=(el,cls,text)=>{
   const r=el.getBoundingClientRect(),d=document.createElement('div');d.className=cls;d.textContent=text;const k=el.id;stack[k]=(stack[k]||0)+1;
-  d.style.left=(r.left+r.width/2-box.left)+'px';const inset=c.def.markInset?.(c,el)||0;let top=r.top+inset-box.top-(stack[k]-1)*26;d.style.top=top+'px';view.append(d);
+  d.style.left=(r.left+r.width/2-box.left)+'px';const inset=(c.def.markInset?.(c,el)||0)+(+el.dataset.top||0)*r.height;let top=r.top+inset-box.top-(stack[k]-1)*26;d.style.top=top+'px';view.append(d);
   // Labels that would overlap another label step up above it.
   for(let n=0;n<4;n++){const q=d.getBoundingClientRect(),hit=placed.find(p=>q.left<p.right&&q.right>p.left&&q.top<p.bottom&&q.bottom>p.top);if(!hit)break;top-=q.bottom-hit.top+3;d.style.top=top+'px'}
   // Tall foes: keep the label inside the view, below the turn-order strip.
@@ -314,6 +317,7 @@ function battleMarks(c){
   if(f.hp<=0||!f.plan)return;
   const p=f.plan,danger=p.danger??['charge','pounce','lunge','thrust','bell','sweep'].includes(p.act);
   if(p.tell)el.classList.add('tell-'+p.tell);
+  pose(el,FOE_POSE[el.dataset.set]?.(p)||0);
   c.def.onMark?.(c,f,el);
   const label=c.def.markText?.(c,f)||p.chip;
   above(el,'intent'+(danger?' danger':p.act==='none'?' open':''),(danger?'⚠ ':p.act==='none'?'◇ ':'')+label).title=p.chip;
@@ -440,7 +444,7 @@ function retreat(c){
 // ───────── Units, motion and hit effects ─────────
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function unit(id,asset,x,bottom,height){
- const img=document.createElement('img');img.src=art[asset];img.alt=id;img.className='unit';img.id='unit-'+id;img.style.left=x+'%';img.style.bottom=bottom+'%';img.style.height=height+'%';view.append(img);return img;
+ const img=document.createElement('img');img.src=art[asset];img.alt=id;img.className='unit';img.id='unit-'+id;const set=FRAME_OF[asset];if(set){img.dataset.set=set;img.dataset.top=FRAMESETS[set].top}img.style.left=x+'%';img.style.bottom=bottom+'%';img.style.height=height+'%';view.append(img);return img;
 }
 function animateUnit(id,name){
  const el=document.getElementById('unit-'+id);
@@ -452,7 +456,11 @@ async function motion(id,frames,ms){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const a=el.animate(frames,{duration:reduced?45:ms,easing:'cubic-bezier(.28,.02,.22,1)'});await a.finished.catch(()=>{})
 }
-function centre(id){const r=document.getElementById('unit-'+id).getBoundingClientRect(),v=view.getBoundingClientRect();return {x:r.left+r.width*.5-v.left,y:r.top+r.height*.53-v.top}}
+function centre(id){const el=document.getElementById('unit-'+id),r=el.getBoundingClientRect(),v=view.getBoundingClientRect(),t=+el.dataset.top||0;return {x:r.left+r.width*.5-v.left,y:r.top+r.height*(t+(1-t)*.53)-v.top}}
+// Show frame i of a unit's animation set (0 is its resting pose).
+function pose(id,i){const el=typeof id==='object'?id:document.getElementById('unit-'+id),k=el?.dataset.set&&el.dataset.set+'-'+i;if(k&&art[k]&&el.getAttribute('src')!==art[k])el.src=art[k]}
+// Ready → anticipation → action (on contact) → recovery → ready.
+async function framed(id,run){pose(id,1);await pause(110);await run(()=>pose(id,2));pose(id,3);await pause(170);pose(id,0)}
 function spark(id,colour,kind='hit'){
  const p=centre(id),quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
  for(let i=0;i<(quiet?1:9);i++){
@@ -479,7 +487,7 @@ async function strike(from,to,type,onContact){
  await pause(ranged?155:72);onContact?.();spark(to,colour,type);sfx(type);motion(to,[{filter:'brightness(1.55)'},{transform:'translateX('+Math.sign(dx)*5+'px)'},{transform:'none'}],230);await travel
 }
 // Harrow lifts his bell arm and the toll bell rings out over the party.
-async function harrowBell(from,to){animateUnit(from,'brace');await pause(300);spark(to,'#ffe6a8','ward');await pause(260)}
+async function harrowBell(from,to){pose(from,1);animateUnit(from,'brace');setTimeout(()=>pose(from,0),900);await pause(300);spark(to,'#ffe6a8','ward');await pause(260)}
 function numberAt(id,text){const p=centre(id),el=document.createElement('b');el.className='damage';el.textContent=text;el.style.left=p.x+'px';el.style.top=p.y+'px';view.append(el);const a=el.animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(-50%,-32px)',opacity:0}],{duration:800});a.onfinish=()=>el.remove()}
 // Vale foes leap, charge and snap with their whole body.
 async function valeEnemyStrike(id, target, action, onContact, miss = false) {
@@ -487,18 +495,20 @@ async function valeEnemyStrike(id, target, action, onContact, miss = false) {
  const direction = Math.sign(b.x - a.x), distance = Math.max(0, Math.abs(b.x-a.x) - el.offsetWidth * .32);
  const dx = direction * distance, dy = b.y - a.y;
  const leap = action === 'pounce' || action === 'lunge', charge = action === 'charge';
+ const set = el.dataset.set; if (set === 'wolf' && action === 'pounce' || set === 'milljaw' && charge) pose(el, 2);
  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
  const duration = quiet ? 120 : leap ? 720 : charge ? 610 : 390;
  const arc = leap ? Math.min(75, view.clientHeight * (action === 'pounce' ? .14 : .07)) : 0;
- const pose = (x,y,sx,sy) => 'translate('+x+'px,'+y+'px) scale('+sx+','+sy+')';
+ const tf = (x,y,sx,sy) => 'translate('+x+'px,'+y+'px) scale('+sx+','+sy+')';
  const travel = el.animate(quiet ? [{opacity:.8},{opacity:1}] : [
-  {transform:'none'}, {offset:.22,transform:pose(-direction*6,4,1.07,leap ? .8 : .94)},
-  {offset:.48,transform:pose(dx*.55,dy*.55-arc,1.06,1)},
-  {offset:.65,transform:pose(dx,dy+(miss?16:0),1.09,leap ? .87 : 1)},
-  {offset:.76,transform:pose(dx*.96,dy,1,1)}, {transform:'none'}
+  {transform:'none'}, {offset:.22,transform:tf(-direction*6,4,1.07,leap ? .8 : .94)},
+  {offset:.48,transform:tf(dx*.55,dy*.55-arc,1.06,1)},
+  {offset:.65,transform:tf(dx,dy+(miss?16:0),1.09,leap ? .87 : 1)},
+  {offset:.76,transform:tf(dx*.96,dy,1,1)}, {transform:'none'}
  ], {duration,easing:'linear'});
  await pause(duration*.65);
  if (!miss) { onContact?.(); spark(target, charge?'#edb875':'#ffc4aa','claw'); sfx('claw'); motion(target,[{filter:'brightness(1.65)',transform:'translateX('+direction*5+'px)'},{transform:'none'}],180) }
  else numberAt(target,'Miss');
  await travel.finished.catch(()=>{});
+ if (set === 'wolf' && action === 'pounce') pose(el, 3);
 }

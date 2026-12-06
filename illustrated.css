@@ -142,5 +142,11 @@
 @media(min-width:951px) and (pointer:fine){.frame #view.battlefield.vale-battle img.unit{--unit-base:-1.2%}}
 /* The three-quarter hero sprites share one canvas height, so the East Gate sizes them by height
    (a width cap shrank the wider poses). */
-.frame #view.sentinel-stage img.unit[id^=unit-]:not(#unit-enemy){height:min(27%,26vw)!important;width:auto!important;max-width:none!important;max-height:none!important}
-.frame #view.battlefield:not(.road-battle):not(.sentinel-stage) img.unit:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(36%,24vw)!important;width:auto!important;max-width:none!important;max-height:none!important}
+.frame #view.sentinel-stage img.unit[id^=unit-]:not(#unit-enemy){height:min(34%,33vw)!important;width:auto!important;max-width:none!important;max-height:none!important}
+.frame #view.battlefield:not(.road-battle):not(.sentinel-stage) img.unit:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(45.5%,30vw)!important;width:auto!important;max-width:none!important;max-height:none!important}
+/* Animation-frame canvases: heroes include headroom for big swings; enemies include their whole range of poses. */
+.frame #view.battlefield.road-battle img.unit.road-hero:not(#unit-enemy){height:calc(var(--body-h)*1.26)!important}
+.frame .battlefield.road-battle img#unit-enemy.harrow.unit{height:calc(var(--body-h)*1.16)!important}
+.frame #view.battlefield.road-battle img#unit-enemy.road-wolf.unit{height:calc(var(--body-h)*1.28)!important;max-width:52%!important}
+.frame .battlefield.road-battle img#unit-enemy.harrow.unit{left:80%!important}
+@media(orientation:portrait){.frame .battlefield.road-battle img#unit-enemy.harrow.unit{left:76%!important}}
