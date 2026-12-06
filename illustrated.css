@@ -1,0 +1,31 @@
+.view .badge {
+ background:linear-gradient(100deg,#fae7c4,#fff2db 64%,#e9c699);
+ color:#312012;border:2px solid #392b24;border-radius:3px 3px 13px 3px;
+ box-shadow:inset 0 0 0 1px #fff6dc,1px 2px 0 #32273a99;
+ text-shadow:none;font:bold clamp(13px,1.6vw,22px)/1.15 Georgia,serif;
+ text-transform:none;letter-spacing:0;padding:4px 12px;
+}
+.view .badge:before{content:"❖";color:#694322;margin-right:.4em}
+.frame .camp-dim{background:#303449 url('assets/emberCamp.webp') center/100% 100% no-repeat;z-index:1250}
+.camp-dim img{position:absolute;height:32%;width:auto;transform:translateX(-50%);filter:drop-shadow(1px 2px 0 #53362e88)}
+.frame:has(.camp-dim) #panel[data-kind=camp],
+.frame #panel[data-kind=turn],.frame #panel[data-kind=dialog],.frame .skills {
+ background-color:#1a2140;color:#fff2d3;
+}
+.frame #panel .actions button,.frame .skills button{
+ font-family:Georgia,serif;color:#fff0cf;background:linear-gradient(#333956,#1a203c);
+ border-color:#c5a269;text-shadow:0 1px 1px #161326;
+}
+.frame #panel .actions button:focus-visible,.frame .skills button:focus-visible{
+ outline:2px solid #ffdb73;outline-offset:1px;background:#41415c
+}
+@media (orientation:landscape) and (min-width:620px){
+ .frame:has(.camp-dim) #panel[data-kind=camp]{position:absolute;left:auto;right:2%;top:12%;bottom:auto;width:33%;max-height:85%;overflow:auto;min-height:0;padding:10px 14px}
+ .frame:has(.camp-dim) #panel[data-kind=camp] .actions{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .frame:has(.camp-dim) #panel[data-kind=camp] button{min-width:0;white-space:normal}
+}
+.turn-diamonds{position:absolute;top:12px;right:3%;display:flex;align-items:center;gap:10px;z-index:1120;pointer-events:none}
+.turn-diamonds span{width:clamp(17px,2.4vw,32px);aspect-ratio:1;background:#20243e;border:2px solid #dba757;box-shadow:0 0 0 1px #322434;transform:rotate(45deg);overflow:hidden}
+.turn-diamonds span:first-child{border-color:#ffe08a}
+.turn-diamonds img{width:132%;height:132%;margin:-16%;object-fit:contain;transform:rotate(-45deg)}
+@media(orientation:portrait){.turn-diamonds{top:44px;right:10px;gap:8px}}
