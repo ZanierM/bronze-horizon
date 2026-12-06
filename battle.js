@@ -265,7 +265,7 @@ function battleDefeat(c){const D=c.def;if(c.practice)return D.endPractice(c);mod
 // A party card: portrait, name, HP, and the skill gauge, full when the skill is ready and filling as it recharges.
 function partyPlate(c,h,i){
  const cd=c.cd[i],max=Math.max(skillCd(),cd,1),gauge=(label,pct,text,title)=>'<div class="hud-gauge" title="'+title+'"><b>'+label+'</b><i aria-hidden="true"><u style="width:'+clamp(pct,0,100)+'%"></u></i><small>'+text+'</small></div>';
- return '<img class="hud-face" src="'+art[HEROES[h.id].face]+'" alt=""><strong>'+AFFI[AFF[h.id]]+' '+h.name+'</strong>'+gauge('HP',100*h.hp/h.max,h.hp+'/'+h.max,'Health')+gauge('SK',100*(max-cd)/max,cd?'⟳'+cd:'ready','Skill: '+(cd?'ready in '+cd:'ready'))}
+ return '<em class="hud-diamond"><img class="hud-face" src="'+art[HEROES[h.id].face]+'" alt=""></em><strong>'+AFFI[AFF[h.id]]+' '+h.name+'</strong>'+gauge('HP',100*h.hp/h.max,h.hp+'/'+h.max,'Health')+gauge('SK',100*(max-cd)/max,cd?'⟳'+cd:'ready','Skill: '+(cd?'ready in '+cd:'ready'))}
 // The party cards sit in the scene just above the command panel, whatever its height.
 function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;const frame=view.parentElement;frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
  // Fighters standing low in the scene step up the battlefield so the cards never hide them.
