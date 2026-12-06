@@ -67,7 +67,7 @@
 .turn-diamonds:before{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:2px;background:#e9bc6e}
 .frame .battlefield~#panel[data-kind=turn] .actions button:focus-visible:before{content:'▸ ';color:#ffdc76}
 /* Fighters standing low in a scene are lifted clear of the party cards (set by alignPartyHUD). */
-.frame #view.battlefield img.unit{margin-bottom:calc(var(--unit-base,0px) + var(--unit-lift,0px))!important}
+.frame #view.battlefield img.unit{margin-bottom:calc(var(--unit-base,0px) + var(--unit-lift,0px) + var(--depth-y,0px))!important}
 /* A slim turn panel: the active party card shows whose turn it is, so no big portrait here. */
 .frame .battlefield~#panel[data-kind=turn]{padding-left:clamp(10px,1.6vw,18px)}
 .frame .battlefield~#panel[data-kind=turn] .face{display:none}

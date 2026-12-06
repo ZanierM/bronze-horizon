@@ -267,7 +267,13 @@ function partyPlate(c,h,i){
  const cd=c.cd[i],max=Math.max(skillCd(),cd,1),gauge=(label,pct,text,title)=>'<div class="hud-gauge" title="'+title+'"><b>'+label+'</b><i aria-hidden="true"><u style="width:'+clamp(pct,0,100)+'%"></u></i><small>'+text+'</small></div>';
  return '<em class="hud-diamond"><img class="hud-face" src="'+art[HEROES[h.id].face]+'" alt=""></em><strong>'+AFFI[AFF[h.id]]+' '+h.name+'</strong>'+gauge('HP',100*h.hp/h.max,h.hp+'/'+h.max,'Health')+gauge('SK',100*(max-cd)/max,cd?'⟳'+cd:'ready','Skill: '+(cd?'ready in '+cd:'ready'))}
 // The party cards sit in the scene just above the command panel, whatever its height.
-function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;const frame=view.parentElement;frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
+// An angled view, as in the concept art: on each side the fighter furthest left stands furthest back
+// (higher on screen, drawn behind) and the line steps forward towards the camera going right.
+function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;const H=view.clientHeight,step=H*(H>view.clientWidth?.06:.075);
+ const rows=[c.heroes.map((h,i)=>document.getElementById('unit-'+i)),c.foes.map(f=>document.getElementById('unit-'+f.uid))];
+ for(const row of rows){const els=row.filter(Boolean).sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)),n=els.length;
+  els.forEach((el,k)=>{const back=n>1?(n-1-k)/(n-1):0;el.style.setProperty('--depth-y',Math.round((back-.5)*step*(n-1))+'px');el.style.zIndex=20+k})}}
+function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stageDepth(combat);const frame=view.parentElement;frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
  // Fighters standing low in the scene step up the battlefield so the cards never hide them.
  const units=[...view.querySelectorAll('img.unit')],top=stats.getBoundingClientRect().top;if(!units.length||!stats.children.length)return;
  const cards=[...stats.children].map(e=>e.getBoundingClientRect()),over=u=>{const r=u.getBoundingClientRect();return cards.some(k=>r.right>k.left+8&&r.left<k.right-8)};
@@ -375,7 +381,7 @@ function sentinelPose(c){
  const key=c.delayed||c.staggered?'bronzeFalling':c.loose&&c.round%2?'bronzeLoose':'bronzePlanted';
  if(el && el.getAttribute('src')!==art[key])el.src=art[key];
 }
-function wardenUnit(){const w=unit('warden','beetle',80,44,14);w.classList.add('small-foe','bronze-foe');w.animate([{transform:'translate(18%,-30%) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});return w}
+function wardenUnit(){const w=unit('warden','beetle',66,44,14);w.classList.add('small-foe','bronze-foe');w.animate([{transform:'translate(18%,-30%) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});return w}
 // The bronze warden keeps the size it has on the road beside the party, on every screen.
 function sizeWarden(){const h=document.querySelector('#unit-0'),w=document.querySelector('#unit-enemy.bronze-foe');if(!h||!w)return;if(!h.complete){h.addEventListener('load',sizeWarden,{once:true});return}w.style.setProperty('--fh',h.offsetHeight*.78+'px');w.classList.add('sized')}
 const enraged=c=>{const f=c.foes[0];return c.boss&&f.show<=f.max/2&&f.show>0};
