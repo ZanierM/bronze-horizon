@@ -140,3 +140,7 @@
 /* Desktop: the turn panel no longer fills the bottom of the scene, so Vale fighters stand down on the
    road, walkway or bridge (margin % follows the view width, which keeps its shape on desktop). */
 @media(min-width:951px) and (pointer:fine){.frame #view.battlefield.vale-battle img.unit{--unit-base:-1.2%}}
+/* The three-quarter hero sprites share one canvas height, so the East Gate sizes them by height
+   (a width cap shrank the wider poses). */
+.frame #view.sentinel-stage img.unit[id^=unit-]:not(#unit-enemy){height:min(27%,26vw)!important;width:auto!important;max-width:none!important;max-height:none!important}
+.frame #view.battlefield:not(.road-battle):not(.sentinel-stage) img.unit:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(36%,24vw)!important;width:auto!important;max-width:none!important;max-height:none!important}
