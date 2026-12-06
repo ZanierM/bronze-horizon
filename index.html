@@ -64,10 +64,7 @@
 }
 /* Chapter III: the Grain Road */
 .chalk{position:absolute;z-index:530;width:4.2%;translate:-50% 0;pointer-events:none;opacity:.92;filter:drop-shadow(0 0 2px #fff8)}
-.notice{position:absolute;z-index:540;width:2.2%;height:12%;translate:-50% -100%;pointer-events:none}
-.notice:before{content:'';position:absolute;left:43%;width:14%;top:18%;bottom:0;background:#6b4426;box-shadow:inset -2px 0 #3f2716}
-.notice:after{content:'';position:absolute;left:0;right:0;top:0;height:50%;background:#efe1bf;border:1px solid #6b4426;box-shadow:inset 0 -5px 0 -3px #c9b58a}
-.notice i{position:absolute;z-index:1;left:50%;top:24%;width:30%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:#a3241d;box-shadow:0 0 0 1px #5a1410}
+.notice{position:absolute;z-index:540;width:5%;height:17%;translate:-50% -100%;pointer-events:none;background:url("assets/prop-notice.webp") center bottom/contain no-repeat;image-rendering:pixelated}
 .fire{position:absolute;z-index:560;width:2.6%;aspect-ratio:.8;translate:-50% -100%;pointer-events:none;background:radial-gradient(ellipse at 50% 85%,#fff3b0 0 16%,#ffb340 34%,#e2541c 56%,transparent 70%);animation:fire .45s steps(2) infinite alternate;filter:drop-shadow(0 0 10px #ff9b3d)}
 .fire:after{content:'';position:absolute;left:-25%;right:-25%;bottom:-6%;height:20%;background:linear-gradient(12deg,#5b3519 45%,#3c2210 55%);border-radius:3px}
 @keyframes fire{to{transform:scale(.88,1.14)}}
@@ -371,13 +368,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @keyframes spin{to{transform:rotate(360deg)}}
 .prop.highwater{animation:tide 3.5s ease-in-out infinite alternate}
 @keyframes tide{to{filter:brightness(1.08)}}
-.prop.signpost{width:auto!important;white-space:nowrap;z-index:1050!important}
+.prop.signpost{width:max-content!important;min-width:62px;white-space:nowrap;z-index:540!important;height:clamp(40px,6vw,65px)}
 .prop.signpost.edge-l{transform:translate(0,-100%)}.prop.signpost.edge-r{transform:translate(-100%,-100%)}
-.prop.signpost.edge-l:after{margin-left:14px}.prop.signpost.edge-r:after{margin-right:14px}
-.prop.signpost b{display:block;padding:1px 6px 2px;background:#6b4426;border:2px solid #2f1d10;box-shadow:inset 0 0 0 1px #a8774a;color:#fff1ce;font:bold clamp(9px,1.05vw,13px) Georgia;letter-spacing:.02em;text-shadow:1px 1px 0 #2f1d10}
-.prop.signpost:after{content:"";display:block;width:3px;height:clamp(6px,1.4vw,14px);margin:0 auto;background:#4e3018}
-.prop.glint{width:1.2%!important;aspect-ratio:1;background:#fff7d0;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 6px 2px #ffd25e;animation:glint 1.5s ease-in-out infinite;z-index:900!important}
-@keyframes glint{50%{opacity:.25;scale:.6}}
+.prop.signpost img{position:absolute;inset:0;width:100%;height:100%}
+.prop.signpost b{position:relative;display:block;top:var(--sign-label,35%);transform:translateY(-50%);padding:0 10px;font:bold clamp(10px,1vw,13px)/1 Georgia;color:#fff3c9;text-shadow:1px 1px 1px #271720}
 .prop.smoke{height:14%;transform:translate(-50%,-100%)}
 .prop.smoke i{position:absolute;bottom:0;left:30%;width:40%;aspect-ratio:1;border-radius:50%;background:#efe7dacc;animation:smoke 3s linear infinite}
 .prop.smoke i:nth-child(2){animation-delay:1s}.prop.smoke i:nth-child(3){animation-delay:2s}
@@ -486,6 +480,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(pointer:coarse),(max-width:950px){.frame #panel[data-kind=field] .actions:not(:empty){justify-content:flex-end}.frame #panel[data-kind=field] .actions:has(>button:only-child){display:flex}.frame #panel[data-kind=field] .actions>button:only-child{flex:0 1 auto;min-height:44px}}
 .stats .choose-hero{display:block;pointer-events:auto;cursor:pointer;margin:2px auto 0;font:bold 12px Georgia;color:#fff1ce;background:#353054;border:1px solid #d3ad69;border-radius:3px;padding:3px}
 .stats span:has(.choose-hero){position:relative}.choose-hero::after{content:"";position:absolute;inset:0}
+.frame #view.sentinel-stage img#unit-enemy.sentinel{max-width:50%!important;left:75%!important}
+.prop.wheel-face svg{width:100%;height:100%}.wheel-face.running svg{animation:spin 6s linear infinite}.wheel-face.caught svg{animation:wheel-catch 2.1s infinite}
+@keyframes wheel-catch{0%,65%,100%{transform:rotate(0)}42%,53%{transform:rotate(8deg)}}
+.mill-foam{border-radius:50%;background:#fff6df;box-shadow:5px -2px #c6edf4,-6px 1px #b6efff;animation:foam-burst .8s infinite alternate}
+@keyframes foam-burst{to{scale:.72 1.25;opacity:.55}}
+.forge-chimney i{position:absolute;left:47%;top:1%;width:2px;height:2px;background:#ffe4a3;box-shadow:3px -4px #ffad54,-3px 2px #ffb43c;animation:forge-embers 1.4s infinite}
+@keyframes forge-embers{to{transform:translate(6px,-13px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.wheel-face svg,.mill-foam,.forge-chimney i{animation:none!important}}
 </style></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
 <script>
 const art={"townSteps": "assets/townSteps.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/blade.webp", "hammer": "assets/hammer.webp", "wolf": "assets/wolf.webp", "wind": "assets/wind.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/tessa.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/harrow.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp"};
@@ -510,7 +512,7 @@ const CH3=['grain','roadwolf','harrow','ch3end'];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle'].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
-function screen(bg,label=''){view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=CH3.includes(state.scene)?'CHAPTER III':['sky','warden','sentinel','beacon'].includes(state.scene)?'CHAPTER II':'CHAPTER I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
+function screen(bg,label=''){if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=CH3.includes(state.scene)?'CHAPTER III':['sky','warden','sentinel','beacon'].includes(state.scene)?'CHAPTER II':'CHAPTER I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
 function controls(eyebrow,title,body,buttons,face=null){panel.className='';if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=fn;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=['rowanFace','maraFace','ilyanFace'][combat.actor];if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
  if(mode==='encounter'){if(turnLock?.c!==combat)turnLock={c:combat,h:0};turnLock.h=Math.max(turnLock.h,panel.offsetHeight);panel.style.minHeight=turnLock.h+'px'}}
 // In battle the command panel keeps the tallest size it has reached, so it never jumps between steps or heroes.
@@ -891,7 +893,11 @@ function spotAt(f,x,y){
 }
 function npc(id,sheet,x,y,face=1,size=25,scale=1){const el=walker(id,sheet,x,y,size*scale);el.dataset.scale=scale;place(el,x,y,face,1,1);field.npcs.push(el);return el}
 const grainLimit=()=>state.harrowWon?(state.mark?97:91):63;
+function impoundSeal(){
+ if(!view.querySelector('.impound-seal'))prop('impound-seal',12.7,61,2.4,'<img src="assets/splitBell.webp" alt="Impounded">',630);
+}
 function setupGrain(f){
+ if(state.choice==='family')impoundSeal();
  view.insertAdjacentHTML('beforeend','<span class="notice" style="left:12%;top:63.5%"><i></i></span>');
  if(state.choice)view.insertAdjacentHTML('beforeend','<span class="fire" style="left:46%;top:64.5%"></span>');
  if(!state.metTessa)npc('n-tessa','tessaSteps',29,67,1);
@@ -902,6 +908,8 @@ function setupGrain(f){
  if(state.harrowWon){unit('harrow','harrow',64,37,20);view.insertAdjacentHTML('beforeend','<svg class="chalk" viewBox="0 0 60 22" style="left:83.6%;top:46.5%" aria-hidden="true"><g fill="none" stroke="#f4f1e6" stroke-width="2.2" stroke-linecap="round"><path d="M2 12q3-5 6 0t6 0"/><path d="M22 17h10M24 17q0-11 3-11t3 11M21 4l12 15"/><path d="M40 11h17M52 6l5 5-5 5"/></g></svg>')}
  else{const h=unit('harrow','harrow',69,30,21);if(state.choice)f.wolf=h}
  f.spots=[
+  {x:16,r:3,label:'Ilyan · Hear the signal',when:()=>state.mage,act:()=>say([{...ILYAN,text:'Two low notes before the high one. He has to lift his bell arm. That is when I can catch it.'}],()=>{vset('heardSignal');backToField()})},
+  {x:33,r:4,label:'Tessa · Check Pell’s splint',when:()=>state.tessa && (!state.choice || state.choice==='family'),act:()=>say([{...TESSA,text:'See the bruise on the inside of his arm? He was holding the axle back. Pell was holding the cart back from the family behind him. His dressing is clean. I can keep one bandage in reserve.'}],()=>{if(!state.v.splint)award('splint',10,'Checked Pell’s splint');vset('splint');backToField('Tessa has a spare dressing. She starts the Harrow fight with 1 extra SP.')})},
   {x:12,r:5,label:'Rowan · Read the order',act:()=>say(orderLinesNow(),()=>{state.readOrder=true;save();backToField()})},
   {x:47,r:7,label:'Mara · Release the brake',when:()=>state.wolfDown&&!state.tessa,act:brakeScene},
   {x:46,r:5,label:'Rest at the camp fire',when:()=>!!state.choice,act:camp},
@@ -973,7 +981,7 @@ function gateScene(nx,ny){place(field.hero,nx,ny,1,1,1);
  ],()=>{mode='dialog';controls('Story','One wagon before the bell','Grain first: Pell’s wagon feeds Hollin, and Wenna turns back. Family first: Wenna’s family goes home, and Pell’s grain is impounded.',[['Grain first',()=>choose('grain')],['Family first',()=>choose('family')]]);panel.querySelector('button').focus({preventScroll:true})})
 }
 function choose(k){state.choice=k;save();
- const grain=k==='grain';
+ const grain=k==='grain';if(!grain)impoundSeal();
  say([
   ...(grain?[{text:'Pell’s wagon rattles through the gate. Wenna lifts Pip back down, jaw tight.'},{...WENNA,text:'We’ll go back to Aster. My sister has a spare room.'}]
    :[{text:'Wenna’s cart rolls through. Behind it, two guards chalk a crimson bell on Pell’s wagon and unhitch his horse.'},{...PELL,text:'Impounded. That’s the whole harvest.'}]),
@@ -1061,7 +1069,7 @@ function startRoad(kind,retry=false,mastery=false){gate(needs.road,()=>startRoad
 function startRoadNow(kind,retry,mastery){cancelAnimationFrame(raf);held.clear();
  const party=kind==='wolf'&&!mastery?['rowan','mara','tessa']:(state.party??=['rowan','mara','tessa']);
  const hp=party.map(h=>HEROES[h].hp+levelHP()),foe=kind==='wolf'?(mastery?130:90):150;
- combat={road:kind,mastery,retry,party,n:3,hp,max:[...hp],sp:party.map(h=>(state.steady?3:2)+(h==='tessa'&&kind==='harrow'&&state.salve?1:0)),enemy:foe,maxEnemy:foe,showEnemy:foe,round:1,actor:0,guards:[],cover:-1,weak:0,shield:kind==='harrow',bleed:[0,0,0],ring:[0,0,0],prep:[0,0,0],interrupted:false,enemyName:kind==='wolf'?'Road wolf':'Captain Harrow'};
+ combat={road:kind,mastery,retry,party,n:3,hp,max:[...hp],sp:party.map(h=>(state.steady?3:2)+(h==='tessa'&&kind==='harrow'&&(state.salve||state.v.splint)?1:0)),enemy:foe,maxEnemy:foe,showEnemy:foe,round:1,actor:0,guards:[],cover:-1,weak:0,shield:kind==='harrow',bleed:[0,0,0],ring:[0,0,0],prep:[0,0,0],interrupted:false,enemyName:kind==='wolf'?'Road wolf':'Captain Harrow'};
  if(!mastery){state.scene=kind==='wolf'?'roadwolf':'harrow';save()}
  mode='encounter';busy=false;selectSkill=false;screen(state.harrowWon?'grainOpen':'grain',kind==='wolf'?'GRAIN ROAD · ROAD WOLF':'TOLL GATE · CAPTAIN HARROW');view.classList.add('battlefield','road-battle');
  if(kind==='wolf'){const w=unit('enemy','wolf',78,22,33);w.classList.add('wolf','road-wolf')}else unit('enemy','harrow',79,21,58).classList.add('harrow')
@@ -1076,8 +1084,8 @@ function roadPlan(c){const alive=aliveIdx(c),fury=c.enemy<=c.maxEnemy/2;
  }
  const p=(c.round-1)%3;
  if(p===0)return {targets:[alive[0]],dmg:12,text:'Harrow sets his shield wall'+(c.shield?': your hits are halved until it breaks':'')+'. Then a shield bash at '+heroName(c,alive[0])+'.',tip:c.shield?(standing(c,'mara')?' Mara’s skill breaks the wall.':' Without Mara, the wall stays up until Harrow is knocked off balance.'):''};
- if(p===1){const t=alive.at(-1);return {targets:[t],dmg:fury?28:24,text:'Harrow levels his halberd at '+heroName(c,t)+': a heavy thrust.',tip:standing(c,'rowan')&&c.party[t]!=='rowan'?' Rowan’s Cover can take it.':' Guard halves it.'}}
- return {targets:alive,dmg:fury?12:9,ring:true,windup:true,text:'Harrow reaches for his signal bell. It will deafen everyone: no skills next round.',tip:(standing(c,'ilyan')?' Ilyan’s Gust can knock it away and drop his guard.':'')+(standing(c,'tessa')?' Tessa’s Prepare plugs ears.':'')||' Guard softens it.'}
+ if(p===1){const t=alive.at(-1);return {targets:[t],thrust:true,dmg:fury?28:24,text:'Harrow plants his rear foot and levels his halberd at '+heroName(c,t)+': a heavy thrust.',tip:standing(c,'rowan')&&c.party[t]!=='rowan'?' Rowan’s Cover can take it.':' Guard halves it.'}}
+ return {targets:alive,dmg:fury?12:9,ring:true,windup:true,text:state.v.heardSignal?'Ilyan recognises the high note. Harrow is about to deafen the party.':'Harrow reaches for his signal bell. It will deafen everyone this round.',tip:(standing(c,'ilyan')?' Ilyan’s Gust can knock it away and drop his guard.':'')+(standing(c,'tessa')?' Tessa’s Prepare plugs ears.':'')||' Guard softens it.'}
 }
 function roadStats(c){const tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:[...c.hp],enemy:c.showEnemy};stats.className='stats';
  stats.innerHTML=c.party.map((h,i)=>'<span'+(c.hp[i]<last.hp[i]?' class="dropped"':'')+'>'+HEROES[h].name+' <meter max="'+c.max[i]+'" value="'+c.hp[i]+'"></meter> '+c.hp[i]+' HP · '+c.sp[i]+' SP'+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(c.prep[i]?tag('Ready','prep'):'')+(c.bleed[i]?tag('Bleed','bleed'):'')+(c.ring[i]?tag('Deaf','ring'):'')+'</span>').join('')
@@ -1109,10 +1117,10 @@ async function roadTurn(cmd){if(busy||mode!=='encounter')return;busy=true;select
   if(cmd==='attack'){dmg=H.atk;type=h==='mara'?'smash':h==='ilyan'?'wind':'slash'}
   else if(h==='mara'){dmg=t==='Fault Line'?27:19;type='smash'}
   else{dmg=t==='Gale'?16:10;type='wind'}
-  dmg+=c.weak?5:0;const breaks=cmd==='skill'&&h==='mara'&&c.shield,halved=c.shield&&!breaks;if(halved)dmg=Math.ceil(dmg/2);
+  const openingBonus=c.weak?5:0;dmg+=openingBonus;const breaks=cmd==='skill'&&h==='mara'&&c.shield,halved=c.shield&&!breaks;if(halved)dmg=Math.ceil(dmg/2);
   c.weak=Math.max(0,c.weak-1);if(cmd==='skill'&&h==='mara'){c.shield=false;if(t==='Sunder')c.weak=2}
   c.enemy=Math.max(0,c.enemy-dmg);
-  msg=H.name+' uses '+(cmd==='skill'?roadSkillName(h):'Attack')+' for '+dmg+' damage.'+(breaks?' The shield wall splits!':halved?' The shield wall halves it.':'')+(cmd==='skill'&&h==='mara'&&t==='Sunder'&&c.road==='harrow'?' His armour cracks.':'');
+  msg=H.name+' uses '+(cmd==='skill'?roadSkillName(h):'Attack')+' for '+dmg+' damage.'+(openingBonus?' Opening +5.':'')+(breaks?' The shield wall splits!':halved?' The shield wall halves it.':'')+(cmd==='skill'&&h==='mara'&&t==='Sunder'&&c.road==='harrow'?' His armour cracks.':'');
   if(cmd==='skill'&&h==='ilyan'){if(c.plan.windup&&!c.interrupted){c.interrupted=true;msg+=' The gust tears the bell from Harrow’s hand'+(c.shield?' and his shield wall drops!':'!');c.shield=false}else if(c.road==='wolf')msg+=' The wolf skids back a step.';
    if(t==='Crosswind'){const j=aliveIdx(c).filter(i=>i!==a).sort((x,y)=>c.sp[x]-c.sp[y])[0];if(j!=null){c.sp[j]=Math.min(3,c.sp[j]+1);msg+=' '+heroName(c,j)+' gains 1 SP.'}}}
  }
@@ -1124,7 +1132,10 @@ async function roadTurn(cmd){if(busy||mode!=='encounter')return;busy=true;select
  if(next<3){c.actor=next;busy=false;renderRoad();return}
  const p=c.plan,lines=[];
  if(c.interrupted){spark('enemy','#91ffe8','wind');animateUnit('enemy','hurt');lines.push('Harrow grabs for the bell and misses. Nothing rings.')}
- else{
+ else if(p.thrust && c.guards[p.targets[0]] && c.cover<0){
+   const target=p.targets[0];await motion(target,[{transform:'none'},{transform:'translateY(-12px)'},{transform:'none'}],350);
+   numberAt(target,'Miss');c.shield=false;c.weak=Math.max(1,c.weak);lines.push(heroName(c,target)+' steps aside. Harrow overreaches. The next strike gains +5.');
+  }else{
   let targets=p.targets.filter(i=>c.hp[i]>0);if(!targets.length)targets=[aliveIdx(c)[0]];
   let intercept=-1;if(targets.length===1&&c.cover>=0&&c.cover!==targets[0]&&c.hp[c.cover]>0){intercept=c.cover;targets=[c.cover];await motion(c.cover,[{transform:'none'},{transform:'translateX(75%)'},{transform:'translateX(55%)'}],220);spark(c.cover,'#ffd25e','ward')}
   if(p.ring){sfx('ring');const r=document.createElement('i');r.className='bellring';const q=centre('enemy');r.style.left=q.x+'px';r.style.top=q.y+'px';view.append(r);r.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(6)',opacity:0}],{duration:900}).onfinish=()=>r.remove()}
@@ -1164,12 +1175,21 @@ function animateUnit(id,name){
  if(el){el.classList.remove('brace','lunge','hurt','pounce','intercept');void el.offsetWidth;el.classList.add(name)}
 }
 // Chapter II battles at the eastern gate: the bronze warden, then the sentinel.
-function startEncounter(boss=false,warden=false,retry=false){gate([...needs.fight,...needs.bronze],()=>startEncounterNow(boss,warden,retry))}
+art.bronzePlanted='assets/bronzePlanted.webp';
+art.bronzeLoose='assets/bronzeLoose.webp';
+art.bronzeFalling='assets/bronzeFalling.webp';
+function sentinelPose(c){
+ if(!c.boss)return;
+ const el=document.getElementById('unit-enemy');
+ const key=c.delayed||c.staggered?'bronzeFalling':c.loose&&c.round%2?'bronzeLoose':'bronzePlanted';
+ if(el && el.getAttribute('src')!==art[key])el.src=art[key];
+}
+function startEncounter(boss=false,warden=false,retry=false){gate([...needs.fight,...needs.bronze,...(boss?['bronzePlanted','bronzeLoose','bronzeFalling']:[])],()=>startEncounterNow(boss,warden,retry))}
 function startEncounterNow(boss=false,warden=false,retry=false){cancelAnimationFrame(raf);held.clear();
  const n=3,hp=[56,62,48].map(h=>h+levelHP()),enemyHP=boss?160:90;
  combat={retry,enemyName:boss?'Sentinel':'Bronze warden',boss,warden,bronze:true,n,hp,max:[...hp],sp:Array(n).fill(2),staggered:false,enemy:enemyHP,maxEnemy:enemyHP,round:1,actor:0,guards:[],cover:false,loose:false,delayed:false,weak:0,log:boss?'The sentinel grips the bridge.':'The warden clamps onto the bridge stones.'};
  mode='encounter';busy=false;selectSkill=false;screen('sky',boss?'EAST GATE · SENTINEL':'EAST GATE · WARDEN');
- if(boss)unit('enemy','bronze',84,42,60).classList.add('sentinel');else unit('enemy','beetle',79,44,20).classList.add('small-foe','bronze-foe');
+ if(boss)unit('enemy','bronzePlanted',84,42,60).classList.add('sentinel');else unit('enemy','beetle',79,44,20).classList.add('small-foe','bronze-foe');
  view.classList.add('battlefield');
  for(let i=0;i<n;i++)unit(i,portraits[i],[10,25,41][i],44+(i%2)*2,[35,37,36][i]);
  if(boss)view.classList.add('sentinel-stage');
@@ -1205,7 +1225,7 @@ function renderStats(c){
 function hold(ms){return new Promise(res=>{let t;const end=()=>{clearTimeout(t);document.removeEventListener('click',end,true);document.removeEventListener('keydown',key,true);res()};const key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();end()}};t=setTimeout(end,ms);document.addEventListener('click',end,true);document.addEventListener('keydown',key,true)})}
 function renderEncounter(){
  const c=combat,a=c.actor;
- c.showEnemy=c.enemy;renderStats(c);
+ sentinelPose(c);c.showEnemy=c.enemy;renderStats(c);
  const skill=['Cover',state.upgrade||'Hammerfall','Gust'][a];
  controls('Round '+c.round+' · '+actors.slice(0,c.n).filter((_,i)=>c.hp[i]>0).join(' → ')+' → '+(c.enemyName),actors[a]+'’s turn',intent(c)+skillLine(skill,['take an ally’s next single-target hit at half damage, then strike back for 8.',hammerText(c),'After Mara loosens its grip, breaks the sweep and staggers it. 10 damage.'][a],selectSkill),selectSkill?[[skill+' · 1 SP',()=>resolveTurn('skill')],['Back',()=>{selectSkill=false;renderEncounter()}]]:[['Attack',()=>resolveTurn('attack')],...(c.sp[a]>0?[['Skill',()=>{selectSkill=true;renderEncounter()}]]:[]),['Guard',()=>resolveTurn('guard')]])
 }
@@ -1232,7 +1252,7 @@ async function resolveTurn(cmd){
  if(c.boss&&a===1&&skill&&c.round%2)msg+=' The bronze fingers come loose.';if(c.warden&&a===1&&skill&&c.round%2)msg+=' Its legs come loose from the stones.';
  if(skill&&a===1&&state.upgrade==='Sunder')msg+=' Its armour cracks.';
  }
- controls('Action',actors[a],msg,[]);if(!cover&&!guard){await strike(a,'enemy',a===2?'wind':a===1?'smash':'slash');numberAt('enemy','−'+msg.match(/for (\d+) damage/)[1]);c.showEnemy=c.enemy;renderStats(c);if(msg.split('. ').length>1)await hold(1100)}else await pause(370);
+ controls('Action',actors[a],msg,[]);if(!cover&&!guard){await strike(a,'enemy',a===2?'wind':a===1?'smash':'slash',()=>sentinelPose(c));numberAt('enemy','−'+msg.match(/for (\d+) damage/)[1]);c.showEnemy=c.enemy;renderStats(c);if(msg.split('. ').length>1)await hold(1100)}else await pause(370);
  if(!c.enemy)return victory(c);
  c.log=msg;let next=a+1;while(next<c.n&&!c.hp[next])next++;
  if(next<c.n){c.actor=next;busy=false;renderEncounter();return}
@@ -1272,7 +1292,7 @@ function spark(id,colour,kind='hit'){
  const a=r.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(1.8)',opacity:0}],{duration:quiet?70:480});a.onfinish=()=>r.remove()
  }
 }
-async function strike(from,to,type){const who=typeof from==='number'?(combat?.party?.[from]??['rowan','mara','ilyan'][from]):null;if(who==='rowan'||who==='mara')return weaponSwing(from,to,type,who==='mara');
+async function strike(from,to,type,onContact){const who=typeof from==='number'?(combat?.party?.[from]??['rowan','mara','ilyan'][from]):null;if(who==='rowan'||who==='mara')return weaponSwing(from,to,type,who==='mara',onContact);
  if(who==='tessa')return roadWeapon(from,to,'tessa','jab');
  if(from==='enemy'&&combat.road==='harrow'){
   const action=['bash','thrust','bell'][(combat.round-1)%3];
@@ -1288,7 +1308,7 @@ async function strike(from,to,type){const who=typeof from==='number'?(combat?.pa
  const ang=ranged?Math.atan2(dy,dx):-.75;
  const end=ranged?'translate('+dx+'px,'+dy+'px) ':'translate(12px,-7px) ';
  const t=trail.animate([{transform:'rotate('+ang+'rad) scaleX(.25)',opacity:0},{offset:.22,opacity:1},{transform:end+'rotate('+ang+'rad) scaleX(1.4)',opacity:.1}],{duration:200});t.onfinish=()=>trail.remove();
- await pause(ranged?155:72);spark(to,colour,type);sfx(type);motion(to,[{filter:'brightness(1.55)'},{transform:'translateX('+Math.sign(dx)*5+'px)'},{transform:'none'}],230);await travel
+ await pause(ranged?155:72);onContact?.();spark(to,colour,type);sfx(type);motion(to,[{filter:'brightness(1.55)'},{transform:'translateX('+Math.sign(dx)*5+'px)'},{transform:'none'}],230);await travel
 }
 // Anchor each pose at the feet; only close the distance beyond the reach of the drawn weapon.
 async function roadWeapon(from,to,actor,move){
