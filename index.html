@@ -34,7 +34,11 @@
 @media(pointer:coarse),(max-width:950px){.frame:has(.battlefield){background-image:linear-gradient(0deg,#131b3399,transparent 35%),var(--scene-art);background-size:100% 100%}.battlefield~#panel[data-kind=turn]{justify-content:flex-start;padding-bottom:56px}.battlefield~#panel[data-kind=turn] .actions{position:absolute;bottom:5px;right:8px;left:8px}.battlefield~#panel.has-face[data-kind=turn] .actions{left:clamp(65px,17%,116px)}}
 #stats .tag{display:inline-block;margin-left:4px;padding:0 4px;border-radius:2px;background:#2f5f7f;color:#e6f6ff;font-style:normal;font-weight:700}#stats .tag.foe{background:#7d3524;color:#ffe6d8}
 #stats span.dropped{animation:hpDrop .6s ease-out}@keyframes hpDrop{20%{background:#8a2a22;border-color:#ff9b7a}}
-#panel .skill-desc{display:block;margin-top:2px;color:#ffdc98}#panel .skill-desc.preview{color:#c9b48e;opacity:.85}
+#panel .skill-desc{display:block;margin-top:2px;color:#ffdc98}
+/* Phones: the battle text always has room for two lines (intent and tip or preview; or skill and preview), so opening Skill never grows the panel. */
+@media (pointer:coarse),(max-width:950px){#panel[data-kind=turn] p{min-height:calc(2.64em + 4px);min-height:calc(2lh + 4px)}}
+/* Portrait phones wrap the enemy's intent onto three lines, so three are kept. */
+@media ((pointer:coarse) or (max-width:950px)) and (orientation:portrait){#panel[data-kind=turn] p{min-height:calc(3.96em + 4px);min-height:calc(3lh + 4px)}}#panel .skill-desc.preview{color:#c9b48e;opacity:.85}
 .frame .view img.unit.guarding{filter:drop-shadow(2px 0 0 #8fe3ff) drop-shadow(-2px 0 0 #8fe3ff) drop-shadow(0 2px 0 #8fe3ff) drop-shadow(0 -2px 0 #8fe3ff)}.frame .view img.unit.covering{filter:drop-shadow(2px 0 0 #ffd25e) drop-shadow(-2px 0 0 #ffd25e) drop-shadow(0 2px 0 #ffd25e) drop-shadow(0 -2px 0 #ffd25e)}.frame .view img.unit.enraged{filter:drop-shadow(2px 0 0 #ff4b2b) drop-shadow(-2px 0 0 #ff4b2b) drop-shadow(0 2px 0 #ff4b2b) drop-shadow(0 -2px 0 #ff4b2b) saturate(1.25);animation:enragePulse 1.2s ease-in-out infinite}@keyframes enragePulse{50%{filter:drop-shadow(2px 0 0 #ff4b2b) drop-shadow(-2px 0 0 #ff4b2b) drop-shadow(0 2px 0 #ff4b2b) drop-shadow(0 -2px 0 #ff4b2b) drop-shadow(0 0 9px #ff7a3c) saturate(1.4)}}
 @media(prefers-reduced-motion:reduce){#stats span.dropped,.frame .view img.unit.enraged{animation:none}}
 #panel .controls-hint{display:block;margin-top:4px;font:600 clamp(10px,1.1vw,12px) monospace;letter-spacing:.04em;text-transform:none;color:#d6b67e}

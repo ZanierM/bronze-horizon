@@ -881,7 +881,7 @@ FIGHTS.vale = {vale: true,
   if (f.flankRound === c.round && c.actor === 0) return 'Snap · flank open';
   return c.kind === 'hounds' && matchMedia('(orientation: portrait)').matches ? ({horse: 'After horse', lunge: 'Lunge', snap: p.tell === 'knocked' ? 'Snap → Mara' : 'Snap'}[p.act] || p.chip) : p.chip;
  },
- targetNote: (c, f) => c.kind === 'hounds' ? 'Forecast: ' + houndPreview(c, f) + '.' : '',
+ targetNote: (c, f) => c.kind === 'hounds' && houndPreview(c, f) !== f.plan.chip ? 'Forecast: ' + houndPreview(c, f) + '.' : '',
  enemyTitle: c => c.foes.length > 1 ? 'Briar Hounds' : c.foes[0].name,
  victory: valeVictory,
  retry: c => startVale(c.kind, true),

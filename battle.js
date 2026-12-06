@@ -81,6 +81,7 @@ function skillDesc(c,H){
  else if(c.def.skillText?.(c,H))t=c.def.skillText(c,H);
  else if(H.id==='mara')t=c.vale?'18 damage and cracks a shell'+(hasSkill('mara','Split Shell')?'; +6 to armoured beetles':'')+(hasSkill('mara','Ringing Blow')?'; dazes (next attack −6) and knocks the next hound too':'')+'.':TECH.mara[state.upgrade||'Sunder'];
  else if(H.id==='ilyan')t=c.def.techs?TECH.ilyan[techOf('ilyan')]:'10 damage, and interrupts a wind-up.';
+ else if(compactCombat())t=(techOf('tessa')==='Poultice'?'+24 HP and cures the most hurt ally, even if fallen.':'+12 HP and cures everyone standing.')+' Prepare: no bleeding or bell next time, and 4 less from the next hit.';
  else t=TECH.tessa[techOf('tessa')]+' Prepare (always ready): everyone ignores the next bleed or bell and takes 4 less from the next hit; it recharges Mend like Guard.';
  return t+(c.def.skillNote?.(c,H)||'')}
 // Damage a hero would deal to a foe right now: used for the hit itself and for the preview.
@@ -98,20 +99,23 @@ function heroDamage(c,H,cmd,foe){
  const halved=!!foe.shell&&!breaks;if(halved)dmg=Math.ceil(dmg/2);
  const note=affNote(AFF[H.id],foe.aff);if(note)bonus.push(note);
  return {dmg:affDmg(dmg,AFF[H.id],foe.aff),bonus,breaks,halved}}
-const preview=(c,H,cmd,foe)=>{const d=heroDamage(c,H,cmd,foe).dmg,n=affNote(AFF[H.id],foe.aff);return d+' dmg'+(n?' ('+n+')':'')+' · '+foe.short.replace(/^(Left|Right) /,'')+' '+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
+// The short form fits one line on a phone: "24 dmg ×1.25 · 144 → 120 HP".
+const preview=(c,H,cmd,foe,short)=>{const d=heroDamage(c,H,cmd,foe).dmg,n=affNote(AFF[H.id],foe.aff),m=affMul(AFF[H.id],foe.aff);return d+' dmg'+(short?(m!==1?' ×'+m:''):n?' ('+n+')':'')+' · '+(short?'':foe.short.replace(/^(Left|Right) /,'')+' ')+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
 function renderBattle(){
  const c=combat,D=c.def,a=c.actor,H=c.heroes[a],face=HEROES[H.id].face;
  D.onRender?.(c);battleStats(c);battleMarks(c);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},120);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},600);
  if(c.step==='target')return renderTarget();
  const deaf=H.ring>0,skillOn=c.step==='skill',name=skillName(c,H.id),cd=c.cd[a];selectSkill=skillOn;
- let body=D.intent(c,H);
- // Road and gate tips stay out of the short panel on phones until Skill is opened.
- const tip=deaf||(D.quietTips&&compactCombat()&&!skillOn)?'':tipOnce(c,D.tip?.(c,H));
+ // On phones the panel holds two lines in every step, so it never grows: a turn shows the enemy's intent
+ // and then a first-time tip or the Attack preview; Skill shows the skill and its preview instead (the
+ // intent stays on the label above the enemy). Larger screens show everything.
+ const compact=compactCombat(),alive=c.foes.filter(f=>f.hp>0),one=alive.length===1?alive[0]:null,cmd=skillOn?'skill':'attack';
+ let body=compact&&skillOn?'':D.intent(c,H);
+ const tip=deaf||compact&&skillOn?'':tipOnce(c,D.tip?.(c,H));
  if(tip)body+=' <b class="tip">'+tip+'</b>';
  if(deaf)body+=' <b>'+H.name+' is deafened: no skills this round.</b>';
- else if(skillOn||!matchMedia('(orientation: portrait)').matches)body+=skillLine(H.id==='tessa'?'Mend ('+techOf('tessa')+')':name,skillDesc(c,H)+(cd?' Ready in '+cd+'.':''),skillOn);
- const alive=c.foes.filter(f=>f.hp>0),one=alive.length===1?alive[0]:null,cmd=skillOn?'skill':'attack';
- if(one&&dealsDamage(H.id,cmd))body+='<span class="skill-desc preview">'+(skillOn?name:'Attack')+' · '+preview(c,H,cmd,one)+'</span>';
+ else if(skillOn||!matchMedia('(orientation: portrait)').matches)body+=skillLine(H.id==='tessa'?(compact?'Mend':'Mend ('+techOf('tessa')+')'):name,skillDesc(c,H)+(cd?' Ready in '+cd+'.':''),skillOn);
+ if(one&&dealsDamage(H.id,cmd)&&!(compact&&tip))body+='<span class="skill-desc preview">'+(skillOn?name:'Attack')+' · '+preview(c,H,cmd,one,compact)+'</span>';
  const back=['Back',()=>{c.step='cmd';renderBattle()}];let buttons;
  if(skillOn){
   if(H.id==='tessa')buttons=[[cd?'Mend ⟳'+cd:'Mend',cd?null:()=>act('skill')],['Prepare',()=>act('prepare')],back];
@@ -129,9 +133,9 @@ function aimCommand(cmd){const c=combat,alive=c.foes.filter(f=>f.hp>0);
 function renderTarget(){
  const c=combat,H=c.heroes[c.actor],f=c.foes[c.sel],name=c.pending==='skill'?skillName(c,H.id):'Attack';
  battleStats(c);battleMarks(c);
- const what=f.plan.act==='horse'?'circling the horse':f.plan.act==='lunge'?'about to lunge at '+c.heroes[f.plan.t].name:f.plan.chip.toLowerCase(),note=c.def.targetNote?.(c,f)||'';
- controls('Choose a target',H.name+' · '+name,'<b class="pick">▶ '+f.short+'</b> · '+f.hp+' HP · '+what+'. '+note+' <span class="skill-desc">'+name+': '+preview(c,H,c.pending,f)+'. Tap an enemy, or use ◀ ▶, then Confirm.</span>',
-  [['◀ Prev',()=>cycleFoe(-1)],['Confirm',()=>act(c.pending,c.sel)],['Next ▶',()=>cycleFoe(1)],['Back',()=>{c.step=c.pending==='skill'?'skill':'cmd';renderBattle()}]],HEROES[H.id].face);
+ const what=f.plan.act==='horse'?'circling the horse':f.plan.act==='lunge'?'about to lunge at '+c.heroes[f.plan.t].name:f.plan.chip.toLowerCase(),note=c.def.targetNote?.(c,f)||'',compact=compactCombat();
+ controls('Choose a target',H.name+' · '+name,'<b class="pick">▶ '+f.short+'</b> · '+f.hp+' HP · '+what+'. '+note+' <span class="skill-desc">'+name+': '+preview(c,H,c.pending,f,compact)+'.'+(compact?'':' Tap an enemy, or use ◀ ▶, then Confirm.')+'</span>',
+  [[compact?'◀':'◀ Prev',()=>cycleFoe(-1)],['Confirm',()=>act(c.pending,c.sel)],[compact?'▶':'Next ▶',()=>cycleFoe(1)],['Back',()=>{c.step=c.pending==='skill'?'skill':'cmd';renderBattle()}]],HEROES[H.id].face);
  panel.querySelectorAll('button')[1]?.focus({preventScroll:true})}
 function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const i=(c.sel+d*k+n*2)%n;if(c.foes[i].hp>0){c.sel=i;break}}renderTarget()}
 function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0)return;if(c.sel===i)return act(c.pending,i);c.sel=i;renderTarget()}
@@ -300,7 +304,7 @@ function hold(ms){return new Promise(res=>{let t;const end=()=>{clearTimeout(t);
 
 // ───────── Grain Road: the road wolf and Captain Harrow ─────────
 // The party keeps the health it earned in the Vale: +6 HP per level.
-FIGHTS.road={techs:true,quietTips:true,
+FIGHTS.road={techs:true,
  assets:()=>needs.road,
  party:o=>o.kind==='wolf'&&!o.mastery?['rowan','mara','tessa']:(state.party??=['rowan','mara','tessa']),
  setup(c,o){c.road=o.kind;c.mastery=!!o.mastery;c.interrupted=false;c.fast=c.party.map(h=>h==='tessa'&&o.kind==='harrow'&&(state.salve||state.v.splint)?1:0);if(!o.mastery){state.scene=o.kind==='wolf'?'roadwolf':'harrow';save()}},
@@ -365,7 +369,7 @@ function hammerText(c){
  if(state.upgrade==='Sunder')t+=' Your next two hits deal +5.';
  return t
 }
-FIGHTS.gate={quietTips:true,
+FIGHTS.gate={
  assets:o=>[...needs.fight,...needs.bronze,...(o.boss?['bronzePlanted','bronzeLoose','bronzeFalling']:[])],
  party:()=>['rowan','mara','ilyan'],
  setup(c,o){c.boss=!!o.boss;c.warden=!!o.warden;c.loose=c.delayed=c.staggered=false},
