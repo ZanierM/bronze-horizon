@@ -68,3 +68,15 @@
 .frame .battlefield~#panel[data-kind=turn] .actions button:focus-visible:before{content:'▸ ';color:#ffdc76}
 /* Fighters standing low in a scene are lifted clear of the party cards (set by alignPartyHUD). */
 .frame #view.battlefield img.unit{margin-bottom:calc(var(--unit-base,0px) + var(--unit-lift,0px))!important}
+/* A slim turn panel: the active party card shows whose turn it is, so no big portrait here. */
+.frame .battlefield~#panel[data-kind=turn]{padding-left:clamp(10px,1.6vw,18px)}
+.frame .battlefield~#panel[data-kind=turn] .face{display:none}
+.frame .battlefield~#panel[data-kind=turn] .actions{left:8px}
+.frame #stats.stats>span.active:has(.hud-face){border-color:#fff0a8;box-shadow:0 0 0 2px #ffe17a,0 0 16px 2px #ffd76acc;background:linear-gradient(110deg,#3a3352,#26304f);translate:0 -4px}
+@media(min-width:951px) and (pointer:fine){
+ .frame .battlefield~#panel[data-kind=turn]{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,36%);column-gap:16px;align-items:center;left:12%;right:12%;padding-block:6px;background:#202348e6}
+ .frame .battlefield~#panel[data-kind=turn]>:not(.actions){grid-column:1}
+ .frame .battlefield~#panel[data-kind=turn] h2{font-size:clamp(16px,1.6vw,21px)}
+ .frame .battlefield~#panel[data-kind=turn] p{font-size:clamp(13px,1.15vw,15px);margin:1px 0}
+ .frame .battlefield~#panel[data-kind=turn] .actions{grid-column:2;grid-row:1/span 4;margin:0}
+}

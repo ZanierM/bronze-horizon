@@ -122,7 +122,7 @@ function renderBattle(){
  const tip=deaf||compact&&skillOn?'':tipOnce(c,D.tip?.(c,H));
  if(tip)body+=' <b class="tip">'+tip+'</b>';
  if(deaf)body+=' <b>'+H.name+' is deafened: no skills this round.</b>';
- else if(skillOn||!matchMedia('(orientation: portrait)').matches)body+=skillLine(H.id==='tessa'?(compact?'Mend':'Mend ('+techOf('tessa')+')'):name,skillDesc(c,H)+(cd?' Ready in '+cd+'.':''),skillOn);
+ else if(skillOn)body+=skillLine(H.id==='tessa'?(compact?'Mend':'Mend ('+techOf('tessa')+')'):name,skillDesc(c,H)+(cd?' Ready in '+cd+'.':''),skillOn);
  if(one&&dealsDamage(H.id,cmd)&&!(compact&&tip))body+='<span class="skill-desc preview">'+(skillOn?name:'Attack')+' · '+preview(c,H,cmd,one,compact)+'</span>';
  const back=['Back',()=>{c.step='cmd';renderBattle()}];let buttons;
  if(skillOn){
@@ -133,7 +133,7 @@ function renderBattle(){
   const others=c.heroes.some((h,i)=>i!==a&&h.hp>0),skill=deaf||(H.id==='rowan'&&!others)?[]:H.id==='tessa'||!cd?[['Skill',()=>{c.step='skill';renderBattle()}]]:[['Skill ⟳'+cd,null]];
   buttons=[...(D.preButtons?.(c,H)||[]),['Attack',()=>aimCommand('attack')],...skill,['Guard',()=>act('guard')],...(D.extraButtons?.(c,H)||[])];
  }
- controls('Round '+c.round,H.name+'’s turn',body,buttons,face)}
+ controls('Round '+c.round,H.name+'’s turn',body,buttons)}
 function aimCommand(cmd){const c=combat,alive=c.foes.filter(f=>f.hp>0);
  if(alive.length===1)return act(cmd,alive[0].i);
  c.pending=cmd;c.step='target';if(c.foes[c.sel]?.hp<=0)c.sel=alive[0].i;renderTarget()}
@@ -276,7 +276,7 @@ function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;const
 function battleStats(c){
  const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},firstFoe=c.foes.find(f=>f.hp>0);
  stats.className='stats';
- stats.innerHTML=c.heroes.map((h,i)=>'<span'+(h.hp<last.hp[i]?' class="dropped"':'')+'>'+partyPlate(c,h,i)+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+'</span>').join('')
+ stats.innerHTML=c.heroes.map((h,i)=>'<span class="'+(h.hp<last.hp[i]?'dropped':'')+(i===c.actor&&!busy&&h.hp>0?' active':'')+'">'+partyPlate(c,h,i)+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+'</span>').join('')
   +c.foes.map((f,i)=>'<span'+(f.show<last.foe[i]?' class="dropped"':'')+(f.hp<=0?' style="opacity:.55"':'')+'>'+AFFI[f.aff]+' '+f.short+' '+f.show+' HP'+(f.hp>0?(f.shell?tag(f.shellName||'Shell','shield'):'')+(f.exposed?tag(f.openTag||'Open','foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(D.foeTags?.(c,f)||''):tag('Beaten'))+'</span>').join('')
   +(D.extraStats?.(c)||'');
  if(c.acted&&!busy&&c.step==='cmd')c.heroes.forEach((hero,i)=>{
