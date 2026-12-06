@@ -516,7 +516,7 @@ const CH3=['grain','roadwolf','harrow','ch3end'];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle'].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
-function screen(bg,label=''){clearOrder();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=CH3.includes(state.scene)?'CHAPTER III':['sky','warden','sentinel','beacon'].includes(state.scene)?'CHAPTER II':'CHAPTER I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
+function screen(bg,label=''){clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=CH3.includes(state.scene)?'CHAPTER III':['sky','warden','sentinel','beacon'].includes(state.scene)?'CHAPTER II':'CHAPTER I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
 function controls(eyebrow,title,body,buttons,face=null){panel.className='';if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=fn;else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=['rowanFace','maraFace','ilyanFace'][combat.actor];if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
  if(mode==='encounter'){if(turnLock?.c!==combat)turnLock={c:combat,h:0};turnLock.h=Math.max(turnLock.h,panel.offsetHeight);panel.style.minHeight=turnLock.h+'px'}}
 // In battle the command panel keeps the tallest size it has reached, so it never jumps between steps or heroes.
@@ -1046,16 +1046,16 @@ const techOf=h=>h==='mara'?(state.upgrade||'Sunder'):(state.tech?.[h]||Object.ke
 const nameList=l=>l.map(h=>HEROES[h].name).join(', ');
 // The camp: the party resting round the fire.
 function showCampfire(){
- if(view.querySelector('.camp-dim'))return;
+ const fr=view.parentElement;if(fr.querySelector('.camp-dim'))return;
  const layer=document.createElement('div');layer.className='camp-dim';layer.setAttribute('aria-hidden','true');
- for(const [hero,here,x,y] of [['ilyan',state.mage,17,87],['mara',state.joined,31,78],['rowan',true,55,82],['tessa',state.tessa,65,74]]){
+ for(const [hero,here,x,y] of [['ilyan',state.mage,13,90],['mara',state.joined,29,80],['rowan',true,56,83],['tessa',state.tessa,74,93]]){
   if(!here)continue;
-  const img=document.createElement('img');img.src='assets/rest-'+hero+'.webp';img.alt='';img.style.left=x+'%';img.style.bottom=(100-y)+'%';if(x>40)img.style.transform='translateX(-50%) scaleX(-1)';layer.append(img);
+  const img=document.createElement('img');img.src='assets/rest-'+hero+'.webp';img.alt='';img.style.left=x+'%';img.style.bottom='calc('+(100-y)+'% + var(--camp-lift,0%))';img.style.zIndex=y;if(x>40)img.style.transform='translateX(-50%) scaleX(-1)';layer.append(img);
  }
- view.append(layer);
+ fr.append(layer);
 }
 function camp(){cancelAnimationFrame(raf);held.clear();persistField();if(field.banner)field.banner.hidden=true;showCampfire();sfx('heal');campMenu()}
-function leaveCamp(){view.querySelector('.camp-dim')?.remove();backToField()}
+function leaveCamp(){view.parentElement.querySelector('.camp-dim')?.remove();backToField()}
 function campMenu(msg=''){mode='camp';state.party??=['rowan','mara','tessa'];
  controls('Camp','By the camp fire',msg||'Fighting: '+nameList(state.party)+'. Everyone rests to full here. Change the party, swap techniques, or talk.',[['Party',campParty],['Skills',()=>openSkills(null,true,()=>campMenu())],['Techniques',()=>campTech()],['Talk',campTalk],['Mastery spar',campMastery],['Leave',leaveCamp]]);panel.querySelector('button').focus({preventScroll:true})}
 function campParty(){let pick=[...state.party];const order=Object.keys(HEROES);
