@@ -64,10 +64,7 @@
 }
 /* Chapter III: the Grain Road */
 .chalk{position:absolute;z-index:530;width:4.2%;translate:-50% 0;pointer-events:none;opacity:.92;filter:drop-shadow(0 0 2px #fff8)}
-.notice{position:absolute;z-index:540;width:2.2%;height:12%;translate:-50% -100%;pointer-events:none}
-.notice:before{content:'';position:absolute;left:43%;width:14%;top:18%;bottom:0;background:#6b4426;box-shadow:inset -2px 0 #3f2716}
-.notice:after{content:'';position:absolute;left:0;right:0;top:0;height:50%;background:#efe1bf;border:1px solid #6b4426;box-shadow:inset 0 -5px 0 -3px #c9b58a}
-.notice i{position:absolute;z-index:1;left:50%;top:24%;width:30%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:#a3241d;box-shadow:0 0 0 1px #5a1410}
+.notice{position:absolute;z-index:540;width:5%;height:17%;translate:-50% -100%;pointer-events:none;background:url("assets/prop-notice.webp") center bottom/contain no-repeat;image-rendering:pixelated}
 .fire{position:absolute;z-index:560;width:2.6%;aspect-ratio:.8;translate:-50% -100%;pointer-events:none;background:radial-gradient(ellipse at 50% 85%,#fff3b0 0 16%,#ffb340 34%,#e2541c 56%,transparent 70%);animation:fire .45s steps(2) infinite alternate;filter:drop-shadow(0 0 10px #ff9b3d)}
 .fire:after{content:'';position:absolute;left:-25%;right:-25%;bottom:-6%;height:20%;background:linear-gradient(12deg,#5b3519 45%,#3c2210 55%);border-radius:3px}
 @keyframes fire{to{transform:scale(.88,1.14)}}
@@ -376,13 +373,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @keyframes spin{to{transform:rotate(360deg)}}
 .prop.highwater{animation:tide 3.5s ease-in-out infinite alternate}
 @keyframes tide{to{filter:brightness(1.08)}}
-.prop.signpost{width:auto!important;white-space:nowrap;z-index:1050!important}
+.prop.signpost{width:max-content!important;min-width:62px;white-space:nowrap;z-index:540!important;height:clamp(40px,6vw,65px)}
 .prop.signpost.edge-l{transform:translate(0,-100%)}.prop.signpost.edge-r{transform:translate(-100%,-100%)}
-.prop.signpost.edge-l:after{margin-left:14px}.prop.signpost.edge-r:after{margin-right:14px}
-.prop.signpost b{display:block;padding:1px 6px 2px;background:#6b4426;border:2px solid #2f1d10;box-shadow:inset 0 0 0 1px #a8774a;color:#fff1ce;font:bold clamp(9px,1.05vw,13px) Georgia;letter-spacing:.02em;text-shadow:1px 1px 0 #2f1d10}
-.prop.signpost:after{content:"";display:block;width:3px;height:clamp(6px,1.4vw,14px);margin:0 auto;background:#4e3018}
-.prop.glint{width:1.2%!important;aspect-ratio:1;background:#fff7d0;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 6px 2px #ffd25e;animation:glint 1.5s ease-in-out infinite;z-index:900!important}
-@keyframes glint{50%{opacity:.25;scale:.6}}
+.prop.signpost img{position:absolute;inset:0;width:100%;height:100%}
+.prop.signpost b{position:relative;display:block;top:var(--sign-label,35%);transform:translateY(-50%);padding:0 10px;font:bold clamp(10px,1vw,13px)/1 Georgia;color:#fff3c9;text-shadow:1px 1px 1px #271720}
 .prop.smoke{height:14%;transform:translate(-50%,-100%)}
 .prop.smoke i{position:absolute;bottom:0;left:30%;width:40%;aspect-ratio:1;border-radius:50%;background:#efe7dacc;animation:smoke 3s linear infinite}
 .prop.smoke i:nth-child(2){animation-delay:1s}.prop.smoke i:nth-child(3){animation-delay:2s}
@@ -440,9 +434,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .frame #view.battlefield.vale-battle img.unit.horse-unit{height:var(--fh)!important;width:auto;max-width:20%!important;max-height:none!important}
 @media(orientation:portrait){.frame #view.battlefield.vale-battle img.unit.foe{max-width:46%!important}.frame #view.battlefield.vb-wolf #unit-f0{left:69%!important;max-width:52%!important}
 /* Rowan a step in front, Mara a step behind, so the pair reads as a formation on narrow screens */
-.frame #view.battlefield.vale-battle #unit-0{left:14%!important;bottom:23.5%!important;z-index:2}.frame #view.battlefield.vale-battle #unit-1{left:37%!important;bottom:31%!important}
-.frame #view.battlefield.vb-hounds #unit-f0{left:63%!important}.frame #view.battlefield.vb-hounds #unit-f1{left:81.5%!important}
-.frame #view.battlefield.vb-hounds img#unit-horse{left:86%!important;bottom:47%!important;max-width:24%!important}
+.frame #view.battlefield.vale-battle #unit-0{left:14%!important;bottom:23.5%!important;z-index:2}.frame #view.battlefield.vale-battle #unit-1{left:37%!important;bottom:24.5%!important}
+/* Each hound has its own target lane on phones. The horse stands on the far bank. */
+.frame #view.battlefield.vb-hounds img#unit-f0{left:54%!important;bottom:19%!important;max-width:19%!important}
+.frame #view.battlefield.vb-hounds img#unit-f1{left:77%!important;bottom:22%!important;max-width:19%!important}
+.frame #view.battlefield.vb-hounds img#unit-horse{left:87%!important;bottom:31%!important;max-width:21%!important;object-fit:contain;object-position:center bottom}
 .intent{font-size:12px;padding:1px 5px}}
 /* Wide screens: the command panel floats over the scene, so the battlers stand a little higher */
 @media(min-width:951px) and (pointer:fine){.frame #view.battlefield.vale-battle img.unit{margin-bottom:28px}}
@@ -473,6 +469,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @keyframes tremble{50%{translate:calc(-50% + 1px) 0}}
 .vale-battle .unit.flip{scale:-1 1}
 @media(prefers-reduced-motion:reduce){.intent.danger,.threat,.cursor,.unit.tell-plant,.unit.tell-lower,.unit.tell-crouch,.unit.tell-brace,.unit.chewing,.unit.prowl,.prop.spokes svg{animation:none}}
+@media(orientation:portrait){.vb-hounds .intent::after{content:"";position:absolute;left:50%;top:100%;border:4px solid transparent;border-top-color:#edcc89;transform:translateX(-50%)}}
+.vale-battle .hound-foe:not(.dim):not(.targeted){filter:contrast(1.18) drop-shadow(1px 0 #33243b) drop-shadow(-1px 0 #33243b) drop-shadow(0 2px 1px #38291e)}
+#panel[data-kind=dialog] .dialog-advance{min-width:44px;min-height:44px}
+@media(pointer:coarse){#panel[data-kind=turn] p,#panel[data-kind=dialog] p{line-height:1.32}}
+@media(pointer:coarse),(max-width:950px){
+ .frame .battlefield~#panel[data-kind=turn]{display:flex;flex-direction:column;justify-content:flex-start}
+ .frame .battlefield~#panel[data-kind=turn] .actions{position:static;margin-top:auto;padding-top:5px}
+}
+.walk-mark,.target-ring{position:absolute;pointer-events:none;translate:-50% -50%;border:2px solid #ffdc7b;border-radius:50%;box-shadow:0 0 0 1px #422137,inset 0 0 0 1px #422137}
+.walk-mark{width:21px;height:9px;z-index:250;animation:ground-mark .85s ease-out forwards}
+.cursor.target-ring{height:8px;z-index:850;animation:none}.nearby::first-letter,.intent.danger::first-letter{color:#ffc45c}
+@keyframes ground-mark{70%{opacity:1}100%{opacity:0}}
+.view.field .nearby,.vale-battle .intent.danger{border-color:#f8c05d}
+@media(pointer:coarse),(max-width:950px){.frame #panel[data-kind=field] .actions:not(:empty){justify-content:flex-end}.frame #panel[data-kind=field] .actions:has(>button:only-child){display:flex}.frame #panel[data-kind=field] .actions>button:only-child{flex:0 1 auto;min-height:44px}}
+.stats .choose-hero{display:block;pointer-events:auto;cursor:pointer;margin:2px auto 0;font:bold 12px Georgia;color:#fff1ce;background:#353054;border:1px solid #d3ad69;border-radius:3px;padding:3px}
+.stats span:has(.choose-hero){position:relative}.choose-hero::after{content:"";position:absolute;inset:0}
+.frame #view.sentinel-stage img#unit-enemy.sentinel{max-width:50%!important;left:75%!important}
+.prop.wheel-face svg{width:100%;height:100%}.wheel-face.running svg{animation:spin 6s linear infinite}.wheel-face.caught svg{animation:wheel-catch 2.1s infinite}
+@keyframes wheel-catch{0%,65%,100%{transform:rotate(0)}42%,53%{transform:rotate(8deg)}}
+.mill-foam{border-radius:50%;background:#fff6df;box-shadow:5px -2px #c6edf4,-6px 1px #b6efff;animation:foam-burst .8s infinite alternate}
+@keyframes foam-burst{to{scale:.72 1.25;opacity:.55}}
+.forge-chimney i{position:absolute;left:47%;top:1%;width:2px;height:2px;background:#ffe4a3;box-shadow:3px -4px #ffad54,-3px 2px #ffb43c;animation:forge-embers 1.4s infinite}
+@keyframes forge-embers{to{transform:translate(6px,-13px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.wheel-face svg,.mill-foam,.forge-chimney i{animation:none!important}}
 </style></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
 <script>
 const art={"townSteps": "assets/townSteps.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/blade.webp", "hammer": "assets/hammer.webp", "wolf": "assets/wolf.webp", "wind": "assets/wind.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/tessa.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/harrow.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp"};
@@ -497,7 +517,7 @@ const CH3=['grain','roadwolf','harrow','ch3end'];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle'].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
-function screen(bg,label=''){clearOrder();view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=CH3.includes(state.scene)?'CHAPTER III':['sky','warden','sentinel','beacon'].includes(state.scene)?'CHAPTER II':'CHAPTER I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
+function screen(bg,label=''){clearOrder();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=CH3.includes(state.scene)?'CHAPTER III':['sky','warden','sentinel','beacon'].includes(state.scene)?'CHAPTER II':'CHAPTER I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
 function controls(eyebrow,title,body,buttons,face=null){panel.className='';if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=fn;else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=['rowanFace','maraFace','ilyanFace'][combat.actor];if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
  if(mode==='encounter'){if(turnLock?.c!==combat)turnLock={c:combat,h:0};turnLock.h=Math.max(turnLock.h,panel.offsetHeight);panel.style.minHeight=turnLock.h+'px'}}
 // In battle the command panel keeps the tallest size it has reached, so it never jumps between steps or heroes.
@@ -632,7 +652,7 @@ function place(el,x,y,face,step,heading=1){
  if(field?.area==='village')el.style.height=(15+(y-40)*.15)*(el.dataset.scale||1)+'%';
 }
 function fieldText(message=''){
- const f=field,spot=f.spot?[[f.spot.label,()=>f.spot?.act()]]:[];
+ const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)current.act()}]]:[];
  if(VALE.includes(f.area))return valeFieldText(f,message,spot);
  if(f.area==='grain'){const [name,goal]=grainGoal();controls('Chapter III · The Grain Road',name,message||goal,spot);return}
  let name=state.bossWon?'The light beyond the sea':state.mage?(state.warden?'Hold the eastern gate':'The gate’s warden'):'The eastern crossing';
@@ -684,9 +704,13 @@ function openFieldNow(area,edge=null,msg=''){
  f.spot=spotAt(f,x,y);f.cam=null;camera(f);panelSide(f);
  fieldText(msg||f.firstNote||'');controlsHint();persistField();
  function aim(e){const r=view.getBoundingClientRect(),x=clamp((e.clientX-r.left)*100/r.width,1,99),raw=(e.clientY-r.top)*100/r.height;if(area==='riverside')return riverAim(f,x,raw);const floor=floorOf(area,x,f.y);f.next=null;f.target={x,y:clamp(raw,floor.back,floor.front)}}
- view.onpointerdown=e=>{if(mode!=='field'||!e.isPrimary)return;f.dragStart={x:e.clientX,y:e.clientY};f.steering=false;f.drag=e.pointerId;view.setPointerCapture(e.pointerId);aim(e)};
+ view.onpointerdown=e=>{if(mode!=='field'||!e.isPrimary)return;view.querySelector('.walk-mark')?.remove();f.tapSpot=null;f.dragStart={x:e.clientX,y:e.clientY};f.steering=false;f.drag=e.pointerId;view.setPointerCapture(e.pointerId);aim(e)};
  view.onpointermove=e=>{if(e.pointerId===f.drag){if(Math.hypot(e.clientX-f.dragStart.x,e.clientY-f.dragStart.y)>8)f.steering=true;aim(e)}};
- view.onpointerup=e=>{if(e.pointerId!==f.drag)return;f.drag=null;if(f.steering){f.target=null;f.vx=f.vy=0}};view.onpointercancel=()=>{f.drag=null;f.target=null;f.vx=f.vy=0};
+ view.onpointerup=e=>{if(e.pointerId!==f.drag)return;f.drag=null;if(f.steering){f.target=null;f.vx=f.vy=0}else {
+  if(area==='village')aimAtVillager(f,e);
+  const end=f.next || f.target;
+  if(end){const mark=document.createElement('i');mark.className='walk-mark';mark.setAttribute('aria-hidden','true');mark.style.left=end.x+'%';mark.style.top=end.y+'%';view.append(mark);setTimeout(()=>mark.remove(),850)}
+ }};view.onpointercancel=()=>{f.drag=null;f.target=null;f.vx=f.vy=0};
  raf=requestAnimationFrame(tick)
 }
 // Touch layouts: size the stage so the art keeps its shape and the walkable ground ends above the command panel.
@@ -739,7 +763,7 @@ function tick(now){
  let dx=Number(held.has('right'))-Number(held.has('left')),dy=Number(held.has('down'))-Number(held.has('up'));
  let nxSnap=null;const ratio=view.clientWidth/view.clientHeight;let speed=20;
  if(f.area==='village')speed=16+(f.y-40)*.08;
- if(dx||dy){f.target=null}else if(f.target){
+ if(dx||dy){f.target=null;f.tapSpot=null}else if(f.target){
  dx=f.target.x-f.x;dy=(f.target.y-f.y)/ratio;let d=Math.hypot(dx,dy);
  if(d<.08){nxSnap=f.target;f.target=null;dx=dy=0;f.vx=f.vy=0}else speed=Math.min(speed,Math.sqrt(2*95*d))
  }
@@ -799,6 +823,12 @@ function tick(now){
  if(!moving&&f.wasMoving)persistField();f.wasMoving=moving;
  if(now-f.lastSave>850&&travel>.008){persistField();f.lastSave=now}
  const spot=spotAt(f,nx,ny);
+ if(f.tapSpot && !f.target && !held.size){
+  const chosen=f.tapSpot;f.tapSpot=null;
+  if(Math.abs(nx-chosen.x)<=chosen.r && Math.abs(ny-chosen.y)<11 && (!chosen.when||chosen.when())){
+   persistField();chosen.act();return;
+  }
+ }
  if(spot!==f.spot){f.spot=spot;fieldText();controlsHint()}
  if(f.area==='grain'){
   if(nx<2.5)return openField('sky',94);
@@ -856,10 +886,20 @@ function bellSignal(){sfx('bell');const fr=view.parentElement;fr.querySelector('
  setTimeout(()=>cap.remove(),3700)}
 function showVoss(on=true){let v=view.querySelector('.voss');if(!on){v?.animate([{opacity:1},{opacity:0}],{duration:900}).finished.then(()=>v.remove());return}
  if(v)return;v=document.createElement('div');v.className='voss';v.innerHTML=VOSS_SVG;v.style.left='90.5%';v.style.top='62.5%';view.append(v);v.animate([{opacity:0,transform:'translateY(6%)'},{opacity:1,transform:'none'}],{duration:1200,easing:'ease-out'})}
-function spotAt(f,x,y){return f.spots.find(s=>Math.abs(x-s.x)<s.r&&(s.y==null||Math.abs(y-s.y)<11)&&(!s.when||s.when()))||null}
+function spotAt(f,x,y){
+ const available=s=>!s.when||s.when();
+ const within=(s,margin)=>Math.abs(x-s.x)<s.r+margin&&(s.y==null||Math.abs(y-s.y)<11+margin);
+ if(f.spot && available(f.spot) && within(f.spot,1.4))return f.spot;
+ const distance=s=>Math.hypot(x-s.x,(y-(s.y??y))*.5);
+ return f.spots.filter(s=>available(s)&&within(s,0)).sort((a,b)=>distance(a)-distance(b))[0]||null;
+}
 function npc(id,sheet,x,y,face=1,size=25,scale=1){const el=walker(id,sheet,x,y,size*scale);el.dataset.scale=scale;place(el,x,y,face,1,1);field.npcs.push(el);return el}
 const grainLimit=()=>state.harrowWon?(state.mark?97:91):63;
+function impoundSeal(){
+ if(!view.querySelector('.impound-seal'))prop('impound-seal',12.7,61,2.4,'<img src="assets/splitBell.webp" alt="Impounded">',630);
+}
 function setupGrain(f){
+ if(state.choice==='family')impoundSeal();
  view.insertAdjacentHTML('beforeend','<span class="notice" style="left:12%;top:63.5%"><i></i></span>');
  if(state.choice)view.insertAdjacentHTML('beforeend','<span class="fire" style="left:46%;top:64.5%"></span>');
  if(!state.metTessa)npc('n-tessa','tessaSteps',29,67,1);
@@ -870,6 +910,8 @@ function setupGrain(f){
  if(state.harrowWon){unit('harrow','harrow',64,37,20);view.insertAdjacentHTML('beforeend','<svg class="chalk" viewBox="0 0 60 22" style="left:83.6%;top:46.5%" aria-hidden="true"><g fill="none" stroke="#f4f1e6" stroke-width="2.2" stroke-linecap="round"><path d="M2 12q3-5 6 0t6 0"/><path d="M22 17h10M24 17q0-11 3-11t3 11M21 4l12 15"/><path d="M40 11h17M52 6l5 5-5 5"/></g></svg>')}
  else{const h=unit('harrow','harrow',69,30,21);if(state.choice)f.wolf=h}
  f.spots=[
+  {x:16,r:3,label:'Ilyan · Hear the signal',when:()=>state.mage,act:()=>say([{...ILYAN,text:'Two low notes before the high one. He has to lift his bell arm. That is when I can catch it.'}],()=>{vset('heardSignal');backToField()})},
+  {x:33,r:4,label:'Tessa · Check Pell’s splint',when:()=>state.tessa && (!state.choice || state.choice==='family'),act:()=>say([{...TESSA,text:'See the bruise on the inside of his arm? He was holding the axle back. Pell was holding the cart back from the family behind him. His dressing is clean. I can keep one bandage in reserve.'}],()=>{if(!state.v.splint)award('splint',10,'Checked Pell’s splint');vset('splint');backToField('Tessa has a spare dressing. She starts the Harrow fight with 1 extra SP.')})},
   {x:12,r:5,label:'Rowan · Read the order',act:()=>say(orderLinesNow(),()=>{state.readOrder=true;save();backToField()})},
   {x:47,r:7,label:'Mara · Release the brake',when:()=>state.wolfDown&&!state.tessa,act:brakeScene},
   {x:46,r:5,label:'Rest at the camp fire',when:()=>!!state.choice,act:camp},
@@ -941,7 +983,7 @@ function gateScene(nx,ny){place(field.hero,nx,ny,1,1,1);
  ],()=>{mode='dialog';controls('Story','One wagon before the bell','Grain first: Pell’s wagon feeds Hollin, and Wenna turns back. Family first: Wenna’s family goes home, and Pell’s grain is impounded.',[['Grain first',()=>choose('grain')],['Family first',()=>choose('family')]]);panel.querySelector('button').focus({preventScroll:true})})
 }
 function choose(k){state.choice=k;save();
- const grain=k==='grain';
+ const grain=k==='grain';if(!grain)impoundSeal();
  say([
   ...(grain?[{text:'Pell’s wagon rattles through the gate. Wenna lifts Pip back down, jaw tight.'},{...WENNA,text:'We’ll go back to Aster. My sister has a spare room.'}]
    :[{text:'Wenna’s cart rolls through. Behind it, two guards chalk a crimson bell on Pell’s wagon and unhitch his horse.'},{...PELL,text:'Impounded. That’s the whole harvest.'}]),

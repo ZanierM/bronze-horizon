@@ -3,6 +3,7 @@
 // party levels and skills, and the Chapter I battles. Loaded after the main
 // script; it migrates the save and starts the game at the bottom of this file.
 
+Object.assign(art,{millDry:'assets/millDry.webp',houndLow:'assets/houndLow.webp',houndCircle:'assets/houndCircle.webp'});
 const VALE = ['village', 'cartroad', 'riverside', 'tollhouse', 'pond', 'mill'];
 Object.assign(art, {
  riverside: 'assets/riverside.webp', tollhouse: 'assets/tollhouse.webp', pond: 'assets/pond.webp',
@@ -10,6 +11,11 @@ Object.assign(art, {
  adaSteps: 'assets/adaSteps.webp', nellSteps: 'assets/nellSteps.webp', eddaSteps: 'assets/eddaSteps.webp', orenSteps: 'assets/orenSteps.webp',
  riverDoorShut: 'assets/riverDoorShut.webp', riverDoorOpen: 'assets/riverDoorOpen.webp'
 });
+for (const name of ['Ada', 'Nell', 'Oren', 'Edda']) {
+ const key = name.toLowerCase() + 'Face';
+ speakerPortraits[name] = key;
+ art[key] = 'assets/' + key + '.webp';
+}
 Object.assign(areas, {
  cartroad: {art: 'lane', name: 'EAST CART ROAD', top: 75, bottom: 89, start: 4, feet: 82, size: 25},
  riverside: {art: 'riverside', name: 'RIVERSIDE STEPS · REEDBANK', top: 69, bottom: 74, start: 5, feet: 72, size: 24},
@@ -20,12 +26,12 @@ areas.mill.name = 'THE OLD MILL · SLUICE';
 Object.assign(ratios, {cartroad: 2, riverside: 2, tollhouse: 2, pond: 2});
 Object.assign(fronts, {cartroad: .92, riverside: .97, tollhouse: .92, pond: .9});
 Object.assign(needs, {
- village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'adaSteps', 'orenSteps', 'wagon', 'horse'],
+ village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'adaSteps', 'adaFace', 'orenSteps', 'orenFace', 'wagon', 'horse'],
  cartroad: ['lane', 'ruts', 'harness', 'townSteps', 'maraSteps', 'milljaw', 'mouse'],
- riverside: ['riverside', 'riverDoorShut', 'riverDoorOpen', 'townSteps', 'maraSteps', 'nellSteps', 'milljaw'],
+ riverside: ['riverside', 'riverDoorShut', 'riverDoorOpen', 'townSteps', 'maraSteps', 'nellSteps', 'nellFace', 'milljaw'],
  tollhouse: ['tollhouse', 'tollDoorOpen', 'townSteps', 'maraSteps'],
- pond: ['pond', 'townSteps', 'maraSteps', 'eddaSteps', 'wagon', 'horse', 'hound'],
- mill: ['mill', 'thorns', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps'],
+ pond: ['pond', 'townSteps', 'maraSteps', 'eddaSteps', 'eddaFace', 'wagon', 'horse', 'hound'],
+ mill: ['mill', 'thorns', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps', 'eddaFace'],
  vfight: ['blade', 'hammer', 'swordFrames', 'hammerFrames', 'rowanFace', 'maraFace']
 });
 
@@ -70,11 +76,11 @@ const hasSkill = (h, name) => !!state.skills?.[h]?.includes(name);
 const partyIds = () => ['rowan', ...(state.joined ? ['mara'] : []), ...(state.mage ? ['ilyan'] : []), ...(state.tessa ? ['tessa'] : [])];
 const points = h => TREE[h].tech ? 0 : Math.max(0, level() - 1 - (state.skills[h]?.length || 0));
 // Each discovery, rescue and first victory pays once, whatever is repeated or reloaded.
-function award(id, amount, label) {
+function award(id, amount, label, announce = true) {
  if (state.xpGot.includes(id)) return false;
  const before = level(); state.xpGot.push(id); state.xp += amount; save();
- if (amount) toast('+' + amount + ' XP · ' + label);
- if (level() > before) setTimeout(() => levelUp(level()), 700);
+ if (announce && amount) toast('+' + amount + ' XP · ' + label);
+ if (announce && level() > before) setTimeout(() => levelUp(level()), 700);
  updateSkillBadge(); return true;
 }
 function toast(text) {
@@ -146,7 +152,7 @@ function openSkills(h = null, camp = false, back = null) {
     html += '<div class="sk-preview"><b>' + t.name + '</b> · ' + p.path + ' · ' + why + '<br>' + t.text + '<br><em>In battle: ' + t.ex + '</em></div>';
     html += '<div class="sk-foot">' + (cls === 'open' ? '<button type="button" class="sk-learn">Learn ' + t.name + ' · 1 point</button>' : '') + (camp && state.skills[h].length ? '<button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button>' : '') + '</div>';
    } else {
-    html += '<div class="sk-preview">' + (points(h) ? HEROES[h].name + ' has ' + points(h) + ' skill point' + (points(h) > 1 ? 's' : '') + '. Choose a branch to see what changes before you spend it.' : 'Choose a branch to see what it does.') +
+    html += '<div class="sk-preview">' + (points(h) ? HEROES[h].name + ' has ' + points(h) + ' skill point' + (points(h) > 1 ? 's' : '') + '. Choose a branch to see what changes before you spend it.' : (T.paths.map(p=>p.tiers.find(t=>!hasSkill(h,t.name))).filter(Boolean).map(t=>'Lv '+t.lv+' · '+t.name).join(' / ') || 'Both branches mastered.')) +
      (h === 'mara' ? '<br><em>Signature technique: ' + (state.v.end || state.complete ? (state.upgrade || 'Sunder') + ', learned at her own forge.' : 'Mara learns this at her own forge, not by levelling.') + '</em>' : '') +
      (camp ? '' : '<br><em>Learned skills can be reset at a camp: the forge, the orchard or a camp fire.</em>') + '</div>';
     if (camp && state.skills[h].length) html += '<div class="sk-foot"><button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button></div>';
@@ -180,9 +186,12 @@ function prop(cls, x, y, w, html, z = null, h = null) {
  if (h) el.style.height = h + '%';
  el.innerHTML = html; view.append(el); return el;
 }
+function propImage(name) {
+ return '<img src="assets/prop-' + name + '.webp" alt="" draggable="false">';
+}
 function signpost(x, y, text) {
  // Signs near an edge hang inwards from it, so the arrow and text are never cut off.
- const el = prop('signpost', x, y, 0, '<b>' + text + '</b>');
+ const el = prop('signpost', x, y, 0, propImage('sign') + '<b>' + text + '</b>');
  if (x < 12) { el.classList.add('edge-l'); el.style.left = '.8%' } else if (x > 88) { el.classList.add('edge-r'); el.style.left = '99.2%' }
  return el;
 }
@@ -194,18 +203,9 @@ function scatter(n, w, h, colours, seed) {
 }
 const SVG = {
  grain: px('0 0 60 14', scatter(70, 58, 12, ['#f2c95c', '#d9a640', '#ffe08a'], 3)),
- splitSack: px('0 0 26 20', '<path d="M3 19 L2 9 Q3 3 9 2 L17 2 Q23 3 24 9 L23 19 Z" fill="#e7d8b2" stroke="#5d4630"/><path d="M6 6 H18 M5 10 H20" stroke="#c9b48a"/><path d="M15 12 L19 16 L16 19 L20 19" fill="#5d4630"/>' + scatter(14, 8, 3, ['#f2c95c', '#d9a640'], 5).replaceAll('<rect x="', '<rect transform="translate(17 16)" x="')),
- sacksEmpty: px('0 0 40 12', '<rect x="1" y="6" width="17" height="5" fill="#e6d7b0" stroke="#6b5436"/><rect x="12" y="3" width="17" height="5" fill="#ddcca2" stroke="#6b5436"/><rect x="22" y="7" width="16" height="4" fill="#e6d7b0" stroke="#6b5436"/><path d="M4 8 H14 M15 5 H25" stroke="#c7b086"/>'),
- sacksFull: px('0 0 40 30', '<g stroke="#6b5436"><path d="M2 29 Q1 17 6 14 H15 Q20 17 19 29Z" fill="#ece0bf"/><path d="M19 29 Q18 17 23 14 H32 Q37 17 36 29Z" fill="#e6d7b0"/><path d="M10 16 Q9 5 14 2 H24 Q29 5 28 16Z" fill="#f2e8cc"/></g><path d="M5 20 H14 M22 20 H32 M13 8 H24" stroke="#cdb88e"/>' + scatter(18, 38, 2, ['#fffaf0', '#f4ecd8'], 9).replaceAll('<rect x="', '<rect transform="translate(1 27)" x="')),
- loaves: px('0 0 30 10', '<g stroke="#5c3416"><ellipse cx="6" cy="6" rx="5" ry="3.5" fill="#c9823e"/><ellipse cx="15" cy="5" rx="5" ry="3.5" fill="#d8924a"/><ellipse cx="24" cy="6" rx="5" ry="3.5" fill="#c9823e"/></g><path d="M3 4 H8 M12 3 H17 M21 4 H26" stroke="#f3c27c"/>'),
  stones: px('0 0 400 20', [18, 52, 86, 122, 158, 196, 232, 270, 306, 342, 378].map((x, i) => '<ellipse cx="' + x + '" cy="' + (10 + (i % 2) * 3) + '" rx="13" ry="5" fill="#9c9483" stroke="#4f4a40"/><path d="M' + (x - 8) + ' ' + (8 + (i % 2) * 3) + ' h12" stroke="#c9c2b0"/>').join(''), 'preserveAspectRatio="none"'),
  highwater: px('0 0 100 30', '<defs><linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb0e4"/><stop offset="1" stop-color="#2a63ad"/></linearGradient></defs><rect width="100" height="30" fill="url(#hw)" opacity=".94"/><g stroke="#d6eefb" stroke-width=".5" opacity=".8"><path d="M4 3h7M30 5h9M62 2h6M84 6h8M14 11h6M47 13h9M75 10h7M22 20h8M55 23h6M88 18h7"/></g><rect width="100" height="1" fill="#e9f6ff" opacity=".9"/>', 'preserveAspectRatio="none"'),
- bridgeUp: px('0 0 24 60', '<rect x="2" y="2" width="20" height="56" fill="#8a5a32" stroke="#3f2614"/><path d="M7 2v56M12 2v56M17 2v56" stroke="#5e3a1e"/><rect x="2" y="10" width="20" height="3" fill="#5e3a1e"/><rect x="2" y="44" width="20" height="3" fill="#5e3a1e"/><path d="M22 6 L24 1 M22 54 L24 59" stroke="#8b8f99" stroke-width="2"/>'),
- bridgeDown: px('0 0 80 26', '<path d="M80 4 L0 22 L0 26 L80 9Z" fill="#8a5a32" stroke="#3f2614"/><path d="M60 8 L60 13 M40 12 L40 18 M20 17 L20 22" stroke="#5e3a1e"/><path d="M80 0 L0 15" stroke="#6e4524" stroke-width="2"/><path d="M80 0 V5 M56 5 V10 M32 10 V16 M8 15 V20" stroke="#6e4524" stroke-width="2"/>'),
  spokes: px('0 0 40 40', '<g stroke="#2c1a0c" stroke-width=".9" opacity=".35"><path d="M20 3V37M3 20H37M8 8L32 32M32 8L8 32"/></g><circle cx="20" cy="20" r="18.4" fill="none" stroke="#e9f4ff" stroke-width=".9" stroke-dasharray="2 4" opacity=".75"/><circle cx="20" cy="20" r="14" fill="none" stroke="#bfe6ff" stroke-width=".6" stroke-dasharray="1 5" opacity=".55"/>'),
- den: px('0 0 40 16', '<ellipse cx="20" cy="10" rx="18" ry="7" fill="#1a1410"/><path d="M3 9 l3 -3 l1 3 M34 7 l3 -2 l-1 4 M14 3 l2 -3 l1 3 M26 3 l2 -2 l0 3" stroke="#6b5426" fill="none"/><g fill="#ffe27a"><rect x="13" y="9" width="1" height="1"/><rect x="16" y="9" width="1" height="1"/><rect x="22" y="10" width="1" height="1"/><rect x="25" y="10" width="1" height="1"/></g>'),
- tooth: px('0 0 8 14', '<path d="M2 1 H6 L7 8 L4 13 L1 8Z" fill="#c98b3c" stroke="#5a3412"/><path d="M3 2 V8" stroke="#f6d38c"/>'),
- lever: px('0 0 10 26', '<rect x="4" y="8" width="2" height="18" fill="#5e3a1e"/><path d="M5 9 L9 1" stroke="#8b8f99" stroke-width="2"/><rect x="7" y="0" width="3" height="3" fill="#b5463a"/><rect x="2" y="22" width="6" height="4" fill="#6f6a60"/>')
 };
 
 // ───────── The region: where each exit leads, and the walkable ground ─────────
@@ -253,6 +253,8 @@ function valeGoal() {
  if (v.wolf) return 'Free the mill wheel at the sluice.' + (v.tooth ? '' : ' Something bronze glints where the wolf stood.');
  if (v.gate) return 'The Thorn Wolf holds the mill bridge. Watch what it does before it leaps.';
  if (v.wagon) return 'The wagon was abandoned by the mill pond. The mill is just east.';
+ if (v.door) return 'The tollhouse side door links the Cart Road and the Reedbank. Follow either path east to find the flour wagon at Mill Pond.';
+ if (v.ledger) return 'Beyond the ledger shelves, a side door leads to the Reedbank. Unbolt it for a shortcut, or return to the Cart Road and head east.';
  return 'Find the flour wagon on the way to the mill: the east gate takes the Cart Road, the riverside steps take the Reedbank.';
 }
 function valeResume() { return valeGoal() }
@@ -280,7 +282,7 @@ function valeGuard(f, nx, ny) {
   if (d < o.warn && (!near || d < near.d)) near = {o, d};
   if (d < o.stop) { const side = Math.sign(f.x - o.x) || -1; nx = o.x + side * o.stop; f.target = null; f.next = null; f.vx = f.vy = 0; engage = o }
  }
- if (f.banner && f.foes) { if (near) f.banner.textContent = '⚠ ' + near.o.name + ' · ' + near.o.hint; f.banner.hidden = !near }
+ if (f.banner && f.foes) { if (near) { const message = '⚠ ' + near.o.name + ' nearby · ' + near.o.hint; if (f.banner.textContent !== message) f.banner.textContent = message } f.banner.hidden = !near }
  return {x: nx, y: ny, engage};
 }
 function valeTick(f, nx, ny, engage) {
@@ -326,15 +328,45 @@ const FIRST = {
  pond: () => 'The mill pond is brim-full while the river below runs thin. On the cart track: Ada’s wagon.',
  mill: () => state.v.wolf ? '' : 'The wheel groans, thumps, and slips with a bang. Something on the bridge flinches at every slip.'
 };
+// Use the visible sprite for picking and the walkable ground beside it for arrival.
+function aimAtVillager(f, event) {
+ const candidates = f.spots.filter(s => s.sprite && (!s.when || s.when()));
+ if (!state.joined) candidates.push({sprite:'forge-smith', x:76, y:52, r:6});
+ const hits = candidates.map(spot => {
+  const el = document.getElementById(spot.sprite);
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  const dx = event.clientX - (rect.left + rect.width/2);
+  const dy = event.clientY - (rect.top + rect.height*.52);
+  if (Math.abs(dx)>Math.max(17,rect.width*.38) || Math.abs(dy)>Math.max(20,rect.height*.48)) return null;
+  return {spot, distance:Math.hypot(dx,dy)};
+ }).filter(Boolean).sort((a,b)=>a.distance-b.distance);
+ const spot = hits[0]?.spot;
+ if (!spot && state.joined) {
+  const rect = view.getBoundingClientRect();
+  const x = (event.clientX-rect.left)*100/rect.width, y = (event.clientY-rect.top)*100/rect.height;
+  if (Math.abs(x-76)<4 && y>=43 && y<=54) {
+   const bench = f.spots.find(s => s.workbench && s.when());
+   if (bench) { f.target = {x:bench.x-2,y:bench.y+2}; f.tapSpot = bench }
+  }
+ }
+ if (!spot) return;
+ const x = spot.x + (f.x < spot.x ? -1 : 1)*Math.min(spot.r*.75,3.5);
+ const floor = townFloor(x);
+ f.target = {x,y:clamp(spot.y+2,floor.back,floor.front)};
+ f.tapSpot = spot.act ? spot : null;
+}
 function setupVillage(f) {
  const v = state.v;
+ prop('forge-chimney',80,12,3.9,'<img src="assets/forgeChimney.webp" alt=""><i></i>',140);
+ prop('bakery-awning',44.6,29,9,'<img src="assets/bakeryAwning.webp" alt="">',230);
  if (state.joined) { signpost(91, 49, 'East gate · Cart Road →'); signpost(7, 60, '↓ Riverside steps') }
  signpost(34.5, 33, v.bridge ? 'Miller’s footbridge ↑' : 'Footbridge · raised');
- prop('sacks', 41, 37.5, v.flour ? 5 : 5.5, v.flour ? SVG.sacksFull : SVG.sacksEmpty);
+ prop('sacks', 41, 37.5, v.flour ? 5 : 5.5, v.flour ? propImage('sacksFull') : propImage('sacksEmpty'));
  if (v.flour) {
-  prop('loaves', 44.5, 28.5, 3.6, SVG.loaves, 300);
+  prop('loaves', 44.5, 28.5, 3.6, propImage('loaves'), 300);
   prop('smoke', 47.5, 8, 2.6, '<i></i><i></i><i></i>', 300);
-  prop('wagon', 56, 46, 11, '<img src="' + art.wagon + '" alt="">');
+  prop('wagon', 56, 46, 11, '<img src="assets/bakeryWagon.webp" alt="">');
   if (v.horse === 'saved' || v.horse === 'bolted') prop('horse', 65, 46.5, 9.5, '<img src="' + art.horse + '" alt="">');
  }
  npc('n-ada', 'adaSteps', 47, 38.5, -1, 20).classList.add('ada');
@@ -343,28 +375,29 @@ function setupVillage(f) {
  if (state.ch3done && state.choice === 'grain') { npc('n-wenna', 'wennaSteps', 36, 58, 1, 20); npc('n-pip', 'pipSteps', 39.5, 59, -1, 20, .68) }
  if (state.ch3done && state.choice === 'family') npc('n-pell', 'pellSteps', 27, 65, -1, 20);
  f.spots = [
-  {x: 47, y: 39, r: 3.5, label: 'Talk to Ada', act: adaTalk},
+  {x: 47, y: 39, r: 3.5, sprite: 'n-ada', label: 'Talk to Ada', act: adaTalk},
   {x: 41, y: 39, r: 2.6, label: 'Look at the flour sacks', when: () => !v.flour, act: sacksLook},
   {x: 34.5, y: 38, r: 3, label: 'Cross the footbridge to the mill', when: () => v.bridge, act: () => go('mill', 9, 73)},
-  {x: 30, y: 47, r: 5, label: 'Talk to Oren', act: orenTalk},
-  {x: 21, y: 64, r: 6, label: 'Talk to Bram', act: bramTalk},
-  {x: 76, y: 52, r: 6, label: 'Mara · Set the tooth on the workbench', when: () => state.joined && v.tooth && v.bridge && !v.end, act: forgeEnding},
-  {x: 74, y: 54, r: 6, label: 'Rest at the forge', when: () => state.joined && !(v.tooth && v.bridge && !v.end), act: () => valeCamp()},
-  ...(state.ch3done && state.choice === 'grain' ? [{x: 37, y: 58, r: 5, label: 'Talk to Wenna', act: () => say([{...WENNA, text: 'We’re staying with my sister until the coast road opens to Aster folk again.'}, {...WENNA, text: 'Pip asks about the medic every day. Tell Tessa she’s eating again.'}], () => backToField())}] : [])
+  {x: 30, y: 47, r: 5, sprite: 'n-oren', label: 'Talk to Oren', act: orenTalk},
+  {x: 21, y: 64, r: 6, sprite: 'n-bram', label: 'Talk to Bram', act: bramTalk},
+  {x: 76, y: 52, r: 6, workbench: true, label: 'Mara · Set the tooth on the workbench', when: () => state.joined && v.tooth && v.bridge && !v.end, act: forgeEnding},
+  {x: 74, y: 54, r: 6, workbench: true, label: 'Rest at the forge', when: () => state.joined && !(v.tooth && v.bridge && !v.end), act: () => valeCamp()},
+  ...(state.ch3done && state.choice === 'grain' ? [{x: 37, y: 58, r: 5, sprite: 'n-wenna', label: 'Talk to Wenna', act: () => say([{...WENNA, text: 'We’re staying with my sister until the coast road opens to Aster folk again.'}, {...WENNA, text: 'Pip asks about the medic every day. Tell Tessa she’s eating again.'}], () => backToField())}] : [])
  ];
 }
 function setupCartroad(f) {
  const v = state.v;
  prop('ruts', 50, 92, 100, '<img src="' + art.ruts + '" alt="">', 5, 13);
- signpost(5, 73.5, '← Aster'); signpost(94, 73.5, 'Mill →'); signpost(35.5, 72.5, 'Old tollhouse');
- prop('sack', 15.5, 80, 4.6, SVG.splitSack); prop('grain', 19.5, 82, 7, SVG.grain, 6);
+ signpost(5, 73.5, '← Aster'); signpost(94, 73.5, 'Mill →'); signpost(39.5, 74, 'Old tollhouse');
+ prop('sack', 15.5, 80, 4.6, propImage('splitSack')); prop('grain', 19.5, 82, 7, SVG.grain, 6);
  prop('harness', 57, 87, 7, '<img src="' + art.harness + '" alt="">', 7);
- if (v.mouse) prop('glint gap', 29, 74, 1.4, '');
+ if (v.mouse || v.routeRead) prop('glint gap', 29, 74, 1.4, '');
  if (!v.milljaw) {
   const el = unit('milljaw', 'milljaw', 63, 16, 11); el.classList.add('field-foe', 'chewing');
   fieldFoe(f, {kind: 'milljaw', name: 'Milljaw Beetle', el, x: 63, stop: 8, warn: 27, hint: 'chewing a wagon trace. Walk on to fight, or turn back.'});
  }
  f.spots = [
+  {x: 35.5, r: 2.3, label: 'Rowan · Read the route mark', act: () => say([{...ROWAN,text:'Two cuts under the tollhouse sign. Couriers marked a dry passage here when the river flooded. The hedge gap must be the old entrance.'}],()=>{vset('routeRead');backToField('Follow the hedge west a few steps to the tollhouse entrance.')})},
   {x: 15.5, r: 3, label: 'Look at the split sack', act: sackLook},
   {x: 29, r: 3.6, label: 'Slip through the hedge gap', act: () => { if (v.mouse) award('mouse', 10, 'Followed the harvest mouse'); go('tollhouse', 9, 82) }},
   {x: 57, r: 4, label: 'Look at the broken harness', when: () => v.milljaw, act: harnessLook}
@@ -397,6 +430,7 @@ function setupRiverside(f) {
 function setupTollhouse(f) {
  const v = state.v;
  // the shut, bolted door is painted into the room; once unbolted it stands open onto the reedbank
+ prop('ledger',34,49,8.8,propImage('ledger'),405);
  if (v.door) prop('daylight', 88.38, 69.41, 10.29, '<img src="' + art.tollDoorOpen + '" alt="">', 300, 38.82);
  f.spots = [
   {x: 7, r: 5, label: 'Out to the cart road', act: () => go('cartroad', 29, 77)},
@@ -409,12 +443,12 @@ function setupTollhouse(f) {
 function setupPond(f) {
  const v = state.v;
  signpost(5, 59.5, '← Cart road'); signpost(5, 78, '← Reedbank'); signpost(95, 60, 'Mill →');
- if (!v.flourSent) prop('wagon', 24, 67, 12.5, '<img src="' + art.wagon + '" alt="">');
+ if (!v.flourSent) prop('wagon', 24, 67, 12.5, '<img src="assets/bakeryWagon.webp" alt="">');
  if (!v.wagon) { vset('wagon'); setTimeout(() => award('wagon', 20, 'Found the flour wagon'), 700) }
  if (!v.wheel) npc('n-edda', 'eddaSteps', 32.5, 69, -1, 22).classList.add('edda');
  if (!v.hounds) {
   prop('horse fright', 60, 62.5, 12, '<img src="' + art.horse + '" alt="">', 610);
-  const a = unit('hound-a', 'hound', 50, 36.5, 12), b = unit('hound-b', 'hound', 70, 38, 11.5);
+  const a = unit('hound-a', 'houndLow', 50, 36.5, 12), b = unit('hound-b', 'houndCircle', 70, 38, 11.5);
   a.classList.add('field-foe', 'prowl'); b.classList.add('field-foe', 'prowl', 'flip');
   fieldFoe(f, {kind: 'hounds', name: 'Briar Hounds', el: a, x: 51, band: [58, 71], stop: 8, warn: 20, hint: 'circling the cart horse. Keep to the lower path to pass by.'});
  } else if (v.horse === 'saved' && !v.flourSent) prop('horse', 14.5, 67, 12, '<img src="' + art.horse + '" alt="">');
@@ -426,15 +460,20 @@ function setupPond(f) {
   {x: 93, y: 63, r: 4, label: 'Look down at the den', when: () => !v.wolf, act: denLook}
  ];
 }
+function paintMillWheel(running) {
+ view.querySelectorAll('.wheel-face,.mill-foam').forEach(el=>el.remove());
+ prop('wheel-face '+(running?'running':'caught'),43.8,51.5,9.3,SVG.spokes,190,30);
+ if(running) prop('mill-foam',49,52,5,'',195,1.1);
+}
 function setupMill(f) {
  const v = state.v;
  signpost(10.5, 66.5, '← Mill pond');
- prop('footbridge', v.bridge ? 7 : 4.5, v.bridge ? 82 : 70, v.bridge ? 14 : 3.6, v.bridge ? SVG.bridgeDown : SVG.bridgeUp, 650);
- prop('lever', 48.6, 69.5, 1.5, SVG.lever, 640);
- if (v.wheel) prop('spokes', 40.6, 57.5, 21.5, SVG.spokes, 200, 41.5);
- else prop('thorns', 39.5, 57, 10, '<img src="' + art.thorns + '" alt="">', 200);
- prop('den', 86, 99, 9, SVG.den, 640);
- if (v.wolf && !v.tooth) { prop('tooth', 74, 74.5, 1.1, SVG.tooth, 700); prop('glint', 74, 70, 1.2, '') }
+ prop('footbridge', v.bridge ? 7 : 4.5, v.bridge ? 82 : 70, v.bridge ? 14 : 3.6, v.bridge ? propImage('bridgeDown') : propImage('bridgeUp'), 650);
+ prop('lever', 48.6, 69.5, 2.7, propImage('lever'), 640);
+ paintMillWheel(v.wheel);
+ if (!v.wheel) prop('thorns', 39.5, 57, 10, '<img src="' + art.thorns + '" alt="">', 200);
+ prop('den', 86, 99, 9, propImage('den'), 640);
+ if (v.wolf && !v.tooth) { prop('tooth', 74, 74.5, 2.3, propImage('tooth'), 700); prop('glint', 74, 70, 1.2, '') }
  if (v.wheel) npc('n-edda', 'eddaSteps', 29, 71, -1, 26).classList.add('edda');
  if (!v.gate) {
   const el = unit('gatebeetle', 'beetle', 38, 25, 16); el.classList.add('field-foe');
@@ -445,7 +484,7 @@ function setupMill(f) {
   fieldFoe(f, {kind: 'wolf', name: 'Thorn Wolf', el, x: 75, stop: 10, warn: 22, hint: 'pacing the bridge above its den. Mini-boss.'});
  }
  f.spots = [
-  {x: 48, r: 4, get label() { return v.wolf ? (v.wheel ? 'The wheel is turning' : 'Mara · Free the wheel') : 'Look at the sluice' }, act: () => v.wolf ? (v.wheel ? note('The wheel turns steadily. Water runs down the race towards Aster.') : freeWheel()) : sluiceLook()},
+  {x: 48, r: 4, get label() { return v.wolf ? (v.wheel ? 'The wheel is turning' : 'Mara · Free the wheel') : 'Mara · Inspect the sluice' }, act: () => v.wolf ? (v.wheel ? note('The wheel turns steadily. Water runs down the race towards Aster.') : freeWheel()) : sluiceLook()},
   {x: 9, r: 5, get label() { return v.bridge ? 'Cross the footbridge to Aster' : v.wheel ? 'Lower the footbridge' : 'Look at the footbridge winch' }, act: () => v.bridge ? (homeAgain(), go('village', 34.5, 40, 'The footbridge sets you down on the bakery steps. Flour sacks are stacked at Ada’s door.')) : v.wheel ? lowerBridge() : say([{text: 'A footbridge hangs chained upright above the mill race. Its winch takes power from the wheel, and the wheel isn’t turning.'}], () => backToField())},
   {x: 74, r: 4, label: 'Pick up the bronze tooth', when: () => v.wolf && !v.tooth, act: toothPick},
   {x: 29, r: 4, label: 'Talk to Edda', when: () => v.wheel, act: eddaMill}
@@ -589,7 +628,7 @@ function sluiceLook() {
 }
 function freeWheel() {
  say([{text: 'Mara sets her boots on the walkway, hooks the hammer’s claw into the thorns and heaves.', fx: () => sfx('smash')},
-  {text: 'The jam tears free. The wheel shudders, catches, and turns. Water pours down the race towards Aster.', fx: () => { view.querySelector('.thorns')?.remove(); prop('spokes', 40.6, 57.5, 21.5, SVG.spokes, 200, 41.5); sfx('wind') }},
+  {text: 'The jam tears free. The wheel shudders, catches, and turns. Water pours down the race towards Aster.', fx: () => { view.querySelector('.thorns')?.remove(); view.style.backgroundImage='url('+art.mill+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);paintMillWheel(true); sfx('wind') }},
   {...MARA, text: 'Listen to that. That’s what this valley sounds like when it’s working.'}],
   () => { vset('wheel'); vset('flourSent'); award('wheel', 20, 'Restarted the mill wheel'); openField('mill', null, 'The wheel turns. Downstream, the river is rising back up its wall.') });
 }
@@ -617,6 +656,7 @@ function valeCamp(msg = '') {
  mode = 'camp'; sfx('heal');
  controls('Camp', 'A moment’s rest', msg || 'Everyone rests to full. Spend skill points, or reset choices and try a different build.', [
   ['Skills', () => openSkills(null, true, () => valeCamp())],
+  ...(state.joined ? [['Practise Cover', () => startVale('gate', false, true)]] : []),
   ...(state.joined && !state.v.campTalk ? [['Talk', () => say(VALE_TALK, () => { vset('campTalk'); valeCamp('Rowan and Mara talked.') })]] : []),
   ['Leave', leaveCamp]]);
  panel.querySelector('button').focus({preventScroll: true});
@@ -659,7 +699,7 @@ const VKINDS = {
  milljaw: {bg: 'lane', label: 'EAST CART ROAD · MILLJAW BEETLE', foes: ['milljaw'], flag: 'milljaw', xp: [40, 'Cleared the cart road'], back: ['cartroad', 44, 82]},
  patrol: {bg: 'riverside', label: 'TOWPATH · MILLJAW BEETLE', foes: ['milljaw'], flag: 'patrol', xp: [30, 'Cleared the towpath'], back: ['riverside', 40, 72]},
  gate: {bg: 'mill', label: 'SLUICE WALKWAY · GATE BEETLE', foes: ['gate'], flag: 'gate', xp: [45, 'Opened the sluice walkway'], back: ['mill', 20, 73]},
- hounds: {bg: 'pond', label: 'ORCHARD WALL · BRIAR HOUNDS', foes: ['hound', 'hound'], flag: 'hounds', xp: [50, 'Drove off the briar hounds'], back: ['pond', 38, 78]},
+ hounds: {bg: 'pond', label: 'MILL POND · BRIAR HOUNDS', foes: ['hound', 'hound'], flag: 'hounds', xp: [50, 'Drove off the briar hounds'], back: ['pond', 38, 78]},
  wolf: {bg: 'mill', label: 'MILL BRIDGE · THORN WOLF', foes: ['wolf'], flag: 'wolf', xp: [90, 'Drove the Thorn Wolf off the bridge'], back: ['mill', 56, 73]}
 };
 const VFOE = {
@@ -669,16 +709,16 @@ const VFOE = {
  wolf: {name: 'Thorn Wolf', aff: 'wild', art: 'wolf', hp: 180, h: 37, r: 1.32, cls: 'wolf-foe'}
 };
 const TELLS = ['plant', 'gnaw', 'lower', 'exposed', 'shell', 'crouch', 'circle', 'knocked', 'stalk', 'brace', 'recover', 'recoil'].map(t => 'tell-' + t);
-function startVale(kind, retry = false) { gate([...needs.vfight, VKINDS[kind].bg, ...VKINDS[kind].foes.map(k => VFOE[k].art), ...(kind === 'hounds' ? ['horse'] : [])], () => startValeNow(kind, retry)) }
-function startValeNow(kind, retry) {
+function startVale(kind, retry = false, practice = false) { gate([...needs.vfight, VKINDS[kind].bg, ...VKINDS[kind].foes.map(k => VFOE[k].art), ...(kind === 'hounds' ? ['horse','houndLow','houndCircle'] : [])], () => startValeNow(kind, retry, practice)) }
+function startValeNow(kind, retry, practice) {
  cancelAnimationFrame(raf); held.clear();
  const K = VKINDS[kind], L = level() - 1, multi = K.foes.length > 1;
  const heroes = ['rowan', 'mara'].map(h => { const [hp, atk] = h === 'rowan' ? [56, 11] : [62, 12]; return {id: h, name: HEROES[h].name, hp: hp + 6 * L, max: hp + 6 * L, atk: atk + L, down: 0} });
  const foes = K.foes.map((k, i) => { const F = VFOE[k]; return {k, i, aff: F.aff, name: F.name, short: multi ? ['Left hound', 'Right hound'][i] : F.name, hp: F.hp, max: F.hp, show: F.hp, armour: !!F.armour, plan: null, dazed: 0, crack: 0, exposed: false, shell: false} });
- combat = {vale: true, kind, retry, party: ['rowan', 'mara'], heroes, foes, cd: [0, 0], fast: kind === 'hounds' ? [0, 1] : null, round: 1, actor: -1, step: 'cmd', sel: 0, cover: -1, guards: [], weak: 0, gseq: 0, wseq: 0,
-  horse: kind === 'hounds' ? {fear: 0, bolted: false} : null,
-  wheel: kind === 'wolf' ? {next: 2, period: 4, shown: !!(state.v.edda || state.v.channel || state.v.den || state.v.sluiceSeen), free: !!state.v.channel} : null};
- state.scene = 'vbattle'; state.vbKind = kind; save();
+ combat = {vale: true, kind, retry, practice, party: ['rowan', 'mara'], heroes, foes, cd: [0, 0], fast: kind === 'hounds' ? [0, 1] : null, round: 1, actor: -1, step: 'cmd', sel: 0, cover: -1, guards: [], weak: 0, gseq: 0, wseq: 0,
+  horse: kind === 'hounds' ? {fear: 1, bolted: false} : null,
+  wheel: kind === 'wolf' ? {intercepted: false, brokePounce: false, next: 3, period: 4, shown: !!(state.v.edda || state.v.channel || state.v.den || state.v.sluiceSeen), free: !!state.v.channel} : null};
+ if (!practice) { state.scene = 'vbattle'; state.vbKind = kind; save() }
  mode = 'encounter'; busy = false; screen(K.bg, K.label); view.classList.add('battlefield', 'vale-battle', 'vb-' + kind);
  const xs = multi ? [57, 77] : [77];
  foes.forEach((f, i) => { const F = VFOE[f.k]; const el = unit('f' + i, F.art, xs[i], kind === 'wolf' ? 26 : 28, F.h); el.classList.add('foe', F.cls); el.dataset.k = f.k; el.style.setProperty('--fh', F.h + '%'); el.onclick = () => pickFoe(i) });
@@ -697,11 +737,19 @@ function valeSizes() {
 }
 function vPlans(c) {
  const H = c.heroes, up = i => H[i]?.hp > 0 ? i : H.findIndex(h => h.hp > 0), alive = c.foes.filter(f => f.hp > 0);
- if (c.kind === 'milljaw' || c.kind === 'patrol') {
+ if (c.kind === 'milljaw') {
   const f = alive[0], odd = c.round % 2;
   const t = up(odd ? (c.round % 4 === 1 ? 1 : 0) : (c.round % 4 === 2 ? 0 : 1));
   f.plan = odd ? {act: 'charge', t, dmg: 12, tell: 'plant', chip: 'Charge → ' + H[t].name, text: 'The Milljaw plants its rear legs, scrapes a mandible over the ground and turns towards ' + H[t].name + '. A charge is coming.'}
    : {act: 'snap', t, dmg: 5, tell: 'gnaw', chip: 'Snap → ' + H[t].name, text: 'The Milljaw snaps at ' + H[t].name + '’s boots.'};
+ }
+ if (c.kind === 'patrol') {
+  const f = alive[0], t = up(c.round % 2);
+  f.exposed = !!f.missed;
+  f.shell = !f.exposed;
+  f.missed = false;
+  f.plan = f.exposed ? {act:'none', tell:'exposed', chip:'Flank open', text:'Its horn is stuck in the bank. Strike the exposed flank (+6).'}
+   : {act:'charge', t, dmg:14, tell:'shell', chip:'Rush → '+H[t].name, text:'Shell braced. Guard with '+H[t].name+' to sidestep the rush and expose its flank.'};
  }
  if (c.kind === 'gate') {
   const f = alive[0], step = c.gseq % 3;
@@ -711,20 +759,20 @@ function vPlans(c) {
  }
  if (c.kind === 'hounds') {
   const lunge = (f, t) => f.plan = {act: 'lunge', t, dmg: 13, tell: 'crouch', chip: 'Lunge → ' + H[t].name};
-  const circle = f => f.plan = c.horse.bolted ? {act: 'snap', t: up(0), dmg: 6, tell: 'gnaw', chip: 'Snap → ' + H[up(0)].name} : {act: 'horse', tell: 'circle', chip: 'Circling the horse'};
+  const circle = f => f.plan = c.horse.bolted ? {act: 'snap', t: up(0), dmg: 6, tell: 'gnaw', chip: 'Snap → ' + H[up(0)].name} : {act: 'horse', tell: 'circle', chip: 'After horse'};
   if (alive.length === 2) { lunge(alive[(c.round + 1) % 2], up(c.round % 2 ? 1 : 0)); circle(alive[c.round % 2]) }
   else if (c.round % 2) lunge(alive[0], up(1)); else circle(alive[0]);
  }
  if (c.kind === 'wolf') {
   const f = alive[0], p2 = f.hp <= f.max / 2, name = i => H[i].name;
   if (p2 && !c.p2) { c.p2 = true; c.wseq = 0 }
-  if (c.forceRecover) { c.forceRecover = false; f.exposed = true; f.plan = {act: 'none', tell: 'recover', chip: 'Recovering · open', text: 'The wolf is still shaking off the jolt, flank open: every hit deals +6.'} }
+  if (c.forceRecover) { c.forceRecover = false; f.exposed = true; f.plan = {act: 'none', tell: 'recover', chip: 'Recovering · open', text: 'The wolf struggles to regain its footing, flank open: every hit deals +6.'} }
   else if (c.round === 1 && state.v.den) { f.exposed = true; f.plan = {act: 'none', tell: 'recover', chip: 'Caught unaware', text: 'You came from the orchard side, downwind. The wolf is still turned towards its den: it is open, and every hit deals +6.'} }
   else {
    const seq = p2 ? ['brace', 'brace', 'recover'] : ['stalk', 'brace', 'recover'], s = seq[c.wseq % seq.length]; c.wseq++;
    f.exposed = s === 'recover';
    if (s === 'stalk') { const t = up(c.round % 2 ? 1 : 0); f.plan = {act: 'claw', t, dmg: 12, tell: 'stalk', chip: 'Stalking → ' + name(t), text: 'The Thorn Wolf stalks low along the boards, eyes on ' + name(t) + '. A raking claw is coming; a leap will follow.'} }
-   else if (s === 'brace') { const t = up((c.pounces = (c.pounces || 0) + 1) % 2 ? 1 : 0); f.plan = {act: 'pounce', t, dmg: p2 ? 30 : 26, attach: 'pinned', tell: 'brace', chip: 'POUNCE → ' + name(t), text: (p2 ? 'Thorns raised, the wolf no longer waits between leaps. ' : '') + 'It flattens and braces, haunches trembling, fixed on ' + name(t) + '. It will pounce this turn.'} }
+   else if (s === 'brace') { const t = up((c.pounces = (c.pounces || 0) + 1) % 2 ? 1 : 0); f.plan = {act: 'pounce', t, dmg: p2 ? 30 : 26, attach: 'pinned', tell: 'brace', chip: 'POUNCE → ' + name(t), text: (p2 ? 'Thorns raised, the wolf no longer waits between leaps. ' : '') + 'It plants its back feet and braces, haunches trembling, fixed on ' + name(t) + '. It will pounce this turn.'} }
    else f.plan = {act: 'none', tell: 'recover', chip: 'Recovering · open', text: 'The wolf lands heavily and shakes itself, flank open: every hit deals +6.'};
   }
  }
@@ -732,7 +780,7 @@ function vPlans(c) {
 function vTip(c) {
  const a = c.actor, H = c.heroes[a], f = c.foes.find(x => x.hp > 0), p = f?.plan, other = c.heroes[1 - a];
  const coverable = a === 0 && other?.hp > 0 && !c.cd[a];
- if (c.kind === 'milljaw' || c.kind === 'patrol') {
+ if (c.kind === 'milljaw') {
   if (p.act === 'charge' && p.t === 1 && coverable) return 'Rowan’s Cover can take the charge for Mara.';
   if (p.act === 'charge' && p.t === a) return 'Guard halves the charge.';
   return c.cd[a] ? 'Guard recharges the skill faster.' : '';
@@ -743,9 +791,9 @@ function vTip(c) {
   if (p.tell === 'exposed') return H.id === 'mara' ? 'Hit the underside now: +8.' : 'Hit it while it’s over: +4.';
   if (p.tell === 'shell') return H.id === 'mara' ? (hasSkill('mara', 'Split Shell') ? 'Split Shell: even Mara’s plain swing cracks the shell.' : 'Hammerfall cracks the shell; plain hits are halved.') : 'Sword cuts are halved by the shell. Guard to recharge Cover?';
  }
- if (c.kind === 'hounds') return H.id === 'mara' ? 'A hammer blow knocks a hound off its line. Choose which threat to stop: the lunge, or the hound at the horse.' : 'Swords hurt the hounds but don’t turn them. ' + (coverable && c.foes.some(x => x.hp > 0 && x.plan?.act === 'lunge' && x.plan.t === 1) ? 'Cover can take the lunge for Mara.' : '');
+ if (c.kind === 'hounds') return H.id === 'mara' ? 'Hit the hound whose attack you want to stop.' : '';
  if (c.kind === 'wolf') {
-  if (p.act === 'pounce') return (c.round >= c.wheel.next ? 'The wheel will slip by itself, but only after the pounce: kick the sluice now to slip it first' + (c.wheel.free ? ' (first kick free).' : '.') : strain(c) ? 'The wheel is straining: kick the sluice now and the slip throws a braced wolf off its pounce' + (c.wheel.free ? ' (first kick free).' : '.') : 'The wheel isn’t straining yet: Cover or Guard to blunt the pounce.') + (p.t === 1 && coverable ? ' Or Cover Mara.' : '');
+  if (p.act === 'pounce') return c.round >= c.wheel.next ? 'The boards shake under its feet.' : state.v.patrol ? 'The same planted stance as the Reedbank beetle.' : 'Its weight is too far forward.';
   if (p.tell === 'recover') return 'It’s open: hit hard (+6).';
   if (p.tell === 'stalk') return 'A stalk comes before a brace. Watch for it.';
  }
@@ -753,10 +801,11 @@ function vTip(c) {
 }
 // The sluice can only be kicked into a slip while the wheel strains, the round before it slips by itself.
 const strain = c => c.wheel && (c.wheel.free || c.round >= c.wheel.next - 1);
-function newRound() { const c = combat; vPlans(c); c.actor = -1; busy = true; valeAdvance(c) }
+function newRound() { const c = combat; vPlans(c); if (c.kind === 'hounds') c.acted = new Set(); c.actor = -1; busy = true; valeAdvance(c) }
 async function valeAdvance(c) {
- let n = c.actor + 1;
+ let n = c.acted ? 0 : c.actor + 1;
  while (n < c.heroes.length) {
+  if (c.acted?.has(n)) { n++; continue }
   const h = c.heroes[n];
   if (h.hp > 0 && h.down) { h.down = 0; valeStats(c); controls('Knocked down', h.name, h.name + ' is still getting up and loses this turn.', [], HEROES[h.id].face); skipHint(); await hold(1500); n++; continue }
   if (h.hp > 0) break; n++;
@@ -768,20 +817,20 @@ async function valeAdvance(c) {
 function renderVale() {
  const c = combat, H = c.heroes[c.actor], face = HEROES[H.id].face; valeStats(c); valeMarks(c); setTimeout(() => { if (combat === c && !busy) valeMarks(c) }, 120); setTimeout(() => { if (combat === c && !busy) valeMarks(c) }, 600);
  if (c.step === 'target') return renderTarget();
- const plans = c.foes.filter(f => f.hp > 0).map(f => f.plan?.text || (c.kind === 'hounds' ? houndLine(f) : '')).join(' ');
- const tip = tipOnce(c, vTip(c));
+ const plans = c.kind === 'hounds' ? c.foes.filter(f => f.hp > 0).map(f => f.short + ': ' + f.plan.chip + '.').join(' ') : c.foes.filter(f => f.hp > 0).map(f => f.plan?.text || (c.kind === 'hounds' ? houndLine(f) : '')).join(' ');
+ const tip = tipOnce(c, c.horse && !c.horse.bolted && c.foes.some(f => f.hp && f.plan.act === 'horse') ? 'One more snap and she bolts. Mara can knock the hound away.' : vTip(c));
  let body = plans + (tip ? ' <b class="tip">' + tip + '</b>' : ''), buttons;
  const desc = H.id === 'rowan' ? 'take Mara’s next hit at ' + (hasSkill('rowan', 'Bulwark') ? 'a quarter' : 'half') + ' damage' + (hasSkill('rowan', 'Brace') ? ', blocking knock-downs,' : '') + ' then strike back for ' + (hasSkill('rowan', 'Riposte') ? 14 : 8) + '.'
   : '18 damage and cracks a shell' + (hasSkill('mara', 'Split Shell') ? '; +6 to armoured beetles' : '') + (hasSkill('mara', 'Ringing Blow') ? '; dazes (next attack −6) and knocks the next hound too' : '') + '.';
  const cd = c.cd[c.actor];
- body += skillLine(H.id === 'rowan' ? 'Cover' : 'Hammerfall', desc + (cd ? ' Ready in ' + cd + '.' : ''), c.step === 'skill');
+ if (c.step === 'skill' || !matchMedia('(orientation: portrait)').matches) body += skillLine(H.id === 'rowan' ? 'Cover' : 'Hammerfall', desc + (cd ? ' Ready in ' + cd + '.' : ''), c.step === 'skill');
  if (c.step === 'skill') {
   buttons = H.id === 'rowan' ? [['Cover', () => vAct('cover')], ['Back', () => { c.step = 'cmd'; renderVale() }]] : [['Hammerfall', () => vChoose('skill')], ['Back', () => { c.step = 'cmd'; renderVale() }]];
  } else {
   const canSkill = !cd && (H.id === 'mara' || c.heroes[1].hp > 0);
   const lone = c.foes.filter(f => f.hp > 0); const one = lone.length === 1 ? lone[0] : null;
   if (one) body += '<span class="skill-desc preview">Attack · ' + vPreview(c, H, false, one) + '</span>';
-  buttons = [['Attack', () => vChoose('attack')], ...(canSkill ? [['Skill', () => { c.step = 'skill'; renderVale() }]] : H.id === 'rowan' && c.heroes[1].hp <= 0 ? [] : [['Skill ⟳' + cd, null]]), ['Guard', () => vAct('guard')], ...(c.kind === 'wolf' && strain(c) ? [[c.wheel.free ? 'Kick sluice · free' : 'Kick the sluice', () => vAct('sluice')]] : [])];
+  buttons = [...(c.practice ? [['End drill',()=>endPractice(c)]] : []), ['Attack', () => vChoose('attack')], ...(canSkill ? [['Skill', () => { c.step = 'skill'; renderVale() }]] : H.id === 'rowan' && c.heroes[1].hp <= 0 ? [] : [['Skill ⟳' + cd, null]]), ['Guard', () => vAct('guard')], ...(c.kind === 'wolf' && strain(c) ? [[c.wheel.free ? 'Kick sluice · free' : 'Kick the sluice', () => vAct('sluice')]] : [])];
  }
  valeOrder(c);
  controls('Round ' + c.round, H.name + '’s turn', body, buttons, face);
@@ -794,12 +843,24 @@ function vChoose(cmd) {
  if (c.foes[c.sel]?.hp <= 0) c.sel = alive[0].i;
  renderTarget();
 }
+function houndPreview(c, f) {
+ const hero = c.heroes[c.actor], hammer = hero.id === 'mara', heavy = c.pending === 'skill';
+ let damage = heavy ? 18 : hero.atk;
+ if (heavy && c.cover === 0) damage += 4;
+ if (!hammer && f.flankRound === c.round) damage += 6;
+ if (f.crack) damage += 3;
+ if (c.weak) damage += 5;
+ if (damage >= f.hp) return 'Will defeat';
+ if (hammer && ['horse','lunge'].includes(f.plan.act)) return 'Will snap at Mara';
+ if (!hammer && f.flankRound === c.round) return 'Flank cut +6';
+ return f.plan.chip;
+}
 function renderTarget() {
  const c = combat, H = c.heroes[c.actor], f = c.foes[c.sel], hammer = H.id === 'mara';
  valeStats(c); valeMarks(c);
  const what = f.plan.act === 'horse' ? 'circling the horse' : f.plan.act === 'lunge' ? 'about to lunge at ' + c.heroes[f.plan.t].name : f.plan.chip.toLowerCase();
- const effect = hammer && c.kind === 'hounds' ? (f.plan.act === 'horse' ? 'The hammer knocks it away from the horse; it will snap at Mara instead.' : f.plan.act === 'lunge' ? 'The hammer knocks it off its lunge; it can only snap at Mara.' : 'It is already off its line.') : c.kind === 'hounds' ? 'A sword cut hurts it but won’t stop what it is doing.' : '';
- controls('Choose a target', H.name + ' · ' + (c.pending === 'skill' ? 'Hammerfall' : 'Attack'), '<b class="pick">▶ ' + f.short + '</b> · ' + what + '. ' + effect + ' <span class="skill-desc">' + (c.pending === 'skill' ? 'Hammerfall' : 'Attack') + ': ' + vPreview(c, H, c.pending === 'skill', f) + '. Tap an enemy, or use ◀ ▶, then Confirm.</span>',
+ const effect = c.kind === 'hounds' ? 'Forecast: ' + houndPreview(c,f) + '.' : '';
+ controls('Choose a target', H.name + ' · ' + (c.pending === 'skill' ? 'Hammerfall' : 'Attack'), '<b class="pick">▶ ' + f.short + '</b> · ' + f.hp + ' HP · ' + what + '. ' + effect + ' <span class="skill-desc">' + (c.pending === 'skill' ? 'Hammerfall' : 'Attack') + ': ' + vPreview(c, H, c.pending === 'skill', f) + '. Tap an enemy, or use ◀ ▶, then Confirm.</span>',
   [['◀ Prev', () => cycleFoe(-1)], ['Confirm', () => vAct(c.pending, c.sel)], ['Next ▶', () => cycleFoe(1)], ['Back', () => { c.step = c.pending === 'skill' ? 'skill' : 'cmd'; renderVale() }]], HEROES[H.id].face);
  panel.querySelectorAll('button')[1]?.focus({preventScroll: true});
 }
@@ -813,6 +874,7 @@ document.addEventListener('keydown', e => {
 });
 function knock(c, f, lines) {
  if (f.hp <= 0 || !f.plan || !['lunge', 'horse'].includes(f.plan.act)) return;
+ f.flankRound = c.round;
  const was = f.plan.act; f.plan = {act: 'snap', t: 1, dmg: 4, tell: 'knocked', chip: 'Knocked off line · snap → Mara'};
  lines.push(was === 'horse' ? 'The blow knocks the ' + f.short.toLowerCase() + ' away from the horse. It turns on Mara instead.' : 'The blow knocks the ' + f.short.toLowerCase() + ' off its lunge. It can only snap at Mara now.');
 }
@@ -820,10 +882,12 @@ function knock(c, f, lines) {
 function vDamage(c, H, skill, foe) {
  const hammer = H.id === 'mara', bonus = []; let dmg = skill ? 18 : H.atk;
  if (skill && hammer && foe.armour && hasSkill('mara', 'Split Shell')) { dmg += 6; bonus.push('Split Shell +6') }
+ if (!hammer && foe.flankRound === c.round) { dmg += 6; bonus.push('flank cut +6') }
+ if (hammer && skill && c.cover === 0) { dmg += 4; bonus.push('covered wind-up +4') }
  if (c.weak) { dmg += 5; bonus.push('off balance +5') }
  if (foe.crack) { dmg += 3; bonus.push('cracked +3') }
  if (foe.exposed) { const e = c.kind === 'gate' ? (hammer ? 8 : 4) : 6; dmg += e; bonus.push((c.kind === 'gate' ? 'underside' : 'open') + ' +' + e) }
- const breaks = !!foe.shell && hammer && (skill || hasSkill('mara', 'Split Shell'));
+ const breaks = !!foe.shell && c.kind !== 'patrol' && hammer && (skill || hasSkill('mara', 'Split Shell'));
  if (foe.shell && !breaks) dmg = Math.ceil(dmg / 2);
  const note = affNote(AFF[H.id], foe.aff); if (note) bonus.push(note);
  return {dmg: affDmg(dmg, AFF[H.id], foe.aff), bonus, breaks};
@@ -837,17 +901,17 @@ async function vAct(cmd, ti = null) {
  const c = combat; if (busy || mode !== 'encounter') return; busy = true;
  const a = c.actor, H = c.heroes[a], face = HEROES[H.id].face, lines = []; c.step = 'cmd';
  view.querySelectorAll('.cursor').forEach(e => e.remove()); view.querySelectorAll('.foe').forEach(e => e.classList.remove('targeted', 'dim'));
- let foe = null, dmg = 0, free = false;
+ let foe = null, dmg = 0, free = false, shellNote = '';
  if (cmd === 'guard') { c.guards[a] = true; animateUnit(a, 'brace'); spark(a, '#9ce8ff', 'ward'); sfx('ward'); lines.push(H.name + ' guards: the next hit on ' + (H.id === 'mara' ? 'her' : 'him') + ' is halved, and ' + (H.id === 'mara' ? 'her' : 'his') + ' skill recharges faster.') }
  else if (cmd === 'cover') { c.cover = a; c.guards[a] = true; animateUnit(a, 'brace'); spark(a, '#ffd25e', 'ward'); sfx('ward'); lines.push('Rowan steps up beside Mara, sword raised. He will take the next hit meant for her.') }
  else if (cmd === 'sluice') { if (c.wheel.free) { c.wheel.free = false; free = true } controls('Action', H.name, H.name + ' kicks the sluice lever…', [], face); animateUnit(a, 'lunge'); await pause(350); vSlip(c, H.name + ' kicks the sluice. ', lines); c.wheel.next = c.round + c.wheel.period; if (free) lines.push('That cost no turn: ' + H.name + ' can still act.') }
  else {
   foe = c.foes[ti ?? c.foes.findIndex(f => f.hp > 0)];
   const skill = cmd === 'skill', hammer = H.id === 'mara', bonus = [];
-  const hit = vDamage(c, H, skill, foe); dmg = hit.dmg; bonus.push(...hit.bonus);
-  if (c.weak) c.weak = 0;
-  let shellNote = '';
-  if (foe.shell) { if (hit.breaks) { foe.shell = false; shellNote = ' The shell cracks open!' } else shellNote = ' The shell turns half of it.' }
+   const hit = vDamage(c, H, skill, foe); dmg = hit.dmg; bonus.push(...hit.bonus);
+   if (!hammer && foe.flankRound === c.round) foe.flankRound = 0;
+   if (c.weak) c.weak = 0;
+   if (foe.shell) { if (hit.breaks) { foe.shell = false; shellNote = ' The shell cracks open!' } else shellNote = ' The shell turns half of it.' }
   foe.hp = Math.max(0, foe.hp - dmg);
   lines.push(H.name + (skill ? ' brings down Hammerfall' : ' attacks') + ': ' + dmg + ' damage to the ' + foe.short.replace(/^(Left|Right)/, m => m.toLowerCase()) + (bonus.length ? ' (' + bonus.join(', ') + ')' : '') + '.' + shellNote);
   if (c.kind === 'hounds' && hammer) { knock(c, foe, lines); if (skill && hasSkill('mara', 'Ringing Blow')) { const o = c.foes.find(x => x !== foe && x.hp > 0); if (o) knock(c, o, lines) } }
@@ -856,20 +920,30 @@ async function vAct(cmd, ti = null) {
   if (foe.hp <= 0) lines.push('The ' + foe.short.toLowerCase() + ' is beaten.');
  }
  const msg = lines.join(' ');
- if (cmd !== 'sluice') controls('Action', H.name, msg, [], face); else controls('Action', H.name, msg, [], face);
- if (foe) { await weaponSwing(a, 'f' + foe.i, H.id === 'mara' ? 'smash' : 'slash', H.id === 'mara'); numberAt('f' + foe.i, '−' + dmg); foe.show = foe.hp; if (foe.hp <= 0) foeDown(foe.i) }
- else await pause(300);
+ if (foe) {
+  controls('Action', H.name, H.name + (cmd === 'skill' ? ' raises her hammer.' : ' moves to strike.'), [], face);
+  await weaponSwing(a, 'f' + foe.i, H.id === 'mara' ? 'smash' : 'slash', H.id === 'mara', () => {
+   if (lines[0].includes('flank cut')) spark('f' + foe.i, '#9ff5f4', 'slash');
+   if (lines[0].includes('covered wind-up')) spark(a, '#ffdc89', 'ward');
+   numberAt('f' + foe.i, '−' + dmg); foe.show = foe.hp; valeStats(c);
+   controls('Action', H.name, msg, [], face);
+   if (shellNote.includes('cracks')) { spark('f' + foe.i, '#8deaff', 'smash'); foe.plan.tell = 'gnaw'; foe.plan.chip = 'Snap → ' + c.heroes[foe.plan.t].name; foe.plan.text = 'Its shell is broken. It can still snap.'; valeMarks(c) }
+  }, cmd === 'skill' && H.id === 'mara');
+  if (foe.hp <= 0) foeDown(foe.i);
+ } else { controls('Action', H.name, msg, [], face); await pause(300) }
  valeStats(c); valeMarks(c); skipHint();
  await hold(clamp(700 + msg.length * 15, 1100, 2600));
  if (c.foes.every(f => f.hp <= 0)) return valeVictory(c);
  if (free) { busy = false; renderVale(); return }
  turnDone(c, a, cmd);
+ c.acted?.add(a);
  valeAdvance(c);
 }
 // The mill wheel slips: a braced wolf recoils and loses its pounce.
 function vSlip(c, lead, lines) {
  const f = c.foes[0]; c.wheel.shown = true; sfx('smash'); wheelJolt();
  if (f.hp > 0 && f.plan?.act === 'pounce') {
+  if (lead) c.wheel.brokePounce = true;
   f.plan = {act: 'none', tell: 'recoil', chip: 'Recoiling · open', text: 'The wolf recoils from the jumping boards, flank open: every hit deals +6.'}; f.exposed = true; c.forceRecover = true; c.wseq = 0;
   lines.push(lead + 'The wheel slips with a bang and the boards jump. The braced wolf recoils: its pounce is lost, and it stays open (+6) into next round.');
  } else lines.push(lead + 'The wheel slips with a bang. The wolf flinches and glares at the boards, but it wasn’t braced, so nothing changes.');
@@ -878,14 +952,34 @@ function wheelJolt() {
  view.animate([{transform: 'translateY(0)'}, {transform: 'translateY(4px)'}, {transform: 'translateY(-2px)'}, {transform: 'none'}], {duration: 320});
  const b = document.createElement('div'); b.className = 'bang'; b.textContent = 'CLANK!'; view.append(b); setTimeout(() => b.remove(), 1100);
 }
+async function valeEnemyStrike(id, target, action, onContact, miss = false) {
+ const el = document.getElementById('unit-' + id), a = centre(id), b = centre(target);
+ const direction = Math.sign(b.x - a.x), distance = Math.max(0, Math.abs(b.x-a.x) - el.offsetWidth * .32);
+ const dx = direction * distance, dy = b.y - a.y;
+ const leap = action === 'pounce' || action === 'lunge', charge = action === 'charge';
+ const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const duration = quiet ? 120 : leap ? 720 : charge ? 610 : 390;
+ const arc = leap ? Math.min(75, view.clientHeight * (action === 'pounce' ? .14 : .07)) : 0;
+ const pose = (x,y,sx,sy) => 'translate('+x+'px,'+y+'px) scale('+sx+','+sy+')';
+ const travel = el.animate(quiet ? [{opacity:.8},{opacity:1}] : [
+  {transform:'none'}, {offset:.22,transform:pose(-direction*6,4,1.07,leap ? .8 : .94)},
+  {offset:.48,transform:pose(dx*.55,dy*.55-arc,1.06,1)},
+  {offset:.65,transform:pose(dx,dy+(miss?16:0),1.09,leap ? .87 : 1)},
+  {offset:.76,transform:pose(dx*.96,dy,1,1)}, {transform:'none'}
+ ], {duration,easing:'linear'});
+ await pause(duration*.65);
+ if (!miss) { onContact?.(); spark(target, charge?'#edb875':'#ffc4aa','claw'); sfx('claw'); motion(target,[{filter:'brightness(1.65)',transform:'translateX('+direction*5+'px)'},{transform:'none'}],180) }
+ else numberAt(target,'Miss');
+ await travel.finished.catch(()=>{});
+}
 async function vEnemies(c) {
  const lines = []; busy = true;
  for (const f of c.foes) {
   if (f.hp <= 0 || !f.plan) continue;
   const p = f.plan, id = 'f' + f.i;
-  if (p.act === 'none') { lines.push(p.tell === 'exposed' ? 'The Gate Beetle scrabbles to right itself.' : p.tell === 'recoil' ? '' : 'The wolf gathers itself.'); continue }
+  if (p.act === 'none') { lines.push(c.kind === 'patrol' ? 'The patrol beetle pulls its horn free.' : p.tell === 'exposed' ? 'The Gate Beetle scrabbles to right itself.' : p.tell === 'recoil' ? '' : 'The wolf gathers itself.'); continue }
   if (p.act === 'horse') {
-   c.horse.fear++; await strike(id, 'horse', 'claw');
+   c.horse.fear++; await valeEnemyStrike(id, 'horse', 'snap');
    if (c.horse.fear >= 2) { c.horse.bolted = true; lines.push('The ' + f.short.toLowerCase() + ' snaps at the cart horse’s heels. She rears, tears free of the briars and bolts for the road.'); const h = document.getElementById('unit-horse'); h?.animate([{transform: 'none', opacity: 1}, {transform: 'translateX(40%)', opacity: 0}], {duration: 900, fill: 'forwards'}) }
    else lines.push('The ' + f.short.toLowerCase() + ' darts at the cart horse. She screams and strains at the briars: frightened. Once more and she will bolt.');
    valeStats(c); continue;
@@ -894,10 +988,16 @@ async function vEnemies(c) {
   const intercept = c.cover >= 0 && c.cover !== t && c.heroes[c.cover].hp > 0, who = intercept ? c.cover : t, Hh = c.heroes[who];
   let d = p.dmg, extra = '';
   if (f.dazed) { d = Math.max(0, d - 6); f.dazed--; extra = ' (dazed, −6)' }
-  if (intercept) { c.cover = -1; await motion(who, [{transform: 'none'}, {transform: 'translateX(75%)'}, {transform: 'translateX(55%)'}], 220); spark(who, '#ffd25e', 'ward') }
-  await strike(id, who, 'claw');
+  if (intercept) { if (c.wheel) c.wheel.intercepted = true; c.cover = -1; await motion(who, [{transform: 'none'}, {transform: 'translateX(75%)'}, {transform: 'translateX(55%)'}], 220); spark(who, '#ffd25e', 'ward') }
+  if ((c.kind === 'patrol' || (c.kind === 'wolf' && p.act === 'pounce')) && !intercept && c.guards[t]) {
+   f.missed = true;
+   if (c.kind === 'wolf') c.forceRecover = true;
+   await valeEnemyStrike(id, who, p.act, null, true);
+   lines.push(Hh.name + (c.kind === 'wolf' ? ' sidesteps. The wolf skids on the boards, flank exposed.' : ' sidesteps. The beetle buries its horn in the bank.'));
+   continue;
+  }
   if (intercept) d = Math.ceil(d / (hasSkill('rowan', 'Bulwark') ? 4 : 2)); else if (c.guards[who]) d = Math.ceil(d / 2);
-  Hh.hp = Math.max(0, Hh.hp - d); numberAt(who, '−' + d);
+  await valeEnemyStrike(id, who, p.act, () => { Hh.hp = Math.max(0, Hh.hp - d); numberAt(who, '−' + d); valeStats(c) });
   let after = '';
   if (p.attach && Hh.hp > 0) { if (intercept && hasSkill('rowan', 'Brace')) after = ' Brace: he keeps his feet.'; else { Hh.down = 1; after = ' ' + Hh.name + ' is ' + (p.attach === 'pinned' ? 'pinned' : 'knocked flat') + ' and loses the next turn.' } }
   const verb = {charge: 'charges', snap: 'snaps', lunge: 'lunges', claw: 'rakes', pounce: 'pounces'}[p.act] || 'strikes';
@@ -905,7 +1005,7 @@ async function vEnemies(c) {
   if (!Hh.hp) { const el = document.getElementById('unit-' + who); if (el) el.style.opacity = '.32'; lines.push(Hh.name + ' falls.') }
   if (intercept && Hh.hp > 0 && Hh.down) lines.push('Flat on the boards, Rowan can’t strike back.');
   if (intercept && Hh.hp > 0 && !Hh.down) {
-   await pause(220); const r = hasSkill('rowan', 'Riposte') ? 14 : 8; f.hp = Math.max(0, f.hp - r); f.show = f.hp; spark(id, '#ffd25e'); animateUnit(id, 'hurt'); numberAt(id, '−' + r); sfx('slash');
+   await pause(220); const r = hasSkill('rowan', 'Riposte') ? 14 : 8; await weaponSwing(who, id, 'slash', false, () => { f.hp = Math.max(0, f.hp - r); f.show = f.hp; numberAt(id, '−' + r); valeStats(c) });
    lines.push((r > 8 ? 'Riposte! ' : '') + 'Rowan strikes back for ' + r + '.');
    if (hasSkill('rowan', 'Rebuke') && f.hp > 0) { c.weak = 5; lines.push('Rebuke: it is off balance, so the next hit deals +5.') }
    if (f.hp <= 0) foeDown(f.i);
@@ -931,6 +1031,15 @@ function valeStats(c) {
   + c.foes.map((f, i) => '<span' + (f.show < last.foe[i] ? ' class="dropped"' : '') + (f.hp <= 0 ? ' style="opacity:.55"' : '') + '>' + AFFI[f.aff] + ' ' + f.short + ' ' + f.show + ' HP' + (f.hp > 0 ? (f.shell ? tag('Shell', 'shield') : '') + (f.exposed ? tag('Open', 'foe') : '') + (f.dazed ? tag('Dazed', 'ring') : '') + (f.crack ? tag('Cracked', 'foe') : '') : tag('Beaten')) + '</span>').join('')
   + (c.horse ? '<span>Horse ' + tag(c.horse.bolted ? 'Bolted' : c.horse.fear ? 'Frightened' : 'Calm', c.horse.bolted || c.horse.fear ? 'bleed' : 'prep') + '</span>' : '')
   + (c.wheel?.shown ? '<span>⚙ Wheel ' + tag(c.wheel.next - c.round <= 0 ? 'slips late this turn · kick first' : c.wheel.next - c.round === 1 ? 'straining · kick to slip' : 'slips in ' + (c.wheel.next - c.round), 'ring') + '</span>' : '');
+ if (c.acted && !busy && c.step === 'cmd') {
+  c.heroes.forEach((hero, i) => {
+   if (hero.hp <= 0 || c.acted.has(i) || i === c.actor) return;
+   const tile = stats.children[i], button = document.createElement('button');
+   button.className = 'choose-hero'; button.textContent = 'Use ' + hero.name;
+   button.onclick = () => { if (combat !== c || busy || mode !== 'encounter' || c.acted.has(i)) return; c.actor = i; renderVale() };
+   tile.append(button);
+  });
+ }
  c.lastShown = {hp: c.heroes.map(h => h.hp), foe: c.foes.map(f => f.show)};
  c.heroes.forEach((h, i) => { const el = document.getElementById('unit-' + i); if (el) { el.classList.toggle('guarding', !!c.guards[i] && h.hp > 0 && c.cover !== i); el.classList.toggle('covering', c.cover === i && h.hp > 0); el.classList.toggle('downed', !!h.down) } });
 }
@@ -942,7 +1051,7 @@ function valeMarks(c) {
  const placed = [];
  const above = (el, cls, text) => {
   const r = el.getBoundingClientRect(), d = document.createElement('div'); d.className = cls; d.textContent = text; const k = el.id; stack[k] = (stack[k] || 0) + 1;
-  d.style.left = (r.left + r.width / 2 - box.left) + 'px'; let top = r.top - box.top - (stack[k] - 1) * 26; d.style.top = top + 'px'; view.append(d);
+  d.style.left = (r.left + r.width / 2 - box.left) + 'px'; const inset = c.kind === 'hounds' && el.classList.contains('foe') ? r.height * .36 : 0; let top = r.top + inset - box.top - (stack[k] - 1) * 26; d.style.top = top + 'px'; view.append(d);
   // Labels that would overlap another label step up above it.
   for (let n = 0; n < 4; n++) {
    const q = d.getBoundingClientRect(), hit = placed.find(p => q.left < p.right && q.right > p.left && q.top < p.bottom && q.bottom > p.top);
@@ -955,10 +1064,24 @@ function valeMarks(c) {
   el.classList.toggle('targeted', c.step === 'target' && c.sel === f.i && !busy); el.classList.toggle('dim', c.step === 'target' && c.sel !== f.i && !busy);
   if (f.hp <= 0 || !f.plan) return;
   el.classList.add('tell-' + f.plan.tell);
+  if (f.k === 'hound'){
+   const pose=f.plan.act==='horse'?'houndCircle':f.plan.act==='lunge'?'houndLow':'hound';
+   if(el.getAttribute('src')!==art[pose])el.src=art[pose];
+  }
   const p = f.plan, danger = ['charge', 'pounce', 'lunge'].includes(p.act);
-  above(el, 'intent' + (danger ? ' danger' : p.act === 'none' ? ' open' : ''), (danger ? '⚠ ' : p.act === 'none' ? '◇ ' : '') + p.chip);
-  if (c.step === 'target' && c.sel === f.i && !busy) above(el, 'cursor', '▼');
-  const tgt = p.act === 'horse' ? document.getElementById('unit-horse') : p.act !== 'none' && p.t != null ? document.getElementById('unit-' + p.t) : null;
+  const chip = c.kind === 'hounds' && matchMedia('(orientation: portrait)').matches ? ({horse: 'After horse', lunge: 'Lunge', snap: p.tell === 'knocked' ? 'Snap → Mara' : 'Snap'}[p.act] || p.chip) : p.chip;
+  let forecast = chip;
+  if (c.kind === 'hounds' && c.step === 'target' && c.sel === f.i && !busy) {
+   forecast = houndPreview(c,f);
+  } else if (f.flankRound === c.round && c.actor === 0) forecast = 'Snap · flank open';
+  above(el, 'intent' + (danger ? ' danger' : p.act === 'none' ? ' open' : ''), (danger ? '⚠ ' : p.act === 'none' ? '◇ ' : '') + forecast).title = p.chip;
+  if (c.step === 'target' && c.sel === f.i && !busy) {
+   const r = el.getBoundingClientRect(), ring = document.createElement('i');
+   ring.className = 'cursor target-ring'; ring.setAttribute('aria-hidden','true');
+   ring.style.cssText = 'transform:none;left:'+(r.left+r.width/2-box.left)+'px;top:'+(r.bottom-box.top-2)+'px;width:'+r.width*.74+'px';
+   view.append(ring);
+  }
+  const tgt = p.act !== 'none' && p.t != null ? document.getElementById('unit-' + p.t) : null;
   if (tgt && !(p.act === 'horse' && c.horse?.bolted)) above(tgt, 'threat' + (danger ? '' : ' light'), danger ? '!' : '·');
  });
 }
@@ -968,18 +1091,38 @@ const AFTER = {
  patrol: () => [{text: 'The Milljaw tumbles off the towpath into the reeds and doesn’t come back. The path to the mill pond is clear.'}],
  gate: () => [{text: 'The Gate Beetle tumbles off the walkway and scuttles under the bridge. The way to the sluice is open.'}, {...MARA, text: 'The sluice is jammed with thorns. And there’s the wolf, further along.'}],
  hounds: () => state.v.horse === 'saved' ? [{text: 'The briar hounds slink off into the hedges. The cart horse stands shaking in the briars, but she stayed.'}, {...MARA, text: 'Easy, girl. Easy. We’ll get you home.'}] : [{text: 'The briar hounds slink off into the hedges. Far down the cart track, the horse is still running.'}, {...ROWAN, text: 'She knows her way home. I hope.'}],
- wolf: () => [{text: 'The Thorn Wolf limps off the bridge and drops into the hollow beneath it, curling round its pups.'}, {...MARA, text: 'You covered me in there. More than once.'}, {...ROWAN, text: 'You hit it every time it opened up. Seemed fair.'}, {...MARA, text: 'Your sister said you’d be like this.'}, {...ROWAN, text: 'Like what?'}, {...MARA, text: 'Worth the trouble. Now: that wheel.'}]
+ wolf: c => {
+  const lines = [{text: 'The Thorn Wolf drops into the hollow beneath the bridge. Two pups press their noses into its wet fur.'}];
+  if (c.wheel.intercepted) lines.push({...MARA, text: 'I saw the claw marks on your sleeve. Give me your arm a minute.'}, {...ROWAN, text: 'Just the sleeve. You can stitch it while I turn the winch.'});
+  if (c.wheel.brokePounce) lines.push({...MARA, text: 'Did you see its paws when the boards jumped? My first week here, that lever did the same thing to me.'});
+  if (!c.wheel.intercepted && !c.wheel.brokePounce) lines.push({...ROWAN, text: 'All that time it could hear them under our feet.'}, {...MARA, text: 'Aye. Give them some room.'});
+  lines.push({...MARA, text: 'Come round on this side. We can reach the wheel without passing the den.'});
+  return lines;
+ }
 };
+function endPractice(c) {
+ busy=false; mode='camp';stats.replaceChildren();
+ controls('Practice', 'Gate Beetle drill', 'Try Brace to stay standing through a charge, or Riposte to strengthen the counter.', [['Try again',()=>startVale('gate',false,true)],['Return to camp',()=>openField(state.position.area,null,'',()=>valeCamp())]]);
+}
 async function valeVictory(c) {
+ if (c.practice) return endPractice(c);
  busy = false; tipsLearned(c); mode = 'victory'; stats.replaceChildren(); sfx('win'); view.querySelectorAll('.intent,.threat,.cursor').forEach(e => e.remove());
  const K = VKINDS[c.kind]; state.v[K.flag] = 1; if (c.kind === 'hounds') state.v.horse = c.horse.bolted ? 'bolted' : 'saved';
  const [area, x, y] = K.back; state.position = {area, x, y}; state.scene = area; save();
  controls('Victory', {milljaw: 'The road is clear', patrol: 'The towpath is clear', gate: 'The walkway is open', hounds: 'The hounds scatter', wolf: 'The wolf retreats'}[c.kind], '', []);
- award(c.kind, K.xp[0], K.xp[1]); if (c.kind === 'hounds' && !c.horse.bolted) award('horse', 30, 'Saved the cart horse');
+ const startXP = state.xp, startLevel = level();
+ award(c.kind, K.xp[0], K.xp[1], false);
+ if (c.kind === 'hounds' && !c.horse.bolted) award('horse', 30, 'Saved the cart horse', false);
+ const earned = state.xp - startXP, gainedLevel = level() > startLevel;
  await pause(1300);
- openField(area, null, '', () => say(AFTER[c.kind](), () => backToField()));
+ openField(area, null, '', () => say(AFTER[c.kind](c), () => {
+  backToField();
+  if (earned) toast('+' + earned + ' XP · ' + (c.horse && !c.horse.bolted ? 'Hounds driven off · Horse saved' : K.xp[1]));
+  if (gainedLevel) levelUp(level());
+ }));
 }
 function valeDefeat(c) {
+ if (c.practice) return endPractice(c);
  mode = 'defeat'; view.querySelectorAll('.intent,.threat,.cursor').forEach(e => e.remove());
  const [area, x, y] = VKINDS[c.kind].back;
  controls('Party defeated', 'Regroup', 'The party is restored to full health. Try again, or step back and think about what the enemy showed you before each attack.', [['Retry battle', () => startVale(c.kind, true)], ['Step back', () => go(area, x - 8, y, 'You fall back to catch your breath.')]]);
