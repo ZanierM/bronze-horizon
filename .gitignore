@@ -1,1 +1,4 @@
 __pycache__/
+tests/shots/
+tests/sim-results.json
+node_modules/

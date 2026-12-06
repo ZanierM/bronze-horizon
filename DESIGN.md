@@ -52,13 +52,13 @@ Four heroes; three fight at once. You pick the three at a camp fire, and you can
   - Stake: he trained under Voss.
   - In battle: **Gust** interrupts a wind-up and knocks the enemy off balance.
   - Exploring: raises signal flags and carries voices on the wind.
-  - Technique choice: Gale (16 damage) or Crosswind (10 damage and +1 SP to an ally).
+  - Technique choice: Gale (16 damage) or Crosswind (10 damage, and the slowest ally's skill recharges a turn).
 - **Tessa:** field medic.
   - Silhouette: wide straw hat, satchel, staff.
   - Stake: patients first, then everything else.
   - In battle:
     - **Mend** heals and cures.
-    - **Prepare** (free) is her move when everyone is healthy: it pre-empts the next bleed or bell, softens the next hit and gives her 1 SP.
+    - **Prepare** (free) is her move when everyone is healthy: it pre-empts the next bleed or bell, softens the next hit and recharges Mend like Guard.
   - Exploring: treats patients.
   - Technique choice: Poultice (24 HP to one ally, can revive) or Field Kit (12 HP to everyone).
 
@@ -74,7 +74,7 @@ Four heroes; three fight at once. You pick the three at a camp fire, and you can
 
 ### I · The First Bell (playable)
 - Festival in Aster, the parcel for Mara, the mill lane and the thorn wolf.
-- **New:** an optional festival favour. Bram asks Rowan to carry a honey cake to his son Pell on the coast road. In Chapter III, Pell recognises it and Tessa keeps the honey as a salve (+1 SP for Tessa in the boss fight).
+- **New:** an optional festival favour. Bram asks Rowan to carry a honey cake to his son Pell on the coast road. In Chapter III, Pell recognises it and Tessa keeps the honey as a salve (Tessa's Mend recharges a turn faster in the boss fight).
 
 ### II · The Eastern Crossing (playable)
 - Ilyan, the bronze warden and the sentinel. Mara's upgrade matters against the sentinel's grip.
@@ -105,7 +105,10 @@ Four heroes; three fight at once. You pick the three at a camp fire, and you can
 ## Combat rules (Grain Road system)
 
 - **Turn order:** heroes act in party order, then the enemy acts.
-- **Commands:** Attack, Skill (costs 1 SP) and Guard (halves the next hit and restores 1 SP).
+- **Commands:** Attack, Skill and Guard. A skill needs two more turns to recharge after use (shown as "skill ⟳2"); Guard halves the next hit and recharges the skill a turn faster.
+- **Affinities:** Forge (Mara, Warden, Sentinel) beats Steel (Rowan, beetles, Harrow), Steel beats Wild (Ilyan, Tessa, hounds, wolves), Wild beats Forge. Heroes' hits are ×1.25 when strong and ×0.8 when weak; enemies' hits ignore affinity.
+- **Tips** show the first time a pattern is met and again on a retry; winning marks them learned.
+- **Code:** the shared battle core and the road and gate engines are in `battle.js`, the Vale engine in `vale.js`. Balance is measured with `tests/sim.js`.
 - **Statuses:**
   - **Bleed:** 4 damage per round for 2 rounds.
   - **Deaf:** no skills next round.
@@ -119,7 +122,7 @@ Four heroes; three fight at once. You pick the three at a camp fire, and you can
   3. **Signal bell** hits everyone and deafens them. Ilyan's Gust knocks it away and drops the shield. Tessa's Prepare plugs ears, and Mend clears Deaf afterwards.
 
   Below half HP, his hits grow stronger. Any three heroes can win, but each team wins a different way.
-- **Mastery:** a road wolf rematch at camp (130 HP, frenzy). Winning grants **Steady Hands**: every hero starts battles with 3 SP.
+- **Mastery:** a road wolf rematch at camp (130 HP, frenzy). Winning grants **Steady Hands**: every hero's skill recharges a turn faster.
 - **Defeat:** Retry (full health) or Step back to the field.
 - **Respec:** techniques and party are swapped freely at the camp fire.
 

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Runs every playtest against a local server. Usage: tests/run-all.sh
+cd "$(dirname "$0")/.." || exit 1
+if ! curl -s -o /dev/null http://localhost:8123/; then
+  python3 -m http.server 8123 >/dev/null 2>&1 & SERVER=$!
+  trap 'kill $SERVER' EXIT
+  sleep 1
+fi
+export NODE_PATH="$(npm root -g)"
+FAIL=0
+for t in "chapter1-route.js A" chapters2-3-route.js chapter3-end.js old-saves.js defeat-retry.js battles-unaided.js battle-layout.js panel-height.js; do
+  echo "== $t"
+  OUT=$(node tests/$t 2>&1); echo "$OUT" | tail -4
+  echo "$OUT" | grep -q "pageerror\|Error:" && FAIL=1
+done
+exit $FAIL

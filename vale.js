@@ -675,7 +675,7 @@ function startValeNow(kind, retry) {
  const K = VKINDS[kind], L = level() - 1, multi = K.foes.length > 1;
  const heroes = ['rowan', 'mara'].map(h => { const [hp, atk] = h === 'rowan' ? [56, 11] : [62, 12]; return {id: h, name: HEROES[h].name, hp: hp + 6 * L, max: hp + 6 * L, atk: atk + L, down: 0} });
  const foes = K.foes.map((k, i) => { const F = VFOE[k]; return {k, i, aff: F.aff, name: F.name, short: multi ? ['Left hound', 'Right hound'][i] : F.name, hp: F.hp, max: F.hp, show: F.hp, armour: !!F.armour, plan: null, dazed: 0, crack: 0, exposed: false, shell: false} });
- combat = {vale: true, kind, retry, party: ['rowan', 'mara'], heroes, foes, cd: [0, 0], tm: [0, 0], bonus: -1, round: 1, actor: -1, step: 'cmd', sel: 0, cover: -1, guards: [], weak: 0, gseq: 0, wseq: 0,
+ combat = {vale: true, kind, retry, party: ['rowan', 'mara'], heroes, foes, cd: [0, 0], round: 1, actor: -1, step: 'cmd', sel: 0, cover: -1, guards: [], weak: 0, gseq: 0, wseq: 0,
   horse: kind === 'hounds' ? {fear: 0, bolted: false} : null,
   wheel: kind === 'wolf' ? {next: 2, period: 4, shown: !!(state.v.edda || state.v.channel || state.v.den || state.v.sluiceSeen), free: !!state.v.channel} : null};
  state.scene = 'vbattle'; state.vbKind = kind; save();
@@ -769,7 +769,7 @@ function renderVale() {
  const c = combat, H = c.heroes[c.actor], face = HEROES[H.id].face; valeStats(c); valeMarks(c); setTimeout(() => { if (combat === c && !busy) valeMarks(c) }, 120); setTimeout(() => { if (combat === c && !busy) valeMarks(c) }, 600);
  if (c.step === 'target') return renderTarget();
  const plans = c.foes.filter(f => f.hp > 0).map(f => f.plan?.text || (c.kind === 'hounds' ? houndLine(f) : '')).join(' ');
- const tip = vTip(c);
+ const tip = tipOnce(c, vTip(c));
  let body = plans + (tip ? ' <b class="tip">' + tip + '</b>' : ''), buttons;
  const desc = H.id === 'rowan' ? 'take Mara’s next hit at ' + (hasSkill('rowan', 'Bulwark') ? 'a quarter' : 'half') + ' damage' + (hasSkill('rowan', 'Brace') ? ', blocking knock-downs,' : '') + ' then strike back for ' + (hasSkill('rowan', 'Riposte') ? 14 : 8) + '.'
   : '18 damage and cracks a shell' + (hasSkill('mara', 'Split Shell') ? '; +6 to armoured beetles' : '') + (hasSkill('mara', 'Ringing Blow') ? '; dazes (next attack −6) and knocks the next hound too' : '') + '.';
@@ -784,7 +784,7 @@ function renderVale() {
   buttons = [['Attack', () => vChoose('attack')], ...(canSkill ? [['Skill', () => { c.step = 'skill'; renderVale() }]] : H.id === 'rowan' && c.heroes[1].hp <= 0 ? [] : [['Skill ⟳' + cd, null]]), ['Guard', () => vAct('guard')], ...(c.kind === 'wolf' && strain(c) ? [[c.wheel.free ? 'Kick sluice · free' : 'Kick the sluice', () => vAct('sluice')]] : [])];
  }
  valeOrder(c);
- controls((c.bonus === c.actor ? '⚡ Bonus turn · ' : '') + 'Round ' + c.round, H.name + '’s turn', body, buttons, face);
+ controls('Round ' + c.round, H.name + '’s turn', body, buttons, face);
 }
 const houndLine = f => f.plan.act === 'lunge' ? 'The ' + f.short.toLowerCase() + ' crouches to lunge at ' + combat.heroes[f.plan.t].name + '.' : f.plan.act === 'horse' ? 'The ' + f.short.toLowerCase() + ' circles the cart horse, snapping at her legs.' : 'The ' + f.short.toLowerCase() + ' snaps at ' + combat.heroes[f.plan.t].name + '.';
 function vChoose(cmd) {
@@ -830,7 +830,7 @@ function vDamage(c, H, skill, foe) {
 }
 const vPreview = (c, H, skill, foe) => { const v = vDamage(c, H, skill, foe), d = v.dmg, n = affNote(AFF[H.id], foe.aff); return d + ' dmg' + (n ? ' (' + n + ')' : '') + ' · ' + foe.short.replace(/^(Left|Right) /, '') + ' ' + foe.hp + ' → ' + Math.max(0, foe.hp - d) + ' HP' };
 function valeOrder(c) {
- orderStrip([...c.heroes.map((h, i) => meterChip(c, i, h.id, h.name)).filter(e => e.i >= c.actor && c.heroes[e.i].hp > 0),
+ orderStrip([...c.heroes.map((h, i) => heroChip(i, h.id, h.name)).filter(e => e.i >= c.actor && c.heroes[e.i].hp > 0),
   ...c.foes.filter(f => f.hp > 0).map(f => ({name: AFFI[f.aff] + ' ' + f.short, foe: 1, note: f.plan?.chip || (c.kind === 'hounds' ? (f.plan?.act === 'horse' ? 'Horse' : f.plan?.act === 'lunge' ? 'Lunge → ' + c.heroes[f.plan.t].name : 'Snap → ' + c.heroes[f.plan?.t]?.name) : '')}))]);
 }
 async function vAct(cmd, ti = null) {
@@ -863,7 +863,7 @@ async function vAct(cmd, ti = null) {
  await hold(clamp(700 + msg.length * 15, 1100, 2600));
  if (c.foes.every(f => f.hp <= 0)) return valeVictory(c);
  if (free) { busy = false; renderVale(); return }
- if (turnDone(c, a, H.id, cmd, !!foe && affMul(AFF[H.id], foe.aff) > 1)) { controls('Speed', H.name, '⚡ ' + H.name + '’s turn meter is full: a bonus turn!', [], face); sfx('ward'); await hold(1100); busy = false; c.step = 'cmd'; renderVale(); return }
+ turnDone(c, a, cmd);
  valeAdvance(c);
 }
 // The mill wheel slips: a braced wolf recoils and loses its pounce.
@@ -893,7 +893,7 @@ async function vEnemies(c) {
   }
   let t = p.t; if (!(c.heroes[t]?.hp > 0)) t = c.heroes.findIndex(h => h.hp > 0); if (t < 0) break;
   const intercept = c.cover >= 0 && c.cover !== t && c.heroes[c.cover].hp > 0, who = intercept ? c.cover : t, Hh = c.heroes[who];
-  let d = affDmg(p.dmg, f.aff, AFF[Hh.id]), extra = '';
+  let d = p.dmg, extra = '';
   if (f.dazed) { d = Math.max(0, d - 6); f.dazed--; extra = ' (dazed, −6)' }
   if (intercept) { c.cover = -1; await motion(who, [{transform: 'none'}, {transform: 'translateX(75%)'}, {transform: 'translateX(55%)'}], 220); spark(who, '#ffd25e', 'ward') }
   await strike(id, who, 'claw');
@@ -970,7 +970,7 @@ const AFTER = {
  wolf: () => [{text: 'The Thorn Wolf limps off the bridge and drops into the hollow beneath it, curling round its pups.'}, {...MARA, text: 'You covered me in there. More than once.'}, {...ROWAN, text: 'You hit it every time it opened up. Seemed fair.'}, {...MARA, text: 'Your sister said you’d be like this.'}, {...ROWAN, text: 'Like what?'}, {...MARA, text: 'Worth the trouble. Now: that wheel.'}]
 };
 async function valeVictory(c) {
- busy = false; mode = 'victory'; stats.replaceChildren(); sfx('win'); view.querySelectorAll('.intent,.threat,.cursor').forEach(e => e.remove());
+ busy = false; tipsLearned(c); mode = 'victory'; stats.replaceChildren(); sfx('win'); view.querySelectorAll('.intent,.threat,.cursor').forEach(e => e.remove());
  const K = VKINDS[c.kind]; state.v[K.flag] = 1; if (c.kind === 'hounds') state.v.horse = c.horse.bolted ? 'bolted' : 'saved';
  const [area, x, y] = K.back; state.position = {area, x, y}; state.scene = area; save();
  controls('Victory', {milljaw: 'The road is clear', patrol: 'The towpath is clear', gate: 'The walkway is open', hounds: 'The hounds scatter', wolf: 'The wolf retreats'}[c.kind], '', []);
