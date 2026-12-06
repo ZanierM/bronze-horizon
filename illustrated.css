@@ -66,3 +66,5 @@
 @media(max-width:620px){.frame:has(.battlefield) #stats.stats{gap:2px}.frame #stats.stats>span:has(.hud-face){min-width:94px}.turn-diamonds{right:4%;top:12px}}
 .turn-diamonds:before{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:2px;background:#e9bc6e}
 .frame .battlefield~#panel[data-kind=turn] .actions button:focus-visible:before{content:'▸ ';color:#ffdc76}
+/* Fighters standing low in a scene are lifted clear of the party cards (set by alignPartyHUD). */
+.frame #view.battlefield img.unit{margin-bottom:calc(var(--unit-base,0px) + var(--unit-lift,0px))!important}

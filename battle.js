@@ -4,11 +4,21 @@
 // controls() are already defined.
 
 // ───────── Shared battle core ─────────
-// Turn order for the rest of this round: whose turn it is, who follows, and what the enemy will do.
-function orderStrip(list){let el=document.getElementById('order');if(!el){el=document.createElement('div');el.id='order';el.setAttribute('aria-label','Turn order');document.querySelector('.frame').append(el)}
- el.innerHTML=list.map((e,i)=>'<span class="'+(e.foe?'foe':'hero')+(i===0?' now':'')+'">'+(i===0?'▶ ':'')+e.name+(e.note?' · <i>'+e.note+'</i>':'')+'</span>').join('<b>→</b>')+'<em class="aff-key" title="Forge beats Steel, Steel beats Wild, Wild beats Forge">⚒›⚔›❦›⚒</em>';
- const st=document.getElementById('stats'),fr=el.parentElement.getBoundingClientRect(),r=st.getBoundingClientRect();el.style.top=Math.round((r.height?r.bottom:fr.top)-fr.top+4)+'px'}
-function clearOrder(){document.getElementById('order')?.remove()}
+// Turn order: a rail of diamond portraits in the top corner. The hero acting now comes first, then
+// who follows this round, the cart horse to protect, then the enemies.
+function paintTurnOrder(c){
+ let rail=view.querySelector('.turn-diamonds');
+ if(!rail){rail=document.createElement('div');rail.className='turn-diamonds';rail.setAttribute('role','img');view.append(rail)}
+ const heroes=c.heroes.map((h,i)=>({h,i})).filter(({h,i})=>h.hp>0&&(c.acted?i===c.actor||!c.acted.has(i):i>=c.actor));
+ heroes.sort((x,y)=>(y.i===c.actor)-(x.i===c.actor));
+ const icons=[...heroes.map(({h})=>[AFFI[AFF[h.id]]+' '+h.name,HEROES[h.id].face]),
+  ...(c.horse&&!c.horse.bolted?[['Cart horse · protect her','horse']]:[]),
+  ...c.foes.filter(f=>f.hp>0).map(f=>[AFFI[f.aff]+' '+f.short+(f.plan?.chip?' · '+f.plan.chip:''),f.art])];
+ rail.setAttribute('aria-label','Turn order: '+icons.map(([name])=>name).join(', '));
+ rail.title='Turn order · Forge ⚒ beats Steel ⚔, Steel beats Wild ❦, Wild beats Forge';
+ rail.replaceChildren(...icons.map(([name,key])=>{const tile=document.createElement('span'),img=document.createElement('img');img.src=art[key];img.alt='';tile.title=name;tile.append(img);return tile}));
+}
+function clearOrder(){view.querySelector('.turn-diamonds')?.remove()}
 // Affinities: Forge beats Steel, Steel beats Wild, Wild beats Forge. A hero's strong hit deals ×1.25, a weak one ×0.8.
 // Only the heroes' attacks use it: the party is fixed in most fights, so it says who should strike, not who suffers.
 const AFF={rowan:'steel',mara:'forge',ilyan:'wild',tessa:'wild'},BEATS={forge:'steel',steel:'wild',wild:'forge'},AFFI={forge:'⚒',steel:'⚔',wild:'❦'};
@@ -22,8 +32,6 @@ const skillCd=()=>state.steady?1:2;
 function tipOnce(c,t){if(!t)return '';const k=t.trim().slice(0,48);if(c.retry||!(state.tips||[]).includes(k)){(c.tipsShown??=new Set).add(k);return t}return ''}
 function tipsLearned(c){if(!c?.tipsShown)return;state.tips??=[];for(const k of c.tipsShown)if(!state.tips.includes(k))state.tips.push(k);save()}
 function turnDone(c,i,cmd){if(cmd==='skill'||cmd==='cover')c.cd[i]=Math.max(1,skillCd()-(c.fast?.[i]||0));else c.cd[i]=Math.max(0,c.cd[i]-(cmd==='guard'||cmd==='prepare'?2:1))}
-const cdText=cd=>cd?'skill ⟳'+cd:'skill ✓';
-const heroChip=(i,hero,name)=>({i,name:AFFI[AFF[hero]]+' '+name});
 // The skill line is shown on every turn (dimmed) so choosing Skill doesn't add a line.
 // On phones and small screens the dimmed skill line is left out until Skill is chosen.
 const compactCombat=()=>matchMedia('(pointer:coarse), (max-width:950px)').matches;
@@ -125,7 +133,6 @@ function renderBattle(){
   const others=c.heroes.some((h,i)=>i!==a&&h.hp>0),skill=deaf||(H.id==='rowan'&&!others)?[]:H.id==='tessa'||!cd?[['Skill',()=>{c.step='skill';renderBattle()}]]:[['Skill ⟳'+cd,null]];
   buttons=[...(D.preButtons?.(c,H)||[]),['Attack',()=>aimCommand('attack')],...skill,['Guard',()=>act('guard')],...(D.extraButtons?.(c,H)||[])];
  }
- battleOrder(c);
  controls('Round '+c.round,H.name+'’s turn',body,buttons,face)}
 function aimCommand(cmd){const c=combat,alive=c.foes.filter(f=>f.hp>0);
  if(alive.length===1)return act(cmd,alive[0].i);
@@ -255,10 +262,21 @@ function clearMarks(){view.querySelectorAll('.intent,.threat,.cursor').forEach(e
 function battleVictory(c){busy=false;clearMarks();if(!c.practice)tipsLearned(c);return c.def.victory(c)}
 function battleDefeat(c){const D=c.def;if(c.practice)return D.endPractice(c);mode='defeat';clearMarks();
  controls('Party defeated','Regroup',D.defeatText||'The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>D.retry(c)],['Step back',()=>D.stepBack(c)]])}
+// A party card: portrait, name, HP, and the skill gauge, full when the skill is ready and filling as it recharges.
+function partyPlate(c,h,i){
+ const cd=c.cd[i],max=Math.max(skillCd(),cd,1),gauge=(label,pct,text,title)=>'<div class="hud-gauge" title="'+title+'"><b>'+label+'</b><i aria-hidden="true"><u style="width:'+clamp(pct,0,100)+'%"></u></i><small>'+text+'</small></div>';
+ return '<img class="hud-face" src="'+art[HEROES[h.id].face]+'" alt=""><strong>'+AFFI[AFF[h.id]]+' '+h.name+'</strong>'+gauge('HP',100*h.hp/h.max,h.hp+'/'+h.max,'Health')+gauge('SK',100*(max-cd)/max,cd?'⟳'+cd:'ready','Skill: '+(cd?'ready in '+cd:'ready'))}
+// The party cards sit in the scene just above the command panel, whatever its height.
+function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;const frame=view.parentElement;frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
+ // Fighters standing low in the scene step up the battlefield so the cards never hide them.
+ const units=[...view.querySelectorAll('img.unit')],top=stats.getBoundingClientRect().top;if(!units.length||!stats.children.length)return;
+ const lift=parseFloat(view.style.getPropertyValue('--unit-lift'))||0,low=Math.max(...units.map(u=>u.getBoundingClientRect().bottom+lift));
+ const want=Math.round(clamp(low-top+4,0,view.clientHeight*.16));if(Math.abs(want-lift)>2)view.style.setProperty('--unit-lift',want+'px')}
+{const o=new ResizeObserver(alignPartyHUD);for(const el of [view.parentElement,panel,view])o.observe(el)}
 function battleStats(c){
  const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},firstFoe=c.foes.find(f=>f.hp>0);
  stats.className='stats';
- stats.innerHTML=c.heroes.map((h,i)=>'<span'+(h.hp<last.hp[i]?' class="dropped"':'')+'>'+h.name+' <meter max="'+h.max+'" value="'+h.hp+'"></meter> '+h.hp+' HP · '+cdText(c.cd[i])+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+'</span>').join('')
+ stats.innerHTML=c.heroes.map((h,i)=>'<span'+(h.hp<last.hp[i]?' class="dropped"':'')+'>'+partyPlate(c,h,i)+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+'</span>').join('')
   +c.foes.map((f,i)=>'<span'+(f.show<last.foe[i]?' class="dropped"':'')+(f.hp<=0?' style="opacity:.55"':'')+'>'+AFFI[f.aff]+' '+f.short+' '+f.show+' HP'+(f.hp>0?(f.shell?tag(f.shellName||'Shell','shield'):'')+(f.exposed?tag(f.openTag||'Open','foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(D.foeTags?.(c,f)||''):tag('Beaten'))+'</span>').join('')
   +(D.extraStats?.(c)||'');
  if(c.acted&&!busy&&c.step==='cmd')c.heroes.forEach((hero,i)=>{
@@ -267,10 +285,7 @@ function battleStats(c){
   button.onclick=()=>{if(combat!==c||busy||mode!=='encounter'||c.acted.has(i))return;c.actor=i;renderBattle()};tile.append(button)});
  c.lastShown={hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)};
  c.heroes.forEach((h,i)=>{const el=document.getElementById('unit-'+i);if(el){el.classList.toggle('guarding',!!c.guards[i]&&h.hp>0&&c.cover!==i);el.classList.toggle('covering',c.cover===i&&h.hp>0);el.classList.toggle('downed',!!h.down)}});
- D.onStats?.(c)}
-function battleOrder(c){
- orderStrip([...c.heroes.map((h,i)=>heroChip(i,h.id,h.name)).filter(e=>e.i>=c.actor&&c.heroes[e.i].hp>0),
-  ...c.foes.filter(f=>f.hp>0).map(f=>({name:AFFI[f.aff]+' '+f.short,foe:1,note:f.plan?.chip||''}))])}
+ paintTurnOrder(c);alignPartyHUD();D.onStats?.(c)}
 // Intent labels above enemies, a mark over each threatened hero, and the target cursor.
 function battleMarks(c){
  if(!c?.def)return;
@@ -282,7 +297,7 @@ function battleMarks(c){
   // Labels that would overlap another label step up above it.
   for(let n=0;n<4;n++){const q=d.getBoundingClientRect(),hit=placed.find(p=>q.left<p.right&&q.right>p.left&&q.top<p.bottom&&q.bottom>p.top);if(!hit)break;top-=q.bottom-hit.top+3;d.style.top=top+'px'}
   // Tall foes: keep the label inside the view, below the turn-order strip.
-  const q=d.getBoundingClientRect(),floor=Math.max(box.top,document.getElementById('order')?.getBoundingClientRect().bottom||0)+4;
+  const q=d.getBoundingClientRect(),floor=Math.max(box.top,view.querySelector('.turn-diamonds')?.getBoundingClientRect().bottom||0)+4;
   if(q.top<floor){top+=floor-q.top;d.style.top=top+'px'}
   const shift=q.right>box.right-4?box.right-4-q.right:q.left<box.left+4?box.left+4-q.left:0;if(shift)d.style.left=(r.left+r.width/2-box.left+shift)+'px';
   placed.push(d.getBoundingClientRect());return d};
@@ -370,10 +385,10 @@ function hammerText(c){
  return t
 }
 FIGHTS.gate={
- assets:o=>[...needs.fight,...needs.bronze,...(o.boss?['bronzePlanted','bronzeLoose','bronzeFalling']:[])],
+ assets:o=>['gateCourt',...needs.fight,...needs.bronze,...(o.boss?['bronzePlanted','bronzeLoose','bronzeFalling']:[])],
  party:()=>['rowan','mara','ilyan'],
  setup(c,o){c.boss=!!o.boss;c.warden=!!o.warden;c.loose=c.delayed=c.staggered=false},
- bg:()=>'sky',label:o=>o.boss?'EAST GATE · SENTINEL':'EAST GATE · WARDEN',
+ bg:()=>'gateCourt',label:o=>o.boss?'EAST GATE · SENTINEL':'EAST GATE · WARDEN',
  classes:o=>o.boss?['sentinel-stage']:[],
  foes:o=>[{...(o.boss?{k:'sentinel',name:'Sentinel',hp:160,art:'bronzePlanted',x:84,bottom:42,h:60,cls:['sentinel']}:{k:'warden',name:'Bronze warden',hp:90,art:'beetle',x:79,bottom:44,h:20,cls:['small-foe','bronze-foe']}),uid:'enemy',aff:'forge',openLabel:'staggered',openTag:'Staggered +6'}],
  heroAt:i=>[[10,25,41][i],44+(i%2)*2,[35,37,36][i]],
