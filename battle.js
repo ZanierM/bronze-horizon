@@ -203,7 +203,7 @@ function bellRing(id){sfx('ring');const r=document.createElement('i');r.classNam
 async function foeStrike(c,f,who,p,apply,miss=false){
  if(f.style==='vale')return valeEnemyStrike(f.uid,who,p.act,apply,miss);
  if(miss){await motion(who,[{transform:'none'},{transform:'translateY(-12px)'},{transform:'none'}],350);numberAt(who,'Miss');return}
- if(f.k==='harrow')return roadWeapon(f.uid,who,'harrow',p.act);
+ if(f.k==='harrow')return p.act==='bell'?harrowBell(f.uid,who):strike(f.uid,who,'smash');
  await strike(f.uid,who,p.targets?.length>1?'sweep':'claw',apply)}
 // One foe carries out its plan: cover, dodges, guard, statuses and Rowan's counter all work the same in every fight.
 async function foeAttack(c,f,lines){
@@ -478,38 +478,8 @@ async function strike(from,to,type,onContact){
  const t=trail.animate([{transform:'rotate('+ang+'rad) scaleX(.25)',opacity:0},{offset:.22,opacity:1},{transform:end+'rotate('+ang+'rad) scaleX(1.4)',opacity:.1}],{duration:200});t.onfinish=()=>trail.remove();
  await pause(ranged?155:72);onContact?.();spark(to,colour,type);sfx(type);motion(to,[{filter:'brightness(1.55)'},{transform:'translateX('+Math.sign(dx)*5+'px)'},{transform:'none'}],230);await travel
 }
-// Anchor each pose at the feet; only close the distance beyond the reach of the drawn weapon.
-async function roadWeapon(from,to,actor,move){
- const source=document.getElementById('unit-'+from),target=document.getElementById('unit-'+to);
- const scene=view.getBoundingClientRect(),r=source.getBoundingClientRect(),t=target.getBoundingClientRect();
- const sheet=roadPoses[actor],sign=actor==='harrow'?-1:1;
- const origin=r.left+r.width/2+r.height*sheet.anchor;
- const contact=sign>0?t.left+t.width*.20:t.right-t.width*.20;
- const reach=move==='bash'?r.height*.32:sheet.reach*r.height;
- const advance=move==='bell'?0:sign*Math.max(0,sign*(contact-origin)-reach);
- const pose=document.createElement('div');
- pose.className='pose road-pose';
- Object.assign(pose.style,{left:(origin-scene.left)+'px',bottom:(scene.bottom-r.bottom)+'px',
-  width:(r.height*sheet.ratio)+'px',height:r.height+'px',backgroundImage:'url('+sheet.src+')'});
- view.append(pose);source.style.visibility='hidden';
- const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const ms=quiet?220:move==='bash'?530:680;
- const travel=pose.animate([{transform:'translateX(-50%)'},
-  {offset:.31,transform:'translateX(calc(-50% + '+(quiet?0:-sign*4)+'px))'},
-  {offset:.56,transform:'translateX(calc(-50% + '+advance+'px))'},
-  {offset:.72,transform:'translateX(calc(-50% + '+advance+'px))'},
-  {transform:'translateX(-50%)'}],{duration:ms,easing:'ease-in-out'});
- try{
-  pose.style.backgroundPosition='50% 0';await pause(ms*.39);
-  pose.style.backgroundPosition=move==='bash'?'0% 0':move==='bell'?'50% 0':'100% 0';
-  await pause(ms*.17);
-  spark(to,actor==='tessa'?'#ffdd8a':'#ffe6a8',move==='bell'?'ward':move==='bash'?'smash':'hit');
-  if(move!=='bell')sfx(move==='bash'?'smash':'slash');
-  motion(to,[{filter:'brightness(1.65)'},{transform:'translateX('+(sign*4)+'px)'},{transform:'none'}],190);
-  await pause(ms*.18);pose.style.backgroundPosition='0% 0';
-  await travel.finished.catch(()=>{});
- }finally{pose.remove();source.style.visibility=''}
-}
+// Harrow lifts his bell arm and the toll bell rings out over the party.
+async function harrowBell(from,to){animateUnit(from,'brace');await pause(300);spark(to,'#ffe6a8','ward');await pause(260)}
 function numberAt(id,text){const p=centre(id),el=document.createElement('b');el.className='damage';el.textContent=text;el.style.left=p.x+'px';el.style.top=p.y+'px';view.append(el);const a=el.animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(-50%,-32px)',opacity:0}],{duration:800});a.onfinish=()=>el.remove()}
 // Vale foes leap, charge and snap with their whole body.
 async function valeEnemyStrike(id, target, action, onContact, miss = false) {
