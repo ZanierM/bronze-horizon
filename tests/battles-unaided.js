@@ -6,7 +6,7 @@ const {boot}=require('./h.js');
   await page.evaluate(()=>{state.xp=480;state.party=['rowan','mara','ilyan'];save()});
   await page.evaluate(s=>{eval(s)},start);await page.waitForTimeout(500);const log=[];let bonus=0;
   for(let i=0;i<300;i++){
-   const s=await page.evaluate(()=>({mode,busy,road:!!combat.road,round:combat.round,a:combat.actor,hero:combat.road?combat.party[combat.actor]:['rowan','mara','ilyan'][combat.actor],cd:combat.cd[combat.actor],hp:[...combat.hp],enemy:combat.enemy,plan:combat.plan&&{windup:combat.plan.windup,bleed:combat.plan.bleed,t:combat.plan.targets},shield:combat.shield,bonus:combat.bonus,b:[...document.querySelectorAll('#panel .actions button')].map(b=>b.textContent+(b.disabled?'#':''))}));
+   const s=await page.evaluate(()=>({mode,busy,road:!!combat.road,round:combat.round,a:combat.actor,hero:combat.party[combat.actor],cd:combat.cd[combat.actor],hp:combat.heroes.map(h=>h.hp),enemy:combat.foes[0].hp,plan:(p=>p&&{windup:p.windup,bleed:p.bleed,t:p.targets||[p.t]})(combat.foes[0].plan),shield:combat.foes[0].shell,bonus:combat.bonus,b:[...document.querySelectorAll('#panel .actions button')].map(b=>b.textContent+(b.disabled?'#':''))}));
    if(s.mode!=='encounter'){log.push('END '+s.mode+' r'+s.round+' hp '+s.hp+' foe '+s.enemy);break}
    if(s.busy||!s.b.length){await page.keyboard.press('Enter');await page.waitForTimeout(120);continue}
    if(s.bonus===s.a&&!log.at(-1)?.startsWith('B'))bonus++;

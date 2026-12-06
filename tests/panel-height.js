@@ -14,7 +14,7 @@ const DEV={tab:{viewport:{width:1133,height:744},hasTouch:true,isMobile:true},ip
    const sk=page.locator('#panel .actions button',{hasText:/^Skill$/});let b=a;
    if(await sk.count()){await sk.click();await page.waitForTimeout(250);b=await H();if(t===0)await shot(page,`s_${dn}_${label}`,1);await page.locator('#panel .actions button',{hasText:/^Back$/}).click();await page.waitForTimeout(200)}
    const c=await H();out.push(`${who} ${a}/${b}/${c}`);
-   await page.evaluate(()=>{if(combat?.heroes)combat.heroes.forEach(h=>h.hp=Math.max(h.hp,30));if(combat?.hp)combat.hp=combat.hp.map((h,i)=>Math.max(h,30))});
+   await page.evaluate(()=>{if(combat?.heroes)combat.heroes.forEach(h=>h.hp=Math.max(h.hp,30))});
    await page.locator('#panel .actions button',{hasText:/^Attack$/}).click();await page.waitForTimeout(300);
    if(await page.evaluate(()=>combat?.step==='target'))await page.locator('#panel .actions button',{hasText:'Confirm'}).click();
    await page.waitForTimeout(600);

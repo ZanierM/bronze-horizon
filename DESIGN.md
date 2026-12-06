@@ -108,7 +108,7 @@ Four heroes; three fight at once. You pick the three at a camp fire, and you can
 - **Commands:** Attack, Skill and Guard. A skill needs two more turns to recharge after use (shown as "skill ⟳2"); Guard halves the next hit and recharges the skill a turn faster.
 - **Affinities:** Forge (Mara, Warden, Sentinel) beats Steel (Rowan, beetles, Harrow), Steel beats Wild (Ilyan, Tessa, hounds, wolves), Wild beats Forge. Heroes' hits are ×1.25 when strong and ×0.8 when weak; enemies' hits ignore affinity.
 - **Tips** show the first time a pattern is met and again on a retry; winning marks them learned.
-- **Code:** the shared battle core and the road and gate engines are in `battle.js`, the Vale engine in `vale.js`. Balance is measured with `tests/sim.js`.
+- **Code:** every battle runs on one engine in `battle.js`. A fight is a definition in `FIGHTS` (party, foes and where they stand, what each foe telegraphs each round, tips, and hooks for its own rules); the Grain Road and East Gate definitions are in `battle.js`, the Vale's in `vale.js`. Cover, guard, cooldowns, dodges, statuses, previews, intent labels and the turn order work the same way in every fight. Balance is measured with `tests/sim.js`.
 - **Statuses:**
   - **Bleed:** 4 damage per round for 2 rounds.
   - **Deaf:** no skills next round.

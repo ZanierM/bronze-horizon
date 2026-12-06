@@ -1,7 +1,7 @@
-// Battles: the shared core (turn order, affinities, cooldowns, tips, previews), the
-// Grain Road and East Gate engines, and the unit, motion and hit effects every battle uses.
-// The Vale engine is in vale.js. Loaded after the main script, so globals such as state,
-// combat, mode, view, panel and controls() are already defined.
+// Battles: the one battle engine every fight runs on, the Grain Road and East Gate fight
+// definitions, and the unit, motion and hit effects. The Vale fights are defined in vale.js.
+// Loaded after the main script, so globals such as state, combat, mode, view, panel and
+// controls() are already defined.
 
 // ───────── Shared battle core ─────────
 // Turn order for the rest of this round: whose turn it is, who follows, and what the enemy will do.
@@ -29,123 +29,323 @@ const heroChip=(i,hero,name)=>({i,name:AFFI[AFF[hero]]+' '+name});
 const compactCombat=()=>matchMedia('(pointer:coarse), (max-width:950px)').matches;
 const skillLine=(name,text,on)=>!on && compactCombat() ? '' : '<span class="skill-desc'+(on?'':' preview')+'">'+(on?'':'Skill · ')+(name?name+': ':'')+text+'</span>';
 
-// ───────── Grain Road battles: party by hero id, statuses, readable enemy plans ─────────
-// The party keeps the health it earned in the Vale: +6 HP per level, as in Chapter I's battles.
-const levelHP=()=>typeof level==='function'?6*(level()-1):0;
-function startRoad(kind,retry=false,mastery=false){gate(needs.road,()=>startRoadNow(kind,retry,mastery))}
-function startRoadNow(kind,retry,mastery){cancelAnimationFrame(raf);held.clear();
- const party=kind==='wolf'&&!mastery?['rowan','mara','tessa']:(state.party??=['rowan','mara','tessa']);
- const hp=party.map(h=>HEROES[h].hp+levelHP()),foe=kind==='wolf'?(mastery?130:90):150;
- combat={road:kind,mastery,retry,party,n:3,hp,max:[...hp],cd:party.map(()=>0),fast:party.map(h=>h==='tessa'&&kind==='harrow'&&(state.salve||state.v.splint)?1:0),enemy:foe,maxEnemy:foe,showEnemy:foe,round:1,actor:0,guards:[],cover:-1,weak:0,shield:kind==='harrow',bleed:[0,0,0],ring:[0,0,0],prep:[0,0,0],interrupted:false,enemyName:kind==='wolf'?'Road wolf':'Captain Harrow',aff:kind==='wolf'?'wild':'steel'};
- if(!mastery){state.scene=kind==='wolf'?'roadwolf':'harrow';save()}
- mode='encounter';busy=false;selectSkill=false;screen(state.harrowWon?'grainOpen':'grain',kind==='wolf'?'GRAIN ROAD · ROAD WOLF':'TOLL GATE · CAPTAIN HARROW');view.classList.add('battlefield','road-battle');
- if(kind==='wolf'){const w=unit('enemy','wolf',78,22,33);w.classList.add('wolf','road-wolf')}else unit('enemy','harrow',79,21,58).classList.add('harrow')
- party.forEach((h,i)=>unit(i,HEROES[h].art,[12,28,44][i],22+(i%2)*2,36).classList.add('road-hero'));
- renderRoad()}
-const heroName=(c,i)=>HEROES[c.party[i]].name,aliveIdx=c=>c.party.map((_,i)=>i).filter(i=>c.hp[i]>0),standing=(c,h)=>c.party.some((p,i)=>p===h&&c.hp[i]>0);
-function roadPlan(c){const alive=aliveIdx(c),fury=c.enemy<=c.maxEnemy/2;
- if(c.road==='wolf'){
-  if(c.round%2){const t=alive[((c.round-1)/2)%alive.length];return {targets:[t],dmg:c.mastery?15:13,bleed:true,text:'The wolf fixes its eyes on '+heroName(c,t)+': a bleeding bite is coming.',tip:standing(c,'tessa')?' Tessa’s Prepare stops bleeding before it starts; Mend cures it.':' Guard halves the bite.'}}
-  if(c.mastery)return {targets:alive,dmg:8,bleed:true,text:'The wolf whirls into a frenzy: a bleeding rake at everyone!',tip:standing(c,'tessa')?' Prepare protects the whole party.':' Guard halves it.'};
-  return {targets:[alive[0]],dmg:10,text:'The wolf crouches to lunge at '+heroName(c,alive[0])+'.',tip:' Guard halves the hit and recharges skills faster.'}
+// ───────── The battle engine ─────────
+// Every battle in the game runs through this one engine. A fight is a definition in FIGHTS: who
+// fights, where they stand, what each foe telegraphs each round, its tips, and hooks for its own
+// rules (the mill wheel, the cart horse, the signal bell, the sentinel's grip). Heroes and foes are
+// the same kind of object in every fight, so damage, cooldowns, cover, statuses, previews, intent
+// labels and the turn order behave the same way everywhere.
+//
+// A definition can give: vale, techs, assets(o), party(o), setup(c,o), bg(o), label(o), classes(o),
+// foes(o), heroAt(i), heroClass, layout(c), chooseOrder(c), plans(c), intent(c,H), tip(c,H),
+// skillNote(c,H), preButtons(c,H), extraButtons(c,H), command{name:fn}, afterHit(c,H,cmd,foe,lines),
+// onShellBreak(c,foe), onContact(c), foeTurn(c,f,lines), onIntercept(c), afterFoes(c,lines),
+// endRound(c), foeTags(c,f), extraStats(c), onStats(c), onRender(c), onMark(c,f,el), markInset(c,el),
+// targetNote(c,f), enemyTitle(c), victory(c), retry(c), stepBack(c), defeatText, endPractice(c).
+const FIGHTS={};
+const VERB={charge:'charges',snap:'snaps',lunge:'lunges',claw:'rakes',pounce:'pounces',bite:'bites',rake:'rakes',bash:'bashes',thrust:'thrusts',bell:'rings the bell',sweep:'sweeps',strike:'strikes'};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const aliveHeroes=c=>c.heroes.map((_,i)=>i).filter(i=>c.heroes[i].hp>0);
+const standing=(c,id)=>c.heroes.some(h=>h.id===id&&h.hp>0);
+function startBattle(key,o={}){gate(FIGHTS[key].assets(o),()=>startBattleNow(key,o))}
+function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();
+ const D=FIGHTS[key],ids=D.party(o),L=level()-1;
+ const heroes=ids.map(id=>{const H=HEROES[id],hp=H.hp+6*L;return {id,name:H.name,hp,max:hp,atk:H.atk+(D.vale?L:0),down:0,bleed:0,ring:0,prep:0}});
+ const foes=D.foes(o).map((f,i)=>({i,short:f.name,the:'the '+f.name.toLowerCase(),...f,max:f.hp,show:f.hp,plan:null,dazed:0,crack:0,exposed:false,shell:!!f.shell}));
+ combat={key,def:D,vale:!!D.vale,kind:o.kind,retry:!!o.retry,practice:!!o.practice,party:ids,heroes,foes,cd:ids.map(()=>0),fast:null,round:1,actor:-1,step:'cmd',sel:0,cover:-1,guards:[],weak:0};
+ const c=combat;D.setup?.(c,o);
+ mode='encounter';busy=false;selectSkill=false;screen(D.bg(o),D.label(o));view.classList.add('battlefield',...(D.classes?.(o)||[]));
+ foes.forEach((f,i)=>{const el=unit(f.uid,f.art,f.x,f.bottom,f.h);el.classList.add(...(f.cls||[]));el.dataset.k=f.k;if(f.fh)el.style.setProperty('--fh',f.fh+'%');el.onclick=()=>pickFoe(i)});
+ heroes.forEach((h,i)=>{const [x,b,ht]=D.heroAt(i);const el=unit(i,HEROES[h.id].art,x,b,ht);if(D.heroClass)el.classList.add(D.heroClass)});
+ D.layout?.(c);
+ newRound(c)}
+function newRound(c=combat){c.def.plans(c);c.acted=c.def.chooseOrder?.(c)?new Set():null;c.actor=-1;busy=true;advance(c)}
+// Next hero to act: in party order, or any hero who hasn't acted when the fight lets you choose.
+async function advance(c){
+ let n=c.acted?0:c.actor+1;
+ while(n<c.heroes.length){
+  if(c.acted?.has(n)){n++;continue}
+  const h=c.heroes[n];
+  if(h.hp>0&&h.down){h.down=0;c.acted?.add(n);battleStats(c);controls('Knocked down',h.name,h.name+' is still getting up and loses this turn.',[],HEROES[h.id].face);skipHint();await hold(1500);n++;continue}
+  if(h.hp>0)break;n++}
+ if(combat!==c||mode!=='encounter')return; // the battle ended or was replaced while waiting
+ if(n<c.heroes.length){c.actor=n;busy=false;c.step='cmd';renderBattle();return}
+ await enemies(c)}
+const skillName=(c,id)=>({rowan:'Cover',mara:c.vale?'Hammerfall':c.def.techs?techOf('mara'):state.upgrade||'Hammerfall',ilyan:'Gust',tessa:'Mend'}[id]);
+const sunders=c=>!c.vale&&(c.def.techs?techOf('mara'):state.upgrade)==='Sunder';
+function skillBase(c,id){if(id==='mara')return c.vale?18:state.upgrade==='Fault Line'?27:19;if(id==='ilyan')return c.def.techs&&techOf('ilyan')==='Gale'?16:10;return 0}
+const dealsDamage=(id,cmd)=>cmd==='attack'||id==='mara'||id==='ilyan';
+function skillDesc(c,H){
+ const ally=c.heroes.length===2?c.heroes.find(h=>h!==H).name+'’s':'an ally’s';let t;
+ if(H.id==='rowan')t='take '+ally+' next single hit at '+(hasSkill('rowan','Bulwark')?'a quarter':'half')+' damage'+(hasSkill('rowan','Brace')?' (Brace: no knock-downs, bleeding or ringing)':'')+', then strike back for '+(hasSkill('rowan','Riposte')?14:8)+'.'+(hasSkill('rowan','Rebuke')?' Rebuke: the next hit deals +5.':'');
+ else if(c.def.skillText?.(c,H))t=c.def.skillText(c,H);
+ else if(H.id==='mara')t=c.vale?'18 damage and cracks a shell'+(hasSkill('mara','Split Shell')?'; +6 to armoured beetles':'')+(hasSkill('mara','Ringing Blow')?'; dazes (next attack −6) and knocks the next hound too':'')+'.':TECH.mara[state.upgrade||'Sunder'];
+ else if(H.id==='ilyan')t=c.def.techs?TECH.ilyan[techOf('ilyan')]:'10 damage, and interrupts a wind-up.';
+ else t=TECH.tessa[techOf('tessa')]+' Prepare (always ready): everyone ignores the next bleed or bell and takes 4 less from the next hit; it recharges Mend like Guard.';
+ return t+(c.def.skillNote?.(c,H)||'')}
+// Damage a hero would deal to a foe right now: used for the hit itself and for the preview.
+function heroDamage(c,H,cmd,foe){
+ const skill=cmd==='skill',hammer=H.id==='mara',bonus=[];let dmg=skill?skillBase(c,H.id):H.atk;
+ if(c.vale){
+  if(skill&&hammer&&foe.armour&&hasSkill('mara','Split Shell')){dmg+=6;bonus.push('Split Shell +6')}
+  if(!hammer&&foe.flankRound===c.round){dmg+=6;bonus.push('flank cut +6')}
+  if(hammer&&skill&&c.cover===0){dmg+=4;bonus.push('covered wind-up +4')}
  }
- const p=(c.round-1)%3;
- if(p===0)return {targets:[alive[0]],dmg:12,text:'Harrow sets his shield wall'+(c.shield?': your hits are halved until it breaks':'')+'. Then a shield bash at '+heroName(c,alive[0])+'.',tip:c.shield?(standing(c,'mara')?' Mara’s skill breaks the wall.':' Without Mara, the wall stays up until Harrow is knocked off balance.'):''};
- if(p===1){const t=alive.at(-1);return {targets:[t],thrust:true,dmg:fury?28:24,text:'Harrow plants his rear foot and levels his halberd at '+heroName(c,t)+': a heavy thrust.',tip:standing(c,'rowan')&&c.party[t]!=='rowan'?' Rowan’s Cover can take it.':' Guard halves it.'}}
- return {targets:alive,dmg:fury?12:9,ring:true,windup:true,text:state.v.heardSignal?'Ilyan recognises the high note. Harrow is about to deafen the party.':'Harrow reaches for his signal bell. It will deafen everyone this round.',tip:(standing(c,'ilyan')?' Ilyan’s Gust can knock it away and drop his guard.':'')+(standing(c,'tessa')?' Tessa’s Prepare plugs ears.':'')||' Guard softens it.'}
-}
-function roadStats(c){const tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:[...c.hp],enemy:c.showEnemy};stats.className='stats';
- stats.innerHTML=c.party.map((h,i)=>'<span'+(c.hp[i]<last.hp[i]?' class="dropped"':'')+'>'+HEROES[h].name+' <meter max="'+c.max[i]+'" value="'+c.hp[i]+'"></meter> '+c.hp[i]+' HP · '+cdText(c.cd[i])+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(c.prep[i]?tag('Ready','prep'):'')+(c.bleed[i]?tag('Bleed','bleed'):'')+(c.ring[i]?tag('Deaf','ring'):'')+'</span>').join('')
-  +'<span'+(c.showEnemy<last.enemy?' class="dropped"':'')+'>'+AFFI[c.aff]+' '+c.enemyName+' '+c.showEnemy+' HP'+(c.shield?tag('Shield wall','shield'):'')+(c.weak?tag('Cracked ×'+c.weak,'foe'):'')+(c.interrupted?tag('Off balance','foe'):'')+'</span>';
- c.lastShown={hp:[...c.hp],enemy:c.showEnemy};
- c.party.forEach((_,i)=>{const el=document.getElementById('unit-'+i);if(el){el.classList.toggle('guarding',!!c.guards[i]&&c.hp[i]>0&&c.cover!==i);el.classList.toggle('covering',c.cover===i&&c.hp[i]>0)}})}
-function roadSkillName(h){return {rowan:'Cover',mara:techOf('mara'),ilyan:'Gust',tessa:'Mend'}[h]}
-function renderRoad(){const c=combat,a=c.actor,h=c.party[a],H=HEROES[h],plan=c.plan=roadPlan(c);c.showEnemy=c.enemy;roadStats(c);
- const deaf=c.ring[a]>0;let body=(c.interrupted?'The signal bell is knocked away. Harrow is off balance. ':plan.text+(deaf||(compactCombat()&&!selectSkill)?'':tipOnce(c,plan.tip)))+(deaf?' <b>'+H.name+' is deafened: no skills this round.</b>':'');
- let buttons;
- const desc=h==='tessa'?['Mend ('+techOf('tessa')+')',TECH.tessa[techOf('tessa')]+' Prepare (always ready): everyone ignores the next bleed or bell and takes 4 less from the next hit; it recharges Mend like Guard.']:[roadSkillName(h),h==='rowan'?'take an ally’s next single hit at '+(hasSkill('rowan','Bulwark')?'a quarter':'half')+' damage, then strike back for '+(hasSkill('rowan','Riposte')?14:8)+'.'+(hasSkill('rowan','Brace')?' Brace: no bleeding or ringing for him.':'')+(hasSkill('rowan','Rebuke')?' Rebuke: the next hit deals +5.':''):TECH[h][techOf(h)]];
- if(!deaf)body+=skillLine(desc[0],desc[1],selectSkill);
-const cd=c.cd[a];if(!deaf&&cd)body=body.replace(/<\/span>$/,' Ready in '+cd+'.</span>');
- const dealt=selectSkill&&h!=='mara'&&h!=='ilyan'?null:roadDamage(c,a,selectSkill?'skill':'attack');
- if(dealt)body+='<span class="skill-desc preview">'+(selectSkill?roadSkillName(h):'Attack')+' · '+dealt.dmg+' dmg'+(dealt.note?' ('+dealt.note+')':'')+' · '+c.enemyName+' '+c.enemy+' → '+Math.max(0,c.enemy-dealt.dmg)+' HP</span>';
- if(selectSkill){
-  if(h==='tessa')buttons=[[cd?'Mend ⟳'+cd:'Mend',cd?null:()=>roadTurn('skill')],['Prepare',()=>roadTurn('prepare')],['Back',()=>{selectSkill=false;renderRoad()}]];
-  else buttons=[[roadSkillName(h),()=>roadTurn('skill')],['Back',()=>{selectSkill=false;renderRoad()}]]
- }else buttons=[['Attack',()=>roadTurn('attack')],...(deaf?[]:[[cd&&h!=='tessa'?'Skill ⟳'+cd:'Skill',cd&&h!=='tessa'?null:()=>{selectSkill=true;renderRoad()}]]),['Guard',()=>roadTurn('guard')]];
- orderStrip([...c.party.map((p,i)=>heroChip(i,p,HEROES[p].name)).filter(e=>e.i>=a&&c.hp[e.i]>0),{name:AFFI[c.aff]+' '+c.enemyName,foe:1}]);
- controls('Round '+c.round,H.name+'’s turn',body,buttons,H.face)}
-// Damage a hero would deal to the road foe right now: used for the hit and for the preview.
-function roadDamage(c,a,cmd){const h=c.party[a],H=HEROES[h],t=techOf(h);let dmg;if(cmd==='attack')dmg=H.atk;else if(h==='mara')dmg=t==='Fault Line'?27:19;else if(h==='ilyan')dmg=t==='Gale'?16:10;else return null;
- dmg+=c.weak?5:0;const breaks=cmd==='skill'&&h==='mara'&&c.shield,halved=c.shield&&!breaks;if(halved)dmg=Math.ceil(dmg/2);
- return {dmg:affDmg(dmg,AFF[h],c.aff),note:affNote(AFF[h],c.aff),breaks,halved,opening:c.weak?5:0}}
-function cure(c,i){c.bleed[i]=0;c.ring[i]=0}
-async function roadTurn(cmd){if(busy||mode!=='encounter')return;busy=true;selectSkill=false;
- const c=combat,a=c.actor,h=c.party[a],H=HEROES[h],t=techOf(h);let msg,dmg=0,type='slash';
- if(cmd==='guard'){c.guards[a]=true;spark(a,'#9ce8ff','ward');sfx('ward');msg=H.name+' guards: the next hit is halved and the skill recharges faster.'}
- else if(cmd==='prepare'){aliveIdx(c).forEach(i=>{c.prep[i]=1;spark(i,'#a8f0b0','ward')});sfx('heal');msg='Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.'}
- else if(cmd==='skill'&&h==='rowan'){c.guards[a]=true;c.cover=a;spark(a,'#ffd25e','ward');sfx('ward');msg='Rowan moves to shield an ally.'}
- else if(cmd==='skill'&&h==='tessa'){sfx('heal');
-  if(t==='Poultice'){const i=c.party.map((_,k)=>k).sort((x,y)=>c.hp[x]/c.max[x]-c.hp[y]/c.max[y])[0],was=c.hp[i];c.hp[i]=Math.min(c.max[i],c.hp[i]+24);cure(c,i);const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(c.hp[i]-was));msg='Tessa’s poultice restores '+(c.hp[i]-was)+' HP to '+heroName(c,i)+(was?'':' and gets them back on their feet')+'.'}
-  else{aliveIdx(c).forEach(i=>{const was=c.hp[i];c.hp[i]=Math.min(c.max[i],c.hp[i]+12);cure(c,i);spark(i,'#a8f0b0','ward');numberAt(i,'+'+(c.hp[i]-was))});msg='Tessa’s field kit restores up to 12 HP to everyone standing and cures them.'}}
+ if(c.weak){dmg+=5;bonus.push('opening +5')}
+ if(foe.crack){dmg+=3;bonus.push('cracked +3')}
+ if(foe.exposed){const e=foe.openBonus?foe.openBonus(H):6;dmg+=e;bonus.push((foe.openLabel||'open')+' +'+e)}
+ const breaks=!!foe.shell&&!foe.unbreakable&&hammer&&(skill||(c.vale&&hasSkill('mara','Split Shell')));
+ const halved=!!foe.shell&&!breaks;if(halved)dmg=Math.ceil(dmg/2);
+ const note=affNote(AFF[H.id],foe.aff);if(note)bonus.push(note);
+ return {dmg:affDmg(dmg,AFF[H.id],foe.aff),bonus,breaks,halved}}
+const preview=(c,H,cmd,foe)=>{const d=heroDamage(c,H,cmd,foe).dmg,n=affNote(AFF[H.id],foe.aff);return d+' dmg'+(n?' ('+n+')':'')+' · '+foe.short.replace(/^(Left|Right) /,'')+' '+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
+function renderBattle(){
+ const c=combat,D=c.def,a=c.actor,H=c.heroes[a],face=HEROES[H.id].face;
+ D.onRender?.(c);battleStats(c);battleMarks(c);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},120);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},600);
+ if(c.step==='target')return renderTarget();
+ const deaf=H.ring>0,skillOn=c.step==='skill',name=skillName(c,H.id),cd=c.cd[a];selectSkill=skillOn;
+ let body=D.intent(c,H);
+ // Road and gate tips stay out of the short panel on phones until Skill is opened.
+ const tip=deaf||(D.quietTips&&compactCombat()&&!skillOn)?'':tipOnce(c,D.tip?.(c,H));
+ if(tip)body+=' <b class="tip">'+tip+'</b>';
+ if(deaf)body+=' <b>'+H.name+' is deafened: no skills this round.</b>';
+ else if(skillOn||!matchMedia('(orientation: portrait)').matches)body+=skillLine(H.id==='tessa'?'Mend ('+techOf('tessa')+')':name,skillDesc(c,H)+(cd?' Ready in '+cd+'.':''),skillOn);
+ const alive=c.foes.filter(f=>f.hp>0),one=alive.length===1?alive[0]:null,cmd=skillOn?'skill':'attack';
+ if(one&&dealsDamage(H.id,cmd))body+='<span class="skill-desc preview">'+(skillOn?name:'Attack')+' · '+preview(c,H,cmd,one)+'</span>';
+ const back=['Back',()=>{c.step='cmd';renderBattle()}];let buttons;
+ if(skillOn){
+  if(H.id==='tessa')buttons=[[cd?'Mend ⟳'+cd:'Mend',cd?null:()=>act('skill')],['Prepare',()=>act('prepare')],back];
+  else if(H.id==='rowan')buttons=[['Cover',()=>act('cover')],back];
+  else buttons=[[name,()=>aimCommand('skill')],back];
+ }else{
+  const others=c.heroes.some((h,i)=>i!==a&&h.hp>0),skill=deaf||(H.id==='rowan'&&!others)?[]:H.id==='tessa'||!cd?[['Skill',()=>{c.step='skill';renderBattle()}]]:[['Skill ⟳'+cd,null]];
+  buttons=[...(D.preButtons?.(c,H)||[]),['Attack',()=>aimCommand('attack')],...skill,['Guard',()=>act('guard')],...(D.extraButtons?.(c,H)||[])];
+ }
+ battleOrder(c);
+ controls('Round '+c.round,H.name+'’s turn',body,buttons,face)}
+function aimCommand(cmd){const c=combat,alive=c.foes.filter(f=>f.hp>0);
+ if(alive.length===1)return act(cmd,alive[0].i);
+ c.pending=cmd;c.step='target';if(c.foes[c.sel]?.hp<=0)c.sel=alive[0].i;renderTarget()}
+function renderTarget(){
+ const c=combat,H=c.heroes[c.actor],f=c.foes[c.sel],name=c.pending==='skill'?skillName(c,H.id):'Attack';
+ battleStats(c);battleMarks(c);
+ const what=f.plan.act==='horse'?'circling the horse':f.plan.act==='lunge'?'about to lunge at '+c.heroes[f.plan.t].name:f.plan.chip.toLowerCase(),note=c.def.targetNote?.(c,f)||'';
+ controls('Choose a target',H.name+' · '+name,'<b class="pick">▶ '+f.short+'</b> · '+f.hp+' HP · '+what+'. '+note+' <span class="skill-desc">'+name+': '+preview(c,H,c.pending,f)+'. Tap an enemy, or use ◀ ▶, then Confirm.</span>',
+  [['◀ Prev',()=>cycleFoe(-1)],['Confirm',()=>act(c.pending,c.sel)],['Next ▶',()=>cycleFoe(1)],['Back',()=>{c.step=c.pending==='skill'?'skill':'cmd';renderBattle()}]],HEROES[H.id].face);
+ panel.querySelectorAll('button')[1]?.focus({preventScroll:true})}
+function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const i=(c.sel+d*k+n*2)%n;if(c.foes[i].hp>0){c.sel=i;break}}renderTarget()}
+function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0)return;if(c.sel===i)return act(c.pending,i);c.sel=i;renderTarget()}
+document.addEventListener('keydown',e=>{
+ if(mode!=='encounter'||!combat?.def||busy||combat.step!=='target')return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();cycleFoe(-1)}
+ if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();cycleFoe(1)}
+ if(e.key==='Escape'){e.preventDefault();combat.step='cmd';renderBattle()}});
+async function heroStrike(c,a,foe,cmd,onContact){const H=c.heroes[a];
+ if(H.id==='rowan'||H.id==='mara')return weaponSwing(a,foe.uid,H.id==='mara'?'smash':'slash',H.id==='mara',onContact,cmd==='skill'&&H.id==='mara');
+ if(H.id==='tessa'){await roadWeapon(a,foe.uid,'tessa','jab');return onContact()}
+ return strike(a,foe.uid,'wind',onContact)}
+async function act(cmd,ti=null){
+ const c=combat;if(busy||mode!=='encounter')return;busy=true;selectSkill=false;
+ const D=c.def,a=c.actor,H=c.heroes[a],face=HEROES[H.id].face,lines=[];c.step='cmd';
+ view.querySelectorAll('.cursor').forEach(e=>e.remove());c.foes.forEach(f=>document.getElementById('unit-'+f.uid)?.classList.remove('targeted','dim'));
+ let foe=null,dmg=0,free=false,hit=null;
+ if(cmd==='guard'){c.guards[a]=true;animateUnit(a,'brace');spark(a,'#9ce8ff','ward');sfx('ward');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
+ else if(cmd==='cover'){c.cover=a;c.guards[a]=true;animateUnit(a,'brace');spark(a,'#ffd25e','ward');sfx('ward');lines.push(c.heroes.length===2?'Rowan steps up beside '+c.heroes.find(h=>h!==H).name+', sword raised. He will take the next hit meant for her.':'Rowan moves to shield an ally. He will take the next single hit meant for one of them.')}
+ else if(cmd==='prepare'){aliveHeroes(c).forEach(i=>{c.heroes[i].prep=1;spark(i,'#a8f0b0','ward')});sfx('heal');lines.push('Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.')}
+ else if(cmd==='skill'&&H.id==='tessa'){sfx('heal');const heal=(i,n)=>{const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
+  if(techOf('tessa')==='Poultice'){const i=c.heroes.map((_,k)=>k).sort((x,y)=>c.heroes[x].hp/c.heroes[x].max-c.heroes[y].hp/c.heroes[y].max)[0],[h,was]=heal(i,24);lines.push('Tessa’s poultice restores '+(h.hp-was)+' HP to '+h.name+(was?'':' and gets them back on their feet')+'.')}
+  else{aliveHeroes(c).forEach(i=>heal(i,12));lines.push('Tessa’s field kit restores up to 12 HP to everyone standing and cures them.')}}
+ else if(D.command?.[cmd])free=await D.command[cmd](c,H,lines);
  else{
-  const r=roadDamage(c,a,cmd);dmg=r.dmg;type=cmd==='attack'?(h==='mara'?'smash':h==='ilyan'?'wind':'slash'):h==='mara'?'smash':'wind';const breaks=r.breaks,halved=r.halved;
-  c.weak=Math.max(0,c.weak-1);if(cmd==='skill'&&h==='mara'){c.shield=false;if(t==='Sunder')c.weak=2}
-  c.enemy=Math.max(0,c.enemy-dmg);
-  msg=H.name+' uses '+(cmd==='skill'?roadSkillName(h):'Attack')+' for '+dmg+' damage'+(r.note?' ('+r.note+')':'')+'.'+(r.opening?' Opening +5.':'')+(breaks?' The shield wall splits!':halved?' The shield wall halves it.':'')+(cmd==='skill'&&h==='mara'&&t==='Sunder'&&c.road==='harrow'?' His armour cracks.':'');
-  if(cmd==='skill'&&h==='ilyan'){if(c.plan.windup&&!c.interrupted){c.interrupted=true;msg+=' The gust tears the bell from Harrow’s hand'+(c.shield?' and his shield wall drops!':'!');c.shield=false}else if(c.road==='wolf')msg+=' The wolf skids back a step.';
-   if(t==='Crosswind'){const j=aliveIdx(c).filter(i=>i!==a).sort((x,y)=>c.cd[y]-c.cd[x])[0];if(j!=null&&c.cd[j]){c.cd[j]--;msg+=' '+heroName(c,j)+'’s skill recharges a turn.'}}}
+  foe=c.foes[ti??c.foes.findIndex(f=>f.hp>0)];
+  const skill=cmd==='skill';hit=heroDamage(c,H,cmd,foe);dmg=hit.dmg;
+  if(H.id!=='mara'&&foe.flankRound===c.round)foe.flankRound=0;
+  c.weak=Math.max(0,c.weak-1);
+  if(hit.breaks)foe.shell=false;
+  foe.hp=Math.max(0,foe.hp-dmg);
+  const wall=foe.shellName==='Shield wall';
+  lines.push(H.name+(skill?' uses '+skillName(c,H.id):' attacks')+': '+dmg+' damage to '+foe.the+(hit.bonus.length?' ('+hit.bonus.join(', ')+')':'')+'.'+(hit.breaks?(wall?' The shield wall splits!':' The shell cracks open!'):hit.halved?(wall?' The shield wall halves it.':' The shell turns half of it.'):''));
+  if(skill&&H.id==='mara'&&sunders(c)){c.weak=2;if(foe.hp>0)lines.push((foe.k==='harrow'?'His':'Its')+' armour cracks: the next two hits deal +5.')}
+  if(skill&&H.id==='ilyan'&&c.def.techs&&techOf('ilyan')==='Crosswind'){const j=aliveHeroes(c).filter(i=>i!==a).sort((x,y)=>c.cd[y]-c.cd[x])[0];if(j!=null&&c.cd[j]){c.cd[j]--;lines.push(c.heroes[j].name+'’s skill recharges a turn.')}}
+  D.afterHit?.(c,H,cmd,foe,lines);
+  if(foe.hp<=0)lines.push(cap(foe.the)+' is beaten.');
  }
- controls('Action',H.name,msg,[],H.face);
- if(dmg){await strike(a,'enemy',type);numberAt('enemy','−'+dmg);c.showEnemy=c.enemy;roadStats(c)}else{roadStats(c);await pause(380)}
- await hold(clamp(500+msg.length*12,800,1900));
- if(!c.enemy)return roadVictory(c);
- turnDone(c,a,cmd==='skill'&&h==='rowan'?'cover':cmd);
- let next=a+1;while(next<3&&!c.hp[next])next++;
- if(next<3){c.actor=next;busy=false;renderRoad();return}
- const p=c.plan,lines=[];
- if(c.interrupted){spark('enemy','#91ffe8','wind');animateUnit('enemy','hurt');lines.push('Harrow grabs for the bell and misses. Nothing rings.')}
- else if(p.thrust && c.guards[p.targets[0]] && c.cover<0){
-   const target=p.targets[0];await motion(target,[{transform:'none'},{transform:'translateY(-12px)'},{transform:'none'}],350);
-   numberAt(target,'Miss');c.shield=false;c.weak=Math.max(1,c.weak);lines.push(heroName(c,target)+' steps aside. Harrow overreaches. The next strike gains +5.');
-  }else{
-  let targets=p.targets.filter(i=>c.hp[i]>0);if(!targets.length)targets=[aliveIdx(c)[0]];
-  let intercept=-1;if(targets.length===1&&c.cover>=0&&c.cover!==targets[0]&&c.hp[c.cover]>0){intercept=c.cover;targets=[c.cover];await motion(c.cover,[{transform:'none'},{transform:'translateX(75%)'},{transform:'translateX(55%)'}],220);spark(c.cover,'#ffd25e','ward')}
-  if(p.ring){sfx('ring');const r=document.createElement('i');r.className='bellring';const q=centre('enemy');r.style.left=q.x+'px';r.style.top=q.y+'px';view.append(r);r.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(6)',opacity:0}],{duration:900}).onfinish=()=>r.remove()}
-  await strike('enemy',targets[0],targets.length>1?'sweep':'claw');
-  for(const i of targets){let d=p.dmg;const ready=c.prep[i];if(ready)d=Math.max(0,d-4);
-   if(i===intercept)d=Math.ceil(d/(hasSkill('rowan','Bulwark')?4:2));else if(c.guards[i])d=Math.ceil(d/2);
-   c.hp[i]=Math.max(0,c.hp[i]-d);numberAt(i,'−'+d);if(targets.length>1)spark(i,'#ffce78');c.prep[i]=0;
-   let note='';if((p.bleed||p.ring)&&c.hp[i]>0){if(ready||i===intercept&&hasSkill('rowan','Brace'))note=p.bleed?' (no bleeding)':' (ears plugged)';else{if(p.bleed)c.bleed[i]=2;if(p.ring)c.ring[i]=2}}
-   const el=document.getElementById('unit-'+i);if(!c.hp[i]&&el)el.style.opacity='.32';
-   lines.push(heroName(c,i)+(i===intercept?' intercepts for ':' takes ')+d+note+'.')}
-  if(intercept>=0&&c.hp[intercept]>0){await pause(240);const r=hasSkill('rowan','Riposte')?14:8;if(hasSkill('rowan','Rebuke'))c.weak=Math.max(c.weak,1);c.enemy=Math.max(0,c.enemy-r);spark('enemy','#ffd25e');animateUnit('enemy','hurt');numberAt('enemy','−'+r);sfx('slash');c.showEnemy=c.enemy;lines.push('Rowan strikes back for '+r+'.')}
-  if(p.ring&&targets.some(i=>c.ring[i]))lines.push('Ears ringing: no skills next round.')
- }
- const bled=[];c.party.forEach((_,i)=>{if(c.bleed[i]&&c.hp[i]>0){c.hp[i]=Math.max(0,c.hp[i]-4);c.bleed[i]--;numberAt(i,'−4');bled.push(heroName(c,i));const el=document.getElementById('unit-'+i);if(!c.hp[i]&&el)el.style.opacity='.32'}});
- if(bled.length)lines.push(bled.join(' and ')+' bleed'+(bled.length>1?'':'s')+' for 4.');
- const response=lines.join(' ');roadStats(c);controls('Enemy turn',c.enemyName,response,[]);skipHint();await hold(clamp(900+response.length*18,1400,2800));busy=false;
- if(!c.enemy)return roadVictory(c);
- if(!c.hp.some(Boolean)){mode='defeat';controls('Party defeated','Regroup','The party is restored to full health. Try again, or step back to the road and visit the camp fire.',[['Retry battle',()=>startRoad(c.road,true,c.mastery)],['Step back',()=>openField('grain',c.mastery?44:c.road==='wolf'?36:48,'You fall back along the road to catch your breath.')]]);return}
- c.round++;c.guards=[];c.cover=-1;c.interrupted=false;c.ring=c.ring.map(v=>Math.max(0,v-1));if(c.road==='harrow'&&(c.round-1)%3===0)c.shield=true;
- c.actor=c.hp.findIndex(x=>x>0);renderRoad()}
-async function roadVictory(c){busy=false;tipsLearned(c);mode='victory';stats.replaceChildren();sfx('win');
+ const msg=lines.join(' ');
+ if(foe){
+  controls('Action',H.name,H.name+(cmd==='skill'?' readies '+skillName(c,H.id)+'.':' moves to strike.'),[],face);
+  await heroStrike(c,a,foe,cmd,()=>{
+   if(hit.bonus.some(b=>b.startsWith('flank')))spark(foe.uid,'#9ff5f4','slash');
+   if(hit.bonus.some(b=>b.startsWith('covered')))spark(a,'#ffdc89','ward');
+   numberAt(foe.uid,'−'+dmg);foe.show=foe.hp;D.onContact?.(c);battleStats(c);
+   controls('Action',H.name,msg,[],face);
+   if(hit.breaks){spark(foe.uid,'#8deaff','smash');D.onShellBreak?.(c,foe);battleMarks(c)}});
+  if(foe.hp<=0)foeDown(foe);
+ }else{controls('Action',H.name,msg,[],face);await pause(300)}
+ battleStats(c);battleMarks(c);skipHint();
+ await hold(clamp(700+msg.length*15,1100,2600));
+ if(combat!==c)return;
+ if(c.foes.every(f=>f.hp<=0))return battleVictory(c);
+ if(free){busy=false;renderBattle();return}
+ turnDone(c,a,cmd);c.acted?.add(a);
+ advance(c)}
+function bellRing(id){sfx('ring');const r=document.createElement('i');r.className='bellring';const q=centre(id);r.style.left=q.x+'px';r.style.top=q.y+'px';view.append(r);r.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(6)',opacity:0}],{duration:900}).onfinish=()=>r.remove()}
+async function foeStrike(c,f,who,p,apply,miss=false){
+ if(f.style==='vale')return valeEnemyStrike(f.uid,who,p.act,apply,miss);
+ if(miss){await motion(who,[{transform:'none'},{transform:'translateY(-12px)'},{transform:'none'}],350);numberAt(who,'Miss');return}
+ if(f.k==='harrow')return roadWeapon(f.uid,who,'harrow',p.act);
+ await strike(f.uid,who,p.targets?.length>1?'sweep':'claw',apply)}
+// One foe carries out its plan: cover, dodges, guard, statuses and Rowan's counter all work the same in every fight.
+async function foeAttack(c,f,lines){
+ const p=f.plan,D=c.def,up=i=>c.heroes[i]?.hp>0;
+ let targets=(p.targets||[p.t]).filter(up);if(!targets.length){const k=c.heroes.findIndex(h=>h.hp>0);if(k<0)return;targets=[k]}
+ const sweep=targets.length>1,t=targets[0],orig=c.heroes[t];
+ const intercept=!sweep&&c.cover>=0&&c.cover!==t&&up(c.cover);
+ if(!sweep&&!intercept&&p.dodge&&c.guards[t]){await foeStrike(c,f,t,p,null,true);p.dodge(c,f,orig,lines);return}
+ if(intercept){targets=[c.cover];D.onIntercept?.(c);c.cover=-1;await motion(targets[0],[{transform:'none'},{transform:'translateX(75%)'},{transform:'translateX(55%)'}],220);spark(targets[0],'#ffd25e','ward')}
+ if(p.ring)bellRing(f.uid);
+ let dazed=0;if(f.dazed){dazed=6;f.dazed--}
+ const base=typeof p.dmg==='function'?p.dmg(c,f):p.dmg;
+ const hits=targets.map(i=>{const H=c.heroes[i];let d=Math.max(0,base-dazed);const ready=H.prep;if(ready)d=Math.max(0,d-4);
+  const guarded=!intercept&&!!c.guards[i];if(intercept)d=Math.ceil(d/(hasSkill('rowan','Bulwark')?4:2));else if(guarded)d=Math.ceil(d/2);return {i,H,d,ready,guarded}});
+ let applied=false;const apply=()=>{if(applied)return;applied=true;for(const h of hits){h.H.hp=Math.max(0,h.H.hp-h.d);numberAt(h.i,'−'+h.d);if(sweep&&h.i!==targets[0])spark(h.i,'#ffce78')}battleStats(c)};
+ await foeStrike(c,f,targets[0],p,apply);apply();
+ const braced=intercept&&hasSkill('rowan','Brace'),verb=p.verb||VERB[p.act]||'strikes',after=[];let ringing=false;
+ const parts=hits.map(({i,H,d,ready,guarded})=>{let note=(dazed?' (dazed, −6)':'')+(guarded?' (guarded)':'');H.prep=0;
+  if(H.hp>0){
+   if(p.bleed||p.ring){if(ready||braced)note+=p.bleed?' (no bleeding)':' (ears plugged)';else{if(p.bleed)H.bleed=2;if(p.ring){H.ring=2;ringing=true}}}
+   if(p.attach){if(braced)after.push('Brace: he keeps his feet.');else{H.down=1;after.push(H.name+' is '+(p.attach==='pinned'?'pinned':'knocked flat')+' and loses the next turn.')}}
+  }else{const el=document.getElementById('unit-'+i);if(el)el.style.opacity='.32';after.push(H.name+' falls.')}
+  return H.name+' takes '+d+note});
+ lines.push(intercept?cap(f.the)+' '+verb+' at '+orig.name+'. Rowan steps in and '+parts[0].slice(6)+'.':cap(f.the)+' '+verb+(sweep?' at everyone: ':': ')+parts.join(', ')+'.',...after);
+ if(ringing)lines.push('Ears ringing: no skills next round.');
+ const R=c.heroes[targets[0]];
+ if(intercept&&R.hp>0&&R.down)lines.push('Knocked down, Rowan can’t strike back.');
+ if(intercept&&R.hp>0&&!R.down){
+  await pause(220);const r=hasSkill('rowan','Riposte')?14:8;
+  await weaponSwing(targets[0],f.uid,'slash',false,()=>{f.hp=Math.max(0,f.hp-r);f.show=f.hp;numberAt(f.uid,'−'+r);battleStats(c)});
+  lines.push((r>8?'Riposte! ':'')+'Rowan strikes back for '+r+'.');
+  if(hasSkill('rowan','Rebuke')&&f.hp>0){c.weak=Math.max(c.weak,1);lines.push('Rebuke: it is off balance, so the next hit deals +5.')}
+  if(f.hp<=0)foeDown(f)}}
+async function enemies(c){
+ const D=c.def,lines=[];busy=true;
+ for(const f of c.foes){
+  if(f.hp<=0||!f.plan||combat!==c)continue;
+  if(await D.foeTurn?.(c,f,lines))continue;
+  if(f.plan.act==='none'){if(f.plan.line)lines.push(f.plan.line);continue}
+  await foeAttack(c,f,lines);battleStats(c)}
+ if(combat!==c)return;
+ D.afterFoes?.(c,lines);
+ const bled=c.heroes.filter(h=>h.bleed&&h.hp>0);bled.forEach(h=>{const i=c.heroes.indexOf(h);h.hp=Math.max(0,h.hp-4);h.bleed--;numberAt(i,'−4');if(!h.hp){const el=document.getElementById('unit-'+i);if(el)el.style.opacity='.32'}});
+ if(bled.length)lines.push(bled.map(h=>h.name).join(' and ')+' bleed'+(bled.length>1?'':'s')+' for 4.');
+ const response=lines.filter(Boolean).join(' ')||'Nothing reaches the party this turn.';
+ battleStats(c);const log=window.__log??=[];log.push('E'+c.round+': '+response);if(log.length>30)log.shift();
+ controls('Enemy turn',D.enemyTitle?.(c)||c.foes[0].name,response,[]);skipHint();
+ await hold(clamp(900+response.length*17,1600,3200));busy=false;
+ if(combat!==c)return;
+ if(c.foes.every(f=>f.hp<=0))return battleVictory(c);
+ if(c.heroes.every(h=>h.hp<=0))return battleDefeat(c);
+ c.round++;c.guards=[];c.cover=-1;c.heroes.forEach(h=>h.ring=Math.max(0,h.ring-1));D.endRound?.(c);
+ newRound(c)}
+function foeDown(f){const el=document.getElementById('unit-'+f.uid);el?.animate([{opacity:1},{opacity:0,transform:'translateX(25%)'}],{duration:700,fill:'forwards'});el?.classList.remove(...[...(el?.classList||[])].filter(k=>k.startsWith('tell-')))}
+function clearMarks(){view.querySelectorAll('.intent,.threat,.cursor').forEach(e=>e.remove())}
+function battleVictory(c){busy=false;clearMarks();if(!c.practice)tipsLearned(c);return c.def.victory(c)}
+function battleDefeat(c){const D=c.def;if(c.practice)return D.endPractice(c);mode='defeat';clearMarks();
+ controls('Party defeated','Regroup',D.defeatText||'The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>D.retry(c)],['Step back',()=>D.stepBack(c)]])}
+function battleStats(c){
+ const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},firstFoe=c.foes.find(f=>f.hp>0);
+ stats.className='stats';
+ stats.innerHTML=c.heroes.map((h,i)=>'<span'+(h.hp<last.hp[i]?' class="dropped"':'')+'>'+h.name+' <meter max="'+h.max+'" value="'+h.hp+'"></meter> '+h.hp+' HP · '+cdText(c.cd[i])+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+'</span>').join('')
+  +c.foes.map((f,i)=>'<span'+(f.show<last.foe[i]?' class="dropped"':'')+(f.hp<=0?' style="opacity:.55"':'')+'>'+AFFI[f.aff]+' '+f.short+' '+f.show+' HP'+(f.hp>0?(f.shell?tag(f.shellName||'Shell','shield'):'')+(f.exposed?tag(f.openTag||'Open','foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(D.foeTags?.(c,f)||''):tag('Beaten'))+'</span>').join('')
+  +(D.extraStats?.(c)||'');
+ if(c.acted&&!busy&&c.step==='cmd')c.heroes.forEach((hero,i)=>{
+  if(hero.hp<=0||c.acted.has(i)||i===c.actor)return;
+  const tile=stats.children[i],button=document.createElement('button');button.className='choose-hero';button.textContent='Use '+hero.name;
+  button.onclick=()=>{if(combat!==c||busy||mode!=='encounter'||c.acted.has(i))return;c.actor=i;renderBattle()};tile.append(button)});
+ c.lastShown={hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)};
+ c.heroes.forEach((h,i)=>{const el=document.getElementById('unit-'+i);if(el){el.classList.toggle('guarding',!!c.guards[i]&&h.hp>0&&c.cover!==i);el.classList.toggle('covering',c.cover===i&&h.hp>0);el.classList.toggle('downed',!!h.down)}});
+ D.onStats?.(c)}
+function battleOrder(c){
+ orderStrip([...c.heroes.map((h,i)=>heroChip(i,h.id,h.name)).filter(e=>e.i>=c.actor&&c.heroes[e.i].hp>0),
+  ...c.foes.filter(f=>f.hp>0).map(f=>({name:AFFI[f.aff]+' '+f.short,foe:1,note:f.plan?.chip||''}))])}
+// Intent labels above enemies, a mark over each threatened hero, and the target cursor.
+function battleMarks(c){
+ if(!c?.def)return;
+ clearMarks();
+ const box=view.getBoundingClientRect(),stack={},placed=[];
+ const above=(el,cls,text)=>{
+  const r=el.getBoundingClientRect(),d=document.createElement('div');d.className=cls;d.textContent=text;const k=el.id;stack[k]=(stack[k]||0)+1;
+  d.style.left=(r.left+r.width/2-box.left)+'px';const inset=c.def.markInset?.(c,el)||0;let top=r.top+inset-box.top-(stack[k]-1)*26;d.style.top=top+'px';view.append(d);
+  // Labels that would overlap another label step up above it.
+  for(let n=0;n<4;n++){const q=d.getBoundingClientRect(),hit=placed.find(p=>q.left<p.right&&q.right>p.left&&q.top<p.bottom&&q.bottom>p.top);if(!hit)break;top-=q.bottom-hit.top+3;d.style.top=top+'px'}
+  // Tall foes: keep the label inside the view, below the turn-order strip.
+  const q=d.getBoundingClientRect(),floor=Math.max(box.top,document.getElementById('order')?.getBoundingClientRect().bottom||0)+4;
+  if(q.top<floor){top+=floor-q.top;d.style.top=top+'px'}
+  const shift=q.right>box.right-4?box.right-4-q.right:q.left<box.left+4?box.left+4-q.left:0;if(shift)d.style.left=(r.left+r.width/2-box.left+shift)+'px';
+  placed.push(d.getBoundingClientRect());return d};
+ c.foes.forEach(f=>{
+  const el=document.getElementById('unit-'+f.uid);if(!el)return;el.classList.remove(...[...el.classList].filter(k=>k.startsWith('tell-')));
+  el.classList.toggle('targeted',c.step==='target'&&c.sel===f.i&&!busy);el.classList.toggle('dim',c.step==='target'&&c.sel!==f.i&&!busy);
+  if(f.hp<=0||!f.plan)return;
+  const p=f.plan,danger=p.danger??['charge','pounce','lunge','thrust','bell','sweep'].includes(p.act);
+  if(p.tell)el.classList.add('tell-'+p.tell);
+  c.def.onMark?.(c,f,el);
+  const label=c.def.markText?.(c,f)||p.chip;
+  above(el,'intent'+(danger?' danger':p.act==='none'?' open':''),(danger?'⚠ ':p.act==='none'?'◇ ':'')+label).title=p.chip;
+  if(c.step==='target'&&c.sel===f.i&&!busy){const r=el.getBoundingClientRect(),ring=document.createElement('i');ring.className='cursor target-ring';ring.setAttribute('aria-hidden','true');ring.style.cssText='transform:none;left:'+(r.left+r.width/2-box.left)+'px;top:'+(r.bottom-box.top-2)+'px;width:'+r.width*.74+'px';view.append(ring)}
+  if(p.act==='none'||c.def.noThreat?.(c,f))return;
+  for(const t of p.targets||[p.t]){const tgt=t!=null&&document.getElementById('unit-'+t);if(tgt)above(tgt,'threat'+(danger?'':' light'),danger?'!':'·')}})}
+addEventListener('resize',()=>{const c=combat;if(mode==='encounter'&&c?.def){c.def.layout?.(c,true);battleMarks(c)}});
+// Wait so a message can be read; a click, Enter or Space moves on sooner.
+function hold(ms){return new Promise(res=>{let t;const end=()=>{clearTimeout(t);document.removeEventListener('click',end,true);document.removeEventListener('keydown',key,true);res()};const key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();end()}};t=setTimeout(end,ms);document.addEventListener('click',end,true);document.addEventListener('keydown',key,true)})}
+
+// ───────── Grain Road: the road wolf and Captain Harrow ─────────
+// The party keeps the health it earned in the Vale: +6 HP per level.
+FIGHTS.road={techs:true,quietTips:true,
+ assets:()=>needs.road,
+ party:o=>o.kind==='wolf'&&!o.mastery?['rowan','mara','tessa']:(state.party??=['rowan','mara','tessa']),
+ setup(c,o){c.road=o.kind;c.mastery=!!o.mastery;c.interrupted=false;c.fast=c.party.map(h=>h==='tessa'&&o.kind==='harrow'&&(state.salve||state.v.splint)?1:0);if(!o.mastery){state.scene=o.kind==='wolf'?'roadwolf':'harrow';save()}},
+ bg:()=>state.harrowWon?'grainOpen':'grain',
+ label:o=>o.kind==='wolf'?'GRAIN ROAD · ROAD WOLF':'TOLL GATE · CAPTAIN HARROW',
+ classes:()=>['road-battle'],
+ foes:o=>o.kind==='wolf'?[{k:'wolf',uid:'enemy',name:'Road wolf',aff:'wild',hp:o.mastery?130:90,art:'wolf',x:78,bottom:22,h:33,cls:['wolf','road-wolf']}]
+  :[{k:'harrow',uid:'enemy',name:'Captain Harrow',the:'Harrow',aff:'steel',hp:150,art:'harrow',x:79,bottom:21,h:58,cls:['harrow'],shell:true,shellName:'Shield wall'}],
+ heroAt:i=>[[12,28,44][i],22+(i%2)*2,36],heroClass:'road-hero',
+ plans(c){const f=c.foes[0],alive=aliveHeroes(c),nm=i=>c.heroes[i].name,fury=()=>f.hp<=f.max/2;
+  if(c.road==='wolf'){
+   if(c.round%2){const t=alive[((c.round-1)/2)%alive.length];f.plan={act:'bite',t,dmg:c.mastery?15:13,bleed:true,chip:'Bleeding bite → '+nm(t),text:'The wolf fixes its eyes on '+nm(t)+': a bleeding bite is coming.',tip:standing(c,'tessa')?'Tessa’s Prepare stops bleeding before it starts; Mend cures it.':'Guard halves the bite.'}}
+   else if(c.mastery)f.plan={act:'rake',targets:alive,dmg:8,bleed:true,danger:true,chip:'Frenzy → everyone',text:'The wolf whirls into a frenzy: a bleeding rake at everyone!',tip:standing(c,'tessa')?'Prepare protects the whole party.':'Guard halves it.'};
+   else f.plan={act:'lunge',t:alive[0],dmg:10,chip:'Lunge → '+nm(alive[0]),text:'The wolf crouches to lunge at '+nm(alive[0])+'.',tip:'Guard halves the hit and recharges skills faster.'};
+   return}
+  const p=(c.round-1)%3;
+  if(p===0)f.plan={act:'bash',t:alive[0],dmg:12,chip:(f.shell?'Shield wall · ':'')+'Bash → '+nm(alive[0]),text:'Harrow sets his shield wall'+(f.shell?': your hits are halved until it breaks':'')+'. Then a shield bash at '+nm(alive[0])+'.',tip:f.shell?(standing(c,'mara')?'Mara’s skill breaks the wall.':'Without Mara, the wall stays up until Harrow is knocked off balance.'):''};
+  else if(p===1){const t=alive.at(-1);f.plan={act:'thrust',t,dmg:()=>fury()?28:24,chip:'Thrust → '+nm(t),text:'Harrow plants his rear foot and levels his halberd at '+nm(t)+': a heavy thrust.',tip:standing(c,'rowan')&&c.heroes[t].id!=='rowan'?'Rowan’s Cover can take it.':'Guard halves it.',
+   dodge(c,f,H,lines){f.shell=false;c.weak=Math.max(1,c.weak);lines.push(H.name+' steps aside. Harrow overreaches. The next strike gains +5.')}}}
+  else f.plan={act:'bell',targets:alive,dmg:()=>fury()?12:9,ring:true,windup:true,chip:'Bell → everyone',text:state.v.heardSignal?'Ilyan recognises the high note. Harrow is about to deafen the party.':'Harrow reaches for his signal bell. It will deafen everyone this round.',tip:[standing(c,'ilyan')?'Ilyan’s Gust can knock it away and drop his guard.':'',standing(c,'tessa')?'Tessa’s Prepare plugs ears.':''].filter(Boolean).join(' ')||'Guard softens it.'}},
+ intent:c=>c.foes[0].plan.text,
+ tip:c=>c.foes[0].plan.tip,
+ afterHit(c,H,cmd,foe,lines){
+  if(cmd!=='skill'||H.id!=='ilyan')return;
+  if(foe.plan.windup&&!c.interrupted){c.interrupted=true;lines.push('The gust tears the bell from Harrow’s hand'+(foe.shell?' and his shield wall drops!':'!'));foe.shell=false;
+   foe.plan={act:'none',danger:false,chip:'Bell knocked away',text:'The signal bell is knocked away. Harrow is off balance.'}}
+  else if(foe.k==='wolf')lines.push('The wolf skids back a step.')},
+ foeTurn(c,f,lines){if(!c.interrupted)return false;spark(f.uid,'#91ffe8','wind');animateUnit(f.uid,'hurt');lines.push('Harrow grabs for the bell and misses. Nothing rings.');return true},
+ foeTags:(c,f)=>c.interrupted?'<em class="tag foe">Off balance</em>':'',
+ endRound(c){c.interrupted=false;const f=c.foes[0];if(f.k==='harrow'&&(c.round-1)%3===0)f.shell=true},
+ victory:roadVictory,
+ retry:c=>startRoad(c.road,true,c.mastery),
+ stepBack:c=>openField('grain',c.mastery?44:c.road==='wolf'?36:48,'You fall back along the road to catch your breath.'),
+ defeatText:'The party is restored to full health. Try again, or step back to the road and visit the camp fire.'};
+function startRoad(kind,retry=false,mastery=false){startBattle('road',{kind,retry,mastery})}
+function startRoadNow(kind,retry=false,mastery=false){startBattleNow('road',{kind,retry,mastery})}
+async function roadVictory(c){mode='victory';stats.replaceChildren();sfx('win');
  document.getElementById('unit-enemy')?.animate([{opacity:1},{opacity:0,transform:'translateX(25%)'}],{duration:800,fill:'forwards'});
  controls('Victory',c.road==='wolf'?'The wolf slinks off':'Harrow yields','',[]);await pause(1300);
  if(c.mastery){const first=!state.steady;state.steady=true;save();return openField('grain',44,first?'Mastered. Steady Hands: every hero’s skill now recharges a turn faster.':'Mastery spar won again.',()=>first&&say([{...MARA,text:'It changed its pattern halfway through. You saw it before I did.'},{...ROWAN,text:'Couriers watch dogs. Same thing, with more teeth.'}],()=>backToField('Steady Hands: every hero’s skill now recharges a turn faster.')))}
  if(c.road==='wolf'){state.wolfDown=true;state.position={area:'grain',x:43,y:69};save();return openField('grain',null,'',()=>say(afterWolf,()=>backToField()))}
  state.harrowWon=true;state.position={area:'grain',x:66,y:70};save();openField('grain',null,'',()=>say(afterHarrow,()=>backToField()))}
 
-// ───────── East Gate battles and shared effects ─────────
-const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-function unit(id,asset,x,bottom,height){
- const img=document.createElement('img');img.src=art[asset];img.alt=id;img.className='unit';img.id='unit-'+id;img.style.left=x+'%';img.style.bottom=bottom+'%';img.style.height=height+'%';view.append(img);return img;
-}
-function wardenUnit(){const w=unit('warden','beetle',80,44,14);w.classList.add('small-foe','bronze-foe');w.animate([{transform:'translate(18%,-30%) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});return w}
-function animateUnit(id,name){
- const el=document.getElementById('unit-'+id);
- if(el){el.classList.remove('brace','lunge','hurt','pounce','intercept');void el.offsetWidth;el.classList.add(name)}
-}
-// Chapter II battles at the eastern gate: the bronze warden, then the sentinel.
+// ───────── East Gate: the bronze warden, then the sentinel ─────────
+// Mara's skill loosens its grip; Ilyan's Gust on a sweep round then breaks the sweep and staggers it (+6 next round).
 art.bronzePlanted='assets/bronzePlanted.webp';
 art.bronzeLoose='assets/bronzeLoose.webp';
 art.bronzeFalling='assets/bronzeFalling.webp';
@@ -155,102 +355,72 @@ function sentinelPose(c){
  const key=c.delayed||c.staggered?'bronzeFalling':c.loose&&c.round%2?'bronzeLoose':'bronzePlanted';
  if(el && el.getAttribute('src')!==art[key])el.src=art[key];
 }
-function startEncounter(boss=false,warden=false,retry=false){gate([...needs.fight,...needs.bronze,...(boss?['bronzePlanted','bronzeLoose','bronzeFalling']:[])],()=>startEncounterNow(boss,warden,retry))}
-function startEncounterNow(boss=false,warden=false,retry=false){cancelAnimationFrame(raf);held.clear();
- const n=3,hp=[56,62,48].map(h=>h+levelHP()),enemyHP=boss?160:90;
- combat={retry,enemyName:boss?'Sentinel':'Bronze warden',boss,warden,bronze:true,n,hp,max:[...hp],cd:Array(n).fill(0),staggered:false,enemy:enemyHP,maxEnemy:enemyHP,round:1,actor:0,guards:[],cover:false,loose:false,delayed:false,weak:0,log:boss?'The sentinel grips the bridge.':'The warden clamps onto the bridge stones.'};
- mode='encounter';busy=false;selectSkill=false;screen('sky',boss?'EAST GATE · SENTINEL':'EAST GATE · WARDEN');
- if(boss)unit('enemy','bronzePlanted',84,42,60).classList.add('sentinel');else unit('enemy','beetle',79,44,20).classList.add('small-foe','bronze-foe');
- view.classList.add('battlefield');
- for(let i=0;i<n;i++)unit(i,portraits[i],[10,25,41][i],44+(i%2)*2,[35,37,36][i]);
- if(boss)view.classList.add('sentinel-stage');
- if(warden)sizeWarden();
- renderEncounter()
-}
+function wardenUnit(){const w=unit('warden','beetle',80,44,14);w.classList.add('small-foe','bronze-foe');w.animate([{transform:'translate(18%,-30%) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});return w}
 // The bronze warden keeps the size it has on the road beside the party, on every screen.
 function sizeWarden(){const h=document.querySelector('#unit-0'),w=document.querySelector('#unit-enemy.bronze-foe');if(!h||!w)return;if(!h.complete){h.addEventListener('load',sizeWarden,{once:true});return}w.style.setProperty('--fh',h.offsetHeight*.78+'px');w.classList.add('sized')}
-addEventListener('resize',()=>{if(mode==='encounter'&&combat?.warden)sizeWarden()});
-function intent(c){
- if(compactCombat() && !selectSkill){
-  if(c.delayed)return 'Sweep interrupted. Its grip is loose.';
-  if(c.loose)return 'The grip is loose. A sweep is coming.';
-  if(c.warden && c.round===1)return 'Mara can loosen its grip. Follow with Ilyan’s Gust to stop the sweep.';
-  if(c.round%2)return c.boss&&enraged(c)?'Blazing sweep at the whole party.':'Incoming sweep at the whole party.';
-  return (c.staggered?'Staggered (+6). ':'')+(c.warden?'Snap at Rowan.':'Heavy strike at Rowan.');
- }
- if(c.warden){const odd=c.round%2;let t=odd?'The warden rears up for a sweep at everyone.':'The warden snaps at Rowan.';if(odd&&!selectSkill&&c.round<4)t+=tipOnce(c,' Mara’s skill pries it loose, then Ilyan’s Gust flips it before the sweep lands.');if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';else if(!odd&&!selectSkill)t+=tipOnce(c,' Guard to recharge skills for the next sweep.');return t}if(c.boss){const odd=c.round%2,fury=c.enemy<=c.maxEnemy/2;let t=odd?(fury?'Its runes blaze: a stronger sweep at everyone!':'The sentinel anchors its hand for a sweep at everyone.'):(fury?'Its runes blaze: a stronger strike at Rowan!':'The sentinel sights Rowan for a heavy strike.');if(odd&&c.loose)t+=' Its fingers are slipping.';if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';else if(!odd&&c.round===2&&!selectSkill)t+=tipOnce(c,' Guard to recharge skills for the next sweep.');return t}}
-const enraged=c=>c.boss&&c.showEnemy<=c.maxEnemy/2&&c.showEnemy>0;
-// The HP bar shows c.showEnemy, which catches up with c.enemy when a hit lands on screen.
-function renderStats(c){
- const tag=(t,foe)=>'<em class="tag'+(foe?' foe':'')+'">'+t+'</em>';
- const party=i=>i===0&&c.cover?tag('Covering'):c.guards[i]?tag('Guard'):'';
- const foe=[c.weak?tag('Cracked ×'+c.weak,1):'',c.loose?tag(c.delayed?'Off balance':'Grip loose',1):'',c.staggered?tag('Staggered +6',1):'',enraged(c)?tag('Runes blaze +4',1):''].join('');
- const last=c.lastShown||{hp:[...c.hp],enemy:c.showEnemy};
- stats.className='stats';
- stats.innerHTML=actors.slice(0,c.n).map((name,i)=>'<span'+(c.hp[i]<last.hp[i]?' class="dropped"':'')+'>'+name+' <meter max="'+c.max[i]+'" value="'+c.hp[i]+'"></meter> '+c.hp[i]+' HP · '+cdText(c.cd[i])+party(i)+'</span>').join('')+'<span'+(c.showEnemy<last.enemy?' class="dropped"':'')+'>'+AFFI.forge+' '+c.enemyName+' '+c.showEnemy+' HP'+foe+'</span>';
- c.lastShown={hp:[...c.hp],enemy:c.showEnemy};
- for(let i=0;i<c.n;i++){const el=document.getElementById('unit-'+i);if(el){el.classList.toggle('guarding',!!c.guards[i]&&c.hp[i]>0&&!(i===0&&c.cover));el.classList.toggle('covering',i===0&&c.cover&&c.hp[0]>0)}}
- document.getElementById('unit-enemy')?.classList.toggle('enraged',enraged(c));
-}
-// Wait so a message can be read; a click, Enter or Space moves on sooner.
-function hold(ms){return new Promise(res=>{let t;const end=()=>{clearTimeout(t);document.removeEventListener('click',end,true);document.removeEventListener('keydown',key,true);res()};const key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();end()}};t=setTimeout(end,ms);document.addEventListener('click',end,true);document.addEventListener('keydown',key,true)})}
-const encHero=['rowan','mara','ilyan'];
-// Damage a hero would deal to the bronze foe right now: used for the hit and for the preview.
-function encDamage(c,a,skill){const base=(skill?(a===1?19+(state.upgrade==='Fault Line'?8:0):10):[11,12,8][a])+(c.weak?5:0)+(c.staggered?6:0);return affDmg(base,AFF[encHero[a]],'forge')}
-const encPreview=(c,a,skill)=>{const d=encDamage(c,a,skill),n=affNote(AFF[encHero[a]],'forge');return d+' dmg'+(n?' ('+n+')':'')+' · '+c.enemyName+' '+c.enemy+' → '+Math.max(0,c.enemy-d)+' HP'};
-function renderEncounter(){
- const c=combat,a=c.actor;
- sentinelPose(c);c.showEnemy=c.enemy;renderStats(c);
- const skill=['Cover',state.upgrade||'Hammerfall','Gust'][a];
- orderStrip([...actors.slice(0,c.n).map((n,i)=>heroChip(i,encHero[i],n)).filter(e=>e.i>=a&&c.hp[e.i]>0),{name:AFFI.forge+' '+c.enemyName,foe:1}]);
- const cd=c.cd[a],pre=selectSkill&&!a?'':'<span class="skill-desc preview">'+(selectSkill?skill:'Attack')+' · '+encPreview(c,a,selectSkill)+'</span>';
- controls('Round '+c.round+' · '+actors.slice(0,c.n).filter((_,i)=>c.hp[i]>0).join(' → ')+' → '+(c.enemyName),actors[a]+'’s turn',intent(c)+skillLine(skill,['take an ally’s next single-target hit at half damage, then strike back for 8.',hammerText(c),'After Mara loosens its grip, breaks the sweep and staggers it. 10 damage.'][a]+(cd?' Ready in '+cd+'.':''),selectSkill)+pre,selectSkill?[[skill,()=>resolveTurn('skill')],['Back',()=>{selectSkill=false;renderEncounter()}]]:[['Attack',()=>resolveTurn('attack')],[cd?'Skill ⟳'+cd:'Skill',cd?null:()=>{selectSkill=true;renderEncounter()}],['Guard',()=>resolveTurn('guard')]])
-}
+const enraged=c=>{const f=c.foes[0];return c.boss&&f.show<=f.max/2&&f.show>0};
 function hammerText(c){
  const dmg=state.upgrade==='Fault Line'?27:19;
  let t=(c.boss?'Break the sentinel’s grip: ':'Pry the warden loose: ')+dmg+' damage.';
  if(state.upgrade==='Sunder')t+=' Your next two hits deal +5.';
  return t
 }
-async function resolveTurn(cmd){
- if(busy||mode!=='encounter')return;busy=true;selectSkill=false;
- const c=combat,a=c.actor,skill=cmd==='skill',guard=cmd==='guard',cover=skill&&a===0;
- renderStats(c);
- let msg;
- if(guard||cover){c.guards[a]=true;if(!guard)c.cover=true;
- spark(a,'#9ce8ff','ward');motion(a,[{transform:'none'},{transform:'scale(1.04,.94)'},{transform:'none'}],350);msg=actors[a]+(guard?' guards: the next hit is halved and the skill recharges faster.':' moves to shield an ally.');renderStats(c);
- }else{
- const damage=encDamage(c,a,skill),note=affNote(AFF[encHero[a]],'forge');
- c.enemy=Math.max(0,c.enemy-damage);c.weak=Math.max(0,c.weak-1);
- if(skill&&a===1){c.loose=true;if(state.upgrade==='Sunder')c.weak=2}
- if(skill&&a===2&&c.loose&&c.round%2)c.delayed=true;
- msg=actors[a]+' uses '+(skill?(a===1?state.upgrade||'Hammerfall':'Gust'):'Attack')+' for '+damage+' damage'+(note?' ('+note+')':'')+'.';
- if(c.boss&&a===1&&skill&&c.round%2)msg+=' The bronze fingers come loose.';if(c.warden&&a===1&&skill&&c.round%2)msg+=' Its legs come loose from the stones.';
- if(skill&&a===1&&state.upgrade==='Sunder')msg+=' Its armour cracks.';
- }
- controls('Action',actors[a],msg,[]);if(!cover&&!guard){await strike(a,'enemy',a===2?'wind':a===1?'smash':'slash',()=>sentinelPose(c));numberAt('enemy','−'+msg.match(/for (\d+) damage/)[1]);c.showEnemy=c.enemy;renderStats(c);if(msg.split('. ').length>1)await hold(1100)}else await pause(370);
- if(!c.enemy)return victory(c);
- turnDone(c,a,cover?'cover':cmd);
- c.log=msg;let next=a+1;while(next<c.n&&!c.hp[next])next++;
- if(next<c.n){c.actor=next;busy=false;renderEncounter();return}
- let targets=c.round%2?c.hp.map((_,i)=>i).filter(i=>c.hp[i]>0):[c.round%2?1:0];
- if(!c.hp[targets[0]])targets=[c.hp.findIndex(x=>x>0)];
- let response;
- if(c.delayed){spark('enemy','#91ffe8','wind');response=c.warden?'Ilyan’s gust flips the warden onto its back. The sweep misses and it staggers!':'Ilyan blows the loosened hand clear. The sweep misses and the sentinel staggers!';animateUnit('enemy','hurt')}
- else{
- const intercept=targets.length===1&&targets[0]!==0&&c.cover&&c.hp[0]>0;if(intercept){targets=[0];await motion(0,[{transform:"none"},{transform:"translateX(75%)"},{transform:"translateX(55%)"}],220);spark(0,"#9ce8ff","ward")};
- await strike("enemy",targets[0],targets.length>1?"sweep":"claw");response=targets.map(i=>{let hit=c.boss?(c.round%2?20:24):(c.round%2?16:14);if(c.boss&&c.enemy<=c.maxEnemy/2)hit+=4;if(intercept)hit=Math.ceil(hit/(hasSkill('rowan','Bulwark')?4:2));else if(c.guards[i])hit=Math.ceil(hit/2);c.hp[i]=Math.max(0,c.hp[i]-hit);numberAt(i,'−'+hit);if(targets.length>1&&i!==targets[0])spark(i,'#ffce78');const el=document.getElementById('unit-'+i);if(!c.hp[i]&&el)el.style.opacity='.32';return actors[i]+(intercept?' intercepts the blow for ':' takes ')+hit+' damage.'}).join(' ');
- if(intercept&&c.hp[0]>0){await pause(260);const r=hasSkill('rowan','Riposte')?14:8;c.enemy=Math.max(0,c.enemy-r);spark('enemy','#9ce8ff');animateUnit('enemy','hurt');numberAt('enemy','−'+r);c.showEnemy=c.enemy;response+=' Rowan strikes back for '+r+' damage.'}}
- renderStats(c);controls('Enemy turn',c.enemyName,response,[]);skipHint();await hold(clamp(900+response.length*18,1400,2600));busy=false;
- if(!c.enemy)return victory(c);
- if(!c.hp.some(Boolean)){mode='defeat';controls('Party defeated','Regroup','The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>startEncounter(c.boss,c.warden,true)],['Step back',()=>retreat(c)]]);return}
- c.round++;c.guards=[];c.staggered=c.delayed;c.cover=c.loose=c.delayed=false;c.actor=c.hp.findIndex(x=>x>0);c.log=response;renderEncounter()
-}
-async function victory(c){busy=false;tipsLearned(c);if(c.warden){state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');stats.replaceChildren();controls('Victory','The sentinel’s hand opens','',[]);await pause(1500);if(state.ended)return openField('sky',70,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}}
-function skipHint(){const t=document.createElement('small');t.className='controls-hint';t.textContent=matchMedia('(pointer:coarse)').matches?'Tap to continue':'Click or press Enter to continue';panel.append(t)}
+FIGHTS.gate={quietTips:true,
+ assets:o=>[...needs.fight,...needs.bronze,...(o.boss?['bronzePlanted','bronzeLoose','bronzeFalling']:[])],
+ party:()=>['rowan','mara','ilyan'],
+ setup(c,o){c.boss=!!o.boss;c.warden=!!o.warden;c.loose=c.delayed=c.staggered=false},
+ bg:()=>'sky',label:o=>o.boss?'EAST GATE · SENTINEL':'EAST GATE · WARDEN',
+ classes:o=>o.boss?['sentinel-stage']:[],
+ foes:o=>[{...(o.boss?{k:'sentinel',name:'Sentinel',hp:160,art:'bronzePlanted',x:84,bottom:42,h:60,cls:['sentinel']}:{k:'warden',name:'Bronze warden',hp:90,art:'beetle',x:79,bottom:44,h:20,cls:['small-foe','bronze-foe']}),uid:'enemy',aff:'forge',openLabel:'staggered',openTag:'Staggered +6'}],
+ heroAt:i=>[[10,25,41][i],44+(i%2)*2,[35,37,36][i]],
+ layout:c=>{if(c.warden)sizeWarden()},
+ plans(c){const f=c.foes[0],fury=()=>c.boss&&f.hp<=f.max/2?4:0;f.exposed=c.staggered;
+  f.plan=c.round%2?{act:'sweep',targets:aliveHeroes(c),dmg:()=>(c.boss?20:16)+fury(),chip:'Sweep → everyone'}:{act:'strike',t:0,dmg:()=>(c.boss?24:14)+fury(),danger:c.boss,chip:(c.warden?'Snap':'Heavy strike')+' → Rowan'}},
+ intent(c){const odd=c.round%2,fury=enraged(c),f=c.foes[0];
+  if(c.delayed)return f.plan.text;
+  if(compactCombat()&&!selectSkill){
+   if(c.loose)return 'The grip is loose. A sweep is coming.';
+   if(c.warden&&c.round===1)return 'Mara can loosen its grip. Follow with Ilyan’s Gust to stop the sweep.';
+   if(odd)return fury?'Blazing sweep at the whole party.':'Incoming sweep at the whole party.';
+   return (c.staggered?'Staggered (+6). ':'')+(c.warden?'Snap at Rowan.':'Heavy strike at Rowan.')}
+  let t=c.warden?(odd?'The warden rears up for a sweep at everyone.':'The warden snaps at Rowan.'):odd?(fury?'Its runes blaze: a stronger sweep at everyone!':'The sentinel anchors its hand for a sweep at everyone.'):(fury?'Its runes blaze: a stronger strike at Rowan!':'The sentinel sights Rowan for a heavy strike.');
+  if(c.boss&&odd&&c.loose)t+=' Its fingers are slipping.';
+  if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';
+  return t},
+ tip(c){const odd=c.round%2;if(selectSkill)return '';
+  if(c.warden&&odd&&c.round<4)return 'Mara’s skill pries it loose, then Ilyan’s Gust flips it before the sweep lands.';
+  if(!odd&&!c.staggered&&(c.warden||c.round===2))return 'Guard to recharge skills for the next sweep.';
+  return ''},
+ skillText:(c,H)=>H.id==='mara'?hammerText(c):H.id==='ilyan'?'After Mara loosens its grip, breaks the sweep and staggers it. 10 damage.':'',
+ afterHit(c,H,cmd,foe,lines){
+  if(cmd!=='skill')return;const odd=c.round%2;
+  if(H.id==='mara'){c.loose=true;if(odd)lines.push(c.boss?'The bronze fingers come loose.':'Its legs come loose from the stones.')}
+  if(H.id==='ilyan'&&c.loose&&odd&&!c.delayed){c.delayed=true;foe.plan={act:'none',danger:false,chip:'Sweep broken',text:'Sweep interrupted. Its grip is loose.'}}},
+ onContact:sentinelPose,onRender:sentinelPose,
+ foeTurn(c,f,lines){if(!c.delayed)return false;spark(f.uid,'#91ffe8','wind');animateUnit(f.uid,'hurt');lines.push(c.warden?'Ilyan’s gust flips the warden onto its back. The sweep misses and it staggers!':'Ilyan blows the loosened hand clear. The sweep misses and the sentinel staggers!');return true},
+ foeTags:c=>(c.loose?'<em class="tag foe">'+(c.delayed?'Off balance':'Grip loose')+'</em>':'')+(enraged(c)?'<em class="tag foe">Runes blaze +4</em>':''),
+ onStats:c=>document.getElementById('unit-enemy')?.classList.toggle('enraged',enraged(c)),
+ endRound(c){c.staggered=c.delayed;c.loose=c.delayed=false},
+ victory:gateVictory,
+ retry:c=>startEncounter(c.boss,c.warden,true),
+ stepBack:c=>retreat(c)};
+function startEncounter(boss=false,warden=false,retry=false){startBattle('gate',{boss,warden,retry})}
+function startEncounterNow(boss=false,warden=false,retry=false){startBattleNow('gate',{boss,warden,retry})}
+async function gateVictory(c){if(c.warden){state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');stats.replaceChildren();controls('Victory','The sentinel’s hand opens','',[]);await pause(1500);if(state.ended)return openField('sky',70,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}}
 function retreat(c){
  openField('sky',state.bossWon?90:60,'You fall back from the arch to catch your breath.')
 }
+
+// ───────── Units, motion and hit effects ─────────
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function unit(id,asset,x,bottom,height){
+ const img=document.createElement('img');img.src=art[asset];img.alt=id;img.className='unit';img.id='unit-'+id;img.style.left=x+'%';img.style.bottom=bottom+'%';img.style.height=height+'%';view.append(img);return img;
+}
+function animateUnit(id,name){
+ const el=document.getElementById('unit-'+id);
+ if(el){el.classList.remove('brace','lunge','hurt','pounce','intercept');void el.offsetWidth;el.classList.add(name)}
+}
+function skipHint(){const t=document.createElement('small');t.className='controls-hint';t.textContent=matchMedia('(pointer:coarse)').matches?'Tap to continue':'Click or press Enter to continue';panel.append(t)}
 async function motion(id,frames,ms){
  const el=document.getElementById('unit-'+id);if(!el)return;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -269,12 +439,7 @@ function spark(id,colour,kind='hit'){
  const a=r.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(1.8)',opacity:0}],{duration:quiet?70:480});a.onfinish=()=>r.remove()
  }
 }
-async function strike(from,to,type,onContact){const who=typeof from==='number'?(combat?.party?.[from]??['rowan','mara','ilyan'][from]):null;if(who==='rowan'||who==='mara')return weaponSwing(from,to,type,who==='mara',onContact);
- if(who==='tessa')return roadWeapon(from,to,'tessa','jab');
- if(from==='enemy'&&combat.road==='harrow'){
-  const action=['bash','thrust','bell'][(combat.round-1)%3];
-  return roadWeapon(from,to,'harrow',action);
- }
+async function strike(from,to,type,onContact){
  const a=centre(from),b=centre(to),dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1;
  const ranged=type==='wind'||type==='sweep'||(from==='enemy'&&combat.boss),reach=ranged?0:Math.max(0,dist-view.clientWidth*.105)/dist;
  // a lunge never carries the attacker past the edge of the screen
@@ -345,3 +510,24 @@ async function weaponSwing(from,to,type,hammer=from===1,onContact,heavy=false){
 }
 
 function numberAt(id,text){const p=centre(id),el=document.createElement('b');el.className='damage';el.textContent=text;el.style.left=p.x+'px';el.style.top=p.y+'px';view.append(el);const a=el.animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(-50%,-32px)',opacity:0}],{duration:800});a.onfinish=()=>el.remove()}
+// Vale foes leap, charge and snap with their whole body.
+async function valeEnemyStrike(id, target, action, onContact, miss = false) {
+ const el = document.getElementById('unit-' + id), a = centre(id), b = centre(target);
+ const direction = Math.sign(b.x - a.x), distance = Math.max(0, Math.abs(b.x-a.x) - el.offsetWidth * .32);
+ const dx = direction * distance, dy = b.y - a.y;
+ const leap = action === 'pounce' || action === 'lunge', charge = action === 'charge';
+ const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const duration = quiet ? 120 : leap ? 720 : charge ? 610 : 390;
+ const arc = leap ? Math.min(75, view.clientHeight * (action === 'pounce' ? .14 : .07)) : 0;
+ const pose = (x,y,sx,sy) => 'translate('+x+'px,'+y+'px) scale('+sx+','+sy+')';
+ const travel = el.animate(quiet ? [{opacity:.8},{opacity:1}] : [
+  {transform:'none'}, {offset:.22,transform:pose(-direction*6,4,1.07,leap ? .8 : .94)},
+  {offset:.48,transform:pose(dx*.55,dy*.55-arc,1.06,1)},
+  {offset:.65,transform:pose(dx,dy+(miss?16:0),1.09,leap ? .87 : 1)},
+  {offset:.76,transform:pose(dx*.96,dy,1,1)}, {transform:'none'}
+ ], {duration,easing:'linear'});
+ await pause(duration*.65);
+ if (!miss) { onContact?.(); spark(target, charge?'#edb875':'#ffc4aa','claw'); sfx('claw'); motion(target,[{filter:'brightness(1.65)',transform:'translateX('+direction*5+'px)'},{transform:'none'}],180) }
+ else numberAt(target,'Miss');
+ await travel.finished.catch(()=>{});
+}

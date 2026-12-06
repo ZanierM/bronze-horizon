@@ -29,7 +29,7 @@ const POLICIES=['attack','skill-first','skill-guard','gimmick','random'];
    for(let r=0;r<n;r++){
     const res=await page.evaluate(async({xp,start,pol})=>{
      state=fresh();migrateSave();state.xp=xp;state.party=['rowan','mara','ilyan'];eval(start);const c=combat,acts={};
-     const won=()=>c.vale?c.foes.every(f=>f.hp<=0):c.enemy<=0,hps=()=>c.vale?c.heroes.map(h=>[h.hp,h.max]):c.hp.map((h,i)=>[h,c.max[i]]);
+     const won=()=>c.foes.every(f=>f.hp<=0),hps=()=>c.heroes.map(h=>[h.hp,h.max]);
      const wait=()=>new Promise(r=>setTimeout(r,0));
      for(let i=0;i<4000;i++){
       if(combat!==c||!['encounter'].includes(mode)||won()||hps().every(([h])=>h<=0))break;
@@ -48,8 +48,7 @@ const POLICIES=['attack','skill-first','skill-guard','gimmick','random'];
      const h=hps(),out={won:won(),rounds:c.round,hp:h.reduce((s,[a])=>s+a,0)/h.reduce((s,[,m])=>s+m,0),acts};
      // Let the victory or defeat scene finish so it can't close the next fight.
      for(let i=0;i<400&&['victory','encounter'].includes(mode);i++)await wait();for(let i=0;i<40;i++)await wait();
-     return out;
-     return {won:won(),rounds:c.round,hp:h.reduce((s,[a])=>s+a,0)/h.reduce((s,[,m])=>s+m,0),acts}},{xp,start,pol});
+     return out},{xp,start,pol});
     wins+=res.won;rounds+=res.rounds;hpLeft+=res.won?res.hp:0;for(const k in res.acts)acts[k]=(acts[k]||0)+res.acts[k];
    }
    row[pol]={win:wins/n,rounds:rounds/n,hp:wins?hpLeft/wins:0,acts};

@@ -15,8 +15,8 @@ const dn=process.argv[2]||'desk';
   const sz=await page.evaluate(()=>{const v=view.getBoundingClientRect(),p=document.querySelector('#panel').getBoundingClientRect(),h=document.querySelector('#unit-0').getBoundingClientRect().height;return `hero ${Math.round(h)} | `+[...view.querySelectorAll('img.unit')].map(e=>{const r=e.getBoundingClientRect();const cut=Math.round(Math.max(0,v.left-r.left,r.right-v.right,v.top-r.top));return `${e.id} ${(r.height/h).toFixed(2)}${cut>2?' CUT'+cut:''}${r.bottom>p.top+4?' UNDER'+Math.round(r.bottom-p.top):''}`}).join(' ')});
   log(`battle ${tag}: ${sz} ${await page.evaluate(()=>document.querySelector('#unit-enemy')?.className+' '+document.querySelector('#unit-enemy')?.style.cssText)}`);await shot(page,`d_${dn}_b_${tag}`);
   await page.evaluate(()=>{window.__cut={};clearInterval(window.__iv);window.__iv=setInterval(()=>{if(mode!=='encounter')return;const v=view.getBoundingClientRect();for(const e of view.querySelectorAll('img.unit')){const r=e.getBoundingClientRect();const c=Math.round(Math.max(0,v.left-r.left,r.right-v.right,v.top-r.top));const k=e.id+(e.className.match(/lunge|pounce|hurt|intercept|brace/g)||[]).join('');if(c>3&&(!window.__cut[k]||c>window.__cut[k]))window.__cut[k]=c}},40)});
-  for(let i=0;i<300&&await mode()==='encounter';i++){
-   const st=await page.evaluate(()=>{if(typeof combat!=='undefined'&&combat){combat.hp=combat.hp.map((h,j)=>Math.max(h,combat.max[j]*.6))}return {busy,b:[...document.querySelectorAll('#panel .actions button')].map(b=>b.textContent)}});
+  for(let i=0;i<600&&await mode()==='encounter';i++){
+   const st=await page.evaluate(()=>{if(typeof combat!=='undefined'&&combat){combat.heroes?.forEach(h=>h.hp=Math.max(h.hp,h.max*.6))}return {busy,b:[...document.querySelectorAll('#panel .actions button')].map(b=>b.textContent)}});
    if(st.busy||!st.b.length){await page.waitForTimeout(150);continue}
    const pick=st.b.find(t=>/^Attack/.test(t))||st.b[0];
    await page.locator('#panel .actions button',{hasText:pick}).first().click();await page.waitForTimeout(160);
