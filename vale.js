@@ -189,12 +189,33 @@ function prop(cls, x, y, w, html, z = null, h = null) {
 function propImage(name) {
  return '<img src="assets/prop-' + name + '.webp" alt="" draggable="false">';
 }
-function signpost(x, y, text) {
- // Signs near an edge hang inwards from it, so the arrow and text are never cut off.
- const kind = /raised/.test(text) ? 'signLock' : /Reedbank|Riverside|pond/i.test(text) ? 'signReed' : 'sign';
- const el = prop('signpost', x, y, 0, propImage(kind) + '<b>' + text + '</b>');
- if (x < 12) { el.classList.add('edge-l'); el.style.left = '.8%' } else if (x > 88) { el.classList.add('edge-r'); el.style.left = '99.2%' }
+// Tiny painted marks stay legible when the route name is hidden.
+const signMarks = {
+ aster:'M10 5h3v2h-3z M9 7h5v1H9z', mill:'M9 4h5v5H9z M10 5v3h3V5z',
+ reed:'M9 5h1v4H9z M11 4h1v5h-1z M13 6h1v3h-1z',
+ pond:'M8 6h3v1H8z M11 7h4v1h-4z', gate:'M9 4h2v2h2V4h2v5h-2V7h-2v2H9z',
+ toll:'M8 6l4-3 4 3z M10 6h4v3h-1V7h-2v2h-1z',
+ raised:'M10 8l4-5 1 1-4 5z', open:'M8 7h8v1H8z M9 6h1v3H9z M14 6h1v3h-1z',
+ road:'M8 6h5V4l3 3-3 2V8H8z'
+};
+function signpost(x, y, text, mark) {
+ const wood = px('0 0 24 22', '<path fill="#57402f" d="M10 2h4v19h-4z"/><path fill="#a47b50" d="M11 2h2v18h-2z"/><path fill="#624632" d="M2 3h19l2 3v3l-2 2H2z"/><path fill="#b08b5c" d="M3 4h17l2 2v2l-2 1H3z"/><path fill="#765b40" d="M3 8h4v1H3z M16 5h4v1h-4z"/><path fill="#493c31" fill-rule="evenodd" d="' + signMarks[mark] + '"/>');
+ const el = prop('signpost', x, y, 0, wood + '<b>' + text + '</b>');
+ if (x < 12) el.classList.add('edge-l');
+ if (x > 88) el.classList.add('edge-r');
+ field.signs.push({x, y, el});
  return el;
+}
+function updateRouteLabel(f) {
+ let nearest = null, best = 1;
+ for (const sign of f.signs) {
+  const distance = ((f.x-sign.x)/9)**2 + ((f.y-sign.y)/14)**2;
+  if (distance < best) { best = distance; nearest = sign }
+ }
+ if (nearest === f.readingSign) return;
+ f.readingSign?.el.classList.remove('near');
+ nearest?.el.classList.add('near');
+ f.readingSign = nearest;
 }
 const px = (vb, body, ar = '') => '<svg viewBox="' + vb + '" ' + ar + ' shape-rendering="crispEdges" aria-hidden="true">' + body + '</svg>';
 function scatter(n, w, h, colours, seed) {
@@ -361,9 +382,9 @@ function setupVillage(f) {
  const v = state.v;
  prop('forge-chimney',80,12,3.9,'<img src="assets/forgeChimney.webp" alt=""><i></i>',140);
  prop('bakery-awning',44.6,29,9,'<img src="assets/bakeryAwning.webp" alt="">',230);
- if (state.joined) { signpost(91, 49, 'East gate · Cart Road →'); signpost(7, 60, '↓ Riverside steps') }
- signpost(34.5, 33, v.bridge ? 'Miller’s footbridge ↑' : 'Footbridge · raised');
- prop('sacks', 41, 37.5, v.flour ? 5 : 5.5, v.flour ? propImage('sacksFull') : propImage('sacksEmpty'));
+ if (state.joined) { signpost(91, 49, 'East gate · Cart Road →', 'gate'); signpost(7, 60, '↓ Riverside steps', 'reed') }
+ signpost(34.5, 33, v.bridge ? 'Miller’s footbridge ↑' : 'Footbridge · raised', v.bridge ? 'open' : 'raised');
+ prop('sacks', 43, 35.5, v.flour ? 4.5 : 4.2, v.flour ? propImage('sacksFull') : propImage('sacksEmpty'));
  if (v.flour) {
   prop('loaves', 44.5, 28.5, 3.6, propImage('loaves'), 300);
   prop('smoke', 47.5, 8, 2.6, '<i></i><i></i><i></i>', 300);
@@ -377,7 +398,7 @@ function setupVillage(f) {
  if (state.ch3done && state.choice === 'family') npc('n-pell', 'pellSteps', 27, 65, -1, 20);
  f.spots = [
   {x: 47, y: 39, r: 3.5, sprite: 'n-ada', label: 'Talk to Ada', act: adaTalk},
-  {x: 41, y: 39, r: 2.6, label: 'Look at the flour sacks', when: () => !v.flour, act: sacksLook},
+  {x: 43, y: 38, r: 2.8, label: 'Look at the flour sacks', when: () => !v.flour, act: sacksLook},
   {x: 34.5, y: 38, r: 3, label: 'Cross the footbridge to the mill', when: () => v.bridge, act: () => go('mill', 9, 73)},
   {x: 30, y: 47, r: 5, sprite: 'n-oren', label: 'Talk to Oren', act: orenTalk},
   {x: 21, y: 64, r: 6, sprite: 'n-bram', label: 'Talk to Bram', act: bramTalk},
@@ -389,7 +410,7 @@ function setupVillage(f) {
 function setupCartroad(f) {
  const v = state.v;
  prop('ruts', 50, 92, 100, '<img src="' + art.ruts + '" alt="">', 5, 13);
- signpost(5, 73.5, '← Aster'); signpost(94, 73.5, 'Mill →'); signpost(39.5, 74, 'Old tollhouse');
+ signpost(5, 73.5, '← Aster', 'aster'); signpost(94, 73.5, 'Mill →', 'mill'); signpost(39.5, 74, 'Old tollhouse', 'toll');
  prop('sack', 15.5, 80, 4.6, propImage('splitSack')); prop('grain', 19.5, 82, 7, SVG.grain, 6);
  prop('harness', 57, 87, 7, '<img src="' + art.harness + '" alt="">', 7);
  if (v.mouse || v.routeRead) prop('glint gap', 29, 74, 1.4, '');
@@ -412,7 +433,7 @@ function mouseDash() {
 }
 function setupRiverside(f) {
  const v = state.v;
- signpost(6.5, 66, '↑ Aster'); signpost(95, 66, 'Mill pond →');
+ signpost(6.5, 66, '↑ Aster', 'aster'); signpost(95, 66, 'Mill pond →', 'pond');
  if (v.wheel) prop('highwater', 50, 100, 100, SVG.highwater, 860, 25.5);
  else { prop('stones', 59, 96, 78, SVG.stones, 870, 5); if (v.nell || v.waterline) prop('glint steps', 25, 79, 1.4, '') }
  prop('sidedoor', 46, 68.3, 4.6, '<img src="' + (v.door ? art.riverDoorOpen : art.riverDoorShut) + '" alt="">', 690);
@@ -443,7 +464,7 @@ function setupTollhouse(f) {
 }
 function setupPond(f) {
  const v = state.v;
- signpost(5, 59.5, '← Cart road'); signpost(5, 78, '← Reedbank'); signpost(95, 60, 'Mill →');
+ signpost(5, 59.5, '← Cart road', 'road'); signpost(5, 78, '← Reedbank', 'reed'); signpost(95, 60, 'Mill →', 'mill');
  if (!v.flourSent) prop('wagon', 24, 67, 12.5, '<img src="assets/bakeryWagon.webp" alt="">');
  if (!v.wagon) { vset('wagon'); setTimeout(() => award('wagon', 20, 'Found the flour wagon'), 700) }
  if (!v.wheel) npc('n-edda', 'eddaSteps', 32.5, 69, -1, 22).classList.add('edda');
@@ -468,7 +489,7 @@ function paintMillWheel(running) {
 }
 function setupMill(f) {
  const v = state.v;
- signpost(10.5, 66.5, '← Mill pond');
+ signpost(10.5, 66.5, '← Mill pond', 'pond');
  prop('footbridge', v.bridge ? 7 : 4.5, v.bridge ? 82 : 70, v.bridge ? 14 : 3.6, v.bridge ? propImage('bridgeDown') : propImage('bridgeUp'), 650);
  prop('lever', 48.6, 69.5, 2.7, propImage('lever'), 640);
  paintMillWheel(v.wheel);

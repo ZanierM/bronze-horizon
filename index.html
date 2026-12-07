@@ -371,10 +371,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @keyframes spin{to{transform:rotate(360deg)}}
 .prop.highwater{animation:tide 3.5s ease-in-out infinite alternate}
 @keyframes tide{to{filter:brightness(1.08)}}
-.prop.signpost{width:max-content!important;min-width:62px;white-space:nowrap;z-index:540!important;height:clamp(48px,7vw,78px)}
-.prop.signpost.edge-l{transform:translate(0,-100%)}.prop.signpost.edge-r{transform:translate(-100%,-100%)}
-.prop.signpost img{position:absolute;inset:0;width:100%;height:100%}
-.prop.signpost b{position:relative;display:block;top:var(--sign-label,51%);transform:translateY(-50%);padding:0 14px;font:bold clamp(10px,1vw,13px)/1 Georgia;color:#3a2213;text-shadow:0 1px 0 #f7e2b0}
+.prop.signpost{width:clamp(19px,2.65%,32px)!important;white-space:nowrap}
+.prop.signpost b{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:3px 6px;background:#302b28;color:#fff3d3;border:1px solid #b39061;border-radius:2px;font:bold clamp(11px,1vw,14px)/1.2 Georgia}
+.prop.signpost.near{z-index:880!important}
+.prop.signpost.near b{display:block}
+.prop.signpost.edge-l b{left:0;transform:none}
+.prop.signpost.edge-r b{left:auto;right:0;transform:none}
+.prop.sacks::before{content:"";position:absolute;bottom:0;left:8%;width:84%;height:12%;background:#533b3180;border-radius:50%}
+.prop.sacks img{position:relative;filter:brightness(.93) saturate(.88)}
 .prop.smoke{height:14%;transform:translate(-50%,-100%)}
 .prop.smoke i{position:absolute;bottom:0;left:30%;width:40%;aspect-ratio:1;border-radius:50%;background:#efe7dacc;animation:smoke 3s linear infinite}
 .prop.smoke i:nth-child(2){animation-delay:1s}.prop.smoke i:nth-child(3){animation-delay:2s}
@@ -677,7 +681,7 @@ function openFieldNow(area,edge=null,msg=''){
  cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;
  const x=clamp(edge??savedPos?.x??a.start,3,area==='grain'?grainLimit():97),y0=savedPos?.y??(area==='grain'&&x>76?64:a.feet),fl=floorOf(area,x,y0),y=clamp(y0,fl.back,fl.front);
  state.scene=area;mode='field';screen(a.art,a.name);view.classList.add('field');document.querySelector('header small').textContent=area==='grain'?'CHAPTER III':area==='sky'?'CHAPTER II':'CHAPTER I';
- const f=field={area,x,y,vx:0,vy:0,face:x>50?-1:1,target:null,dist:0,trail:[],followers:[],npcs:[],spots:[],spot:null,last:0,lastSave:0,showGoal:true,goalStart:0,drag:null,pace:0,partyMotion:[]};
+ const f=field={area,x,y,vx:0,vy:0,face:x>50?-1:1,target:null,dist:0,trail:[],followers:[],npcs:[],signs:[],spots:[],spot:null,last:0,lastSave:0,showGoal:true,goalStart:0,drag:null,pace:0,partyMotion:[]};
  f.heading=area==='village'?0:1;
  f.hero=walker('walker-rowan','townSteps',x,y,a.size);
  if(state.joined)f.followers.push(walker('walker-mara','maraSteps',x-5,y,a.size));
@@ -781,7 +785,7 @@ function tick(now){
  if(f.area==='sky'&&f.banner&&!f.wolf)warn(f,nx>66);
  let engage=null;if(f.foes){const g=valeGuard(f,nx,ny);nx=g.x;ny=g.y;engage=g.engage}
  const travel=Math.hypot(nx-f.x,(ny-f.y)/ratio);if(Math.abs(f.vx)>1)f.face=Math.sign(f.vx);
- f.x=nx;f.y=ny;f.dist+=travel;
+ f.x=nx;f.y=ny;f.dist+=travel;updateRouteLabel(f);
  if(f.showGoal&&f.goalStart!==null&&f.dist-f.goalStart>5){showObjective(false);f.goalStart=null}
  const moving=travel>.004,ax=Math.abs(f.vx),ay=Math.abs(f.vy);
  if(moving)f.heading=ay>ax*1.35?(f.vy<0?2:0):f.vy>0&&ay>ax*.42?3:1;
