@@ -495,7 +495,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .forge-chimney i{position:absolute;left:47%;top:1%;width:2px;height:2px;background:#ffe4a3;box-shadow:3px -4px #ffad54,-3px 2px #ffb43c;animation:forge-embers 1.4s infinite}
 @keyframes forge-embers{to{transform:translate(6px,-13px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.wheel-face svg,.mill-foam,.forge-chimney i{animation:none!important}}
-</style><link rel="stylesheet" href="illustrated.css?v=20261206m"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
+</style><link rel="stylesheet" href="illustrated.css?v=20261207foehp"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
 <script>
 const art={"gateCourt":"assets/gateCourt.webp","townSteps": "assets/townSteps.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/frames/rowan-0.webp", "hammer": "assets/frames/mara-0.webp", "wolf": "assets/frames/wolf-0.webp", "wind": "assets/frames/ilyan-0.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/frames/tessa-0.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/frames/harrow-0.webp","guard": "assets/guard.webp","voss": "assets/voss.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp","vossSteps":"assets/vossSteps.webp","harrowSteps":"assets/harrowSteps.webp","guardSteps":"assets/guardSteps.webp"};
 // First Warden Elian Voss: a tall bell-shaped mantle, a bell-crested helm and a bell staff, rim-lit in gold.
@@ -1071,8 +1071,13 @@ function campParty(){let pick=[...state.party];const order=Object.keys(HEROES);
  const draw=()=>controls('Camp · Party',pick.length===3?'Party of three':'Choose '+(3-pick.length)+' more',order.map(h=>'<span class="'+(pick.includes(h)?'pick':'')+'">'+HEROES[h].name+' '+HEROES[h].role+'</span>').join(' · '),[...order.map(h=>[(pick.includes(h)?'✓ ':'')+HEROES[h].name,()=>{pick=pick.includes(h)?pick.filter(x=>x!==h):pick.length<3?order.filter(x=>pick.includes(x)||x===h):pick;draw()}]),['Done',()=>{if(pick.length!==3)return;state.party=pick;save();campMenu('Fighting: '+nameList(pick)+'.')}]]);draw()}
 function campTech(h=null){
  if(!h)return controls('Camp · Techniques','Techniques','Each hero has one technique. Swap them freely here: the next screen previews what each one does.',[...Object.keys(HEROES).filter(k=>k!=='rowan').map(k=>[HEROES[k].name+': '+techOf(k),()=>campTech(k)]),['Back',()=>campMenu()]]);
- const opts=Object.keys(TECH[h]);
- controls('Camp · '+HEROES[h].name,HEROES[h].name+'’s technique',opts.map(o=>'<b>'+o+(techOf(h)===o?' ✓':'')+'</b>: '+TECH[h][o]).join('<br>'),[...opts.map(o=>[(techOf(h)===o?'✓ ':'')+o,()=>{if(h==='mara')state.upgrade=o;else (state.tech??={})[h]=o;save();campTech(h)}]),['Back',()=>campTech()]],HEROES[h].face)}
+ const opts=Object.keys(TECH[h]),active=techOf(h);
+ controls('Camp · Techniques',HEROES[h].name,TECH[h][active],[...opts.map(o=>[o,()=>{if(h==='mara')state.upgrade=o;else (state.tech??={})[h]=o;save();campTech(h);panel.querySelector('.equipped')?.focus({preventScroll:true})}]),['Back',()=>campTech()]],HEROES[h].face);
+ panel.classList.add('technique-card');
+ const list=panel.querySelector('.actions');
+ const heading=document.createElement('strong');heading.className='tech-heading';heading.textContent='Techniques';list.before(heading);
+ opts.forEach((o,i)=>{const button=list.children[i];button.classList.toggle('equipped',o===active);button.setAttribute('aria-pressed',String(o===active));button.dataset.icon=h==='mara'?['⚒','◆'][i]:'✦'});
+}
 const TALKS=[
  ['Rowan and Mara',[{...ROWAN,text:'You fixed the tower key for her. Before the festival.'},{...MARA,text:'She brought it to the forge in pieces. Said if it stayed broken, the Warden’s men would take it.'},{...ROWAN,text:'And you didn’t tell me.'},{...MARA,text:'She asked me not to. I chose her over you that night, Rowan. I’d do it again, and I’m still sorry.'},{...ROWAN,text:'She does that. Makes people choose.'}]],
  ['Mara and Ilyan',[{...ILYAN,text:'That brake you released. You didn’t break it.'},{...MARA,text:'Breaking’s easy. A smith learns to undo things so they can be used again.'},{...ILYAN,text:'Voss used to say a broken order is better than none.'},{...MARA,text:'Then he’s never mended anything.'}]],
@@ -1086,5 +1091,5 @@ const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;
 </script>
 <!-- Bump ?v= on these three links whenever battle.js, vale.js or illustrated.css change, so browsers never mix old and new files. -->
-<script src="battle.js?v=20261206m"></script>
-<script src="vale.js?v=20261206m"></script></body></html>
+<script src="battle.js?v=20261207foehp"></script>
+<script src="vale.js?v=20261207foehp"></script></body></html>

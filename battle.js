@@ -18,7 +18,7 @@ function paintTurnOrder(c){
  rail.title='Turn order · Forge ⚒ beats Steel ⚔, Steel beats Wild ❦, Wild beats Forge';
  rail.replaceChildren(...icons.map(([name,key])=>{const tile=document.createElement('span'),img=document.createElement('img');img.src=art[key];img.alt='';tile.title=name;tile.append(img);return tile}));
 }
-function clearOrder(){view.querySelector('.turn-diamonds')?.remove()}
+function clearOrder(){view.querySelector('.turn-diamonds')?.remove();view.querySelector('.enemy-health')?.remove()}
 // Affinities: Forge beats Steel, Steel beats Wild, Wild beats Forge. A hero's strong hit deals ×1.25, a weak one ×0.8.
 // Only the heroes' attacks use it: the party is fixed in most fights, so it says who should strike, not who suffers.
 const AFF={rowan:'steel',mara:'forge',ilyan:'wild',tessa:'wild'},BEATS={forge:'steel',steel:'wild',wild:'forge'},AFFI={forge:'⚒',steel:'⚔',wild:'❦'};
@@ -64,7 +64,7 @@ function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();
  const c=combat;D.setup?.(c,o);
  mode='encounter';busy=false;selectSkill=false;screen(D.bg(o),D.label(o));view.classList.add('battlefield',...(D.classes?.(o)||[]));
  foes.forEach((f,i)=>{const el=unit(f.uid,f.art,f.x,f.bottom,f.h);el.classList.add(...(f.cls||[]));el.dataset.k=f.k;if(f.fh)el.style.setProperty('--fh',f.fh+'%');el.onclick=()=>pickFoe(i)});
- heroes.forEach((h,i)=>{const [x,b,ht]=D.heroAt(i);const el=unit(i,HEROES[h.id].art,x,b,ht);if(D.heroClass)el.classList.add(D.heroClass)});
+ heroes.forEach((h,i)=>{const [x,b,ht]=D.heroAt(i,o);const el=unit(i,HEROES[h.id].art,x,b,ht);if(D.heroClass)el.classList.add(D.heroClass)});
  D.layout?.(c);
  newRound(c)}
 function newRound(c=combat){c.def.plans(c);c.acted=c.def.chooseOrder?.(c)?new Set():null;c.actor=-1;busy=true;advance(c)}
@@ -123,7 +123,7 @@ function renderBattle(){
  if(tip)body+=' <b class="tip">'+tip+'</b>';
  if(deaf)body+=' <b>'+H.name+' is deafened: no skills this round.</b>';
  else if(skillOn)body+=skillLine(H.id==='tessa'?(compact?'Mend':'Mend ('+techOf('tessa')+')'):name,skillDesc(c,H)+(cd?' Ready in '+cd+'.':''),skillOn);
- if(one&&dealsDamage(H.id,cmd)&&!(compact&&tip))body+='<span class="skill-desc preview">'+(skillOn?name:'Attack')+' · '+preview(c,H,cmd,one,compact)+'</span>';
+ if(one&&skillOn&&dealsDamage(H.id,cmd)&&!(compact&&tip))body+='<span class="skill-desc preview">'+(skillOn?name:'Attack')+' · '+preview(c,H,cmd,one,compact)+'</span>';
  const back=['Back',()=>{c.step='cmd';renderBattle()}];let buttons;
  if(skillOn){
   if(H.id==='tessa')buttons=[[cd?'Mend ⟳'+cd:'Mend',cd?null:()=>act('skill')],['Prepare',()=>act('prepare')],back];
@@ -133,9 +133,15 @@ function renderBattle(){
   const others=c.heroes.some((h,i)=>i!==a&&h.hp>0),skill=deaf||(H.id==='rowan'&&!others)?[]:H.id==='tessa'||!cd?[['Skill',()=>{c.step='skill';renderBattle()}]]:[['Skill ⟳'+cd,null]];
   buttons=[...(D.preButtons?.(c,H)||[]),['Attack',()=>aimCommand('attack')],...skill,['Guard',()=>act('guard')],...(D.extraButtons?.(c,H)||[])];
  }
- controls('Round '+c.round,H.name+'’s turn',body,buttons)}
+ controls('Round '+c.round,H.name+'’s turn',body,buttons);
+ if(!skillOn && body){
+  const details=document.createElement('details'), summary=document.createElement('summary');
+  summary.textContent=H.name+' · Intent';details.className='turn-intent';
+  const description=panel.querySelector('p');description.before(details);details.append(summary,description);
+ }
+}
 function aimCommand(cmd){const c=combat,alive=c.foes.filter(f=>f.hp>0);
- if(alive.length===1)return act(cmd,alive[0].i);
+ if(alive.length===1 && cmd!=='attack')return act(cmd,alive[0].i);
  c.pending=cmd;c.step='target';if(c.foes[c.sel]?.hp<=0)c.sel=alive[0].i;renderTarget()}
 function renderTarget(){
  const c=combat,H=c.heroes[c.actor],f=c.foes[c.sel],name=c.pending==='skill'?skillName(c,H.id):'Attack';
@@ -273,7 +279,7 @@ function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;con
  const rows=[c.heroes.map((h,i)=>document.getElementById('unit-'+i)),c.foes.map(f=>document.getElementById('unit-'+f.uid))];
  for(const row of rows){const els=row.filter(Boolean).sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)),n=els.length;
   els.forEach((el,k)=>{const back=n>1?(n-1-k)/(n-1):0;el.style.setProperty('--depth-y',Math.round((back-.5)*step*(n-1))+'px');el.style.zIndex=20+k})}}
-function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stageDepth(combat);const frame=view.parentElement;frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
+function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stageDepth(combat);const frame=view.parentElement;frame.style.setProperty('--command-bottom',(stats.offsetHeight+9)+'px');frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
  // Fighters standing low in the scene step up the battlefield so the cards never hide them.
  const units=[...view.querySelectorAll('img.unit')],top=stats.getBoundingClientRect().top;if(!units.length||!stats.children.length)return;
  const cards=[...stats.children].map(e=>e.getBoundingClientRect()),over=u=>{const r=u.getBoundingClientRect();return cards.some(k=>r.right>k.left+8&&r.left<k.right-8)};
@@ -284,8 +290,10 @@ function battleStats(c){
  const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},firstFoe=c.foes.find(f=>f.hp>0);
  stats.className='stats';
  stats.innerHTML=c.heroes.map((h,i)=>'<span class="'+(h.hp<last.hp[i]?'dropped':'')+(i===c.actor&&!busy&&h.hp>0?' active':'')+'">'+partyPlate(c,h,i)+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+'</span>').join('')
-  +c.foes.map((f,i)=>'<span'+(f.show<last.foe[i]?' class="dropped"':'')+(f.hp<=0?' style="opacity:.55"':'')+'>'+AFFI[f.aff]+' '+f.short+' '+f.show+' HP'+(f.hp>0?(f.shell?tag(f.shellName||'Shell','shield'):'')+(f.exposed?tag(f.openTag||'Open','foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(D.foeTags?.(c,f)||''):tag('Beaten'))+'</span>').join('')
   +(D.extraStats?.(c)||'');
+ let enemyHUD=view.querySelector('.enemy-health');
+ if(!enemyHUD){enemyHUD=document.createElement('div');enemyHUD.setAttribute('role','group');enemyHUD.className='enemy-health';enemyHUD.setAttribute('aria-label','Enemy health');view.append(enemyHUD)}
+ enemyHUD.innerHTML=c.foes.map((f,i)=>'<div class="enemy-plate'+(c.step==='target'&&c.sel===i?' selected':'')+'"><strong>'+f.short+'</strong><small>HP '+f.show+'/'+f.max+'</small><meter aria-label="'+f.short+' health" min="0" max="'+f.max+'" value="'+f.show+'"></meter><div>'+(f.hp>0?(f.shell?tag(f.shellName||'Shell','shield'):'')+(f.exposed?tag(f.openTag||'Open','foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(D.foeTags?.(c,f)||''):tag('Beaten'))+'</div></div>').join('');
  if(c.acted&&!busy&&c.step==='cmd')c.heroes.forEach((hero,i)=>{
   if(hero.hp<=0||c.acted.has(i)||i===c.actor)return;
   const tile=stats.children[i],button=document.createElement('button');button.className='choose-hero';button.textContent='Use '+hero.name;
@@ -311,6 +319,7 @@ function battleMarks(c){
   if(q.top<floor){top+=floor-q.top;d.style.top=top+'px'}
   const shift=q.right>box.right-4?box.right-4-q.right:q.left<box.left+4?box.left+4-q.left:0;if(shift)d.style.left=(r.left+r.width/2-box.left+shift)+'px';
   placed.push(d.getBoundingClientRect());return d};
+ if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse');if(horse)above(horse,'intent horse-status',c.horse.fear?'Frightened':'Calm')}
  c.foes.forEach(f=>{
   const el=document.getElementById('unit-'+f.uid);if(!el)return;el.classList.remove(...[...el.classList].filter(k=>k.startsWith('tell-')));
   el.classList.toggle('targeted',c.step==='target'&&c.sel===f.i&&!busy);el.classList.toggle('dim',c.step==='target'&&c.sel!==f.i&&!busy);
@@ -320,7 +329,7 @@ function battleMarks(c){
   pose(el,FOE_POSE[el.dataset.set]?.(p)||0);
   c.def.onMark?.(c,f,el);
   const label=c.def.markText?.(c,f)||p.chip;
-  above(el,'intent'+(danger?' danger':p.act==='none'?' open':''),(danger?'⚠ ':p.act==='none'?'◇ ':'')+label).title=p.chip;
+  above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':''),(danger?'⚠ ':p.act==='none'?'◇ ':'')+label).title=p.chip;
   if(c.step==='target'&&c.sel===f.i&&!busy){const r=el.getBoundingClientRect(),ring=document.createElement('i');ring.className='cursor target-ring';ring.setAttribute('aria-hidden','true');ring.style.cssText='transform:none;left:'+(r.left+r.width/2-box.left)+'px;top:'+(r.bottom-box.top-2)+'px;width:'+r.width*.74+'px';view.append(ring)}
   if(p.act==='none'||c.def.noThreat?.(c,f))return;
   for(const t of p.targets||[p.t]){const tgt=t!=null&&document.getElementById('unit-'+t);if(tgt)above(tgt,'threat'+(danger?'':' light'),danger?'!':'·')}})}
@@ -376,13 +385,14 @@ async function roadVictory(c){mode='victory';stats.replaceChildren();sfx('win');
 
 // ───────── East Gate: the bronze warden, then the sentinel ─────────
 // Mara's skill loosens its grip; Ilyan's Gust on a sweep round then breaks the sweep and staggers it (+6 next round).
+art.sentinelCourt='assets/sentinelCourt.webp';
 art.bronzePlanted='assets/bronzePlanted.webp';
 art.bronzeLoose='assets/bronzeLoose.webp';
 art.bronzeFalling='assets/bronzeFalling.webp';
 function sentinelPose(c){
  if(!c.boss)return;
  const el=document.getElementById('unit-enemy');
- const key=c.delayed||c.staggered?'bronzeFalling':c.loose&&c.round%2?'bronzeLoose':'bronzePlanted';
+ const key=c.delayed||c.staggered?'bronzeFalling':c.loose?'bronzeLoose':'bronzePlanted';
  if(el && el.getAttribute('src')!==art[key])el.src=art[key];
 }
 function wardenUnit(){const w=unit('warden','beetle',66,44,14);w.classList.add('small-foe','bronze-foe');w.animate([{transform:'translate(18%,-30%) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});return w}
@@ -396,10 +406,10 @@ function hammerText(c){
  return t
 }
 FIGHTS.gate={
- assets:o=>['gateCourt',...needs.fight,...needs.bronze,...(o.boss?['bronzePlanted','bronzeLoose','bronzeFalling']:[])],
+ assets:o=>[o.boss?'sentinelCourt':'gateCourt',...needs.fight,...needs.bronze,...(o.boss?['bronzePlanted','bronzeLoose','bronzeFalling']:[])],
  party:()=>['rowan','mara','ilyan'],
  setup(c,o){c.boss=!!o.boss;c.warden=!!o.warden;c.loose=c.delayed=c.staggered=false},
- bg:()=>'gateCourt',label:o=>o.boss?'EAST GATE · SENTINEL':'EAST GATE · WARDEN',
+ bg:o=>o.boss?'sentinelCourt':'gateCourt',label:o=>o.boss?'East Gate':'EAST GATE · WARDEN',
  classes:o=>o.boss?['sentinel-stage']:[],
  foes:o=>[{...(o.boss?{k:'sentinel',name:'Sentinel',hp:160,art:'bronzePlanted',x:84,bottom:42,h:60,cls:['sentinel']}:{k:'warden',name:'Bronze warden',hp:90,art:'beetle',x:79,bottom:44,h:20,cls:['small-foe','bronze-foe']}),uid:'enemy',aff:'forge',openLabel:'staggered',openTag:'Staggered +6'}],
  heroAt:i=>[[10,25,41][i],44+(i%2)*2,36],

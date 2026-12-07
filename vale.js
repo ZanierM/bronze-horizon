@@ -8,7 +8,7 @@ const VALE = ['village', 'cartroad', 'riverside', 'tollhouse', 'pond', 'mill'];
 Object.assign(art, {
  riverside: 'assets/riverside.webp', tollhouse: 'assets/tollhouse.webp', pond: 'assets/pond.webp',
  milljaw: 'assets/frames/milljaw-0.webp', hound: 'assets/hound.webp', horse: 'assets/horse.webp', wagon: 'assets/wagon.webp', tollDoorOpen: 'assets/tollDoorOpen.webp',
- adaSteps: 'assets/adaSteps.webp', nellSteps: 'assets/nellSteps.webp', eddaSteps: 'assets/eddaSteps.webp', orenSteps: 'assets/orenSteps.webp',
+ nellWashing:'assets/nellWashing.webp', adaSteps: 'assets/adaSteps.webp', nellSteps: 'assets/nellSteps.webp', eddaSteps: 'assets/eddaSteps.webp', orenSteps: 'assets/orenSteps.webp',
  riverDoorShut: 'assets/riverDoorShut.webp', riverDoorOpen: 'assets/riverDoorOpen.webp'
 });
 for (const name of ['Ada', 'Nell', 'Oren', 'Edda']) {
@@ -28,7 +28,7 @@ Object.assign(fronts, {cartroad: .92, riverside: .97, tollhouse: .92, pond: .9})
 Object.assign(needs, {
  village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'adaSteps', 'adaFace', 'orenSteps', 'orenFace', 'wagon', 'horse'],
  cartroad: ['lane', 'ruts', 'harness', 'townSteps', 'maraSteps', 'milljaw', 'mouse'],
- riverside: ['riverside', 'riverDoorShut', 'riverDoorOpen', 'townSteps', 'maraSteps', 'nellSteps', 'nellFace', 'milljaw'],
+ riverside: ['nellWashing','riverside', 'riverDoorShut', 'riverDoorOpen', 'townSteps', 'maraSteps', 'nellSteps', 'nellFace', 'milljaw'],
  tollhouse: ['tollhouse', 'tollDoorOpen', 'townSteps', 'maraSteps'],
  pond: ['pond', 'townSteps', 'maraSteps', 'eddaSteps', 'eddaFace', 'wagon', 'horse', 'hound'],
  mill: ['mill', 'thorns', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps', 'eddaFace'],
@@ -437,13 +437,14 @@ function setupRiverside(f) {
  if (v.wheel) prop('highwater', 50, 100, 100, SVG.highwater, 860, 25.5);
  else { prop('stones', 59, 96, 78, SVG.stones, 870, 5); if (v.nell || v.waterline) prop('glint steps', 25, 79, 1.4, '') }
  prop('sidedoor', 46, 68.3, 4.6, '<img src="' + (v.door ? art.riverDoorOpen : art.riverDoorShut) + '" alt="">', 690);
- npc('n-nell', 'nellSteps', v.wheel ? 13 : 17, 72, 1, 24).classList.add('nell');
+ const washX = v.wheel ? 13 : 17;
+ prop('wash-station',washX,72,8,'<img src="'+art.nellWashing+'" alt="Nell washing linen">');
  if (!v.patrol && !v.wolf) {
   const el = unit('patrol', 'milljaw', 64, 27, 10.5); el.classList.add('field-foe', 'chewing');
   fieldFoe(f, {kind: 'patrol', name: 'Milljaw Beetle', el, x: 64, band: [60, 80], stop: 7, warn: 22, hint: 'patrolling the towpath. The river below is quieter.', move: t => 64 + 8 * Math.sin(t / 2300)});
  }
  f.spots = [
-  {x: 17, y: 72, r: 4, label: 'Talk to Nell', act: nellTalk},
+  {x: washX, y: 72, r: 4, label: 'Talk to Nell', act: nellTalk},
   {x: 36, y: 72, r: 5, label: 'Look at the river wall', when: () => !v.wheel, act: waterlineLook},
   {x: 46, y: 72, r: 3.5, get label() { return v.door ? 'Into the old tollhouse' : 'Try the door in the wall' }, act: () => v.door ? go('tollhouse', 86, 82) : riverDoor()},
   {x: 92, y: 91, r: 6, label: 'Look into the old channel', when: () => !v.wheel, act: channelLook}
@@ -471,7 +472,7 @@ function setupPond(f) {
  if (!v.hounds) {
   prop('horse fright', 60, 62.5, 12, '<img src="' + art.horse + '" alt="">', 610);
   const a = unit('hound-a', 'houndLow', 50, 36.5, 12), b = unit('hound-b', 'houndCircle', 70, 38, 11.5);
-  a.classList.add('field-foe', 'prowl'); b.classList.add('field-foe', 'prowl', 'flip');
+  a.classList.add('field-foe', 'prowl'); b.classList.add('field-foe', 'prowl');
   fieldFoe(f, {kind: 'hounds', name: 'Briar Hounds', el: a, x: 51, band: [58, 71], stop: 8, warn: 20, hint: 'circling the cart horse. Keep to the lower path to pass by.'});
  } else if (v.horse === 'saved' && !v.flourSent) prop('horse', 14.5, 67, 12, '<img src="' + art.horse + '" alt="">');
  f.spots = [
@@ -740,7 +741,7 @@ function valeSizes() {
  if (!hero.complete) { hero.addEventListener('load', valeSizes, {once: true}); return }
  const h = hero.offsetHeight;
  view.querySelectorAll('img.unit.foe').forEach(el => el.style.setProperty('--fh', h * VFOE[el.dataset.k].r + 'px'));
- view.querySelector('#unit-horse')?.style.setProperty('--fh', h * 1.2 + 'px');
+ view.querySelector('#unit-horse')?.style.setProperty('--fh', h * 1.12 + 'px');
 }
 // A guarded hero sidesteps the towpath beetle's rush and the wolf's pounce, leaving the foe open.
 function valeDodge(c, f, H, lines) {
@@ -858,8 +859,14 @@ FIGHTS.vale = {vale: true,
    art: F.art, x: xs[i], bottom: o.kind === 'wolf' ? 26 : 28, h: F.h, fh: F.h, cls: ['foe', F.cls], armour: !!F.armour, style: 'vale', unbreakable: o.kind === 'patrol',
    openBonus: o.kind === 'gate' ? H => H.id === 'mara' ? 8 : 4 : null, openLabel: o.kind === 'gate' ? 'underside' : 'open'} });
  },
- heroAt: i => [[14, 33][i], 27 + (i % 2) * 2, 36],
- layout(c, resized) { if (!resized && c.horse) unit('horse', 'horse-0', 89, 36, 12).classList.add('horse-unit'); valeSizes() },
+ heroAt: (i,o) => o.kind==='hounds' ? [[31,13][i],[23,32][i],36] : [[14,33][i],27+(i%2)*2,36],
+ layout(c, resized) { if (!resized && c.horse) {
+   unit('horse','horse-0',85,38,12).classList.add('horse-unit');
+   const badge=view.querySelector('.badge'), toggle=document.createElement('button');
+   toggle.className='badge pond-info';toggle.textContent='❖ Mill Pond';toggle.setAttribute('aria-label','Mill Pond · battle information and party selection');toggle.setAttribute('aria-expanded','false');
+   toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(view.classList.toggle('show-info')));
+   badge.replaceWith(toggle);
+  } valeSizes() },
  chooseOrder: c => c.kind === 'hounds',
  plans: vPlans,
  intent: c => c.foes.filter(f => f.hp > 0).map(f => c.kind === 'hounds' ? f.short + ': ' + f.plan.chip + '.' : f.plan.text).join(' '),
@@ -884,7 +891,7 @@ FIGHTS.vale = {vale: true,
   const p = f.plan;
   if (p.act === 'none') { lines.push(c.kind === 'patrol' ? 'The patrol beetle pulls its horn free.' : p.tell === 'exposed' ? 'The Gate Beetle scrabbles to right itself.' : p.tell === 'recoil' ? '' : 'The wolf gathers itself.'); return true }
   if (p.act !== 'horse') return false;
-  c.horse.fear++; await valeEnemyStrike(f.uid, 'horse', 'snap'); pose('horse', 1); if (c.horse.fear < 2) setTimeout(() => pose('horse', 0), 900);
+  c.horse.fear++; await valeEnemyStrike(f.uid, 'horse', 'snap'); pose('horse', 1);
   if (c.horse.fear >= 2) { c.horse.bolted = true; lines.push('The ' + f.short.toLowerCase() + ' snaps at the cart horse’s heels. She rears, tears free of the briars and bolts for the road.'); document.getElementById('unit-horse')?.animate([{transform: 'none', opacity: 1}, {transform: 'translateX(40%)', opacity: 0}], {duration: 900, fill: 'forwards'}) }
   else lines.push('The ' + f.short.toLowerCase() + ' darts at the cart horse. She screams and strains at the briars: frightened. Once more and she will bolt.');
   return true;
@@ -895,7 +902,7 @@ FIGHTS.vale = {vale: true,
  endRound(c) { if (c.kind === 'gate') c.gseq++; else c.foes.forEach(f => f.exposed = false) },
  extraStats: c => (c.horse ? '<span>Horse ' + vTag(c.horse.bolted ? 'Bolted' : c.horse.fear ? 'Frightened' : 'Calm', c.horse.bolted || c.horse.fear ? 'bleed' : 'prep') + '</span>' : '')
   + (c.wheel?.shown ? '<span>⚙ Wheel ' + vTag(c.wheel.next - c.round <= 0 ? 'slips late this turn · kick first' : c.wheel.next - c.round === 1 ? 'straining · kick to slip' : 'slips in ' + (c.wheel.next - c.round), 'ring') + '</span>' : ''),
- onMark(c, f, el) { if (f.k !== 'hound') return; const pose = f.plan.act === 'horse' ? 'houndCircle' : f.plan.act === 'lunge' ? 'houndLow' : 'hound'; if (el.getAttribute('src') !== art[pose]) el.src = art[pose] },
+ onMark(c, f, el) { if (f.k !== 'hound') return; if(!c.horse.bolted) pose('horse',c.horse.fear ? 1 : 0); const stance = f.plan.act === 'horse' ? 'houndCircle' : f.plan.act === 'lunge' ? 'houndLow' : 'hound'; if (el.getAttribute('src') !== art[stance]) el.src = art[stance] },
  markInset: (c, el) => c.kind === 'hounds' && el.classList.contains('foe') ? el.getBoundingClientRect().height * .36 : 0,
  markText(c, f) {
   const p = f.plan;

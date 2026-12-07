@@ -150,3 +150,121 @@
 .frame #view.battlefield.road-battle img#unit-enemy.road-wolf.unit{height:calc(var(--body-h)*1.28)!important;max-width:52%!important}
 .frame .battlefield.road-battle img#unit-enemy.harrow.unit{left:80%!important}
 @media(orientation:portrait){.frame .battlefield.road-battle img#unit-enemy.harrow.unit{left:76%!important}}
+
+/* A single landscape stage, with controls anchored independently of the actors. */
+@media (orientation:landscape) {
+ .frame:has(.sentinel-stage){display:block}
+ .frame .view.battlefield{position:absolute;inset:0;width:100%;height:100%}
+ .frame:has(.battlefield) #stats.stats{position:absolute;inset:auto 1% 1%;width:auto;max-width:100%;display:flex;justify-content:flex-start;align-items:end;gap:4px;padding:0;z-index:900;pointer-events:none}
+ .frame #stats.stats .choose-hero{pointer-events:auto}
+ .frame .battlefield~#panel[data-kind=turn]{position:absolute;inset:auto auto var(--command-bottom,54px) 50%;transform:translateX(-50%);width:max-content;max-width:94%;height:auto;min-height:0;max-height:46%;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;outline:0;background:none;box-shadow:none;overflow:visible;z-index:950}
+ .frame .battlefield~#panel[data-kind=turn]:before,.frame .battlefield~#panel[data-kind=turn]:after,.frame .battlefield~#panel[data-kind=turn] :is(.kicker,h2,.face){display:none}
+ .frame .battlefield~#panel[data-kind=turn] p{min-height:0;max-height:20vh;overflow:auto;margin:0;background:#171b33ed;color:#fff0ce;border:1px solid #ab8b54;padding:4px 8px;border-radius:4px;font:600 clamp(11px,1.3vw,15px)/1.25 Georgia;max-width:min(570px,83vw)}
+ .frame .battlefield~#panel[data-kind=turn] .actions:not(:empty){position:static;display:flex;flex-wrap:wrap;justify-content:center;margin:0;padding:0 6px;gap:0;width:auto}
+ .frame .battlefield~#panel[data-kind=turn] .actions button{min-width:64px;min-height:44px;padding:4px 10px;flex:1 0 auto}
+ .frame .battlefield~#panel .turn-intent{align-self:center;text-align:center}
+ .turn-intent summary{cursor:pointer;background:#25263ee8;color:#ffdf9c;border:1px solid #967944;border-radius:4px;padding:3px 9px;font:600 12px Georgia}
+ .frame .turn-diamonds{right:3%;top:3%;gap:9px}
+ .frame .turn-diamonds span{width:clamp(20px,2.8vw,34px)}
+ html .frame #view.battlefield.vb-hounds img.unit,html .frame #view.battlefield.sentinel-stage img.unit{margin-bottom:0!important}
+ html .frame #view.battlefield.vb-hounds #unit-0{left:31%!important;bottom:23%!important}
+ html .frame #view.battlefield.vb-hounds #unit-1{left:13%!important;bottom:32%!important}
+ html .frame #view.battlefield.vb-hounds #unit-f0{left:59%!important;bottom:32%!important}
+ html .frame #view.battlefield.vb-hounds #unit-f1{left:82%!important;bottom:21%!important}
+ html .frame #view.battlefield.vb-hounds #unit-horse{left:84%!important;bottom:40%!important;max-width:24%!important;z-index:9}
+ html .frame #view.sentinel-stage img#unit-enemy.sentinel{left:69%!important;bottom:21%!important;height:64%!important;max-height:64%!important;max-width:44%!important}
+ html .frame #view.sentinel-stage #unit-0{left:29%!important;bottom:23%!important}
+ html .frame #view.sentinel-stage #unit-1{left:13%!important;bottom:34%!important}
+ html .frame #view.sentinel-stage #unit-2{left:14%!important;bottom:18%!important}
+ .frame .sentinel-stage .boss-intent{translate:-90% 0}
+}
+.frame #panel.technique-card[data-kind=camp]{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:6px;padding:10px;max-height:92%;overflow:auto;background:#191d38}
+.frame #panel.technique-card .kicker{display:none}
+.frame #panel.technique-card img.face{position:static;display:block;grid-column:1;grid-row:1;width:60px;height:62px;object-fit:contain;transform:none}
+.frame #panel.technique-card h2{grid-column:2;grid-row:1;margin:0}
+.tech-heading{grid-column:1/-1;grid-row:2;border-block:1px solid #987942;text-align:center;color:#ffdf98;padding:3px}
+html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:1fr;gap:3px;margin:0}
+.frame #panel.technique-card button[data-icon]{text-align:left}
+.frame #panel.technique-card button[data-icon]:before{content:attr(data-icon);color:#ffd579;margin-right:.6em}
+.frame #panel.technique-card .equipped{border-color:#ffdf8a;background:#38375b}
+.frame #panel.technique-card p{grid-column:1/-1;grid-row:4;text-align:left}
+@media(orientation:landscape){
+ html .frame #view.battlefield.vb-hounds img.hound-foe{width:16%!important;height:auto!important;max-width:19%!important}
+ html .frame #view.battlefield.vb-hounds #unit-f0{bottom:35%!important}
+ html .frame #view.battlefield.sentinel-stage #unit-1{left:10%!important;bottom:35%!important}
+ html .frame #view.battlefield.sentinel-stage #unit-2{left:20%!important;bottom:16%!important}
+ .frame .battlefield~#panel[data-kind=turn]:has(.turn-intent){bottom:9px;left:auto;right:2%;transform:none}
+ .frame:has(.battlefield) #stats.stats{right:38%;justify-content:flex-start}
+ .frame #stats.stats>span:not(:has(.hud-face)){font-size:10px}
+}
+.frame #panel.technique-card img.face{max-width:none!important;max-height:none!important;object-position:center!important;padding:0!important;clip-path:none!important}
+@media(orientation:landscape){
+ html body .frame .vb-hounds~#panel[data-kind=turn]:has(.turn-intent){left:50%;right:auto;bottom:4%;transform:translateX(-50%);width:46%;min-height:0!important}
+ .frame .vb-hounds~#panel .actions{width:100%!important}
+ .frame .vb-hounds:not(.show-info)~#stats,.frame .vb-hounds:not(.show-info)~#panel .turn-intent,.frame .vb-hounds:not(.show-info) :is(.intent,.threat){display:none!important}
+ .frame .vb-hounds.show-info~#stats{bottom:auto;top:16%;right:auto;max-width:48%}
+ .frame .vb-hounds .pond-info{pointer-events:auto;cursor:pointer;text-transform:none;font:700 clamp(15px,2vw,26px) Georgia}
+ html .frame #view.vb-hounds #unit-horse{left:82%!important;bottom:45%!important;max-height:46%!important}
+ html .frame #view.vb-hounds #unit-f1{left:86%!important;bottom:22%!important}
+ html .frame #view.vb-hounds #unit-f0{bottom:34%!important;width:15%!important}
+ html .frame #view.sentinel-stage img#unit-enemy.sentinel{height:76%!important;max-height:76%!important;bottom:17%!important}
+ html .frame #view.sentinel-stage #unit-2{bottom:11%!important;left:17%!important}
+ html body .frame #panel.technique-card[data-kind=camp]{width:28%;top:10%;right:1.5%}
+}
+/* Reserve identical space for each portrait, track and numeric readout. */
+.frame #stats.stats>span:has(.hud-face){
+ --plate-width:clamp(115px,17vw,206px);box-sizing:border-box;flex:0 0 var(--plate-width);width:var(--plate-width);min-width:var(--plate-width);height:48px;
+ padding:3px 7px 3px clamp(35px,4vw,48px);border-radius:2px 11px 2px 11px;
+ box-shadow:inset 0 0 0 1px #80643f,0 1px 2px #271b1e;background:linear-gradient(100deg,#282339,#151b31)
+}
+.frame #stats.stats>span.active:has(.hud-face){translate:none;border-color:#ffe8a6}
+.frame #stats.stats .hud-gauge{display:grid;grid-template-columns:14px minmax(0,1fr) 34px;align-items:center;gap:2px}
+.frame #stats.stats .hud-gauge i{width:100%;min-width:0;height:5px}
+.frame #stats.stats .hud-gauge small{text-align:right;font-variant-numeric:tabular-nums}
+.frame #stats.stats .hud-diamond{width:clamp(23px,2.8vw,32px);left:4px}
+.frame #stats.stats .choose-hero{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.frame #stats.stats span:has(.choose-hero:focus-visible){outline:3px solid #ffe789}
+.frame #stats.stats>span:has(.hud-face)>.tag{position:relative;bottom:66px;background:#252138}
+.frame .battlefield~#panel[data-kind=turn]:has(.turn-intent) .actions:not(:empty){
+ border:0;outline:none;border-radius:0;isolation:isolate;box-shadow:none;padding:2px 14px;
+ clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);background:#eaca83
+}
+.frame .battlefield~#panel[data-kind=turn]:has(.turn-intent) .actions:before{
+ content:'';position:absolute;inset:2px;top:2px;translate:none;clip-path:inherit;background:linear-gradient(#282e4e,#15192e);z-index:-1
+}
+.frame .battlefield~#panel[data-kind=turn]:has(.turn-intent) .actions:after{content:'❖';right:1px;font-size:12px}
+.frame .battlefield~#panel[data-kind=turn]:has(.turn-intent) .actions button{background:transparent;border:none;box-shadow:none;border-radius:0;font:bold clamp(14px,1.65vw,20px) Georgia;color:#fff0cf}
+@media(orientation:portrait) and (max-width:420px){.frame #stats.stats>span:has(.hud-face){--plate-width:clamp(101px,30vw,120px);padding-left:29px;padding-right:3px}.frame #stats.stats .hud-gauge{grid-template-columns:11px minmax(0,1fr) 28px}}
+/* Place the feet on three distinct ground planes of the East Gate artwork. */
+@media(orientation:landscape){
+ .frame #view.battlefield.sentinel-stage img.unit#unit-1{left:11%!important;bottom:43%!important;z-index:21!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-0{left:32%!important;bottom:32%!important;z-index:22!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-2{left:18%!important;bottom:21%!important;z-index:23!important}
+}
+@media(orientation:landscape){
+ .frame #view.battlefield.sentinel-stage{background-size:100% 100%!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-1{left:12%!important;bottom:33%!important;height:43%!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-0{left:27%!important;bottom:30%!important;height:40%!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-2{left:16%!important;bottom:13%!important;height:44%!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-enemy.sentinel{left:75.5%!important;bottom:25%!important;height:75%!important;max-height:75%!important;max-width:48%!important}
+ .frame:has(.sentinel-stage) #stats.stats{inset:auto 2% 1.5%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.3%;padding:0}
+ .frame:has(.sentinel-stage) #stats.stats>span:has(.hud-face){--plate-width:100%;width:100%;padding-left:clamp(42px,7vw,82px);height:clamp(48px,6vw,68px);align-content:center;font-size:clamp(13px,1.6vw,19px)}
+ .frame:has(.sentinel-stage) #stats .hud-diamond{width:clamp(28px,4vw,48px);left:8px}
+ .frame:has(.sentinel-stage) #stats.stats>span:not(:has(.hud-face)){position:absolute;bottom:calc(100% + 2px);right:1%;background:#1a2038df}
+ html body .frame .sentinel-stage~#panel[data-kind=turn]:has(.turn-intent){bottom:calc(var(--command-bottom) + 12px);right:2%}
+ .frame .sentinel-stage .turn-diamonds{right:2%;top:3%;opacity:0;transition:opacity .15s}
+ .frame .sentinel-stage:hover .turn-diamonds{opacity:1}
+}
+/* Warm reflected daylight along hero silhouettes. Combat status colours take precedence. */
+.frame .battlefield img.unit:is([id="unit-0"],[id="unit-1"],[id="unit-2"],[id="unit-3"]):not(.guarding,.covering,.downed,.hurt){
+ filter:drop-shadow(-.65px -.8px .55px rgb(255 229 170 / 65%)) drop-shadow(0 0 1.4px rgb(255 212 142 / 32%));
+}
+.battlefield .enemy-health{position:absolute;top:clamp(36px,6vh,55px);left:1.5%;z-index:820;display:grid;gap:3px;pointer-events:none}
+.enemy-plate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;min-width:clamp(134px,17vw,190px);padding:3px 7px 4px;border:1px solid #cda766;border-radius:3px 8px 3px 3px;background:#191c32f0;color:#fff1cd;font:600 clamp(11px,1.25vw,16px)/1.1 Georgia}
+.enemy-plate.selected{outline:2px solid #ffe198}
+.enemy-plate small{font:inherit;font-variant-numeric:tabular-nums}
+.enemy-plate meter{grid-column:1/-1;width:100%;height:5px;appearance:none;background:#523833;border:0;border-radius:3px}
+.enemy-plate meter::-webkit-meter-bar{height:5px;background:#523833;border:0}
+.enemy-plate meter::-webkit-meter-optimum-value{background:#ef9370}
+.enemy-plate meter::-moz-meter-bar{background:#ef9370}
+.enemy-plate>div{grid-column:1/-1}.enemy-plate>div:empty{display:none}
