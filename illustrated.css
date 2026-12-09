@@ -268,3 +268,6 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 .enemy-plate meter::-webkit-meter-optimum-value{background:#ef9370}
 .enemy-plate meter::-moz-meter-bar{background:#ef9370}
 .enemy-plate>div{grid-column:1/-1}.enemy-plate>div:empty{display:none}
+/* The battle view is absolutely positioned in landscape, so the frame keeps the stage's shape itself. */
+@media(orientation:landscape){.frame:has(>.view.battlefield){aspect-ratio:1.81}}
+@media(orientation:landscape){.frame:has(.battlefield) #stats.stats{flex-wrap:nowrap}.frame:has(.battlefield) #stats.stats>span:has(.hud-face){flex-shrink:1;min-width:0}}
