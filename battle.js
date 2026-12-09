@@ -149,8 +149,8 @@ function renderTarget(){
  const c=combat,H=c.heroes[c.actor],f=c.foes[c.sel],name=c.pending==='skill'?skillName(c,H.id):'Attack';
  battleStats(c);battleMarks(c);
  const what=f.plan.act==='horse'?'circling the horse':f.plan.act==='lunge'?'about to lunge at '+c.heroes[f.plan.t].name:f.plan.chip.replace(/^./,ch=>ch.toLowerCase()),note=c.def.targetNote?.(c,f)||'',compact=compactCombat(),one=c.foes.filter(x=>x.hp>0).length===1;
- controls('Choose a target',H.name+' · '+name,'<b class="pick">▶ '+f.short+'</b> · '+f.hp+' HP · '+what+'. '+note+' <span class="skill-desc">'+name+': '+preview(c,H,c.pending,f,compact)+'.'+(compact||one?'':' Tap an enemy, or use ◀ ▶, then Confirm.')+'</span>',
-  [...(one?[]:[[compact?'◀':'◀ Prev',()=>cycleFoe(-1)]]),['Confirm',()=>act(c.pending,c.sel)],...(one?[]:[[compact?'▶':'Next ▶',()=>cycleFoe(1)]]),['Back',()=>{c.step=c.pending==='skill'?'skill':'cmd';renderBattle()}]],HEROES[H.id].face);
+ controls('Choose a target',H.name+' · '+name,'<b class="pick">▶\uFE0E '+f.short+'</b> · '+f.hp+' HP · '+what+'. '+note+' <span class="skill-desc">'+name+': '+preview(c,H,c.pending,f,compact)+'.'+(compact||one?'':' Tap an enemy, or use ◀\uFE0E ▶\uFE0E, then Confirm.')+'</span>',
+  [...(one?[]:[[compact?'◀\uFE0E':'◀\uFE0E Prev',()=>cycleFoe(-1)]]),['Confirm',()=>act(c.pending,c.sel)],...(one?[]:[[compact?'▶\uFE0E':'Next ▶\uFE0E',()=>cycleFoe(1)]]),['Back',()=>{c.step=c.pending==='skill'?'skill':'cmd';renderBattle()}]],HEROES[H.id].face);
  // With one enemy there is nothing to cycle; the cursor and focus sit on Confirm either way.
  const confirm=[...panel.querySelectorAll('.actions button')].find(b=>b.textContent==='Confirm');confirm?.classList.add('default');confirm?.focus({preventScroll:true})}
 function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const i=(c.sel+d*k+n*2)%n;if(c.foes[i].hp>0){c.sel=i;break}}renderTarget()}

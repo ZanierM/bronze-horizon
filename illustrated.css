@@ -95,7 +95,7 @@
 .frame .battlefield~#panel[data-kind=turn] .actions:not(:empty):before{left:-9px}
 .frame .battlefield~#panel[data-kind=turn] .actions:not(:empty):after{right:-9px}
 .frame .battlefield~#panel[data-kind=turn] .actions button{font-size:clamp(15px,1.5vw,19px)}
-.frame .battlefield~#panel[data-kind=turn] .actions button:before,.frame .battlefield~#panel[data-kind=turn] .actions button:focus-visible:before{content:'▶ ';color:#ffd25e;visibility:hidden}
+.frame .battlefield~#panel[data-kind=turn] .actions button:before,.frame .battlefield~#panel[data-kind=turn] .actions button:focus-visible:before{content:'▶\FE0E ';color:#ffd25e;visibility:hidden}
 .frame .battlefield~#panel[data-kind=turn] .actions button:enabled:is(:hover,:focus-visible):before,
 .frame .battlefield~#panel[data-kind=turn] .actions:not(:has(button:is(:hover,:focus-visible))) button:enabled:first-child:before{visibility:visible}
 .frame .battlefield~#panel[data-kind=turn] .actions button:is(:hover,:focus-visible){background:transparent;color:#ffdb78}
@@ -106,7 +106,7 @@
 /* Skills list: ▶ marks the chosen entry. */
 .frame .skills .sk-head b{border-bottom:2px solid #d8b466;padding-bottom:2px}
 .frame .skills .sk-node{position:relative;padding-left:26px}
-.frame .skills .sk-node:before{content:'▶';position:absolute;left:8px;top:50%;translate:0 -50%;color:#ffd25e;visibility:hidden}
+.frame .skills .sk-node:before{content:'▶\FE0E';position:absolute;left:8px;top:50%;translate:0 -50%;color:#ffd25e;visibility:hidden}
 .frame .skills .sk-node:is(.sel,.learned,:hover,:focus-visible):before{visibility:visible}
 /* Dialogue box: navy panel in a double gold frame with diamond corners, the speaker's name on a
    parchment plate like the location badge, and a bobbing ▼ to continue. */
@@ -299,3 +299,6 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 .frame .battlefield~#panel[data-kind=turn] .actions button{text-shadow:0 1px 2px #000,0 0 4px #000a}
 @media(max-height:520px),(max-width:600px){.frame .battlefield~#panel[data-kind=turn] .actions button{font-size:16px!important}}
 .frame .battlefield~#panel .turn-intent>*{font-size:13px!important}
+/* iPhone: keep the command words solid cream (Safari can otherwise grey them out like form controls),
+   and the ▶ cursors above stay text glyphs rather than blue emoji tiles. */
+.frame #panel .actions button{-webkit-appearance:none;appearance:none;opacity:1;-webkit-text-fill-color:currentColor;font-variant-emoji:text}
