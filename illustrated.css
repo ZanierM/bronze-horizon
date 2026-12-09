@@ -348,3 +348,5 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 .frame #stats.stats .hud-gauge{grid-template-columns:max-content minmax(12px,1fr) max-content;gap:4px}
 .frame #stats.stats .hud-gauge b,.frame #stats.stats .hud-gauge small{white-space:nowrap}
 .frame #stats.stats>span:has(.hud-face){padding-right:8px;box-sizing:border-box}
+/* Grain Road: the party stands on the front of the paving, clear of the wagons parked at the back */
+.frame #view.battlefield.road-battle img.unit.road-hero:not(#unit-enemy){bottom:25%!important}

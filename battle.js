@@ -292,7 +292,7 @@ function partyPlate(c,h,i){
 // The party cards sit in the scene just above the command panel, whatever its height.
 // An angled view, as in the concept art: on each side the fighter furthest left stands furthest back
 // (higher on screen, drawn behind) and the line steps forward towards the camera going right.
-function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;const H=view.clientHeight,step=H*(H>view.clientWidth?.06:.075);
+function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;const H=view.clientHeight,step=H*(H>view.clientWidth?.06:.075)*(c.def?.depth??1);
  const rows=[c.heroes.map((h,i)=>document.getElementById('unit-'+i)),c.foes.map(f=>document.getElementById('unit-'+f.uid))];
  for(const row of rows){const els=row.filter(Boolean).sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)),n=els.length;
   els.forEach((el,k)=>{const back=n>1?(n-1-k)/(n-1):0;el.style.setProperty('--depth-y',Math.round((back-.5)*step*(n-1))+'px');el.style.zIndex=20+k})}}
@@ -368,6 +368,8 @@ FIGHTS.road={techs:true,
  foes:o=>o.kind==='wolf'?[{k:'wolf',uid:'enemy',name:'Road wolf',aff:'wild',hp:o.mastery?130:90,art:'wolf',x:78,bottom:22,h:33,cls:['wolf','road-wolf']}]
   :[{k:'harrow',uid:'enemy',name:'Captain Harrow',the:'Harrow',aff:'steel',hp:150,art:'harrow',x:79,bottom:21,h:58,cls:['harrow'],shell:true,shellName:'Shield wall'}],
  heroAt:i=>[[12,28,44][i],22+(i%2)*2,36],heroClass:'road-hero',
+ // The road is a narrow strip with wagons parked along its back edge: a shallow stagger keeps everyone on the paving.
+ depth:.35,
  plans(c){const f=c.foes[0],alive=aliveHeroes(c),nm=i=>c.heroes[i].name,fury=()=>f.hp<=f.max/2;
   if(c.road==='wolf'){
    if(c.round%2){const t=alive[((c.round-1)/2)%alive.length];f.plan={act:'bite',t,dmg:c.mastery?15:13,bleed:true,chip:'Bleeding bite → '+nm(t),text:'The wolf fixes its eyes on '+nm(t)+': a bleeding bite is coming.',tip:standing(c,'tessa')?'Tessa’s Prepare stops bleeding before it starts; Mend cures it.':'Guard halves the bite.'}}
