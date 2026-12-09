@@ -199,7 +199,7 @@ const signMarks = {
  road:'M8 6h5V4l3 3-3 2V8H8z'
 };
 function signpost(x, y, text, mark) {
- const wood = px('0 0 24 22', '<path fill="#57402f" d="M10 2h4v19h-4z"/><path fill="#a47b50" d="M11 2h2v18h-2z"/><path fill="#624632" d="M2 3h19l2 3v3l-2 2H2z"/><path fill="#b08b5c" d="M3 4h17l2 2v2l-2 1H3z"/><path fill="#765b40" d="M3 8h4v1H3z M16 5h4v1h-4z"/><path fill="#493c31" fill-rule="evenodd" d="' + signMarks[mark] + '"/>');
+ const wood = px('0 0 24 22', '<path fill="#57402f" d="M10 2h4v19h-4z"/><path fill="#a47b50" d="M11 2h2v18h-2z"/><path fill="#624632" d="M2 3h19l2 3v3l-2 2H2z"/><path fill="#c9a574" d="M3 4h17l2 2v2l-2 1H3z"/><path fill="#e4c08b" d="M3 4h17v1H3z"/><path fill="#66412b" d="M4 6h1v1H4z M19 6h1v1h-1z"/><path fill="#765b40" d="M3 8h4v1H3z M16 5h4v1h-4z"/><path fill="#37271c" fill-rule="evenodd" d="' + signMarks[mark] + '"/>');
  const el = prop('signpost', x, y, 0, wood + '<b>' + text + '</b>');
  if (x < 12) el.classList.add('edge-l');
  if (x > 88) el.classList.add('edge-r');
@@ -384,7 +384,7 @@ function setupVillage(f) {
  prop('bakery-awning',44.6,29,9,'<img src="assets/bakeryAwning.webp" alt="">',230);
  if (state.joined) { signpost(91, 49, 'East gate · Cart Road →', 'gate'); signpost(7, 60, '↓ Riverside steps', 'reed') }
  signpost(34.5, 33, v.bridge ? 'Miller’s footbridge ↑' : 'Footbridge · raised', v.bridge ? 'open' : 'raised');
- prop('sacks', 43, 35.5, v.flour ? 4.5 : 4.2, v.flour ? propImage('sacksFull') : propImage('sacksEmpty'));
+ const sacks=prop('sacks', 43, 35.5, v.flour ? 4.5 : 4.2, v.flour ? propImage('sacksFull') : propImage('sacksEmpty'));
  if (v.flour) {
   prop('loaves', 44.5, 28.5, 3.6, propImage('loaves'), 300);
   prop('smoke', 47.5, 8, 2.6, '<i></i><i></i><i></i>', 300);
@@ -398,7 +398,7 @@ function setupVillage(f) {
  if (state.ch3done && state.choice === 'family') npc('n-pell', 'pellSteps', 27, 65, -1, 20);
  f.spots = [
   {x: 47, y: 39, r: 3.5, sprite: 'n-ada', label: 'Talk to Ada', act: adaTalk},
-  {x: 43, y: 38, r: 2.8, label: 'Look at the flour sacks', when: () => !v.flour, act: sacksLook},
+  {x: 43, y: 38, r: 2.8, el:sacks, label: 'Look at the flour sacks', when: () => !v.flour, act: sacksLook},
   {x: 34.5, y: 38, r: 3, label: 'Cross the footbridge to the mill', when: () => v.bridge, act: () => go('mill', 9, 73)},
   {x: 30, y: 47, r: 5, sprite: 'n-oren', label: 'Talk to Oren', act: orenTalk},
   {x: 21, y: 64, r: 6, sprite: 'n-bram', label: 'Talk to Bram', act: bramTalk},
@@ -411,8 +411,8 @@ function setupCartroad(f) {
  const v = state.v;
  prop('ruts', 50, 92, 100, '<img src="' + art.ruts + '" alt="">', 5, 13);
  signpost(5, 73.5, '← Aster', 'aster'); signpost(94, 73.5, 'Mill →', 'mill'); signpost(39.5, 74, 'Old tollhouse', 'toll');
- prop('sack', 15.5, 80, 4.6, propImage('splitSack')); prop('grain', 19.5, 82, 7, SVG.grain, 6);
- prop('harness', 57, 87, 7, '<img src="' + art.harness + '" alt="">', 7);
+ const sack=prop('sack', 15.5, 80, 4.6, propImage('splitSack')); prop('grain', 19.5, 82, 7, SVG.grain, 6);
+ const harness=prop('harness', 57, 87, 7, '<img src="' + art.harness + '" alt="">', 7);
  if (v.mouse || v.routeRead) prop('glint gap', 29, 74, 1.4, '');
  if (!v.milljaw) {
   const el = unit('milljaw', 'milljaw', 63, 16, 11); el.classList.add('field-foe', 'chewing');
@@ -420,9 +420,9 @@ function setupCartroad(f) {
  }
  f.spots = [
   {x: 35.5, r: 2.3, label: 'Rowan · Read the route mark', act: () => say([{...ROWAN,text:'Two cuts under the tollhouse sign. Couriers marked a dry passage here when the river flooded. The hedge gap must be the old entrance.'}],()=>{vset('routeRead');backToField('Follow the hedge west a few steps to the tollhouse entrance.')})},
-  {x: 15.5, r: 3, label: 'Look at the split sack', act: sackLook},
+  {x: 15.5, r: 3, el:sack, label: 'Look at the split sack', act: sackLook},
   {x: 29, r: 3.6, label: 'Slip through the hedge gap', act: () => { if (v.mouse) award('mouse', 10, 'Followed the harvest mouse'); go('tollhouse', 9, 82) }},
-  {x: 57, r: 4, label: 'Look at the broken harness', when: () => v.milljaw, act: harnessLook}
+  {x: 57, r: 4, el:harness, label: 'Look at the broken harness', when: () => v.milljaw, act: harnessLook}
  ];
 }
 function mouseDash() {
@@ -491,12 +491,13 @@ function paintMillWheel(running) {
 function setupMill(f) {
  const v = state.v;
  signpost(10.5, 66.5, '← Mill pond', 'pond');
- prop('footbridge', v.bridge ? 7 : 4.5, v.bridge ? 82 : 70, v.bridge ? 14 : 3.6, v.bridge ? propImage('bridgeDown') : propImage('bridgeUp'), 650);
- prop('lever', 48.6, 69.5, 2.7, propImage('lever'), 640);
+ const bridge=prop('footbridge', v.bridge ? 7 : 4.5, v.bridge ? 82 : 70, v.bridge ? 14 : 3.6, v.bridge ? propImage('bridgeDown') : propImage('bridgeUp'), 650);
+ const lever=prop('lever', 48.6, 69.5, 2.7, propImage('lever'), 640);
  paintMillWheel(v.wheel);
  if (!v.wheel) prop('thorns', 39.5, 57, 10, '<img src="' + art.thorns + '" alt="">', 200);
  prop('den', 86, 99, 9, propImage('den'), 640);
- if (v.wolf && !v.tooth) { prop('tooth', 74, 74.5, 2.3, propImage('tooth'), 700); prop('glint', 74, 70, 1.2, '') }
+ let tooth=null;
+ if (v.wolf && !v.tooth) { tooth=prop('tooth', 74, 74.5, 2.3, propImage('tooth'), 700); prop('glint', 74, 70, 1.2, '') }
  if (v.wheel) npc('n-edda', 'eddaSteps', 29, 71, -1, 26).classList.add('edda');
  if (!v.gate) {
   const el = unit('gatebeetle', 'gate-0', 38, 25, 18); el.classList.add('field-foe');
@@ -507,9 +508,9 @@ function setupMill(f) {
   fieldFoe(f, {kind: 'wolf', name: 'Thorn Wolf', el, x: 75, stop: 10, warn: 22, hint: 'pacing the bridge above its den. Mini-boss.'});
  }
  f.spots = [
-  {x: 48, r: 4, get label() { return v.wolf ? (v.wheel ? 'The wheel is turning' : 'Mara · Free the wheel') : 'Mara · Inspect the sluice' }, act: () => v.wolf ? (v.wheel ? note('The wheel turns steadily. Water runs down the race towards Aster.') : freeWheel()) : sluiceLook()},
-  {x: 9, r: 5, get label() { return v.bridge ? 'Cross the footbridge to Aster' : v.wheel ? 'Lower the footbridge' : 'Look at the footbridge winch' }, act: () => v.bridge ? (homeAgain(), go('village', 34.5, 40, 'The footbridge sets you down on the bakery steps. Flour sacks are stacked at Ada’s door.')) : v.wheel ? lowerBridge() : say([{text: 'A footbridge hangs chained upright above the mill race. Its winch takes power from the wheel, and the wheel isn’t turning.'}], () => backToField())},
-  {x: 74, r: 4, label: 'Pick up the bronze tooth', when: () => v.wolf && !v.tooth, act: toothPick},
+  {x: 48, r: 4, el:lever, get label() { return v.wolf ? (v.wheel ? 'The wheel is turning' : 'Mara · Free the wheel') : 'Mara · Inspect the sluice' }, act: () => v.wolf ? (v.wheel ? note('The wheel turns steadily. Water runs down the race towards Aster.') : freeWheel()) : sluiceLook()},
+  {x: 9, r: 5, el:bridge, get label() { return v.bridge ? 'Cross the footbridge to Aster' : v.wheel ? 'Lower the footbridge' : 'Look at the footbridge winch' }, act: () => v.bridge ? (homeAgain(), go('village', 34.5, 40, 'The footbridge sets you down on the bakery steps. Flour sacks are stacked at Ada’s door.')) : v.wheel ? lowerBridge() : say([{text: 'A footbridge hangs chained upright above the mill race. Its winch takes power from the wheel, and the wheel isn’t turning.'}], () => backToField())},
+  {x: 74, r: 4, el:tooth, label: 'Pick up the bronze tooth', when: () => v.wolf && !v.tooth, act: toothPick},
   {x: 29, r: 4, label: 'Talk to Edda', when: () => v.wheel, act: eddaMill}
  ];
 }

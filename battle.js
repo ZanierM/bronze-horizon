@@ -11,12 +11,21 @@ function paintTurnOrder(c){
  if(!rail){rail=document.createElement('div');rail.className='turn-diamonds';rail.setAttribute('role','img');view.append(rail)}
  const heroes=c.heroes.map((h,i)=>({h,i})).filter(({h,i})=>h.hp>0&&(c.acted?i===c.actor||!c.acted.has(i):i>=c.actor));
  heroes.sort((x,y)=>(y.i===c.actor)-(x.i===c.actor));
- const icons=[...heroes.map(({h})=>[AFFI[AFF[h.id]]+' '+h.name,HEROES[h.id].face]),
-  ...(c.horse&&!c.horse.bolted?[['Cart horse · protect her','horse-0']]:[]),
-  ...c.foes.filter(f=>f.hp>0).map(f=>[AFFI[f.aff]+' '+f.short+(f.plan?.chip?' · '+f.plan.chip:''),f.art])];
- rail.setAttribute('aria-label','Turn order: '+icons.map(([name])=>name).join(', '));
+ const icons=[...heroes.map(({h,i})=>({name:AFFI[AFF[h.id]]+' '+h.name,key:HEROES[h.id].face,portrait:true,active:i===c.actor})),
+  ...(c.horse&&!c.horse.bolted?[{name:'Cart horse · protect her',key:'horse-0'}]:[]),
+  ...c.foes.filter(f=>f.hp>0).map(f=>{
+   const face=speakerPortraits[f.short];
+   return {name:AFFI[f.aff]+' '+f.short+(f.plan?.chip?' · '+f.plan.chip:''),key:face||f.art,portrait:!!face};
+  })];
+ rail.setAttribute('aria-label','Turn order: '+icons.map(({name})=>name).join(', '));
  rail.title='Turn order · Forge ⚒ beats Steel ⚔, Steel beats Wild ❦, Wild beats Forge';
- rail.replaceChildren(...icons.map(([name,key])=>{const tile=document.createElement('span'),img=document.createElement('img');img.src=art[key];img.alt='';tile.title=name;tile.append(img);return tile}));
+ rail.replaceChildren(...icons.map(({name,key,portrait,active})=>{
+  const tile=document.createElement('span'),img=document.createElement('img');
+  tile.classList.toggle('portrait',!!portrait);
+  tile.classList.toggle('current',!!active);
+  img.src=art[key];img.alt='';tile.title=name;tile.append(img);
+  return tile;
+ }));
 }
 // In battle the label names only the place, in title case: the enemy's name is on its health plate.
 const placeName=l=>l.split(' · ')[0].toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
