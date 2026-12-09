@@ -940,7 +940,7 @@ function setupGrain(f){
  if(!state.wolfDown){f.wolf=unit('roadwolf','wolf',48,32,19.5);f.wolf.classList.add('road-wolf')}
  // Two toll guards keep the gate, one on each side of it.
  const stand=(id,sheet,x,y,size,face=1,heading=0)=>{const el=npc(id,sheet,x,y,face,size);el.classList.add('toll-guard');place(el,x,y,face,1,heading);return el};
- stand('n-guard1','guardSteps',58.5,66,19);stand('n-guard2','guardSteps',80,61,17,-1,1);
+ stand('n-guard1','guardSteps',58.5,66,19);stand('n-guard2','guardSteps',86,63,17,-1,1);
  if(state.harrowWon){stand('n-harrow','harrowSteps',64,63,21);view.insertAdjacentHTML('beforeend','<svg class="chalk" viewBox="0 0 60 22" style="left:83.6%;top:46.5%" aria-hidden="true"><g fill="none" stroke="#f4f1e6" stroke-width="2.2" stroke-linecap="round"><path d="M2 12q3-5 6 0t6 0"/><path d="M22 17h10M24 17q0-11 3-11t3 11M21 4l12 15"/><path d="M40 11h17M52 6l5 5-5 5"/></g></svg>')}
  else{const h=stand('n-harrow','harrowSteps',69,70,21,-1,1);if(state.choice)f.wolf=h}
  f.spots=[
