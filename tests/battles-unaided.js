@@ -9,6 +9,7 @@ const {boot}=require('./h.js');
    const s=await page.evaluate(()=>({mode,busy,road:!!combat.road,round:combat.round,a:combat.actor,hero:combat.party[combat.actor],cd:combat.cd[combat.actor],hp:combat.heroes.map(h=>h.hp),enemy:combat.foes[0].hp,plan:(p=>p&&{windup:p.windup,bleed:p.bleed,t:p.targets||[p.t]})(combat.foes[0].plan),shield:combat.foes[0].shell,bonus:combat.bonus,b:[...document.querySelectorAll('#panel .actions button')].map(b=>b.textContent+(b.disabled?'#':''))}));
    if(s.mode!=='encounter'){log.push('END '+s.mode+' r'+s.round+' hp '+s.hp+' foe '+s.enemy);break}
    if(s.busy||!s.b.length){await page.keyboard.press('Enter');await page.waitForTimeout(120);continue}
+   if(s.b.includes('Confirm')){await page.locator('#panel .actions button',{hasText:'Confirm'}).first().click();await page.waitForTimeout(150);continue}
    if(s.bonus===s.a&&!log.at(-1)?.startsWith('B'))bonus++;
    const odd=s.round%2,ready=!s.cd;let cmd='Attack',sk=null;
    if(!s.road){if((s.hero==='mara'||s.hero==='ilyan')&&odd&&ready)sk=s.hero==='mara'?'Hammerfall':'Gust';else if(!odd&&s.cd&&s.hero!=='rowan')cmd='Guard'}

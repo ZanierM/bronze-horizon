@@ -10,7 +10,8 @@ export NODE_PATH="$(npm root -g)"
 FAIL=0
 for t in "chapter1-route.js A" chapters2-3-route.js chapter3-end.js old-saves.js defeat-retry.js battles-unaided.js battle-layout.js panel-height.js; do
   echo "== $t"
-  OUT=$(node tests/$t 2>&1); echo "$OUT" | tail -4
+  OUT=$(node tests/$t 2>&1); RC=$?; echo "$OUT" | tail -4
+  [ $RC -ne 0 ] && { echo "!! exit $RC"; FAIL=1; }
   echo "$OUT" | grep -q "pageerror\|Error:" && FAIL=1
 done
 exit $FAIL

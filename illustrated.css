@@ -269,5 +269,13 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 .enemy-plate meter::-moz-meter-bar{background:#ef9370}
 .enemy-plate>div{grid-column:1/-1}.enemy-plate>div:empty{display:none}
 /* The battle view is absolutely positioned in landscape, so the frame keeps the stage's shape itself. */
-@media(orientation:landscape){.frame:has(>.view.battlefield){aspect-ratio:1.81}}
+/* Touch layouts already give the frame a fixed height, so only mouse-driven desktops need it. */
+@media(orientation:landscape) and (pointer:fine) and (min-width:951px){.frame:has(>.view.battlefield){aspect-ratio:1.81}}
 @media(orientation:landscape){.frame:has(.battlefield) #stats.stats{flex-wrap:nowrap}.frame:has(.battlefield) #stats.stats>span:has(.hud-face){flex-shrink:1;min-width:0}}
+/* Party cards stop short of the command bar that shares their row. */
+@media(orientation:landscape){.frame:has(.battlefield:not(.sentinel-stage):not(.vb-hounds)) #stats.stats{right:calc(var(--command-width,38%) + 3%)}}
+/* On the target screen the cursor marks Confirm, which is where Enter goes. */
+.frame .battlefield~#panel[data-kind=turn] .actions:has(.default):not(:has(button:is(:hover,:focus-visible))) button:enabled:first-child:not(.default):before{visibility:hidden}
+.frame .battlefield~#panel[data-kind=turn] .actions:has(.default):not(:has(button:is(:hover,:focus-visible))) button.default:before{visibility:visible}
+/* The Mill Pond badge is a button in the hounds fight: give it a finger-sized target. */
+@media(pointer:coarse){.frame .vb-hounds .pond-info{min-height:40px;display:flex;align-items:center}}

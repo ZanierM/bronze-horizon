@@ -18,7 +18,7 @@ const dn=process.argv[2]||'desk';
   for(let i=0;i<600&&await mode()==='encounter';i++){
    const st=await page.evaluate(()=>{if(typeof combat!=='undefined'&&combat){combat.heroes?.forEach(h=>h.hp=Math.max(h.hp,h.max*.6))}return {busy,b:[...document.querySelectorAll('#panel .actions button')].map(b=>b.textContent)}});
    if(st.busy||!st.b.length){await page.waitForTimeout(150);continue}
-   const pick=st.b.find(t=>/^Attack/.test(t))||st.b[0];
+   const pick=st.b.find(t=>/^Confirm/.test(t))||st.b.find(t=>/^Attack/.test(t))||st.b[0];
    await page.locator('#panel .actions button',{hasText:pick}).first().click();await page.waitForTimeout(160);
   }
   log(`battle ${tag} done -> ${await mode()} | off-screen during battle: ${JSON.stringify(await page.evaluate(()=>window.__cut))}`);
