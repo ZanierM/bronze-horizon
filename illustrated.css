@@ -343,3 +343,8 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
  /* Foe health plates sit in one row under the place label, clear of the markers over the heroes' heads. */
  html .frame .battlefield .enemy-health{grid-auto-flow:column;gap:4px}
 }
+
+/* Party plates: label and value columns size to their text so HP/SK and 68/68 / READY never overlap the bar or spill out */
+.frame #stats.stats .hud-gauge{grid-template-columns:max-content minmax(12px,1fr) max-content;gap:4px}
+.frame #stats.stats .hud-gauge b,.frame #stats.stats .hud-gauge small{white-space:nowrap}
+.frame #stats.stats>span:has(.hud-face){padding-right:8px;box-sizing:border-box}

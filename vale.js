@@ -485,7 +485,6 @@ function setupPond(f) {
 }
 function paintMillWheel(running) {
  view.querySelectorAll('.wheel-face,.mill-foam').forEach(el=>el.remove());
- prop('wheel-face '+(running?'running':'caught'),43.8,51.5,9.3,SVG.spokes,190,30);
  if(running) prop('mill-foam',49,52,5,'',195,1.1);
 }
 function setupMill(f) {
