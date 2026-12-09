@@ -6,8 +6,18 @@
  text-transform:none;letter-spacing:0;padding:4px 12px;
 }
 .view .badge:before{content:"❖";color:#694322;margin-right:.4em}
-.frame .camp-dim{background:#303449 url('assets/emberCamp.webp') center/100% 100% no-repeat;z-index:1250}
-.camp-dim img{position:absolute;height:32%;width:auto;transform:translateX(-50%);filter:drop-shadow(1px 2px 0 #53362e88)}
+.frame .camp-dim{background:#161a30;z-index:1250;overflow:hidden;container-type:size}
+.camp-art{
+ position:absolute;left:50%;top:50%;
+ width:100%;width:max(100%,calc(100cqh * 883 / 440));aspect-ratio:883 / 440;
+ transform:translate(-50%,-50%);
+ background:url('assets/emberCamp.webp') center/contain no-repeat;
+}
+.camp-dim img{
+ position:absolute;left:var(--seat-x);bottom:var(--seat-bottom);height:32%;width:auto;transform:translateX(-50%);
+ image-rendering:pixelated;image-rendering:crisp-edges;
+ filter:contrast(.94);
+}
 .frame:has(.camp-dim) #panel[data-kind=camp],
 .frame #panel[data-kind=turn],.frame #panel[data-kind=dialog],.frame .skills {
  background-color:#1a2140;color:#fff2d3;
@@ -128,8 +138,16 @@
 /* The camp menu wears the same gold frame as the dialogue box. */
 .frame:has(.camp-dim) #panel[data-kind=camp]{border:2px solid #e9c36f;border-image:none;outline:1px solid #2b1f2e;border-radius:6px;
  background:linear-gradient(#272c54,#161a36 70%);box-shadow:inset 0 0 0 3px #161a36,inset 0 0 0 4px #9b7a48,0 5px 16px #000a}
-/* Phones: the camp menu stays compact, and in portrait the group sits above it. */
-@media(orientation:portrait){.frame .camp-dim{--camp-lift:25%}.frame .camp-dim img{height:18%}}
+/* Centre the portrait crop on the fire and seat the group within its visible width. */
+@media(orientation:portrait){
+ .camp-dim .camp-art{
+  width:min(205%,calc(55cqh * 883 / 440));top:auto;bottom:45%;transform:translateX(-43.7%);
+ }
+ .camp-dim img{left:var(--portrait-seat-x);bottom:var(--portrait-seat-bottom);height:25%}
+ .frame:has(.camp-dim) #panel[data-kind=camp]{
+  top:calc(55% + 6px);bottom:auto;max-height:calc(45% - 12px);overflow:auto;
+ }
+}
 @media(orientation:landscape) and (max-height:500px){
  html body .frame:has(.camp-dim) #panel[data-kind=camp]{top:3%;width:41%;padding:5px 9px}
  html body .frame:has(.camp-dim) #panel[data-kind=camp] h2{font-size:16px!important}
@@ -370,3 +388,11 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
   height:round(nearest,var(--walk-height),2px);
  }
 }
+
+/* Field-only treatment for the encounter sprites. Preserve combat effects and dimensions. */
+.frame .field img.unit{
+ image-rendering:pixelated;
+ image-rendering:crisp-edges;
+}
+.frame .field img.unit:not(.dormant){filter:contrast(.94)}
+.frame .field img.unit.bronze-foe{filter:sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(.92) contrast(.96)}
