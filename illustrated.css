@@ -329,3 +329,17 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 @media(orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-width:950px){
  .frame .salt-scene~#panel[data-kind=field]{top:64px;bottom:auto;max-width:36%}
 }
+/* Landscape phones: the scene is short, so the command bar joins the party cards in the bottom row
+   instead of standing over the foes. Cards take the left two-thirds, the bar the right third. */
+@media(orientation:landscape) and (max-height:500px){
+ html .frame:has(.battlefield) #stats.stats{right:35%!important;gap:1.5%!important}
+ html .frame:has(.battlefield) #stats.stats>span:has(.hud-face){padding-left:clamp(36px,6vw,48px)!important;font-size:12px!important}
+ html body .frame .battlefield~#panel[data-kind=turn]:has(.turn-intent){bottom:1.5%!important;right:2%!important;left:auto!important;width:32%!important;max-width:none!important;transform:none!important}
+ html body .frame .battlefield~#panel[data-kind=turn] .actions{margin:0!important}
+ html body .frame .battlefield~#panel[data-kind=turn]:has(.turn-intent){display:flex!important;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0!important;height:auto!important}
+ html body .frame .battlefield~#panel[data-kind=turn] .actions{flex-wrap:nowrap!important;align-self:stretch}
+ html body .frame .battlefield~#panel[data-kind=turn] .actions button{padding:2px 3px!important;min-width:0!important;flex:1 1 0!important;font-size:15px!important}
+ html body .frame .battlefield~#panel[data-kind=turn] .actions:has(button:nth-child(4)) button{font-size:13px!important}
+ /* Foe health plates sit in one row under the place label, clear of the markers over the heroes' heads. */
+ html .frame .battlefield .enemy-health{grid-auto-flow:column;gap:4px}
+}
