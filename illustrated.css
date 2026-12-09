@@ -273,9 +273,20 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 @media(orientation:landscape) and (pointer:fine) and (min-width:951px){.frame:has(>.view.battlefield){aspect-ratio:1.81}}
 @media(orientation:landscape){.frame:has(.battlefield) #stats.stats{flex-wrap:nowrap}.frame:has(.battlefield) #stats.stats>span:has(.hud-face){flex-shrink:1;min-width:0}}
 /* Party cards stop short of the command bar that shares their row. */
-@media(orientation:landscape){.frame:has(.battlefield:not(.sentinel-stage):not(.vb-hounds)) #stats.stats{right:calc(var(--command-width,38%) + 3%)}}
+/* Every battle uses the Sentinel's party cards: three equal slots across the bottom, command bar above on the right. */
+@media(orientation:landscape){
+ html .frame:has(.battlefield) #stats.stats{inset:auto 2% 1.5%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.3%;padding:0;max-width:none;width:auto}
+ html .frame:has(.battlefield) #stats.stats>span:has(.hud-face){--plate-width:100%;width:100%;min-width:0;padding-left:clamp(42px,7vw,82px);height:clamp(48px,6vw,68px);align-content:center;font-size:clamp(13px,1.6vw,19px)}
+ html .frame:has(.battlefield) #stats .hud-diamond{width:clamp(28px,4vw,48px);left:8px}
+ html .frame:has(.battlefield) #stats.stats>span:not(:has(.hud-face)){position:absolute;bottom:calc(100% + 2px);right:1%;background:#1a2038df}
+ html body .frame .battlefield:not(.vb-hounds)~#panel[data-kind=turn]:has(.turn-intent){bottom:calc(var(--command-bottom) + 12px);left:auto;right:2%;transform:none}
+ html .frame .vb-hounds.show-info~#stats.stats{inset:auto 2% 1.5%}
+ html body .frame .vb-hounds.show-info~#panel[data-kind=turn]:has(.turn-intent){bottom:calc(1.5% + clamp(48px,6vw,68px) + 12px)}
+}
 /* On the target screen the cursor marks Confirm, which is where Enter goes. */
 .frame .battlefield~#panel[data-kind=turn] .actions:has(.default):not(:has(button:is(:hover,:focus-visible))) button:enabled:first-child:not(.default):before{visibility:hidden}
 .frame .battlefield~#panel[data-kind=turn] .actions:has(.default):not(:has(button:is(:hover,:focus-visible))) button.default:before{visibility:visible}
 /* The Mill Pond badge is a button in the hounds fight: give it a finger-sized target. */
 @media(pointer:coarse){.frame .vb-hounds .pond-info{min-height:40px;display:flex;align-items:center}}
+/* The horse's own chip already shows Frightened/Calm, so the duplicate party-row note is dropped. */
+@media(orientation:landscape){html .frame .vb-hounds~#stats.stats>span:not(:has(.hud-face)){display:none}}
