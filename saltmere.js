@@ -314,6 +314,8 @@ function showSaltEnding(){
  controls('The Answering Towers','Brine’s boat clears the breakwater','The lighthouse falls behind. Out past the shoal, a breath of air breaks the water under the black roof.',[['Return to Saltmere',()=>openField('saltLight',85)],['Title screen',title]]);
 }
 function saltTalk(){
+ // Pair talks first (the Prologue's and the inn's), then a word at the table.
+ const seen=state.talks??=[];if(TALKS.some((t,k)=>!seen.includes(k)&&(!t[2]||t[2]())))return campTalk();
  const s=salt(),speaker=s.brine?BRINE:s.recruit==='wenna'?WENNA:PELL;
  const id=s.brine?'brineTalk':'recruitTalk';
  say(s[id]?[{...speaker,text:'It’s good to take the weight off, even for a minute.'}]:[
