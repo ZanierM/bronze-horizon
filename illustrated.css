@@ -302,3 +302,30 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 /* iPhone: keep the command words solid cream (Safari can otherwise grey them out like form controls),
    and the ▶ cursors above stay text glyphs rather than blue emoji tiles. */
 .frame #panel .actions button{-webkit-appearance:none;appearance:none;opacity:1;-webkit-text-fill-color:currentColor;font-variant-emoji:text}
+
+/* Saltmere Coast */
+.salt-object,.salt-milestone{filter:drop-shadow(1px 1px 0 #1e1410a0)}
+.salt-milestone{width:auto!important;padding:3px 5px;background:#c9b9a0;color:#392f2a;box-shadow:inset 1px 1px #e8d8bc,-1px -1px #665544,1px 1px #635342;border-radius:2px;white-space:nowrap;font:bold clamp(8px,1vw,13px) Georgia}
+.salt-pan-cover{position:absolute;left:47%;top:67%;width:50%;height:5%;pointer-events:none;opacity:.7;clip-path:polygon(0 16%,89% 0,100% 100%,9% 81%);background:repeating-linear-gradient(174deg,#2f6f8f 0 4px,#5d9caa 4px 6px,#367691 6px 13px)}
+.salt-battle .salt-submerged{opacity:.16;filter:saturate(.45)}
+.salt-battle img.salt-crane{max-width:43%;z-index:17!important}
+.salt-battle img.salt-quell{z-index:30!important;max-width:21%}
+.salt-battle .salt-gear{filter:drop-shadow(1px 1px #d9a441) drop-shadow(-1px -1px #e4bb68)}
+.salt-battle img[hidden]{display:none!important}
+.frame #view.battlefield.salt-battle img.salt-hero{height:min(34%,29vw)!important}
+.salt-ended-boat{position:absolute;left:25%;top:57%;width:13%;transform:translate(-50%,-100%);image-rendering:pixelated;animation:salt-sail 7s ease-in-out forwards}
+@keyframes salt-sail{
+ 0%{transform:translate(-50%,-100%) scale(.95)}
+ 35%{transform:translate(20%,-108%) scale(.84)}
+ 100%{transform:translate(235%,-150%) scale(.44)}
+}
+@media(prefers-reduced-motion:reduce){.salt-ended-boat{animation:none;left:49%;transform:translate(-50%,-119%) scale(.58)}}
+.frame #view.battlefield.salt-battle img.salt-crane{height:min(61%,37vw)!important;width:auto;max-height:none!important;max-width:43%!important;object-fit:contain;object-position:bottom}
+.frame #view.battlefield.salt-battle img.salt-quell{height:min(30%,24vw)!important;width:auto;max-height:none!important;object-fit:contain;object-position:bottom}
+@media(orientation:portrait){.frame #view.battlefield.salt-battle img.salt-crane{height:50%!important;max-width:48%!important}}
+.salt-chain-effect{position:absolute;z-index:60;height:6px;pointer-events:none;transform-origin:0 50%;border-block:1px solid #1e1410;background:repeating-linear-gradient(90deg,#d9a441 0 6px,#724320 6px 8px,#2d2018 8px 10px);box-shadow:0 1px #bd8136}
+.salt-chain-effect::after{position:absolute;right:-6px;top:-3px;width:10px;height:9px;content:"";border:3px solid #d9a441;border-left:0;border-radius:0 0 6px 0;filter:drop-shadow(1px 1px #1e1410)}
+@media(pointer:coarse),(max-width:950px){.frame #panel.salt-route.compact-field{display:none!important}}
+@media(orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-width:950px){
+ .frame .salt-scene~#panel[data-kind=field]{top:64px;bottom:auto;max-width:36%}
+}
