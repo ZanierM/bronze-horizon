@@ -17,7 +17,7 @@ const saltBackdrop = {saltCliff:'cliff',saltVillage:'village',saltFlats:'flats',
 const saltNames = ['Cliff Road','Saltmere Village','Salt Flats','The Seized Harbour','Lighthouse Point'];
 const saltFeet = [78,74,76,76,76];
 for (const [i,area] of SALTMERE.entries()) {
- areas[area] = {get art(){return area==='saltHarbour'&&salt()?.quell?'salt-freed':'salt-'+saltBackdrop[area]},name:saltNames[i],top:saltFeet[i]-1,bottom:saltFeet[i]+2,start:5,feet:saltFeet[i],size:21};
+ areas[area] = {get art(){return area==='saltHarbour'&&salt()?.quell?'salt-freed':'salt-'+saltBackdrop[area]},name:saltNames[i],top:saltFeet[i]-1,bottom:saltFeet[i]+2,start:5,feet:saltFeet[i],size:18};
  ratios[area] = 2;
  fronts[area] = (saltFeet[i]+9)/100;
  needs[area] = ['townSteps','maraSteps','ilyanSteps','tessaSteps'];
@@ -110,9 +110,9 @@ function setupSalt(f){
  document.querySelector('header small').textContent='ACT I';
  view.classList.add('salt-scene');
  f.foes=[];
- for(const id of saltRoster())f.followers.push(walker('walker-'+id,RECRUIT_SHEETS[id],f.x,y,19));
+ for(const id of saltRoster())f.followers.push(walker('walker-'+id,RECRUIT_SHEETS[id],f.x,y,18));
  const item=(id,x,w,feet=y)=>prop('salt-object',x,feet,w,'<img src="'+art['salt-'+id]+'" alt="">');
- const actor=(id,x,sheet='salt-'+id+'-steps',size=21)=>npc('salt-n-'+id,sheet,x,y,1,size);
+ const actor=(id,x,sheet='salt-'+id+'-steps',size=18)=>npc('salt-n-'+id,sheet,x,y,1,size);
  const spot=(x,label,act,el=null,hint=null)=>{
   const marker=el??prop('salt-milestone',x,y,10,'<small>↳</small>');
   f.spots.push({x,y,r:4.3,label,el:marker,hint,act:()=>{persistField();act()}});
@@ -139,7 +139,7 @@ function setupSalt(f){
   if(s.fevers==='asked')spot(69,'Fill a pot at the well',()=>say([
    {...TESSA,text:'Fill it from the bucket, not the trough. We’ll boil it at the pans before anyone drinks.'}
   ],()=>saltReturn({fevers:'water'},'Take the water to the sick salt-rakers.')));
-  const child=actor('child',18,undefined,15);
+  const child=actor('child',18,undefined,14);
   spot(18,s.sign==='done'?'Talk to Linn':s.sign==='found'?'Return the inn sign':'Ask Linn about the inn sign',signQuest,child);
   const family=state.choice==='family';
   if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'}],()=>saltReturn({stores:true},'Wenna opened the village store.',15)),item('notice',63,1.5,y-5));
@@ -147,7 +147,7 @@ function setupSalt(f){
   if(!family)prop('wagon',79,y-1,10,'<img src="'+art.wagon+'" alt="Pell’s wagon">');
   if(!s.recruit){
    const person=actor(recruit,74,RECRUIT_SHEETS[recruit]);
-   if(family)actor('pip',77.6,'pipSteps',15);
+   if(family)actor('pip',77.6,'pipSteps',14);
    spot(74,'Talk to '+HEROES[recruit].name,()=>saltRecruit(recruit),person);
   }
   spot(87,'Harbour stair',()=>{

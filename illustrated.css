@@ -350,3 +350,23 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 .frame #stats.stats>span:has(.hud-face){padding-right:8px;box-sizing:border-box}
 /* Grain Road: the party stands on the front of the paving, clear of the wagons parked at the back */
 .frame #view.battlefield.road-battle img.unit.road-hero:not(#unit-enemy){bottom:25%!important}
+
+/* The walking sheets use four poses in each of four directions. */
+.walker{
+ left:var(--walk-x);
+ top:var(--walk-y);
+ height:var(--walk-height);
+ aspect-ratio:1;
+ background-size:400% 400%;
+ transform:translate(-50%,-100%) scaleX(var(--walk-facing,1));
+ image-rendering:pixelated;
+ image-rendering:crisp-edges;
+ filter:contrast(.87);
+}
+@supports (left:round(nearest,20%,1px)){
+ .walker{
+  left:round(nearest,var(--walk-x),1px);
+  top:round(nearest,var(--walk-y),1px);
+  height:round(nearest,var(--walk-height),2px);
+ }
+}
