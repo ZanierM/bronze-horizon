@@ -415,3 +415,10 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
  .frame .turn-diamonds{top:42px;right:12px;gap:7px}
  .frame .turn-diamonds span{width:clamp(19px,5.9vw,27px)}
 }
+/* Upright phones: the crane and Quell's cabin move left together so the crane's gear stays on screen,
+   and Rowan's wide sword pose steps in from the left edge. Margins leave each unit's left free for pulls. */
+@media(orientation:portrait){
+ .frame #view.battlefield.salt-battle img.salt-crane,.frame #view.battlefield.salt-battle img.salt-quell{margin-left:-2.5%}
+ .frame #view.battlefield.salt-battle img#unit-0{margin-left:2%}
+ .frame #view.battlefield.salt-battle img#unit-sf2.salt-gull{margin-left:-4%}
+}
