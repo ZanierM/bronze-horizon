@@ -142,7 +142,7 @@ function setupSalt(f){
   const child=actor('child',18,undefined,15);
   spot(18,s.sign==='done'?'Talk to Linn':s.sign==='found'?'Return the inn sign':'Ask Linn about the inn sign',signQuest,child);
   const family=state.choice==='family';
-  if(s.recruit==='wenna'&&!s.stores)spot(65,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'}],()=>saltReturn({stores:true},'Wenna opened the village store.',15)),item('notice',65,1.5,y-5));
+  if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'}],()=>saltReturn({stores:true},'Wenna opened the village store.',15)),item('notice',63,1.5,y-5));
   const recruit=family?'wenna':'pell';
   if(!family)prop('wagon',79,y-1,10,'<img src="'+art.wagon+'" alt="Pell’s wagon">');
   if(!s.recruit){
