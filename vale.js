@@ -859,7 +859,8 @@ FIGHTS.vale = {vale: true,
    art: F.art, x: xs[i], bottom: o.kind === 'wolf' ? 26 : 28, h: F.h, fh: F.h, cls: ['foe', F.cls], armour: !!F.armour, style: 'vale', unbreakable: o.kind === 'patrol',
    openBonus: o.kind === 'gate' ? H => H.id === 'mara' ? 8 : 4 : null, openLabel: o.kind === 'gate' ? 'underside' : 'open'} });
  },
- heroAt: (i,o) => o.kind==='hounds' ? [[31,13][i],[23,32][i],36] : [[14,33][i],27+(i%2)*2,36],
+ // On the mill bridge the deck is narrow, so both heroes stand on its planks rather than one on the back rail.
+ heroAt: (i,o) => o.kind==='hounds' ? [[31,13][i],[23,32][i],36] : ['wolf','gate'].includes(o.kind) ? [[14,33][i],[21.5,29][i],36] : [[14,33][i],27+(i%2)*2,36],
  layout(c, resized) { if (!resized && c.horse) {
    unit('horse','horse-0',85,38,12).classList.add('horse-unit');
    const badge=view.querySelector('.badge'), toggle=document.createElement('button');
