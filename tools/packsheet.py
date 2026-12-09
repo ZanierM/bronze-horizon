@@ -42,6 +42,14 @@ for r,f in rows.items():
   strip=cells(f,1,4);target=max(fr.size[1] for fr in frames[r*4:r*4+4])
   ks=target/max(c.shape[0] for c in strip)
   frames[r*4:r*4+4]=[shrink(c,ks) for c in strip]
+# The game shows column 2 as the standing pose. Rotate each row's cycle (order kept) so the
+# frame with the feet closest together lands there.
+def stance(cell):
+  M=np.asarray(cell)[...,3]>0;h=M.shape[0];xs=np.where(M[int(h*.85):].any(0))[0]
+  return xs[-1]-xs[0] if len(xs) else 0
+for r in range(4):
+  row=frames[r*4:r*4+4];j=min(range(4),key=lambda n:stance(row[n]))
+  frames[r*4:r*4+4]=[row[(j-1+n)%4] for n in range(4)]
 out=Image.new('RGBA',(448,448),(0,0,0,0))
 for n,cell in enumerate(frames):
   r,c=divmod(n,4);sw,sh=cell.size
