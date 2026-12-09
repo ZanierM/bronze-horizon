@@ -864,7 +864,7 @@ FIGHTS.vale = {vale: true,
  layout(c, resized) { if (!resized && c.horse) {
    unit('horse','horse-0',85,38,12).classList.add('horse-unit');
    const badge=view.querySelector('.badge'), toggle=document.createElement('button');
-   toggle.className='badge pond-info';toggle.textContent='Mill Pond';toggle.setAttribute('aria-label','Mill Pond · battle information and party selection');toggle.setAttribute('aria-expanded','false');
+   toggle.className='badge pond-info';toggle.textContent='Mill Pond';toggle.setAttribute('aria-label','Mill Pond · battle information and party selection');view.classList.add('show-info');toggle.setAttribute('aria-expanded','true');
    toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(view.classList.toggle('show-info')));
    badge.replaceWith(toggle);
   } valeSizes() },
