@@ -186,7 +186,7 @@ function setupSalt(f){
   const family=state.choice==='family';
   if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'}],()=>saltReturn({stores:true},'Wenna opened the village store.',15)),item('notice',63,1.5,y-5));
   const recruit=family?'wenna':'pell';
-  if(!family)prop('wagon',79,y-1,10,'<img src="'+art.wagon+'" alt="Pell’s wagon">');
+  if(!family)prop('wagon',79,y-1,12.6,'<img src="'+art.wagon+'" alt="Pell’s wagon">');
   if(!s.recruit){
    const person=actor(recruit,74,RECRUIT_SHEETS[recruit]);
    if(family)actor('pip',77.6,'pipSteps',14);

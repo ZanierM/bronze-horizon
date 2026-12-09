@@ -486,3 +486,12 @@ html body .frame:has(.battlefield) #stats.stats>span.bench-chip{position:absolut
  html body .frame:has(.world-map) #panel{left:auto!important;right:1.5%!important;top:3%!important;bottom:3%!important;width:34%!important;max-width:none!important;transform:none!important;overflow:auto}
  html body .frame:has(.world-map) #panel .actions button{width:auto;min-width:40%}
 }
+
+/* Things to find. A star twinkles over hidden items; objects still to use pulse softly. */
+.frame .field .prop.glint{aspect-ratio:1;min-width:32px;z-index:900!important;filter:drop-shadow(0 0 1px #6b3f00) drop-shadow(0 0 4px #fff3c4) drop-shadow(0 0 9px #ffc23a);animation:glint-twinkle 1.5s ease-in-out infinite}
+.frame .field .prop.glint::before{content:'';position:absolute;inset:0;background:#fffdf2;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+.frame .field .prop.glint::after{content:'';position:absolute;inset:34%;border-radius:50%;background:#fff}
+@keyframes glint-twinkle{0%,100%{opacity:.6;scale:.75;rotate:0deg}50%{opacity:1;scale:1.2;rotate:20deg}}
+.frame .field .prop.findable img{animation:findable 1.8s ease-in-out infinite}
+@keyframes findable{0%,100%{filter:drop-shadow(0 0 0 #ffe7a000)}50%{filter:drop-shadow(0 0 2px #fff1bf) drop-shadow(0 0 7px #ffd76acc)}}
+@media(prefers-reduced-motion:reduce){.frame .field .prop.glint,.frame .field .prop.findable img{animation:none}.frame .field .prop.findable img{filter:drop-shadow(0 0 3px #ffd76acc)}}

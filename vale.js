@@ -186,6 +186,10 @@ function prop(cls, x, y, w, html, z = null, h = null) {
  if (h) el.style.height = h + '%';
  el.innerHTML = html; view.append(el); return el;
 }
+// Something still to look at or use: a soft golden pulse until test() is false.
+function findable(el, test) {
+ if (!el) return el; el._find = test; el.classList.toggle('findable', !!test()); return el;
+}
 function propImage(name) {
  return '<img src="assets/prop-' + name + '.webp" alt="" draggable="false">';
 }
@@ -411,9 +415,9 @@ function setupCartroad(f) {
  const v = state.v;
  prop('ruts', 50, 92, 100, '<img src="' + art.ruts + '" alt="">', 5, 13);
  signpost(5, 73.5, '← Aster', 'aster'); signpost(94, 73.5, 'Mill →', 'mill'); signpost(39.5, 74, 'Old tollhouse', 'toll');
- const sack=prop('sack', 15.5, 80, 4.6, propImage('splitSack')); prop('grain', 19.5, 82, 7, SVG.grain, 6);
- const harness=prop('harness', 57, 87, 7, '<img src="' + art.harness + '" alt="">', 7);
- if (v.mouse || v.routeRead) prop('glint gap', 29, 74, 1.4, '');
+ const sack=findable(prop('sack', 15.5, 80, 5.6, propImage('splitSack')), () => !state.v.mouse); prop('grain', 19.5, 82, 7, SVG.grain, 6);
+ const harness=findable(prop('harness', 57, 87, 7, '<img src="' + art.harness + '" alt="">', 7), () => state.v.milljaw && !state.v.harness);
+ if (v.mouse || v.routeRead) prop('glint gap', 29, 74, 2.4, '');
  if (!v.milljaw) {
   const el = unit('milljaw', 'milljaw', 63, 16, 11); el.classList.add('field-foe', 'chewing');
   fieldFoe(f, {kind: 'milljaw', name: 'Milljaw Beetle', el, x: 63, stop: 8, warn: 27, hint: 'chewing a wagon trace. Walk on to fight, or turn back.'});
@@ -428,14 +432,14 @@ function setupCartroad(f) {
 function mouseDash() {
  vset('mouse'); const m = unit('mouse', 'mouse', 15.5, 20, 5); m.classList.add('critter');
  const a = m.animate([{left: '15.5%', bottom: '20%', opacity: 1}, {left: '22%', bottom: '24%', offset: .45}, {left: '28.5%', bottom: '26%', opacity: 1, offset: .85}, {left: '29.5%', bottom: '27%', opacity: 0}], {duration: 1500, easing: 'ease-in', fill: 'forwards'});
- a.onfinish = () => { m.remove(); prop('glint gap', 29, 74, 1.4, '') };
+ a.onfinish = () => { m.remove(); prop('glint gap', 29, 74, 2.4, '') };
  note('A harvest mouse bursts out of the split sack, cheeks stuffed, and darts through a gap in the hedge by the old toll gate.');
 }
 function setupRiverside(f) {
  const v = state.v;
  signpost(6.5, 66, '↑ Aster', 'aster'); signpost(95, 66, 'Mill pond →', 'pond');
  if (v.wheel) prop('highwater', 50, 100, 100, SVG.highwater, 860, 25.5);
- else { prop('stones', 59, 96, 78, SVG.stones, 870, 5); if (v.nell || v.waterline) prop('glint steps', 25, 79, 1.4, '') }
+ else { prop('stones', 59, 96, 78, SVG.stones, 870, 5); if (v.nell || v.waterline) prop('glint steps', 25, 79, 2.4, '') }
  prop('sidedoor', 46, 68.3, 4.6, '<img src="' + (v.door ? art.riverDoorOpen : art.riverDoorShut) + '" alt="">', 690);
  const washX = v.wheel ? 13 : 17;
  prop('wash-station',washX,72,8,'<img src="'+art.nellWashing+'" alt="Nell washing linen">');
@@ -453,7 +457,7 @@ function setupRiverside(f) {
 function setupTollhouse(f) {
  const v = state.v;
  // the shut, bolted door is painted into the room; once unbolted it stands open onto the reedbank
- prop('ledger',34,49,8.8,propImage('ledger'),405);
+ findable(prop('ledger',34,49,8.8,propImage('ledger'),405), () => !state.v.ledger);
  if (v.door) prop('daylight', 88.38, 69.41, 10.29, '<img src="' + art.tollDoorOpen + '" alt="">', 300, 38.82);
  f.spots = [
   {x: 7, r: 5, label: 'Out to the cart road', act: () => go('cartroad', 29, 77)},
@@ -490,13 +494,13 @@ function paintMillWheel(running) {
 function setupMill(f) {
  const v = state.v;
  signpost(10.5, 66.5, '← Mill pond', 'pond');
- const bridge=prop('footbridge', v.bridge ? 7 : 4.5, v.bridge ? 82 : 70, v.bridge ? 14 : 3.6, v.bridge ? propImage('bridgeDown') : propImage('bridgeUp'), 650);
- const lever=prop('lever', 48.6, 69.5, 2.7, propImage('lever'), 640);
+ const bridge=findable(prop('footbridge', v.bridge ? 7 : 5.5, v.bridge ? 82 : 70, v.bridge ? 14 : 6.4, v.bridge ? propImage('bridgeDown') : propImage('bridgeUp'), 650), () => !state.v.bridge);
+ const lever=findable(prop('lever', 48.6, 69.5, 5.2, propImage('lever'), 640), () => !state.v.wheel);
  paintMillWheel(v.wheel);
  if (!v.wheel) prop('thorns', 39.5, 57, 10, '<img src="' + art.thorns + '" alt="">', 200);
  prop('den', 86, 99, 9, propImage('den'), 640);
  let tooth=null;
- if (v.wolf && !v.tooth) { tooth=prop('tooth', 74, 74.5, 2.3, propImage('tooth'), 700); prop('glint', 74, 70, 1.2, '') }
+ if (v.wolf && !v.tooth) { tooth=findable(prop('tooth', 74, 74.5, 5.8, propImage('tooth'), 700), () => !state.v.tooth); prop('glint', 74, 67.5, 2.6, '') }
  if (v.wheel) npc('n-edda', 'eddaSteps', 29, 71, -1, 26).classList.add('edda');
  if (!v.gate) {
   const el = unit('gatebeetle', 'gate-0', 38, 25, 18); el.classList.add('field-foe');
@@ -598,13 +602,13 @@ function nellTalk() {
  say([{text: 'Nell, the laundress, stands at the top of her washing stones with a full basket and no water.'},
   {...NELL, text: 'Yesterday the river was at my knees on the second step. This morning I can see the bottom one. I’ve never once seen the bottom one.'},
   {...NELL, text: 'Look there: steps cut into the river wall, and old stepping stones out in the bed. Nobody’s walked those since my gran’s day.', fx: () => look(25)}],
-  () => { vset('nell'); award('nell', 15, 'Heard Nell about the waterline'); if (!view.querySelector('.glint.steps')) prop('glint steps', 25, 79, 1.4, ''); follow() });
+  () => { vset('nell'); award('nell', 15, 'Heard Nell about the waterline'); if (!view.querySelector('.glint.steps')) prop('glint steps', 25, 79, 2.4, ''); follow() });
 }
 function waterlineLook() {
  say([{text: 'A pale band runs the length of the river wall, clean as chalk, where the water stood until yesterday.'},
   {...ROWAN, text: 'It’s dropped two hands since. Something upstream is holding the river back.'},
   {...MARA, text: 'Upstream is the mill.'}],
-  () => { vset('waterline'); award('waterline', 10, 'Read the waterline'); if (!view.querySelector('.glint.steps')) prop('glint steps', 25, 79, 1.4, ''); backToField() });
+  () => { vset('waterline'); award('waterline', 10, 'Read the waterline'); if (!view.querySelector('.glint.steps')) prop('glint steps', 25, 79, 2.4, ''); backToField() });
 }
 function riverDoor() {
  say([{text: 'A low door is set into the embankment wall. It doesn’t budge: bolted on the other side.'},
