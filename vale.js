@@ -304,7 +304,7 @@ function valeGuard(f, nx, ny) {
   if (d < o.warn && (!near || d < near.d)) near = {o, d};
   if (d < o.stop) { const side = Math.sign(f.x - o.x) || -1; nx = o.x + side * o.stop; f.target = null; f.next = null; f.vx = f.vy = 0; engage = o }
  }
- if (f.banner && f.foes) { if (near) { const message = '⚠ ' + near.o.name + ' nearby · ' + near.o.hint; if (f.banner.textContent !== message) f.banner.textContent = message } f.banner.hidden = !near }
+ if (f.banner && f.foes) { if (near) { const message = near.o.name + ' nearby · ' + near.o.hint; if (f.banner.textContent !== message) f.banner.textContent = message } f.banner.hidden = !near }
  return {x: nx, y: ny, engage};
 }
 function valeTick(f, nx, ny, engage) {
@@ -902,7 +902,7 @@ FIGHTS.vale = {vale: true,
  afterFoes(c, lines) { if (c.wheel && c.round >= c.wheel.next) { c.wheel.next = c.round + c.wheel.period; c.wheel.shown = true; sfx('smash'); wheelJolt(); lines.push('Then the wheel slips by itself with a bang, too late to matter.') } },
  endRound(c) { if (c.kind === 'gate') c.gseq++; else c.foes.forEach(f => f.exposed = false) },
  extraStats: c => (c.horse ? '<span>Horse ' + vTag(c.horse.bolted ? 'Bolted' : c.horse.fear ? 'Frightened' : 'Calm', c.horse.bolted || c.horse.fear ? 'bleed' : 'prep') + '</span>' : '')
-  + (c.wheel?.shown ? '<span>⚙ Wheel ' + vTag(c.wheel.next - c.round <= 0 ? 'slips late this turn · kick first' : c.wheel.next - c.round === 1 ? 'straining · kick to slip' : 'slips in ' + (c.wheel.next - c.round), 'ring') + '</span>' : ''),
+  + (c.wheel?.shown ? '<span>Wheel ' + vTag(c.wheel.next - c.round <= 0 ? 'slips late this turn · kick first' : c.wheel.next - c.round === 1 ? 'straining · kick to slip' : 'slips in ' + (c.wheel.next - c.round), 'ring') + '</span>' : ''),
  onMark(c, f, el) { if (f.k !== 'hound') return; if(!c.horse.bolted) pose('horse',c.horse.fear ? 1 : 0); const stance = f.plan.act === 'horse' ? 'houndCircle' : f.plan.act === 'lunge' ? 'houndLow' : 'hound'; if (el.getAttribute('src') !== art[stance]) el.src = art[stance] },
  markInset: (c, el) => c.kind === 'hounds' && el.classList.contains('foe') ? el.getBoundingClientRect().height * .36 : 0,
  markText(c, f) {

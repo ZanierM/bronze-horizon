@@ -11,11 +11,11 @@ function paintTurnOrder(c){
  if(!rail){rail=document.createElement('div');rail.className='turn-diamonds';rail.setAttribute('role','img');view.append(rail)}
  const heroes=c.heroes.map((h,i)=>({h,i})).filter(({h,i})=>h.hp>0&&(c.acted?i===c.actor||!c.acted.has(i):i>=c.actor));
  heroes.sort((x,y)=>(y.i===c.actor)-(x.i===c.actor));
- const icons=[...heroes.map(({h})=>[AFFI[AFF[h.id]]+' '+h.name,HEROES[h.id].face]),
+ const icons=[...heroes.map(({h})=>[h.name,HEROES[h.id].face]),
   ...(c.horse&&!c.horse.bolted?[['Cart horse · protect her','horse-0']]:[]),
-  ...c.foes.filter(f=>f.hp>0).map(f=>[AFFI[f.aff]+' '+f.short+(f.plan?.chip?' · '+f.plan.chip:''),f.art])];
+  ...c.foes.filter(f=>f.hp>0).map(f=>[f.short+(f.plan?.chip?' · '+f.plan.chip:''),f.art])];
  rail.setAttribute('aria-label','Turn order: '+icons.map(([name])=>name).join(', '));
- rail.title='Turn order · Forge ⚒ beats Steel ⚔, Steel beats Wild ❦, Wild beats Forge';
+ rail.title='Turn order · Forge beats Steel, Steel beats Wild, Wild beats Forge';
  rail.replaceChildren(...icons.map(([name,key])=>{const tile=document.createElement('span'),img=document.createElement('img');img.src=art[key];img.alt='';tile.title=name;tile.append(img);return tile}));
 }
 // In battle the label names only the place, in title case: the enemy's name is on its health plate.
@@ -23,11 +23,11 @@ const placeName=l=>l.split(' · ')[0].toLowerCase().replace(/(^|\s)\S/g,m=>m.toU
 function clearOrder(){view.querySelector('.turn-diamonds')?.remove();view.querySelector('.enemy-health')?.remove()}
 // Affinities: Forge beats Steel, Steel beats Wild, Wild beats Forge. A hero's strong hit deals ×1.25, a weak one ×0.8.
 // Only the heroes' attacks use it: the party is fixed in most fights, so it says who should strike, not who suffers.
-const AFF={rowan:'steel',mara:'forge',ilyan:'wild',tessa:'wild'},BEATS={forge:'steel',steel:'wild',wild:'forge'},AFFI={forge:'⚒',steel:'⚔',wild:'❦'};
+const AFF={rowan:'steel',mara:'forge',ilyan:'wild',tessa:'wild'},BEATS={forge:'steel',steel:'wild',wild:'forge'};
 const affMul=(a,d)=>!a||!d?1:BEATS[a]===d?1.25:BEATS[d]===a?.8:1;
 const affDmg=(n,a,d)=>n>0?Math.max(1,Math.round(n*affMul(a,d))):n;
 const affNote=(a,d)=>{const m=affMul(a,d);return m>1?'strong hit ×1.25':m<1?'weak hit ×0.8':''};
-const affName=a=>AFFI[a]+' '+a[0].toUpperCase()+a.slice(1);
+const affName=a=>a[0].toUpperCase()+a.slice(1);
 // Skills recharge: after use a skill needs two more turns (one with Steady Hands); Guard recharges a turn faster.
 const skillCd=()=>state.steady?1:2;
 // Battle tips show the first time a pattern is met, and again on a retry after a loss. Winning marks them learned.
@@ -274,7 +274,7 @@ function battleDefeat(c){const D=c.def;if(c.practice)return D.endPractice(c);mod
 // A party card: portrait, name, HP, and the skill gauge, full when the skill is ready and filling as it recharges.
 function partyPlate(c,h,i){
  const cd=c.cd[i],max=Math.max(skillCd(),cd,1),gauge=(label,pct,text,title)=>'<div class="hud-gauge" title="'+title+'"><b>'+label+'</b><i aria-hidden="true"><u style="width:'+clamp(pct,0,100)+'%"></u></i><small>'+text+'</small></div>';
- return '<em class="hud-diamond"><img class="hud-face" src="'+art[HEROES[h.id].face]+'" alt=""></em><strong>'+AFFI[AFF[h.id]]+' '+h.name+'</strong>'+gauge('HP',100*h.hp/h.max,h.hp+'/'+h.max,'Health')+gauge('SK',100*(max-cd)/max,cd?'⟳'+cd:'ready','Skill: '+(cd?'ready in '+cd:'ready'))}
+ return '<em class="hud-diamond"><img class="hud-face" src="'+art[HEROES[h.id].face]+'" alt=""></em><strong>'+h.name+'</strong>'+gauge('HP',100*h.hp/h.max,h.hp+'/'+h.max,'Health')+gauge('SK',100*(max-cd)/max,cd?'⟳'+cd:'ready','Skill: '+(cd?'ready in '+cd:'ready'))}
 // The party cards sit in the scene just above the command panel, whatever its height.
 // An angled view, as in the concept art: on each side the fighter furthest left stands furthest back
 // (higher on screen, drawn behind) and the line steps forward towards the camera going right.
@@ -334,7 +334,7 @@ function battleMarks(c){
   pose(el,FOE_POSE[el.dataset.set]?.(p)||0);
   c.def.onMark?.(c,f,el);
   const label=c.def.markText?.(c,f)||p.chip;
-  above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':''),(danger?'⚠ ':p.act==='none'?'◇ ':'')+label).title=p.chip;
+  above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':''),(p.act==='none'?'◇ ':'')+label).title=p.chip;
   if(c.step==='target'&&c.sel===f.i&&!busy){const r=el.getBoundingClientRect(),ring=document.createElement('i');ring.className='cursor target-ring';ring.setAttribute('aria-hidden','true');ring.style.cssText='transform:none;left:'+(r.left+r.width/2-box.left)+'px;top:'+(r.bottom-box.top-2)+'px;width:'+r.width*.74+'px';view.append(ring)}
   if(p.act==='none'||c.def.noThreat?.(c,f))return;
   for(const t of p.targets||[p.t]){const tgt=t!=null&&document.getElementById('unit-'+t);if(tgt)above(tgt,'threat'+(danger?'':' light'),danger?'!':'·')}})}
