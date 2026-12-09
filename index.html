@@ -924,7 +924,7 @@ function spotAt(f,x,y){
  const distance=s=>Math.hypot(x-s.x,(y-(s.y??y))*.5);
  return f.spots.filter(s=>available(s)&&within(s,0)).sort((a,b)=>distance(a)-distance(b))[0]||null;
 }
-function npc(id,sheet,x,y,face=1,size=25,scale=1){const el=walker(id,sheet,x,y,size*scale);el.dataset.scale=scale;place(el,x,y,face,1,1);field.npcs.push(el);return el}
+function npc(id,sheet,x,y,face=1,size=25,scale=1){const el=walker(id,sheet,x,y,Math.min(size,18)*scale);el.dataset.scale=scale;place(el,x,y,face,1,1);field.npcs.push(el);return el}
 const grainLimit=()=>state.harrowWon?(state.mark?97:91):63;
 function impoundSeal(){
  if(!view.querySelector('.impound-seal'))prop('impound-seal',12.7,61,2.4,'<img src="assets/splitBell.webp" alt="Impounded">',630);
