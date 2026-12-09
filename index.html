@@ -495,7 +495,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .forge-chimney i{position:absolute;left:47%;top:1%;width:2px;height:2px;background:#ffe4a3;box-shadow:3px -4px #ffad54,-3px 2px #ffb43c;animation:forge-embers 1.4s infinite}
 @keyframes forge-embers{to{transform:translate(6px,-13px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.wheel-face svg,.mill-foam,.forge-chimney i{animation:none!important}}
-</style><link rel="stylesheet" href="illustrated.css?v=20261210g"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>PROLOGUE · PART I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
+</style><link rel="stylesheet" href="illustrated.css?v=20261210h"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>PROLOGUE · PART I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
 <script>
 const art={"gateCourt":"assets/gateCourt.webp","townSteps": "assets/townSteps.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/frames/rowan-0.webp", "hammer": "assets/frames/mara-0.webp", "wolf": "assets/frames/wolf-0.webp", "wind": "assets/frames/ilyan-0.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/frames/tessa-0.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/frames/harrow-0.webp","guard": "assets/guard.webp","voss": "assets/voss.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp","vossSteps":"assets/vossSteps.webp","harrowSteps":"assets/harrowSteps.webp","guardSteps":"assets/guardSteps.webp"};
 // First Warden Elian Voss: a tall bell-shaped mantle, a bell-crested helm and a bell staff, rim-lit in gold.
@@ -1059,7 +1059,7 @@ function chapterThree(){gate(['grain'],()=>{cancelAnimationFrame(raf);held.clear
 function chapterThreeEnd(){gate(['grainOpen'],()=>{cancelAnimationFrame(raf);held.clear();state.ch3done=true;state.scene='ch3end';state.position={area:'grain',x:88,y:64};save();mode='card';screen('grainOpen');
  view.innerHTML='<div class="title end"><small>END OF THE PROLOGUE</small><h1>The Grain Road</h1><i>Next: Act I · Saltmere Coast</i></div>';
  const after=state.choice==='grain'?'Hollin eats tonight. Wenna and Pip have gone back to Aster.':'Wenna and Pip are home in Saltmere. Pell’s grain sits impounded under a crimson bell.';
- controls('The Bronze Horizon','The road is open',after+' Down the coast lie Saltmere and the Drowned Station. Act I is next.',[['Continue to Saltmere',enterSaltmere],['Walk the Grain Road',()=>openField('grain',86)],['Visit Aster',()=>openField('village',94)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})})}
+ controls('The Bronze Horizon','The road is open',after+' Down the coast lie Saltmere and the Drowned Station. Act I is next.',[['Continue to Saltmere',()=>showWorldMap(enterSaltmere,['vale','gate','grain','saltmere'])],['Walk the Grain Road',()=>openField('grain',86)],['Visit Aster',()=>openField('village',94)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})})}
 // Aster remembers: Bram's festival favour, and whoever the gate turned back.
 function setupVillage(f){
  if(state.ch3done&&state.choice==='grain'){npc('n-wenna','wennaSteps',36,58,1,20);npc('n-pip','pipSteps',39.5,59,-1,20,.68)}
@@ -1101,7 +1101,7 @@ function camp(){cancelAnimationFrame(raf);held.clear();persistField();if(field.b
 function leaveCamp(){view.parentElement.querySelector('.camp-dim')?.remove();backToField()}
 function campMenu(msg=''){mode='camp';state.party??=['rowan','mara','tessa'];
  const inn=field?.area==='saltVillage';
- controls('Camp',inn?'The Lantern & Gull':'By the camp fire',msg||(typeof salt==='function'&&salt()?.arrived?saltFighting():'Fighting: '+nameList(state.party)+'.')+' Everyone rests to full here. Change the party, swap techniques, or talk.',[['Party',campParty],['Skills',()=>openSkills(null,true,()=>campMenu())],['Techniques',()=>campTech()],['Talk',inn?saltTalk:campTalk],...(inn?(salt().brine?[['Crane rehearsal',saltSpar]]:[]):[['Mastery spar',campMastery]]),['Leave',leaveCamp]]);panel.querySelector('button').focus({preventScroll:true})}
+ controls('Camp',inn?'The Lantern & Gull':'By the camp fire',msg||(typeof salt==='function'&&salt()?.arrived?saltFighting():'Fighting: '+nameList(state.party)+'.')+' Everyone rests to full here. Change the party, swap techniques, or talk.',[['Party',campParty],['Skills',()=>openSkills(null,true,()=>campMenu())],['Techniques',()=>campTech()],['Talk',inn?saltTalk:campTalk],...(inn&&innHasNews()?[['Rumours',innRumour]]:[]),['Map',()=>showWorldMap(()=>campMenu())],...(inn?(salt().brine?[['Crane rehearsal',saltSpar]]:[]):[['Mastery spar',campMastery]]),['Leave',leaveCamp]]);panel.querySelector('button').focus({preventScroll:true})}
 function campParty(){if(typeof salt==='function'&&salt()?.arrived)return saltCampParty();let pick=[...state.party];const order=partyIds();
  const draw=()=>controls('Camp · Party',pick.length===3?'Party of three':'Choose '+(3-pick.length)+' more',order.map(h=>'<span class="'+(pick.includes(h)?'pick':'')+'">'+HEROES[h].name+' '+HEROES[h].role+'</span>').join(' · '),[...order.map(h=>[(pick.includes(h)?'✓ ':'')+HEROES[h].name,()=>{pick=pick.includes(h)?pick.filter(x=>x!==h):pick.length<3?order.filter(x=>pick.includes(x)||x===h):pick;draw()}]),['Done',()=>{if(pick.length!==3)return;state.party=pick;save();campMenu('Fighting: '+nameList(pick)+'.')}]]);draw()}
 function campTech(h=null){
@@ -1129,6 +1129,7 @@ const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;
 </script>
 <!-- Bump ?v= on these three links whenever battle.js, vale.js or illustrated.css change, so browsers never mix old and new files. -->
-<script src="battle.js?v=20261210g"></script>
-<script src="vale.js?v=20261210g"></script>
-<script src="saltmere.js?v=20261210g"></script></body></html>
+<script src="battle.js?v=20261210h"></script>
+<script src="vale.js?v=20261210h"></script>
+<script src="world.js?v=20261210h"></script>
+<script src="saltmere.js?v=20261210h"></script></body></html>

@@ -455,3 +455,35 @@ html body .frame:has(.battlefield) #stats.stats>span.bench-chip{position:absolut
  html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img#unit-2{left:22%!important}
  html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img#unit-3{left:44%!important}
 }
+
+/* World map: a parchment sheet over the scene; the panel below names what you tap. */
+.frame .world-map{position:absolute;inset:0 0 auto;top:0;bottom:0;z-index:1300;background:#161a30;display:grid;place-items:center;padding:1.5% 1.5% 0}
+.world-map .world-svg{width:100%;height:100%;max-height:100%;filter:drop-shadow(0 6px 14px #000a)}
+.frame:has(.world-map) #panel{z-index:1350}
+.map-road{fill:none;stroke:#8a6a3e;stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round;opacity:.55}
+.map-road.walked{stroke:#a8452e;stroke-width:5;stroke-dasharray:12 8;opacity:.95}
+.map-road.sea-route{stroke:#2f6f73}
+.map-road.sea-route.walked{stroke:#2f6f73}
+.map-place{cursor:pointer;outline:none}
+.map-place circle{fill:#f6ecd2;stroke:#4a3420;stroke-width:3}
+.map-place.visited circle{fill:#c4502f}
+.map-place text{font:bold 25px Georgia,serif;fill:#3b2716;text-anchor:middle;paint-order:stroke;stroke:#f1e2bd;stroke-width:5px;stroke-linejoin:round}
+.map-place.small text{font-size:19px;font-weight:normal;font-style:italic}
+.map-place.heard text{font-style:italic;font-weight:normal;fill:#5a4128}
+.map-place.picked circle,.map-place:focus-visible circle{stroke:#ffe17a;stroke-width:5}
+.map-here circle{fill:none;stroke:#c4502f;stroke-width:3;animation:map-here 1.6s ease-in-out infinite}
+@keyframes map-here{50%{stroke-opacity:.2;transform-box:fill-box;transform-origin:center;transform:scale(1.5)}}
+.map-traveller{fill:#ffe17a;stroke:#4a3420;stroke-width:3}
+.map-sea{font:italic 22px Georgia,serif;fill:#245c66;letter-spacing:.2em;text-anchor:middle}
+.map-note{font:italic 20px Georgia,serif;fill:#6a5032}
+.map-compass circle{fill:#f1e2bd;stroke:#4a3420;stroke-width:2}
+.map-compass path{fill:#a8452e;stroke:#4a3420;stroke-width:1.5}
+.map-compass text{font:bold 18px Georgia,serif;fill:#4a3420;text-anchor:middle}
+@media(prefers-reduced-motion:reduce){.map-here circle{animation:none}}
+/* Phones: names grow so they stay readable on a small map. */
+@media(max-width:620px){.map-place text{font-size:34px}.map-place.small text{font-size:26px}.map-sea,.map-note{font-size:28px}}
+/* Short landscape screens: the map panel stands beside the map, so the map keeps the full height. */
+@media(orientation:landscape) and (max-height:500px){
+ html body .frame:has(.world-map) #panel{left:auto!important;right:1.5%!important;top:3%!important;bottom:3%!important;width:34%!important;max-width:none!important;transform:none!important;overflow:auto}
+ html body .frame:has(.world-map) #panel .actions button{width:auto;min-width:40%}
+}

@@ -219,7 +219,7 @@ function setupSalt(f){
   if(!s.cutters)spawn('cutters',45,'cutter','Toll cutters','A pair is guarding the quay.',true);
   if(s.cutters&&!s.quell)spawn('quell',72,'quell','Harbourmaster Quell','The crane hook is moving.',true);
   if(s.quell)spot(43,'Stairs to the village',()=>openField('saltVillage',87));
-  spot(16,'Read the stamped ingots',()=>say([{...MARA,text:'OCHRE FOUNDRY. That bronze didn’t come by road. See the salt in the stamp?'},{...ROWAN,text:'So he’s moving metal as well as grain.'}],()=>backToField()),item('chain',16,4));
+  spot(16,'Read the stamped ingots',()=>say([{...MARA,text:'OCHRE FOUNDRY. That bronze didn’t come by road. See the salt in the stamp?'},{...ROWAN,text:'So he’s moving metal as well as grain.'}],()=>tellRumour('cinder')),item('chain',16,4));
   if(s.sign==='asked')spot(87,'Recover the inn sign',()=>say([{...BRINE,text:'Hook the iron bracket. That’s it. Try not to turn the gull upside down.'}],()=>saltReturn({sign:'found'},'Bring the inn sign back to Linn.')),item('inn-sign',87,4,y+2));
  }
  if(f.area==='saltLight'){
@@ -247,7 +247,7 @@ function saltRecruit(id){
  say(lines,()=>saltReturn({recruit:id},HEROES[id].name+' joined. Choose your battle party at the inn.',30));
 }
 function checkForgery(){
- if(salt().forgery)return say([{...NESSA,text:'My son has his boat because you read the small print. He’ll name his next net after you, which is as close to thanks as you’ll get.'}],()=>backToField());
+ if(salt().forgery)return heard('glasswind')?say([{...NESSA,text:'My son has his boat because you read the small print. He’ll name his next net after you, which is as close to thanks as you’ll get.'}],()=>backToField()):say([{...NESSA,text:'My son has his boat because you read the small print. You’re going east after the convoy? Then you’ll pass the steppe road.'}],()=>tellRumour('glasswind'));
  say([{...NESSA,text:'They’ve already taken my son’s boat. This one says they can take his little punt as well.'},{...ROWAN,text:'The bell seal’s smudged outwards. They pressed it onto wet paper. Voss’s clerks use dry wax so it breaks when you peel it.'}],()=>{
   mode='dialog';
   controls('Requisition','Nessa’s punt','The forged order has the same serial as the notice on the well.',[['Show Nessa the duplicate seal',()=>say([{...NESSA,text:'I’ll take both papers to the quartermaster, with three neighbours to hear him answer.'}],()=>saltReturn({forgery:true},'Nessa’s family keeps its punt.',25))],['Leave it for now',()=>backToField()]]);
@@ -260,7 +260,7 @@ function feverQuest(){
   {...OSSIN,text:'Two rakers down with fever. We rinse the salt off in the ditch, but it stings worse every day.'},
   {...TESSA,text:'I’ll see them at the first pan. Bring a pot of fresh water to the windmill before the noon shift.'}
  ];
- say(lines,()=>f==='done'?backToField():saltReturn({fevers:'asked'},'Get fresh water from the village well.'));
+ say(lines,()=>f==='done'?(heard('mirewood')?backToField():tellRumour('mirewood')):saltReturn({fevers:'asked'},'Get fresh water from the village well.'));
 }
 function treatRakers(){
  say([{...TESSA,text:'The ditch has backed up into the well trough. Drink only boiled water until it clears. I’ll leave the willow bark with the one who can still stand.'},{...OSSIN,text:'I’ll tie a blue strip on the good jars. No one has to guess which is safe.'}],()=>saltReturn({fevers:'done'},'Tessa treated the salt-rakers.',30));
@@ -311,7 +311,7 @@ function departure(){
 function showSaltEnding(){
  cancelAnimationFrame(raf);held.clear();mode='card';screen('salt-lighthouse');
  view.innerHTML='<div class="title end"><small>ACT I · SALTMERE COAST</small><h1>Into the channel</h1></div><img class="salt-ended-boat" src="'+art['salt-boat']+'" alt="Brine’s boat sailing out">';
- controls('The Answering Towers','Brine’s boat clears the breakwater','The lighthouse falls behind. Out past the shoal, a breath of air breaks the water under the black roof.',[['Return to Saltmere',()=>openField('saltLight',85)],['Title screen',title]]);
+ controls('The Answering Towers','Brine’s boat clears the breakwater','The lighthouse falls behind. Out past the shoal, a breath of air breaks the water under the black roof.',[['Map',()=>showWorldMap(showSaltEnding,['saltmere','drowned'])],['Return to Saltmere',()=>openField('saltLight',85)],['Title screen',title]]);
 }
 function saltTalk(){
  // Pair talks first (the Prologue's and the inn's), then a word at the table.
