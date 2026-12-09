@@ -401,7 +401,7 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 
 /* A small in-world cue follows the action currently offered by the field panel. */
 .frame .field .signpost{
- width:clamp(26px,3.5%,42px)!important;
+ width:clamp(34px,4.6%,60px)!important;
  filter:drop-shadow(1px 1px 0 #22170e80);
 }
 .field .signpost b{font-size:clamp(12px,1.1vw,15px);padding:4px 7px}

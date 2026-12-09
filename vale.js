@@ -203,7 +203,8 @@ const signMarks = {
  road:'M8 6h5V4l3 3-3 2V8H8z'
 };
 function signpost(x, y, text, mark) {
- const wood = px('0 0 24 22', '<path fill="#57402f" d="M10 2h4v19h-4z"/><path fill="#a47b50" d="M11 2h2v18h-2z"/><path fill="#624632" d="M2 3h19l2 3v3l-2 2H2z"/><path fill="#c9a574" d="M3 4h17l2 2v2l-2 1H3z"/><path fill="#e4c08b" d="M3 4h17v1H3z"/><path fill="#66412b" d="M4 6h1v1H4z M19 6h1v1h-1z"/><path fill="#765b40" d="M3 8h4v1H3z M16 5h4v1h-4z"/><path fill="#37271c" fill-rule="evenodd" d="' + signMarks[mark] + '"/>');
+ const pic = {gate:'signLock', raised:'signLock', reed:'signReed', pond:'signReed'}[mark] || 'sign';
+ const wood = '<img src="assets/prop-' + pic + '.webp" alt="" style="display:block;width:100%">';
  const el = prop('signpost', x, y, 0, wood + '<b>' + text + '</b>');
  if (x < 12) el.classList.add('edge-l');
  if (x > 88) el.classList.add('edge-r');
@@ -392,7 +393,7 @@ function setupVillage(f) {
  if (v.flour) {
   prop('loaves', 44.5, 28.5, 3.6, propImage('loaves'), 300);
   prop('smoke', 47.5, 8, 2.6, '<i></i><i></i><i></i>', 300);
-  prop('wagon', 56, 46, 11, '<img src="assets/bakeryWagon.webp" alt="">');
+  prop('wagon', 56, 46, 17, '<img src="assets/bakeryWagon.webp" alt="">');
   if (v.horse === 'saved' || v.horse === 'bolted') prop('horse', 65, 46.5, 9.5, '<img src="' + art.horse + '" alt="">');
  }
  npc('n-ada', 'adaSteps', 47, 38.5, -1, 20).classList.add('ada');
@@ -470,7 +471,7 @@ function setupTollhouse(f) {
 function setupPond(f) {
  const v = state.v;
  signpost(5, 59.5, '← Cart road', 'road'); signpost(5, 78, '← Reedbank', 'reed'); signpost(95, 60, 'Mill →', 'mill');
- if (!v.flourSent) prop('wagon', 24, 67, 12.5, '<img src="assets/bakeryWagon.webp" alt="">');
+ if (!v.flourSent) prop('wagon', 24, 67, 19.3, '<img src="assets/bakeryWagon.webp" alt="">');
  if (!v.wagon) { vset('wagon'); setTimeout(() => award('wagon', 20, 'Found the flour wagon'), 700) }
  if (!v.wheel) npc('n-edda', 'eddaSteps', 32.5, 69, -1, 22).classList.add('edda');
  if (!v.hounds) {

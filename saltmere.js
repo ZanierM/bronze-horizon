@@ -164,7 +164,7 @@ function setupSalt(f){
   f.foes.push({kind,x,el,name,hint,warn:17,stop:7});
  };
  if(f.area==='saltCliff'){
-  const chalk=item('mark2',65.7,2.2,69);
+  const chalk=findable(item('mark2',65.7,3.6,69),()=>!salt().mark2);
   prop('salt-milestone',65.7,65.2,7,'<small>SALTMERE 1</small>');
   spot(66,'Read the milestone',()=>say([{...ROWAN,text:'A wave and a boat. Wren always draws the sail before the hull.'},{...ROWAN,text:'She didn’t walk. She sailed.'}],()=>saltReturn({mark2:true},'Wren boarded the convoy.',20)),chalk);
   if(s.mark2&&!s.gulls)spawn('gulls',86,'gulls','Saltgulls','Three wingsets over the fish basket.');
@@ -173,7 +173,7 @@ function setupSalt(f){
   const inn=s.sign==='done'?item('inn-sign',20.4,4.1,61):null;
   spot(27,'Rest at the Lantern & Gull',()=>{cancelAnimationFrame(raf);held.clear();f.target=null;f.vx=f.vy=0;sfx('heal');campMenu()},inn,'Change the active three, swap techniques or talk.');
   actor('keeper',22);
-  spot(12,'Read the requisition notice',()=>say([{text:'BOATS REQUISITIONED BY ORDER OF THE FIRST WARDEN.'},{...TESSA,text:'There’s a ration stamp underneath. They’re feeding people while the boats sit under lock.'}],()=>backToField()),item('notice',12,1.9,y-5));
+  spot(12,'Read the requisition notice',()=>say([{text:'BOATS REQUISITIONED BY ORDER OF THE FIRST WARDEN.'},{...TESSA,text:'There’s a ration stamp underneath. They’re feeding people while the boats sit under lock.'}],()=>backToField()),item('notice',12,3,y-5));
   const netter=actor('netter',38);
   spot(38,s.forgery?'Talk to Nessa':'Check Nessa’s order',checkForgery,netter);
   const raker=actor('raker',57);
@@ -184,7 +184,7 @@ function setupSalt(f){
   const child=actor('child',18,undefined,14);
   spot(18,s.sign==='done'?'Talk to Linn':s.sign==='found'?'Return the inn sign':'Ask Linn about the inn sign',signQuest,child);
   const family=state.choice==='family';
-  if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'}],()=>saltReturn({stores:true},'Wenna opened the village store.',15)),item('notice',63,1.5,y-5));
+  if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'}],()=>saltReturn({stores:true},'Wenna opened the village store.',15)),findable(item('notice',63,2.6,y-5),()=>!salt().stores));
   const recruit=family?'wenna':'pell';
   if(!family)prop('wagon',79,y-1,12.6,'<img src="'+art.wagon+'" alt="Pell’s wagon">');
   if(!s.recruit){
@@ -225,8 +225,8 @@ function setupSalt(f){
  if(f.area==='saltLight'){
   const scholar=actor('cantor',50);
   spot(50,'Talk to the Cantor',cantorScene,scholar);
-  if(!s.cantor)item('kit',54,2.8);
-  spot(71,'Read the tower door',towerMark,item('mark3',70.8,1.6,53));
+  if(!s.cantor)item('kit',54,3.6);
+  spot(71,'Read the tower door',towerMark,findable(item('mark3',70.8,2.8,53),()=>!salt().mark3));
   if(s.cantor&&s.mark3&&!s.done)spot(89,'Meet Brine at the boat',departure,actor('brine',89));
   if(s.done)spot(89,'Look towards the station',showSaltEnding);
  }
