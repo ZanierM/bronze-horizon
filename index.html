@@ -495,7 +495,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .forge-chimney i{position:absolute;left:47%;top:1%;width:2px;height:2px;background:#ffe4a3;box-shadow:3px -4px #ffad54,-3px 2px #ffb43c;animation:forge-embers 1.4s infinite}
 @keyframes forge-embers{to{transform:translate(6px,-13px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.wheel-face svg,.mill-foam,.forge-chimney i{animation:none!important}}
-</style><link rel="stylesheet" href="illustrated.css?v=20261210h"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>PROLOGUE · PART I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
+</style><link rel="stylesheet" href="illustrated.css?v=20261211a"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>PROLOGUE · PART I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
 <script>
 const art={"gateCourt":"assets/gateCourt.webp","townSteps": "assets/townSteps.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/frames/rowan-0.webp", "hammer": "assets/frames/mara-0.webp", "wolf": "assets/frames/wolf-0.webp", "wind": "assets/frames/ilyan-0.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/frames/tessa-0.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/frames/harrow-0.webp","guard": "assets/guard.webp","voss": "assets/voss.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp","vossSteps":"assets/vossSteps.webp","harrowSteps":"assets/harrowSteps.webp","guardSteps":"assets/guardSteps.webp"};
 // First Warden Elian Voss: a tall bell-shaped mantle, a bell-crested helm and a bell staff, rim-lit in gold.
@@ -652,15 +652,23 @@ function walker(id,sheet,x,y,size){
  const el=document.createElement('span');el.className='walker';el.id=id;el.dataset.travelSheet=sheet;
  el.style.backgroundImage='url('+art[sheet]+')';
  el.style.setProperty('--walk-height',Math.min(size,18)+'%');
- view.append(el);place(el,x,y,1,1,1);return el
+ view.append(el);place(el,x,y,1,1,1);snapWalker(el);return el
 }
+// Walk sheets are pixel art in 112px frames: draw each sheet pixel as a whole number of screen
+// pixels so the outlines stay even instead of smearing or doubling up at odd sizes.
+function snapWalker(el){
+ const d=devicePixelRatio||1,pct=parseFloat(el.style.getPropertyValue('--walk-height'))||18;
+ const want=view.clientHeight*pct/100*d/112,k=want>=.75?Math.max(1,Math.round(want)):want;
+ el.style.height=(k*112/d)+'px';el.classList.toggle('walker-small',k<1)
+}
+const snapWalkers=()=>document.querySelectorAll('.walker').forEach(snapWalker);
 function place(el,x,y,face,step,heading=1){
  el.style.setProperty('--walk-x',x+'%');
  el.style.setProperty('--walk-y',y+'%');
  el.style.setProperty('--walk-facing',[1,3].includes(heading)?face:1);
  el.style.zIndex=String(Math.round(y*10));
  el.style.backgroundPosition=(step%4*100/3)+'% '+(heading*100/3)+'%';
- if(field?.area==='village')el.style.setProperty('--walk-height',(13+(y-40)*.13)*(el.dataset.scale||1)+'%');
+ if(field?.area==='village'){el.style.setProperty('--walk-height',(13+(y-40)*.13)*(el.dataset.scale||1)+'%');if(el.isConnected)snapWalker(el)}
 }
 function fieldText(message=''){
  const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)current.act()}]]:[];
@@ -700,7 +708,7 @@ function openFieldNow(area,edge=null,msg=''){
  else if(area==='sky'&&!state.mage)f.npc=walker('gate-ilyan','ilyanSteps',52,55,25);
  if(area==='sky'&&state.mage&&!state.warden&&!state.bossWon)f.wolf=wardenUnit();
  if(area==='sky'){const w=unit('watcher','bronze',86,44,43);if(state.bossWon)w.classList.add('dormant');if(state.ended)lights()}
- fitStage();
+ fitStage();snapWalkers();
  f.spacing=clamp(f.hero.getBoundingClientRect().width/view.clientWidth*78,6,15);
  const trailLength=Math.ceil(f.spacing*f.followers.length+2);
  for(let d=-trailLength;d<=0;d++)f.trail.push({x:clamp(x+d*f.face,1,99),y,face:f.face,d});
@@ -739,7 +747,7 @@ function fitStage(){
  const h=Math.max(W/ratio,avail/front);
  st.setProperty('--stage-h',Math.round(h)+'px');st.setProperty('--stage-w',Math.round(h*ratio)+'px');st.setProperty('--stage-top',Math.round(Math.min(0,avail-front*h))+'px');
 }
-addEventListener('resize',()=>{if(mode==='field'||mode==='dialog'||mode==='camp'){fitStage();if(field)camera(field)}});
+addEventListener('resize',()=>{if(mode==='field'||mode==='dialog'||mode==='camp'){fitStage();snapWalkers();if(field)camera(field)}});
 // Portrait stage camera: keep the party in view, or look at a point of interest during a scene.
 function camera(f,dt=1,at=null){
  const fw=view.parentElement.clientWidth,vw=view.offsetWidth,badge=view.querySelector('.badge');
@@ -1129,7 +1137,7 @@ const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;
 </script>
 <!-- Bump ?v= on these three links whenever battle.js, vale.js or illustrated.css change, so browsers never mix old and new files. -->
-<script src="battle.js?v=20261210h"></script>
-<script src="vale.js?v=20261210h"></script>
-<script src="world.js?v=20261210h"></script>
-<script src="saltmere.js?v=20261210h"></script></body></html>
+<script src="battle.js?v=20261211a"></script>
+<script src="vale.js?v=20261211a"></script>
+<script src="world.js?v=20261211a"></script>
+<script src="saltmere.js?v=20261211a"></script></body></html>

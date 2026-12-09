@@ -381,14 +381,13 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
  background-size:400% 400%;
  transform:translate(-50%,-100%) scaleX(var(--walk-facing,1));
  image-rendering:pixelated;
- image-rendering:crisp-edges;
- filter:contrast(.87);
 }
+/* Below one screen pixel per sheet pixel, nearest-neighbour drops outline pixels: scale smoothly. */
+.walker.walker-small{image-rendering:auto}
 @supports (left:round(nearest,20%,1px)){
  .walker{
   left:round(nearest,var(--walk-x),1px);
   top:round(nearest,var(--walk-y),1px);
-  height:round(nearest,var(--walk-height),2px);
  }
 }
 
