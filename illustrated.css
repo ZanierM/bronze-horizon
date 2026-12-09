@@ -290,3 +290,5 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 @media(pointer:coarse){.frame .vb-hounds .pond-info{min-height:40px;display:flex;align-items:center}}
 /* The horse's own chip already shows Frightened/Calm, so the duplicate party-row note is dropped. */
 @media(orientation:landscape){html .frame .vb-hounds~#stats.stats>span:not(:has(.hud-face)){display:none}}
+/* Battle place label: one small line, so it never wraps over the health plates. */
+.frame .battlefield .badge.battle-place{font-size:clamp(11px,1.15vw,15px);padding:3px 9px;white-space:nowrap;max-width:none}

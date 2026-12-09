@@ -18,6 +18,8 @@ function paintTurnOrder(c){
  rail.title='Turn order · Forge ⚒ beats Steel ⚔, Steel beats Wild ❦, Wild beats Forge';
  rail.replaceChildren(...icons.map(([name,key])=>{const tile=document.createElement('span'),img=document.createElement('img');img.src=art[key];img.alt='';tile.title=name;tile.append(img);return tile}));
 }
+// In battle the label names only the place, in title case: the enemy's name is on its health plate.
+const placeName=l=>l.split(' · ')[0].toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
 function clearOrder(){view.querySelector('.turn-diamonds')?.remove();view.querySelector('.enemy-health')?.remove()}
 // Affinities: Forge beats Steel, Steel beats Wild, Wild beats Forge. A hero's strong hit deals ×1.25, a weak one ×0.8.
 // Only the heroes' attacks use it: the party is fixed in most fights, so it says who should strike, not who suffers.
@@ -62,7 +64,7 @@ function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();
  const foes=D.foes(o).map((f,i)=>({i,short:f.name,the:'the '+f.name.toLowerCase(),...f,max:f.hp,show:f.hp,plan:null,dazed:0,crack:0,exposed:false,shell:!!f.shell}));
  combat={key,def:D,vale:!!D.vale,kind:o.kind,retry:!!o.retry,practice:!!o.practice,party:ids,heroes,foes,cd:ids.map(()=>0),fast:null,round:1,actor:-1,step:'cmd',sel:0,cover:-1,guards:[],weak:0};
  const c=combat;D.setup?.(c,o);
- mode='encounter';busy=false;selectSkill=false;screen(D.bg(o),D.label(o));view.classList.add('battlefield',...(D.classes?.(o)||[]));
+ mode='encounter';busy=false;selectSkill=false;screen(D.bg(o),placeName(D.label(o)));view.querySelector('.badge')?.classList.add('battle-place');view.classList.add('battlefield',...(D.classes?.(o)||[]));
  foes.forEach((f,i)=>{const el=unit(f.uid,f.art,f.x,f.bottom,f.h);el.classList.add(...(f.cls||[]));el.dataset.k=f.k;if(f.fh)el.style.setProperty('--fh',f.fh+'%');el.onclick=()=>pickFoe(i)});
  heroes.forEach((h,i)=>{const [x,b,ht]=D.heroAt(i,o);const el=unit(i,HEROES[h.id].art,x,b,ht);if(D.heroClass)el.classList.add(D.heroClass)});
  D.layout?.(c);
