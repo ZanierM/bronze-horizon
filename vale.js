@@ -41,7 +41,7 @@ const vset = (k, val = 1) => { state.v[k] = val; save() };
 // ───────── Saves: older saves gain the region's fields with sensible values ─────────
 function migrateSave() {
  const s = state, legacy = !s.v?.migrated && s.xpGot === undefined;
- s.v ??= {}; s.xp ??= 0; s.xpGot ??= []; s.skills ??= {}; s.skills.rowan ??= []; s.skills.mara ??= [];
+ s.saltmere ??= {}; s.v ??= {}; s.xp ??= 0; s.xpGot ??= []; s.skills ??= {}; s.skills.rowan ??= []; s.skills.mara ??= [];
  if (s.v.migrated) return;
  s.v.migrated = 1;
  if (!legacy) return;
@@ -73,7 +73,7 @@ function migrateSave() {
 const LEVELS = [0, 100, 260];
 const level = () => state.xp >= LEVELS[2] ? 3 : state.xp >= LEVELS[1] ? 2 : 1;
 const hasSkill = (h, name) => !!state.skills?.[h]?.includes(name);
-const partyIds = () => ['rowan', ...(state.joined ? ['mara'] : []), ...(state.mage ? ['ilyan'] : []), ...(state.tessa ? ['tessa'] : [])];
+const partyIds = () => ['rowan', ...(state.joined ? ['mara'] : []), ...(state.mage ? ['ilyan'] : []), ...(state.tessa ? ['tessa'] : []), ...saltRoster()];
 const points = h => TREE[h].tech ? 0 : Math.max(0, level() - 1 - (state.skills[h]?.length || 0));
 // Each discovery, rescue and first victory pays once, whatever is repeated or reloaded.
 function award(id, amount, label, announce = true) {
@@ -955,11 +955,14 @@ async function valeVictory(c) {
 }
 
 // ───────── Start ─────────
+function bootGame(){
 migrateSave(); save(); updateSkillBadge();
 panel.innerHTML = '<p>Loading…</p>';
 title();
 {
- const queue = [...new Set([...needs.village, ...needs.cartroad, ...needs.vfight, ...needs.riverside, ...needs.pond, ...needs.mill, ...needs.tollhouse, 'road', ...needs.sky, ...needs.bronze, ...Object.keys(art)])];
+ const queue = [...new Set([...needs.village, ...needs.cartroad, ...needs.vfight, ...needs.riverside, ...needs.pond, ...needs.mill, ...needs.tollhouse, 'road', ...needs.sky, ...needs.bronze, ...Object.keys(art).filter(k=>!art[k]?.startsWith?.('assets/saltmere/'))])];
  let next = 0; const worker = () => next < queue.length && load(queue[next++]).then(worker);
  load(titleArt()).then(() => { for (let i = 0; i < 3; i++) worker() });
+}
+
 }

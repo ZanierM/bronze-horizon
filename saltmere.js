@@ -1,0 +1,539 @@
+// Saltmere Coast, Act I: field locations and story flags.
+const SALT = 'assets/saltmere/';
+const salt = () => state.saltmere;
+const saltRoster = () => [...(['pell','wenna'].includes(salt()?.recruit) ? [salt().recruit] : []), ...(salt()?.brine ? ['brine'] : [])];
+const saltHero = (id, name, hp, atk, role, techniques) => {
+ HEROES[id] = {name, hp, atk, role, art: 'salt-'+id, face: id+'Face'};
+ AFF[id] = 'steel';
+ TECH[id] = techniques;
+ const [skill, desc] = Object.entries(techniques)[0];
+ TREE[id] = {base:[skill,desc],tech:true};
+};
+saltHero('brine','Brine',60,12,'pulls enemies forward',{'Harpoon':'Damage a foe, pull it out of the back row and interrupt its wind-up.','Barbed Line':'A stronger harpoon throw that exposes the target.'});
+saltHero('pell','Pell',68,10,'shields allies',{'Grain Sack':'Throw a grain sack to damage and daze one foe.','Cart Shield':'Move a cart into place to halve the party’s next incoming hits.'});
+saltHero('wenna','Wenna',54,11,'rallies the party',{'Rally':'Give each standing ally +4 damage on their next hit.','Gutting Knife':'Strike one exposed foe and leave it vulnerable to follow-up attacks.'});
+
+const saltBackdrop = {saltCliff:'cliff',saltVillage:'village',saltFlats:'flats',saltHarbour:'harbour',saltLight:'lighthouse'};
+const saltNames = ['Cliff Road','Saltmere Village','Salt Flats','The Seized Harbour','Lighthouse Point'];
+const saltFeet = [78,74,76,76,76];
+for (const [i,area] of SALTMERE.entries()) {
+ areas[area] = {get art(){return area==='saltHarbour'&&salt()?.quell?'salt-freed':'salt-'+saltBackdrop[area]},name:saltNames[i],top:saltFeet[i]-1,bottom:saltFeet[i]+2,start:5,feet:saltFeet[i],size:21};
+ ratios[area] = 2;
+ fronts[area] = (saltFeet[i]+9)/100;
+ needs[area] = ['townSteps','maraSteps','ilyanSteps','tessaSteps'];
+}
+for (const name of [...Object.values(saltBackdrop),'freed','arena','boat','brine','pell','wenna','gulls','gull0','gull1','gull2','crab','eel','cutter','quell','crane','brine-steps','cantor-steps','netter-steps','raker-steps','keeper-steps','child-steps','cutter-steps','quell-steps']) art['salt-'+name] = SALT+name+'.webp';
+for (const [who,id] of [['Brine','brine'],['The Cantor','cantor'],['Harbourmaster Quell','quell'],['Nessa','netter'],['Ossin','raker']]) {
+ art[id+'Face'] = SALT+id+'-face.webp';
+ speakerPortraits[who] = id+'Face';
+}
+const saltProps = ['mark2','mark3','notice','jammed','wheel','chain','kit','inn-sign'];
+for (const id of saltProps) art['salt-'+id] = SALT+id+'.png';
+FRAMESETS.brine={n:5,top:0};
+FRAME_OF['salt-brine']='brine';
+for(let i=0;i<5;i++) art['brine-'+i]=SALT+'brine-'+i+'.webp';
+
+const BRINE={who:'Brine'},CANTOR={who:'The Cantor'},QUELL={who:'Harbourmaster Quell'},NESSA={who:'Nessa'},OSSIN={who:'Ossin'};
+const RECRUIT_SHEETS={brine:'salt-brine-steps',pell:'pellSteps',wenna:'wennaSteps'};
+const saltArtNeeds={
+ saltCliff:['salt-mark2','salt-gulls'],
+ saltVillage:['salt-keeper-steps','salt-netter-steps','salt-child-steps','salt-raker-steps','salt-cutter-steps','salt-notice','salt-inn-sign','pellSteps','wennaSteps','pipSteps','wagon','netterFace','rakerFace','pellFace','wennaFace'],
+ saltFlats:['salt-brine-steps','salt-raker-steps','salt-jammed','salt-wheel','salt-crab','salt-eel','salt-chain','brineFace','rakerFace'],
+ saltHarbour:['salt-cutter-steps','salt-quell-steps','salt-brine-steps','salt-chain','salt-inn-sign','quellFace','brineFace'],
+ saltLight:['salt-boat','salt-cantor-steps','salt-brine-steps','salt-mark3','salt-kit','cantorFace','brineFace']
+};
+function saltNeeds(area){return [areas[area].art,...saltArtNeeds[area],...saltRoster().map(id=>RECRUIT_SHEETS[id])]}
+function enterSaltmere(){
+ state.ch3done=true;
+ openField('saltCliff',5);
+}
+const saltCommit=flags=>{Object.assign(salt(),flags);save()};
+const saltReward=(id,xp,label)=>award('saltmere:'+id,xp,label);
+function saltReturn(flags,message,xp=0){
+ saltCommit(flags);
+ openField(field.area,null,message);
+ if(xp)saltReward(Object.keys(flags)[0],xp,message);
+}
+function saltTitle(){
+ mode='title';
+ const area=state.scene;
+ screen(areas[area].art);
+ view.innerHTML='<div class="title"><small>ACT I</small><h1>The Bronze Horizon</h1><i>The Answering Towers</i></div>';
+ controls('Late summer · Saltmere Coast',salt().done?'The Drowned Station awaits':areas[area].name,saltGoal(),[['Continue',resume],['New adventure',()=>{if(confirm('Start again at the festival and replace this device’s saved game?')){state=fresh();migrateSave();save();newGame()}}],['Sound: '+(state.mute?'off':'on'),()=>{state.mute=!state.mute;save();titleNow()}]]);
+}
+function saltGoal(){
+ const s=salt();
+ if(s.done)return 'The first leg of Act I is complete. The Drowned Station lies across the water.';
+ if(!s.mark2)return 'Read Wren’s chalk on the milestone overlooking the sea.';
+ if(!s.gulls)return 'Drive the saltgulls away from the spilled fish.';
+ if(!s.recruit)return 'Find '+(state.choice==='family'?'Wenna and Pip':'Pell and his wagon')+' in Saltmere Village.';
+ if(!s.brineMet)return 'Follow the salt pans east and speak with the harpooner.';
+ if(!s.flats)return 'Help Brine drain the north pan. Keep the deep pan flooded for her boat.';
+ if(!s.cutters)return 'Enter through the back gate and clear the cutters from the quay.';
+ if(!s.quell)return 'Stop Quell’s crane and free the fishing boats.';
+ if(!s.cantor||!s.mark3)return 'Walk the breakwater to the bell tower. Speak with the scholar and check the tower door.';
+ return 'Meet Brine at the end of the breakwater.';
+}
+function saltFieldText(f,message,spot){
+ controls('Act I · Saltmere Coast',areas[f.area].name,message||f.spot?.hint||saltGoal(),spot.length?spot:[['Title screen',()=>{persistField();title()}]]);
+ panel.classList.toggle('salt-route',!spot.length);
+}
+function saltExit(area,dir){
+ const s=salt();
+ if(dir<0)return {saltCliff:['grain',89],saltVillage:['saltCliff',93],saltFlats:['saltVillage',93],saltHarbour:['saltFlats',93],saltLight:['saltHarbour',93]}[area];
+ return {saltCliff:s.mark2&&s.gulls&&['saltVillage',5],saltVillage:s.recruit&&['saltFlats',5],saltFlats:s.flats&&['saltHarbour',5],saltHarbour:s.quell&&['saltLight',5]}[area];
+}
+function saltTick(f,foe){
+ if(f.area==='saltCliff'&&!salt().arrived&&f.x>12){
+  persistField();
+  say([{...MARA,text:'It doesn’t end.',fx:()=>look(81)},{...ILYAN,text:'That’s a sea wind. It tastes different because it’s carried nothing but water all morning.'},{...ROWAN,text:'Look at the milestone. Someone’s written on the seaward face.'}],()=>{saltCommit({arrived:true});backToField()});
+  return true;
+ }
+ if(foe){
+  persistField();mode='approach';held.clear();foe.el.classList.add('warning');
+  setTimeout(()=>{if(mode==='approach')startBattle('saltmere',{kind:foe.kind})},520);
+  return true;
+ }
+ const dir=f.x<2.5?-1:f.x>97.5?1:0, exit=dir&&saltExit(f.area,dir);
+ if(exit){openField(...exit);return true}
+ return false;
+}
+function aimAtSalt(f,e){
+ const targets=f.spots.filter(s=>(!s.when||s.when())&&s.el).filter(s=>{
+  const r=s.el.getBoundingClientRect();return e.clientX>=r.left-7&&e.clientX<=r.right+7&&e.clientY>=r.top-7&&e.clientY<=r.bottom+2;
+ });
+ const s=targets.sort((a,b)=>Math.abs(f.x-a.x)-Math.abs(f.x-b.x))[0];
+ if(s){f.target={x:clamp(s.x+(f.x<s.x?-2.4:2.4),3,97),y:s.y};f.tapSpot=s}
+}
+function setupSalt(f){
+ const s=salt(),y=areas[f.area].feet;
+ document.querySelector('header small').textContent='ACT I';
+ view.classList.add('salt-scene');
+ f.foes=[];
+ for(const id of saltRoster())f.followers.push(walker('walker-'+id,RECRUIT_SHEETS[id],f.x,y,19));
+ const item=(id,x,w,feet=y)=>prop('salt-object',x,feet,w,'<img src="'+art['salt-'+id]+'" alt="">');
+ const actor=(id,x,sheet='salt-'+id+'-steps',size=21)=>npc('salt-n-'+id,sheet,x,y,1,size);
+ const spot=(x,label,act,el=null,hint=null)=>{
+  const marker=el??prop('salt-milestone',x,y,10,'<small>↳</small>');
+  f.spots.push({x,y,r:4.3,label,el:marker,hint,act:()=>{persistField();act()}});
+ };
+ const spawn=(kind,x,key,name,hint,sheet=false)=>{
+  const el=sheet?actor(key,x):unit('field-'+kind,'salt-'+key,x,100-y,key==='gulls'?16:11);
+  f.foes.push({kind,x,el,name,hint,warn:17,stop:7});
+ };
+ if(f.area==='saltCliff'){
+  const chalk=item('mark2',65.7,2.2,69);
+  prop('salt-milestone',65.7,65.2,7,'<small>SALTMERE 1</small>');
+  spot(66,'Read the milestone',()=>say([{...ROWAN,text:'A wave and a boat. Wren always draws the sail before the hull.'},{...ROWAN,text:'She didn’t walk. She sailed.'}],()=>saltReturn({mark2:true},'Wren boarded the convoy.',20)),chalk);
+  if(s.mark2&&!s.gulls)spawn('gulls',86,'gulls','Saltgulls','Three wingsets over the fish basket.');
+ }
+ if(f.area==='saltVillage'){
+  const inn=s.sign==='done'?item('inn-sign',20.4,4.1,61):null;
+  spot(27,'Rest at the Lantern & Gull',()=>{cancelAnimationFrame(raf);held.clear();f.target=null;f.vx=f.vy=0;sfx('heal');campMenu()},inn,'Change the active three, swap techniques or talk.');
+  actor('keeper',22);
+  spot(12,'Read the requisition notice',()=>say([{text:'BOATS REQUISITIONED BY ORDER OF THE FIRST WARDEN.'},{...TESSA,text:'There’s a ration stamp underneath. They’re feeding people while the boats sit under lock.'}],()=>backToField()),item('notice',12,1.9,y-5));
+  const netter=actor('netter',38);
+  spot(38,s.forgery?'Talk to Nessa':'Check Nessa’s order',checkForgery,netter);
+  const raker=actor('raker',57);
+  spot(57,s.fevers?'Talk to Ossin':'Ask about the fevers',feverQuest,raker);
+  if(s.fevers==='asked')spot(69,'Fill a pot at the well',()=>say([
+   {...TESSA,text:'Fill it from the bucket, not the trough. We’ll boil it at the pans before anyone drinks.'}
+  ],()=>saltReturn({fevers:'water'},'Take the water to the sick salt-rakers.')));
+  const child=actor('child',18,undefined,15);
+  spot(18,s.sign==='done'?'Talk to Linn':s.sign==='found'?'Return the inn sign':'Ask Linn about the inn sign',signQuest,child);
+  const family=state.choice==='family';
+  if(s.recruit==='wenna'&&!s.stores)spot(65,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'}],()=>saltReturn({stores:true},'Wenna opened the village store.',15)),item('notice',65,1.5,y-5));
+  const recruit=family?'wenna':'pell';
+  if(!family)prop('wagon',79,y-1,10,'<img src="'+art.wagon+'" alt="Pell’s wagon">');
+  if(!s.recruit){
+   const person=actor(recruit,74,RECRUIT_SHEETS[recruit]);
+   if(family)actor('pip',77.6,'pipSteps',15);
+   spot(74,'Talk to '+HEROES[recruit].name,()=>saltRecruit(recruit),person);
+  }
+  spot(87,'Harbour stair',()=>{
+   if(s.quell)return openField('saltHarbour',30);
+   say([{who:'Garrison cutter',text:'Quay’s closed. Boat owners get their grain at the market. Same as everyone.'}],()=>backToField('The garrison blocks the stair. Try the flats.'))
+  },s.quell?null:actor('cutter',87));
+ }
+ if(f.area==='saltFlats'){
+  if(!s.northDry){const water=document.createElement('div');water.className='salt-pan-cover';view.append(water)}
+  const wheel=item(s.wheelFixed?'wheel':'jammed',35,4.3);
+  spot(35,s.wheelFixed?'Set the sluices':'Inspect the jammed wheel',sluiceMenu,wheel);
+  if(!s.brine){
+   const person=actor('brine',25);
+   spot(25,'Talk to Brine',meetBrine,person);
+  }
+  if(s.fevers==='water') {
+   const person=actor('raker',17);
+   spot(17,'Check the salt-rakers',treatRakers,person);
+  }
+  if(s.northDry&&!s.crabs)spawn('crabs',55,'crab','Shore crabs','A shell is raised.');
+  if(s.northDry&&s.crabs&&!s.eel&&s.deepWet)spawn('eel',76,'eel','Tide eel','Watch for the ripples.');
+  if(s.eel&&s.northDry&&s.deepWet&&!s.flats)
+   spot(90,'Help Brine hide the boat',()=>say([{...BRINE,text:'Take the loose end. Pull with the swell, then let it run. There. From the quay, they’ll only see salt.'},{...BRINE,text:'Follow my rope round the end wall. It takes you to the harbour’s back gate.'}],()=>saltReturn({flats:true},'The harbour back gate is open.',25)),item('chain',90,3));
+ }
+ if(f.area==='saltHarbour'){
+  if(s.recruit==='pell'&&!s.stores)spot(25,'Pell · Move the heavy crate',()=>say([{...PELL,text:'Lean it against my knee. Good. There’s a bundle of dry rope under here.'}],()=>saltReturn({stores:true},'Pell cleared the quay steps and found rope.',15)),item('chain',25,4));
+  if(!s.cutters)spawn('cutters',45,'cutter','Toll cutters','A pair is guarding the quay.',true);
+  if(s.cutters&&!s.quell)spawn('quell',72,'quell','Harbourmaster Quell','The crane hook is moving.',true);
+  if(s.quell)spot(43,'Stairs to the village',()=>openField('saltVillage',87));
+  spot(16,'Read the stamped ingots',()=>say([{...MARA,text:'OCHRE FOUNDRY. That bronze didn’t come by road. See the salt in the stamp?'},{...ROWAN,text:'So he’s moving metal as well as grain.'}],()=>backToField()),item('chain',16,4));
+  if(s.sign==='asked')spot(87,'Recover the inn sign',()=>say([{...BRINE,text:'Hook the iron bracket. That’s it. Try not to turn the gull upside down.'}],()=>saltReturn({sign:'found'},'Bring the inn sign back to Linn.')),item('inn-sign',87,4,y+2));
+ }
+ if(f.area==='saltLight'){
+  const scholar=actor('cantor',50);
+  spot(50,'Talk to the Cantor',cantorScene,scholar);
+  if(!s.cantor)item('kit',54,2.8);
+  spot(71,'Read the tower door',towerMark,item('mark3',70.8,1.6,53));
+  if(s.cantor&&s.mark3&&!s.done)spot(89,'Meet Brine at the boat',departure,actor('brine',89));
+  if(s.done)spot(89,'Look towards the station',showSaltEnding);
+ }
+ if(f.foes.length){
+  f.banner=document.createElement('div');f.banner.className='nearby';f.banner.setAttribute('role','status');f.banner.hidden=true;view.append(f.banner)
+ }
+}
+function saltRecruit(id){
+ const lines=id==='wenna'?[
+  {who:'Pip',text:'Tessa! I kept the cool cloth on my forehead, just like you said.'},
+  {...WENNA,text:'We made it home. By dawn they’d chained my husband’s boat to the boom. They left a bag of flour on the step as if that settled it.'},
+  {...WENNA,text:'I know which doors still open here. Take me with you. I want our boat back.'}
+ ]:[
+  {...PELL,text:'The grain reached Hollin. I got some sleep on the empty wagon, and now a cutter wants the wagon too.'},
+  {...PELL,text:'They wrote it down before they asked. That’s the last time I’m standing still when a man comes round with a ledger.'},
+  {...PELL,text:'Room for a carter? If a crate’s in your way, I’ll move it.'}
+ ];
+ say(lines,()=>saltReturn({recruit:id},HEROES[id].name+' joined. Choose your battle party at the inn.',30));
+}
+function checkForgery(){
+ if(salt().forgery)return say([{...NESSA,text:'My son has his boat because you read the small print. He’ll name his next net after you, which is as close to thanks as you’ll get.'}],()=>backToField());
+ say([{...NESSA,text:'They’ve already taken my son’s boat. This one says they can take his little punt as well.'},{...ROWAN,text:'The bell seal’s smudged outwards. They pressed it onto wet paper. Voss’s clerks use dry wax so it breaks when you peel it.'}],()=>{
+  mode='dialog';
+  controls('Requisition','Nessa’s punt','The forged order has the same serial as the notice on the well.',[['Show Nessa the duplicate seal',()=>say([{...NESSA,text:'I’ll take both papers to the quartermaster, with three neighbours to hear him answer.'}],()=>saltReturn({forgery:true},'Nessa’s family keeps its punt.',25))],['Leave it for now',()=>backToField()]]);
+ });
+}
+function feverQuest(){
+ const f=salt().fevers;
+ if(f==='water')return say([{...OSSIN,text:'Take the east road. The sick rakers are resting near the first pan.'}],()=>backToField());
+ const lines=f==='done'?[{...OSSIN,text:'The runners are back on the banks. We started hanging a fresh-water jar from each rake post.'}]:[
+  {...OSSIN,text:'Two rakers down with fever. We rinse the salt off in the ditch, but it stings worse every day.'},
+  {...TESSA,text:'I’ll see them at the first pan. Bring a pot of fresh water to the windmill before the noon shift.'}
+ ];
+ say(lines,()=>f==='done'?backToField():saltReturn({fevers:'asked'},'Get fresh water from the village well.'));
+}
+function treatRakers(){
+ say([{...TESSA,text:'The ditch has backed up into the well trough. Drink only boiled water until it clears. I’ll leave the willow bark with the one who can still stand.'},{...OSSIN,text:'I’ll tie a blue strip on the good jars. No one has to guess which is safe.'}],()=>saltReturn({fevers:'done'},'Tessa treated the salt-rakers.',30));
+}
+function signQuest(){
+ const status=salt().sign;
+ const linn={who:'Linn'};
+ if(status==='found')return say([{...linn,text:'You got it! I can paint the gull’s eye back on. The lantern still looks like a turnip, but that was always true.'}],()=>saltReturn({sign:'done'},'The Lantern & Gull sign is back.',25));
+ if(status==='done')return say([{...linn,text:'If you can see a turnip and a gull, you’re home.'}],()=>backToField());
+ say([{...linn,text:'The wind pulled the inn’s landing sign clean off. Last I saw, the gull was floating face-down by the outer quay.'}],()=>saltReturn({sign:'asked'},'Look for the sign at the far end of the quay.'));
+}
+function meetBrine(){
+ const met=salt().brineMet;
+ say(met?[{...BRINE,text:salt().flats?'The rope shows the way to the quay.':'North dry, deep wet. The deep pan hides my boat. The north bed is how we get across.'}]:[
+  {...BRINE,text:'If you’re from the garrison, you’re welcome to go looking for my boat. Try the deep pan with your best boots on.'},
+  {...MARA,text:'You’re stowing a boat in salt water. Clever. But that wheel hasn’t turned since the last spring tide.'},
+  {...BRINE,text:'Can you fix it? Drain the north pan to make a path. Leave the deep one flooded. There’s an eel in it that doesn’t like to share.'}
+ ],()=>met?backToField():saltReturn({brineMet:true,deepWet:true},'Repair the wheel to drain the north pan.'));
+}
+function sluiceMenu(){
+ const s=salt();
+ if(!s.brineMet)return say([{...MARA,text:'The pin’s packed with salt. Before I start letting water out, let’s find who tends the pans.'}],()=>backToField());
+ if(s.flats)return say([{...BRINE,text:'Leave those boards where they are. The north bed’s safe to cross and the deep pan still hides the boat.'}],()=>backToField());
+ if(!s.wheelFixed)return say([{...MARA,text:'Hold that board. I’ll drive the old pin through from the dry side. There. It’ll turn if you lean on it together.'}],()=>saltReturn({wheelFixed:true},'Mara repaired the sluice wheel.',15));
+ mode='dialog';cancelAnimationFrame(raf);held.clear();fStop();
+ controls('Salt pans','Sluice wheel','North pan: '+(s.northDry?'dry':'flooded')+' · Deep pan: '+(s.deepWet?'flooded':'drained')+'. Brine needs the deep pan flooded and a dry path north.',[
+  [s.northDry?'Flood the north pan':'Drain the north pan',()=>saltReturn({northDry:!s.northDry},s.northDry?'Water flows back over the path.':'The north bed is exposed.')],
+  [s.deepWet?'Drain the deep pan':'Flood the deep pan',()=>saltReturn({deepWet:!s.deepWet},s.deepWet?'The boat’s keel is visible from the quay.':'The deep pan fills again.')],
+  ['Back',()=>backToField()]
+ ]);
+}
+function fStop(){field.target=null;field.vx=field.vy=0}
+function cantorScene(){
+ if(salt().cantor)return say([{...CANTOR,text:'I’ll meet you across the water. An old man with a bag of paper can usually find a lift.'}],()=>backToField());
+ say([{...CANTOR,text:'Would you mind standing just there? The wind keeps taking the paper, and it seems to respect you.'},{...ILYAN,text:'I can hold the wind instead.'},{...CANTOR,text:'That coat. The wind order still puts the seam on the outside. So you can feel which way the air moves, they used to say. I think they just hated sewing.'},{...ROWAN,text:'Why doesn’t this bell ring?'},{...CANTOR,text:'Each tower is one voice in an old choir. The First Bell woke them. This one’s listening. Listen back and you can hear the hollow below it.'},{...CANTOR,text:'Voss once took copies for me. He used to leave the gaps where the stone was broken. I wish he still did.'},{...CANTOR,text:'Take my spare rubbing kit. Lay the paper flat and rub across the cut, never down it. I’ll meet you at the Drowned Station.',end:'Take the rubbing kit'}],()=>{
+  state.items??={};state.items.towerRubbingKit=true;
+  saltReturn({cantor:true},'Received the tower rubbing kit.',30);
+ });
+}
+function towerMark(){
+ say([{...ROWAN,text:'The bell with a line through it. And her W, with the last stroke too long.'},{text:'THE STATION STILL BREATHES. W.'},{...ILYAN,text:'Then we’d better get there while it does.'}],()=>saltReturn({mark3:true},'Wren’s trail leads to the Drowned Station.',20));
+}
+function departure(){
+ say([{...BRINE,text:'I can take you. On the ebb, the old shoal gives you one clear channel. Put your weight low and leave the rope to me.'},{...ROWAN,text:'Wren went out this way?'},{...BRINE,text:'Watch the water just to the right of that black roof. That’s where we’ll find out.',end:'Sail for the Drowned Station'}],()=>{
+  saltCommit({done:true});showSaltEnding()
+ });
+}
+function showSaltEnding(){
+ cancelAnimationFrame(raf);held.clear();mode='card';screen('salt-lighthouse');
+ view.innerHTML='<div class="title end"><small>ACT I · SALTMERE COAST</small><h1>Into the channel</h1></div><img class="salt-ended-boat" src="'+art['salt-boat']+'" alt="Brine’s boat sailing out">';
+ controls('The Answering Towers','Brine’s boat clears the breakwater','The lighthouse falls behind. Out past the shoal, a breath of air breaks the water under the black roof.',[['Return to Saltmere',()=>openField('saltLight',85)],['Title screen',title]]);
+}
+function saltTalk(){
+ const s=salt(),speaker=s.brine?BRINE:s.recruit==='wenna'?WENNA:PELL;
+ const id=s.brine?'brineTalk':'recruitTalk';
+ say(s[id]?[{...speaker,text:'It’s good to take the weight off, even for a minute.'}]:[
+  {...TESSA,text:'Do people here always count the boats at dusk?'},{...speaker,text:s.brine?'Every lantern you can count is someone you don’t have to go looking for.':'You learn which light belongs to whom. The first night the boats were chained, I kept counting anyway.'}
+ ],()=>{saltCommit({[id]:true});campMenu()});
+}
+
+// Coastal encounters use the shared formation, turn order and battle presentation.
+const saltBattles={
+ gulls:{area:'saltCliff',x:86,flag:'gulls',xp:25,name:'Saltgulls',tip:'Sweep the flock for light damage to all three, or finish one gull with a focused attack.'},
+ crabs:{area:'saltFlats',x:55,flag:'crabs',xp:40,name:'Shore crabs',tip:'Armour halves ordinary hits. Mara’s skill splits the shell.'},
+ eel:{area:'saltFlats',x:76,flag:'eel',xp:50,name:'Tide eel',tip:'Guard while it dives. Strike when the eel surfaces.'},
+ cutters:{area:'saltHarbour',x:45,flag:'cutters',xp:55,name:'Toll cutters',tip:'Each cutter telegraphs its own target. Concentrate on one before the pair can pin you.'},
+ quell:{area:'saltHarbour',x:72,flag:'quell',xp:105,name:'Harbourmaster Quell',tip:''}
+};
+const saltParty=()=>{const ids=partyIds();const pick=(state.party||[]).filter(id=>ids.includes(id));return pick.length===3?pick:ids.slice(0,3)};
+function saltFoe(k,i,details){
+ return {k,uid:'sf'+i,art:'salt-'+k,...details};
+}
+const saltCutter=(i,x,b,hp=24)=>saltFoe('cutter',i,{name:i===0?'Quay cutter':'Boom cutter',aff:'steel',hp,x,bottom:b,h:28});
+function saltFoes({kind}){
+ if(kind==='gulls')return [0,1,2].map(i=>saltFoe('gulls',i,{art:'salt-gull'+i,name:['Lead gull','Bank gull','Shore gull'][i],aff:'wild',hp:11,x:61+i*15,bottom:[44,38,34][i],h:17,cls:['salt-gull']}));
+ if(kind==='crabs')return [0,1].map(i=>saltFoe('crab',i,{name:i?'Shore crab':'Barnacle crab',aff:'steel',hp:i?21:33,x:64+i*17,bottom:24-i*4,h:20,shell:true,shellName:'Raised shell'}));
+ if(kind==='eel')return [saltFoe('eel',0,{name:'Tide eel',aff:'wild',hp:55,x:79,bottom:24,h:44})];
+ if(kind==='cutters')return [saltCutter(0,66,25,31),saltCutter(1,83,21,35)];
+ return [
+  saltFoe('quell',0,{name:'Harbourmaster Quell',the:'Quell',aff:'steel',hp:122,x:87,bottom:47,h:29,cls:['salt-quell']}),
+  saltFoe('crane',1,{name:'Boom crane',aff:'forge',hp:0,x:77,bottom:26,h:58,hidden:true,cls:['salt-crane']}),
+  {...saltCutter(2,58,22,21),name:'Reserve cutter',hp:0,hidden:true}
+ ];
+}
+const saltWait=(chip,line=chip)=>({act:'none',danger:false,chip,line});
+const saltStrike=(t,dmg,chip,extra={})=>({act:'strike',t,dmg,chip,...extra});
+function saltPlans(c){
+ const alive=aliveHeroes(c);
+ if(!alive.length)return;
+ for(const f of c.foes){
+  if(f.k==='crane'){f.plan=saltWait('Exposed gear','');continue}
+  if(f.hp<=0)continue;
+  const t=alive[(c.round+f.i-1)%alive.length],name=c.heroes[t].name;
+  if(f.k==='eel'){
+   f.submerged=c.round%2===0;
+   f.plan=f.submerged?saltWait('Submerged','Only a ripple moves over the deep pan.'):saltStrike(t,16,'Surface strike → '+name);
+  }else if(f.k==='quell'){
+   const phase=(c.round-1)%3;
+   if(phase===0){
+    const targets=alive.filter(i=>i>0);
+    f.plan={act:'sweep',targets:targets.length?targets:alive,dmg:17,chip:'Chain sweep → front row',noCover:true,danger:true};
+   }else if(phase===1){
+    f.plan=c.craneBroken?saltStrike(t,8,'Crane jammed · Cutlass → '+name):{act:'hook',t,chip:'Hook → '+name,danger:true,windup:true};
+   }else{
+    f.plan=c.foes[2].hp>0?saltStrike(t,11,'Cutlass → '+name):{act:'whistle',t,chip:'Whistle → recruit cutter',danger:true,windup:true};
+   }
+  }else if(f.k==='gulls')f.plan=saltStrike(t,5,'Dive → '+name);
+  else if(f.k==='crab')f.plan=saltStrike(t,10,'Claw → '+name);
+  else f.plan=saltStrike(t,8,'Cutlass → '+name);
+ }
+}
+function saltDamageSkill(id){
+ return id==='brine'||id==='pell'&&techOf(id)!=='Cart Shield'||id==='wenna'&&techOf(id)!=='Rally';
+}
+function saltSkillPower(id){
+ if(id==='brine')return techOf('brine')==='Barbed Line'?20:16;
+ if(id==='pell')return 14;
+ if(id==='wenna')return 17;
+}
+function saltSupport(c,H,lines){
+ if(H.id==='wenna'&&techOf('wenna')==='Rally'){
+  for(const i of aliveHeroes(c)){c.heroes[i].rally=4;spark(i,'#f7ce75','ward')}
+  lines.push('Wenna calls the crew together. Everyone’s next hit gains +4.');return true;
+ }
+ if(H.id==='pell'&&techOf('pell')==='Cart Shield'){
+  for(const i of aliveHeroes(c)){c.heroes[i].cartShield=true;spark(i,'#adcef0','ward')}
+  lines.push('Pell hauls the cart between the party and the enemy. Their next hits are halved.');return true;
+ }
+ return false;
+}
+function saltAfterHit(c,H,cmd,foe,lines){
+ if(c.kind==='quell'){
+  const [quell,crane,reserve]=c.foes;
+  if(foe===quell&&quell.hp<=0){
+   crane.hidden=true;crane.hp=crane.show=0;
+   if(reserve.hp>0){reserve.hp=reserve.show=0;foeDown(reserve)}
+   lines.push('Quell drops the whistle. The crane falls still.');
+  }else if(quell.hp<=quell.max/2&&!c.craneBroken&&crane.hidden){
+   crane.hidden=false;crane.hp=crane.max=crane.show=29;
+   lines.push('The cabin lurches and the crane’s bronze gear is exposed. Mara can break it with her skill.');
+  }
+  if(foe===crane){
+   if(H.id==='mara'&&cmd==='skill')crane.hp=0;
+   if(!crane.hp){c.craneBroken=true;if(quell.plan.act==='hook')quell.plan=saltWait('Hook jammed');lines.push('The gear cracks. The hook can’t rise again.')}
+  }
+  if(H.id==='ilyan'&&cmd==='skill'&&quell.plan.act==='whistle'){
+   quell.plan=saltWait('Whistle silenced','A gust takes the note out over the water. No cutter comes.');
+   lines.push('Ilyan’s Gust drowns the whistle.');
+  }
+ }
+}
+function saltHeroAfterHit(H,foe,lines){
+ if(H.id==='brine'){
+  const target=document.getElementById('unit-'+foe.uid);
+  if(foe.x>63&&foe.k!=='crane'){foe.x=63;foe.bottom=22;target.style.left='63%';target.style.bottom='22%';lines.push('Brine pulls '+foe.the+' into the front row.')}
+  if(foe.plan.windup){foe.plan=saltWait('Wind-up interrupted');lines.push('The harpoon interrupts its wind-up.')}
+  if(techOf('brine')==='Barbed Line')foe.exposed=true;
+ }
+ if(H.id==='pell')foe.dazed=1;
+ if(H.id==='wenna')foe.exposed=true;
+}
+async function saltChain(c,who,hook,apply){
+ const source=centre(c.foes[1].uid),target=centre(who);
+ const dx=target.x-source.x,dy=target.y-source.y;
+ const chain=document.createElement('i');
+ chain.className='salt-chain-effect';
+ chain.style.left=source.x+'px';chain.style.top=source.y+'px';
+ chain.style.width=Math.hypot(dx,dy)+'px';
+ const angle=Math.atan2(dy,dx)*180/Math.PI;
+ view.append(chain);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ try {
+  const reach=(turn,scale)=>({transform:'rotate('+(angle+turn)+'deg) scaleX('+scale+')'});
+  await chain.animate([reach(hook?9:-35,.15),reach(0,1)],{duration:reduced?35:320,fill:'forwards'}).finished;
+  apply?.();
+  await chain.animate([reach(0,1),reach(hook?-15:32,.15)],{duration:reduced?35:290,fill:'forwards'}).finished;
+ } finally {chain.remove()}
+}
+async function saltEnemyStrike(c,f,who,plan,apply,miss){
+ if(f.k!=='quell')return strike(f.uid,who,'claw',apply);
+ if(plan.act==='sweep')return saltChain(c,who,false,()=>{spark(who,'#d9a441','impact');apply?.()});
+ spark(f.uid,'#f2ede1','wind');
+ await pause(220);
+ spark(who,'#dfb464','slash');
+ apply?.();
+}
+async function saltFoeTurn(c,f,lines){
+ if(f.k!=='quell')return false;
+ const p=f.plan;
+ if(p.act==='hook'){
+  const t=c.heroes[p.t]?.hp?p.t:aliveHeroes(c).at(-1),hero=c.heroes[t];
+  if(t==null)return true;
+  if(c.cover>=0&&c.heroes[c.cover].hp>0&&c.cover!==t){
+   c.cover=-1;
+   spark(t,'#ffdf91','slash');
+   lines.push('Rowan steps in and cuts the line before the hook can lift '+hero.name+'.');
+   return true;
+  }
+  if(c.brineCover){
+   c.brineCover=false;
+   spark(t,'#9ce8ff','slash');
+   lines.push('Brine’s harpoon knocks the hook clear. '+hero.name+' stays on the quay.');
+   return true;
+  }
+  hero.down=1;
+  await saltChain(c,t,true,()=>spark(t,'#f7ce75','ward'));
+  await motion(t,[{transform:'none'},{transform:'translateY(-30px)'},{transform:'none'}],470);
+  lines.push('The hook lifts '+hero.name+' off the quay for a turn.');
+  return true;
+ }
+ if(p.act==='whistle'){
+  spark(f.uid,'#f2ede1','wind');
+  const cutter=c.foes[2],el=document.getElementById('unit-'+cutter.uid);
+  cutter.hp=cutter.show=cutter.max=21;cutter.hidden=false;cutter.dazed=cutter.crack=0;cutter.exposed=false;
+  cutter.plan=saltWait('Just arrived','');
+  el.getAnimations().forEach(a=>a.cancel());
+  el.hidden=false;
+  el.animate([{opacity:0,transform:'translateX(18%)'},{opacity:1,transform:'none'}],{duration:320});
+  lines.push('Quell whistles. A fresh cutter runs onto the quay.');
+  return true;
+ }
+ return false;
+}
+function saltSpar(){
+ startBattle('saltmere',{kind:'quell',practice:true});
+}
+function endSaltSpar(){
+ openField('saltVillage',27,'',()=>campMenu('Back at the Lantern & Gull. Everyone rests to full.'));
+}
+function saltTagBrine(c,H,lines){
+ const f=c.foes.find(foe=>foe.hp>0&&foe.plan?.windup);
+ if(!f)return false;
+ c.tagged=true;
+ const i=c.actor,old=document.getElementById('unit-'+i),b=HEROES.brine,hp=b.hp+6*(level()-1);
+ c.heroes[i]={id:'brine',name:b.name,hp,max:hp,atk:b.atk,down:0,bleed:0,ring:0,prep:0};
+ c.cd[i]=0;c.party[i]='brine';
+ const el=unit(i,b.art,parseFloat(old.style.left),parseFloat(old.style.bottom),parseFloat(old.style.height));
+ old.remove();
+ el.classList.add('salt-hero');
+ pose(el,2);setTimeout(()=>{if(combat===c)pose(el,0)},410);
+ f.plan=saltWait('Wind-up interrupted');
+ spark(f.uid,'#9ce8ff','slash');
+ lines.push('Brine takes '+H.name+'’s place and jerks '+f.the+' out of its wind-up.');
+ return true;
+}
+FIGHTS.saltmere={
+ assets(o){
+  const heroes=[...new Set([...saltParty(),...saltRoster().filter(id=>id==='brine')])];
+  return [this.bg(o),...heroes.flatMap(id=>[HEROES[id].face,HEROES[id].art]),...saltFoes(o).map(f=>f.art),...(heroes.includes('brine')?Array.from({length:5},(_,i)=>'brine-'+i):[])];
+ },
+ party:saltParty,techs:true,foes:saltFoes,
+ setup(c){c.boss=c.kind==='quell'},
+ bg:o=>o.kind==='quell'?'salt-arena':areas[saltBattles[o.kind].area].art,
+ label:o=>areas[saltBattles[o.kind].area].name,
+ classes:()=>['salt-battle'],heroClass:'salt-hero',
+ heroAt:i=>[[13,24,37][i],[21,22,26][i],32],
+ chooseOrder:()=>true,
+ plans:saltPlans,
+ intent(c){return c.foes.filter(f=>f.hp>0).map(f=>f.plan.chip).join(' · ')},
+ tip(c){
+  if(c.kind!=='quell')return saltBattles[c.kind].tip;
+  return ['Guard halves the chain sweep. The front row is marked.','Rowan’s Cover cuts the line. Or call on Brine to deflect the hook.','Hit with Ilyan’s Gust before Quell can whistle.'][ (c.round-1)%3 ];
+ },
+ afterHit:saltAfterHit,foeTurn:saltFoeTurn,foeStrike:saltEnemyStrike,
+ extraButtons(c,H){
+  if(c.kind==='gulls'&&c.foes.filter(f=>f.hp>0).length>1)return [['Sweep',()=>act('scatter')]];
+  if(c.kind==='quell'&&c.foes[0].plan?.act==='hook'&&!c.brineCover)return [['Signal Brine',()=>act('signalBrine')]];
+  if(salt().brine&&!c.tagged&&!c.heroes.some(hero=>hero.id==='brine')&&c.foes.some(f=>f.hp>0&&f.plan?.windup))return [['Tag in Brine',()=>act('tagBrine')]];
+  return [];
+ },
+ command:{
+  async scatter(c,H,lines){
+   const living=c.foes.filter(f=>f.hp>0),dmg=affDmg(5,AFF[H.id],'wild');
+   await framed(c.actor,contact=>strike(c.actor,living[0].uid,'sweep',()=>{
+    contact();
+    for(const f of living){
+     f.hp=f.show=Math.max(0,f.hp-dmg);
+     numberAt(f.uid,'−'+dmg);
+     if(!f.hp)foeDown(f);
+    }
+   }));
+   lines.push(H.name+' sweeps the flock for '+dmg+' damage to each gull.');
+   return false;
+  },
+  signalBrine(c,H,lines){c.brineCover=true;lines.push(H.name+' signals Brine to ready her harpoon.');return false},
+  tagBrine(c,H,lines){saltTagBrine(c,H,lines);return false}
+ },
+ onMark(c,f,el){el.classList.toggle('salt-submerged',!!f.submerged);el.classList.toggle('salt-gear',f.k==='crane'&&!f.hidden)},
+ onStats(c){
+  for(const f of c.foes){
+   const el=document.getElementById('unit-'+f.uid);
+   if(!el)continue;
+   el.hidden=f.hidden&&f.k!=='crane';
+   if(f.k==='crane')el.classList.toggle('salt-gear',!f.hidden&&!c.craneBroken);
+  }
+ },
+ victory(c){
+  if(c.practice)return endSaltSpar();
+  mode='victory';sfx('win');
+  const {area,x,flag,xp,name}=saltBattles[c.kind],boss=c.kind==='quell';
+  const reward=boss?{quell:true,brine:true}:{[flag]:true};
+  state.position={area,x:boss?x-5:x+4,y:areas[area].feet};
+  saltCommit(reward);
+  saltReward(flag,xp,name);
+  if(!boss)return openField(area,null,name+' defeated. +'+xp+' XP.');
+  openField(area,null,'',()=>say([
+   {...QUELL,text:'I was told to return every empty hold full. I have nothing in the ledger for this.'},
+   {...BRINE,text:'Write that the boats went fishing. That’s what you found them doing.'},
+   {text:'Mara lifts the last chain off the bollard. One by one the boats slip their moorings.'},
+   {...BRINE,text:'I’ll take you to the bell tower, and across after that if you ask. I’d like to see where their convoy went too.',end:'Welcome Brine'}
+  ],()=>backToField('Brine joined the party. The harbour stair and lighthouse route are open.')));
+ },
+ endPractice:endSaltSpar,
+ retry:c=>startBattle('saltmere',{kind:c.kind,retry:true}),
+ stepBack(c){const {area,x}=saltBattles[c.kind];openField(area,x-11,'The party regroups out of reach.')}
+};
+
+bootGame();
