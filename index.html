@@ -495,7 +495,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .forge-chimney i{position:absolute;left:47%;top:1%;width:2px;height:2px;background:#ffe4a3;box-shadow:3px -4px #ffad54,-3px 2px #ffb43c;animation:forge-embers 1.4s infinite}
 @keyframes forge-embers{to{transform:translate(6px,-13px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.wheel-face svg,.mill-foam,.forge-chimney i{animation:none!important}}
-</style><link rel="stylesheet" href="illustrated.css?v=20261209sprites1"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
+</style><link rel="stylesheet" href="illustrated.css?v=20261209sprites2"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
 <script>
 const art={"gateCourt":"assets/gateCourt.webp","townSteps": "assets/townSteps.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/frames/rowan-0.webp", "hammer": "assets/frames/mara-0.webp", "wolf": "assets/frames/wolf-0.webp", "wind": "assets/frames/ilyan-0.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/frames/tessa-0.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/frames/harrow-0.webp","guard": "assets/guard.webp","voss": "assets/voss.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp","vossSteps":"assets/vossSteps.webp","harrowSteps":"assets/harrowSteps.webp","guardSteps":"assets/guardSteps.webp"};
 // First Warden Elian Voss: a tall bell-shaped mantle, a bell-crested helm and a bell staff, rim-lit in gold.
@@ -1068,9 +1068,17 @@ const nameList=l=>l.map(h=>HEROES[h].name).join(', ');
 function showCampfire(){
  const fr=view.parentElement;if(fr.querySelector('.camp-dim'))return;
  const layer=document.createElement('div');layer.className='camp-dim';layer.setAttribute('aria-hidden','true');
- for(const [hero,here,x,y] of [['ilyan',state.mage,13,90],['mara',state.joined,29,80],['rowan',true,56,83],['tessa',state.tessa,74,93]]){
+ const artboard=document.createElement('div');artboard.className='camp-art';layer.append(artboard);
+ const seats=[
+  ['ilyan',state.mage,13,90,25,82],['mara',state.joined,29,80,34,73],
+  ['rowan',true,56,83,53,74],['tessa',state.tessa,74,93,62,82]
+ ];
+ for(const [hero,here,x,y,portraitX,portraitY] of seats){
   if(!here)continue;
-  const img=document.createElement('img');img.src='assets/rest-'+hero+'.webp';img.alt='';img.style.left=x+'%';img.style.bottom='calc('+(100-y)+'% + var(--camp-lift,0%))';img.style.zIndex=y;if(x>40)img.style.transform='translateX(-50%) scaleX(-1)';layer.append(img);
+  const img=document.createElement('img');img.src='assets/rest-'+hero+'.webp';img.alt='';
+  img.style.setProperty('--seat-x',x+'%');img.style.setProperty('--seat-bottom',(100-y)+'%');
+  img.style.setProperty('--portrait-seat-x',portraitX+'%');img.style.setProperty('--portrait-seat-bottom',(100-portraitY)+'%');
+  img.style.zIndex=y;if(x>40)img.style.transform='translateX(-50%) scaleX(-1)';artboard.append(img);
  }
  fr.append(layer);
 }
@@ -1103,6 +1111,6 @@ const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;
 </script>
 <!-- Keep these cache versions in step with the stylesheet in the head. -->
-<script src="battle.js?v=20261209sprites1"></script>
-<script src="vale.js?v=20261209sprites1"></script>
-<script src="saltmere.js?v=20261209sprites1"></script></body></html>
+<script src="battle.js?v=20261209sprites2"></script>
+<script src="vale.js?v=20261209sprites2"></script>
+<script src="saltmere.js?v=20261209sprites2"></script></body></html>
