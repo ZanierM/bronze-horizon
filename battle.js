@@ -386,7 +386,7 @@ async function roadVictory(c){mode='victory';stats.replaceChildren();sfx('win');
  controls('Victory',c.road==='wolf'?'The wolf slinks off':'Harrow yields','',[]);await pause(1300);
  if(c.mastery){const first=!state.steady;state.steady=true;save();return openField('grain',44,first?'Mastered. Steady Hands: every hero’s skill now recharges a turn faster.':'Mastery spar won again.',()=>first&&say([{...MARA,text:'It changed its pattern halfway through. You saw it before I did.'},{...ROWAN,text:'Couriers watch dogs. Same thing, with more teeth.'}],()=>backToField('Steady Hands: every hero’s skill now recharges a turn faster.')))}
  if(c.road==='wolf'){state.wolfDown=true;state.position={area:'grain',x:43,y:69};save();return openField('grain',null,'',()=>say(afterWolf,()=>backToField()))}
- state.harrowWon=true;state.position={area:'grain',x:66,y:70};save();openField('grain',null,'',()=>say(afterHarrow,()=>backToField()))}
+ state.harrowWon=true;state.position={area:'grain',x:66,y:70};save();openField('grain',null,'',()=>harrowAftermath(()=>backToField()))}
 
 // ───────── East Gate: the bronze warden, then the sentinel ─────────
 // Mara's skill loosens its grip; Ilyan's Gust on a sweep round then breaks the sweep and staggers it (+6 next round).

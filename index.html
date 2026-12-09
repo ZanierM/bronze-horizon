@@ -72,7 +72,7 @@
 .fire{position:absolute;z-index:560;width:2.6%;aspect-ratio:.8;translate:-50% -100%;pointer-events:none;background:radial-gradient(ellipse at 50% 85%,#fff3b0 0 16%,#ffb340 34%,#e2541c 56%,transparent 70%);animation:fire .45s steps(2) infinite alternate;filter:drop-shadow(0 0 10px #ff9b3d)}
 .fire:after{content:'';position:absolute;left:-25%;right:-25%;bottom:-6%;height:20%;background:linear-gradient(12deg,#5b3519 45%,#3c2210 55%);border-radius:3px}
 @keyframes fire{to{transform:scale(.88,1.14)}}
-.walker.voss{filter:drop-shadow(0 0 5px #ffcf6a99)}
+.walker.voss{filter:brightness(.16) drop-shadow(0 0 3px #ffcf6acc) drop-shadow(0 0 6px #ffcf6a66)}
 .bellring{position:absolute;z-index:1150;width:5%;aspect-ratio:1;translate:-50% -50%;border:3px solid #ffd36b;border-radius:50%;pointer-events:none;box-shadow:0 0 12px #ffb54a}
 .bellcap{position:absolute;z-index:1390;left:50%;top:22%;translate:-50% 0;padding:.15em .6em;background:#20234899;border:2px ridge #e5bd71;font:bold clamp(18px,4vw,38px) Georgia;color:#ffe4a0;letter-spacing:.12em;text-shadow:2px 2px 0 #5a1d16;pointer-events:none;white-space:nowrap}
 .unit.road-wolf{filter:sepia(.85) saturate(1.7) hue-rotate(-18deg) brightness(.78) contrast(1.1) drop-shadow(1px 3px 1px #45362366)}
@@ -495,7 +495,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .forge-chimney i{position:absolute;left:47%;top:1%;width:2px;height:2px;background:#ffe4a3;box-shadow:3px -4px #ffad54,-3px 2px #ffb43c;animation:forge-embers 1.4s infinite}
 @keyframes forge-embers{to{transform:translate(6px,-13px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.wheel-face svg,.mill-foam,.forge-chimney i{animation:none!important}}
-</style><link rel="stylesheet" href="illustrated.css?v=20261209n"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>CHAPTER I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
+</style><link rel="stylesheet" href="illustrated.css?v=20261209o"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>PROLOGUE · PART I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
 <script>
 const art={"gateCourt":"assets/gateCourt.webp","townSteps": "assets/townSteps.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/frames/rowan-0.webp", "hammer": "assets/frames/mara-0.webp", "wolf": "assets/frames/wolf-0.webp", "wind": "assets/frames/ilyan-0.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/frames/tessa-0.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/frames/harrow-0.webp","guard": "assets/guard.webp","voss": "assets/voss.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp","vossSteps":"assets/vossSteps.webp","harrowSteps":"assets/harrowSteps.webp","guardSteps":"assets/guardSteps.webp"};
 // First Warden Elian Voss: a tall bell-shaped mantle, a bell-crested helm and a bell staff, rim-lit in gold.
@@ -504,7 +504,7 @@ art.forge='assets/forge.webp';
 const speakerPortraits={
  'Rowan':'rowanFace','Mara':'maraFace','Ilyan':'ilyanFace','Tessa':'tessaFace',
  'Captain Harrow':'harrowFace','First Warden Voss':'vossFace','Pell':'pellFace',
- 'Wenna':'wennaFace','Bram':'bramFace','Rowan’s sister':'sisterFace','Herald':'heraldFace'
+ 'Wenna':'wennaFace','Bram':'bramFace','Rowan’s sister':'sisterFace','Wren':'sisterFace','Herald':'heraldFace'
 };
 Object.assign(art,{"rowanFace": "assets/rowanFace.webp", "maraFace": "assets/maraFace.webp", "ilyanFace": "assets/ilyanFace.webp", "tessaFace": "assets/tessaFace.webp", "harrowFace": "assets/harrowFace.webp", "vossFace": "assets/vossFace.webp", "pellFace": "assets/pellFace.webp", "wennaFace": "assets/wennaFace.webp", "bramFace": "assets/bramFace.webp", "sisterFace": "assets/sisterFace.webp", "heraldFace": "assets/heraldFace.webp"});
 
@@ -515,7 +515,7 @@ const CH3=['grain','roadwolf','harrow','ch3end'];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle'].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
-function screen(bg,label=''){clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=CH3.includes(state.scene)?'CHAPTER III':['sky','warden','sentinel','beacon'].includes(state.scene)?'CHAPTER II':'CHAPTER I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
+function screen(bg,label=''){clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
 function controls(eyebrow,title,body,buttons,face=null){panel.className='';if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=fn;else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=['rowanFace','maraFace','ilyanFace'][combat.actor];if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
  if(mode==='encounter'){if(turnLock?.c!==combat)turnLock={c:combat,h:0};turnLock.h=Math.max(turnLock.h,panel.offsetHeight);panel.style.minHeight=turnLock.h+'px'}}
 // In battle the command panel keeps the tallest size it has reached, so it never jumps between steps or heroes.
@@ -538,7 +538,7 @@ function title(){gate([titleArt()],titleNow)}
 // A specific note on where the player left off, so a returning player knows the next step.
 function resumeNote(){
  const sent=state.choice==='grain'?' You sent Pell’s grain through first.':state.choice==='family'?' You sent Wenna’s family through first.':'';
- if(state.ch3done)return 'Your sister’s chalk mark points down the coast to the Drowned Station.'+sent+' Chapter IV is next in the campaign plan.';
+ if(state.ch3done)return 'Your sister’s chalk mark points down the coast to the Drowned Station.'+sent+' Act I, The Answering Towers, is next.';
  if(state.mark)return 'The toll gate is open and your sister’s trail runs east over the bridge.';
  if(state.harrowWon)return 'The toll gate is open. There is fresh chalk on the guard hut by the bridge.';
  if(state.choice)return 'Captain Harrow bars the toll gate.'+sent+' Rest at the camp fire to choose your party, then face him.';
@@ -548,12 +548,12 @@ function resumeNote(){
  return 'Carts are backed up to a new toll gate. Someone is calling for help by the second cart.'
 }
 function titleNow(){mode='title';const done=state.bossWon||state.scene==='beacon',ch2=state.ch2||['sky','warden','sentinel'].includes(state.scene),ch3=inCh3();
- const [bg,chapter,eyebrow,head,body]=ch3?[state.harrowWon?'grainOpen':'grain',state.ch3done?'CHAPTER III COMPLETE':'CHAPTER III','Late summer · The coast road','The Grain Road',resumeNote()]:done?['sky','CHAPTER II COMPLETE','Midsummer · The eastern gate','The bell has rung','The sentinel sleeps and the sky road is open. Far beyond the coast, a second light still burns.']
-  :ch2?['sky','CHAPTER II','Midsummer · The sky road','The eastern gate',state.mage?'A bronze sentinel holds the bridge. Rowan’s sister waits beyond it in the gate tower.':'The sky road climbs to the eastern gate, where Rowan’s sister went with the tower key.']
-  :state.joined?['plaza','CHAPTER I','Midsummer · Vale of Aster',state.v.end?'The wheel turns again':'The missing wagon',valeResume()]
-  :['village','CHAPTER I','Midsummer · Vale of Aster','The last delivery','The festival is in full swing, but Ada’s flour wagon never came down from the mill. Rowan has one parcel left, for the smith at the forge.'];
+ const [bg,chapter,eyebrow,head,body]=ch3?[state.harrowWon?'grainOpen':'grain',state.ch3done?'PROLOGUE COMPLETE':'PROLOGUE · PART III','Late summer · The coast road','The Grain Road',resumeNote()]:done?['sky','PART II COMPLETE','Midsummer · The eastern gate','The bell has rung','The sentinel sleeps and the sky road is open. Far beyond the coast, a second light still burns.']
+  :ch2?['sky','PROLOGUE · PART II','Midsummer · The sky road','The eastern gate',state.mage?'A bronze sentinel holds the bridge. Rowan’s sister waits beyond it in the gate tower.':'The sky road climbs to the eastern gate, where Rowan’s sister went with the tower key.']
+  :state.joined?['plaza','PROLOGUE · PART I','Midsummer · Vale of Aster',state.v.end?'The wheel turns again':'The missing wagon',valeResume()]
+  :['village','PROLOGUE · PART I','Midsummer · Vale of Aster','The last delivery','The festival is in full swing, but Ada’s flour wagon never came down from the mill. Rowan has one parcel left, for the smith at the forge.'];
  screen(bg);view.innerHTML='<div class="title"><small>'+chapter+'</small><h1>The Bronze Horizon</h1><i>'+(ch3?'The Grain Road':'The First Bell')+'</i></div>';
- controls(eyebrow,head,body,[[ch3?(state.ch3done?'Continue':'Continue Chapter III'):done?'Return to the east gate':ch2?'Continue the crossing':state.complete?'Return to the eastern road':state.joined||state.scene!=='village'?'Continue chapter':'Begin adventure',resume],...(state.joined||state.complete?[['New adventure',()=>{if(confirm('Start again at the festival and replace this device’s saved game?')){state=fresh();migrateSave();save();newGame()}}]]:[]),['Sound: '+(state.mute?'off':'on'),()=>{state.mute=!state.mute;save();titleNow();sfx('ward')}]])}
+ controls(eyebrow,head,body,[[ch3?(state.ch3done?'Continue':'Continue Part III'):done?'Return to the east gate':ch2?'Continue the crossing':state.complete?'Return to the eastern road':state.joined||state.scene!=='village'?'Continue chapter':'Begin adventure',resume],...(state.joined||state.complete?[['New adventure',()=>{if(confirm('Start again at the festival and replace this device’s saved game?')){state=fresh();migrateSave();save();newGame()}}]]:[]),['Sound: '+(state.mute?'off':'on'),()=>{state.mute=!state.mute;save();titleNow();sfx('ward')}]])}
 // Story scenes: one line at a time over the current screen. Movement waits until the scene ends.
 function say(lines,done){
  cancelAnimationFrame(raf);held.clear();if(field){field.target=null;field.vx=field.vy=0;field.drag=null;if(field.banner)field.banner.hidden=true}
@@ -582,7 +582,7 @@ addEventListener('resize',()=>{if(mode==='dialog')dialogLock?.()});
 function backToField(msg=''){mode='field';field.last=0;field.showGoal=true;field.goalStart=field.dist;fieldText(msg);controlsHint();raf=requestAnimationFrame(tick)}
 const MARA={who:'Mara',face:'maraFace'},ROWAN={who:'Rowan',face:'rowanFace'},ILYAN={who:'Ilyan',face:'ilyanFace'};
 const delivery=[
- {...MARA,text:'The last parcel of the festival, and it’s for me? …Rowan, that’s your sister’s handwriting.'},
+ {...MARA,text:'The last parcel of the festival, and it’s for me? …Rowan, that’s Wren’s handwriting. Your sister’s.'},
  {text:'Inside are blue ribbons for the gate procession, and a folded note.'},
  {...MARA,text:'“Mara — I’ve borrowed the tower key. Someone has to ring the First Bell at the east gate. Keep Rowan out of trouble.”'},
  {...ROWAN,text:'The east gate? Nobody’s crossed the sky road in years. She went alone?'},
@@ -606,27 +606,29 @@ const finale=[
  {text:'Ilyan’s wind lifts the bronze fingers from the bridge. The sentinel’s runes go dark, and its great head bows.'},
  {...ILYAN,text:'The gate is free! Rowan, look up at the tower.'},
  {text:'High in the gate tower, the First Bell rings out across the vale.',fx:()=>{lights(true,'bell');look(86)}},
- {who:'Rowan’s sister',fx:()=>look(86),text:'Rowan! I knew you’d come. The procession can cross now… but listen. Out past the coast.'},
+ {who:'Wren',fx:()=>look(86),text:'Rowan! I knew you’d come. The procession can cross now… but listen. Out past the coast.'},
  {text:'Far beyond the sky road, a second light flares. Another bell is answering.',fx:()=>{lights(true,'far');look(32)}},
  {...MARA,fx:()=>look(),text:'I thought ours was the only one.'},
  {...ILYAN,text:'No bell has answered ours in a hundred years. Whatever lies across the sea is awake now too.'},
+ {...ILYAN,text:'An old bell-scholar called the Cantor wrote that the towers would all wake together. Voss used to read his letters to us like scripture.'},
  {text:'Below the arch, grain carts roll out onto the open road under crimson bell banners: the first convoy east in a hundred years.'},
  {who:'Herald',text:'By order of First Warden Elian Voss: the coast road is open! Grain for Hollin crosses first. Every tower will answer the bell.'},
  {...ILYAN,text:'Voss. I’d know that order anywhere. He was waiting for someone to ring it.'},
- {who:'Rowan’s sister',fx:()=>look(32),text:'That light is the Drowned Station, on the coast. I’m going with the convoy. Don’t follow me, Rowan. Not yet.'},
- {...ROWAN,fx:()=>look(),text:'She’s gone again. Of course she has.',end:'Finish chapter'}
+ {who:'Wren',fx:()=>look(32),text:'The old roads didn’t fall, Rowan. Someone sank them, and that light is where they went down: the Drowned Station.'},
+ {who:'Wren',text:'I’m going with the convoy. Don’t follow me. Not yet.'},
+ {...ROWAN,fx:()=>look(),text:'Wren’s gone again. Of course she has.',end:'Finish Part II'}
 ];
 // The tower bell (on the arch) and the far light that answers it.
 function artPoint(x,y){const cs=getComputedStyle(view);if(!cs.backgroundSize.includes('cover'))return [x,y];const W=view.clientWidth,H=view.clientHeight,k=Math.max(W/1360,H/680),dw=1360*k,dh=680*k,px=parseFloat(cs.backgroundPositionX)/100,py=parseFloat(cs.backgroundPositionY)/100;return [((W-dw)*px+x/100*dw)/W*100,((H-dh)*py+y/100*dh)/H*100]}
 function lights(burst=false,only=null){for(const [k,ax,ay] of [['bell',91.6,12.6],['far',32,36]]){if(only&&k!==only)continue;const [x,y]=artPoint(ax,ay);view.querySelector('.glow.'+k)?.remove();const g=document.createElement('span');g.className='glow '+k+(burst?' new':'');g.style.left=x+'%';g.style.top=y+'%';view.append(g)}}
 function chapterTwo(){gate(['road'],chapterTwoNow)}
 function chapterTwoNow(){cancelAnimationFrame(raf);held.clear();mode='card';screen('road');
- view.innerHTML='<div class="title"><small>CHAPTER II</small><h1>The Sky Road</h1><i>The eastern gate</i></div>';
- controls('Chapter II','','Above the old mill, a bronze road climbs through the clouds to the eastern gate, where the First Bell hangs silent.',[['Begin Chapter II',()=>{state.ch2=true;save();openField('sky',4)}]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
+ view.innerHTML='<div class="title"><small>PROLOGUE · PART II</small><h1>The Sky Road</h1><i>The eastern gate</i></div>';
+ controls('Prologue · Part II','','Above the old mill, a bronze road climbs through the clouds to the eastern gate, where the First Bell hangs silent.',[['Begin Part II',()=>{state.ch2=true;save();openField('sky',4)}]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
 function chapterEnd(){state.ended=true;state.bossWon=true;state.scene='beacon';save();cancelAnimationFrame(raf);mode='card';screen('sky');
  unit('watcher','bronze',86,44,43).classList.add('dormant');
- view.insertAdjacentHTML('beforeend','<div class="title end"><small>END OF CHAPTER II</small><h1>The First Bell</h1><i>Next: The Grain Road</i></div>');lights(false);
- controls('The Bronze Horizon','The First Bell','The festival procession crosses the sky road. Voss’s first convoy rolls east, and your sister goes with it.',[[state.ch3?'Continue Chapter III':'Begin Chapter III',()=>state.ch3?openField('grain',4):chapterThree()],['Walk the sky road',()=>openField('sky',70)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
+ view.insertAdjacentHTML('beforeend','<div class="title end"><small>END OF PART II</small><h1>The First Bell</h1><i>Next: The Grain Road</i></div>');lights(false);
+ controls('The Bronze Horizon','The First Bell','The festival procession crosses the sky road. Voss’s first convoy rolls east, and your sister goes with it.',[[state.ch3?'Continue Part III':'Begin Part III',()=>state.ch3?openField('grain',4):chapterThree()],['Walk the sky road',()=>openField('sky',70)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
 const areas={
  village:{art:'plaza',name:'ASTER · FESTIVAL SQUARE',top:51,bottom:93,start:16,feet:73,size:20},
  mill:{art:'mill',name:'OLD MILL BRIDGE',top:69,bottom:77,start:6,feet:73,size:31},
@@ -659,10 +661,10 @@ function place(el,x,y,face,step,heading=1){
 function fieldText(message=''){
  const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)current.act()}]]:[];
  if(VALE.includes(f.area))return valeFieldText(f,message,spot);
- if(f.area==='grain'){const [name,goal]=grainGoal();controls('Chapter III · The Grain Road',name,message||goal,spot);return}
+ if(f.area==='grain'){const [name,goal]=grainGoal();controls('Part III · The Grain Road',name,message||goal,spot);return}
  let name=state.bossWon?'The light beyond the sea':state.mage?(state.warden?'Hold the eastern gate':'The gate’s warden'):'The eastern crossing';
  let goal=state.bossWon?'The gate is open. East lies the Grain Road; west is home. You can also practise with the sentinel.':state.mage?(state.warden?'Approach the eastern arch to face the sentinel.':'Approach the bronze warden by the sentinel’s hand.'):'Walk to Ilyan on the bridge.';
- controls('Chapter II · The sky road',name,message||goal,spot.length?spot:state.bossWon?[['Practise sentinel battle',()=>startEncounter(true)],['Title screen',()=>{persistField();title()}]]:[]);
+ controls('Part II · The sky road',name,message||goal,spot.length?spot:state.bossWon?[['Practise sentinel battle',()=>startEncounter(true)],['Title screen',()=>{persistField();title()}]]:[]);
 }
 const questToggle=document.querySelector('#quest-toggle');
 function showObjective(open) {
@@ -680,7 +682,7 @@ function openField(area,edge=null,msg='',after=null){gate([...needs[area],...(st
 function openFieldNow(area,edge=null,msg=''){
  cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;
  const x=clamp(edge??savedPos?.x??a.start,3,area==='grain'?grainLimit():97),y0=savedPos?.y??(area==='grain'&&x>76?64:a.feet),fl=floorOf(area,x,y0),y=clamp(y0,fl.back,fl.front);
- state.scene=area;mode='field';screen(a.art,a.name);view.classList.add('field');document.querySelector('header small').textContent=area==='grain'?'CHAPTER III':area==='sky'?'CHAPTER II':'CHAPTER I';
+ state.scene=area;mode='field';screen(a.art,a.name);view.classList.add('field');document.querySelector('header small').textContent=area==='grain'?'PROLOGUE · PART III':area==='sky'?'PROLOGUE · PART II':'PROLOGUE · PART I';
  const f=field={area,x,y,vx:0,vy:0,face:x>50?-1:1,target:null,dist:0,trail:[],followers:[],npcs:[],signs:[],spots:[],spot:null,last:0,lastSave:0,showGoal:true,goalStart:0,drag:null,pace:0,partyMotion:[]};
  f.heading=area==='village'?0:1;
  f.hero=walker('walker-rowan','townSteps',x,y,a.size);
@@ -877,7 +879,7 @@ function learn(s){state.upgrade=s;save();toothScene()}
 function beacon(){state.bossWon=true;state.mage=true;state.scene='beacon';save();openField('sky',70,'',()=>say(finale,chapterEnd))}
 
 // ───────── Chapter III · The Grain Road ─────────
-const TESSA={who:'Tessa',face:'tessaFace'},VOSS={who:'First Warden Voss',face:'vossFace'},HARROW={who:'Captain Harrow',face:'harrowFace'},PELL={who:'Pell'},WENNA={who:'Wenna'},BRAM={who:'Bram'};
+const TESSA={who:'Tessa',face:'tessaFace'},VOSS={who:'The Warden'},HARROW={who:'Captain Harrow',face:'harrowFace'},PELL={who:'Pell'},WENNA={who:'Wenna'},BRAM={who:'Bram'};
 // Small synthesised sounds. Every sound also has an on-screen cue, so the game reads with sound off.
 let actx=null;
 function sfx(kind){if(state.mute)return;try{actx??=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime,out=actx.destination;
@@ -945,7 +947,7 @@ const ch3Intro=[
 const orderLines=[
  {text:'A notice is nailed to the post, sealed in crimson wax.'},
  {...ROWAN,text:'The seal’s real. I carry enough of these to know: the Warden’s bell, pressed hard, no smudge. Forgeries always smudge.'},
- {...ROWAN,text:'“By order of First Warden Elian Voss: grain for Hollin crosses first. One wagon per bell. Carts that wait are impounded. Every tower will answer the master bell.”'},
+ {...ROWAN,text:'“By order of First Warden Elian Voss: grain for Hollin crosses first. One wagon per bell. Carts that wait are impounded. Every tower will answer the Warden’s bell.”'},
  {...MARA,text:'Every tower. Ours too?'},
  {...ILYAN,text:'Ours first, I’d guess.'}
 ];
@@ -984,7 +986,7 @@ function gateScene(nx,ny){place(field.hero,nx,ny,1,1,1);
   {...HARROW,text:'That’s far enough. The gate opens for one wagon before the Warden’s bell. One.'},
   {text:'From the bell tower beyond the bridge: DONG… DONG… DING.',fx:()=>{bellSignal();look(88)}},
   {...ILYAN,text:'Low, low, high. That’s his signal.',fx:()=>showVoss()},
-  {text:'A tall figure stands under the bell tower: a bell-crested helm, a heavy mantle, a staff with a small bell at its head.',fx:()=>look(88)},
+  {text:'A tall figure stands under the bell tower, too far off to make out a face: a bell-crested helm, a heavy mantle, a staff with a small bell at its head.',fx:()=>look(88)},
   {...HARROW,fx:()=>look(60),text:'You heard him. Pell’s grain for Hollin, or Wenna’s family cart home to Saltmere. The other waits for the next convoy, and the order says what happens to carts that wait.'},
   {...WENNA,text:'Saltmere is home. Pip needs her own bed, not a ditch.'},
   {...PELL,text:'And Hollin needs this grain tonight. I’m sorry, Wenna.'}
@@ -999,7 +1001,7 @@ function choose(k){state.choice=k;save();
   {text:'Ilyan lifts a hand. The wind turns and carries the next words across the bridge.',fx:()=>{sfx('wind');showVoss();look(88)}},
   grain?{...VOSS,text:'Courier. Grain to Hollin feeds four hundred tonight. Well chosen.'}:{...VOSS,text:'Courier. Hollin goes short tonight, and that wagon is mine now. Every kindness keeps a ledger.'},
   {...ROWAN,text:'You closed the road behind your own convoy.'},
-  {...VOSS,text:'I opened it. For a hundred years this road was a ditch with a bell at each end. Soon every tower in three kingdoms answers one bell, and nobody starves waiting for a quarrel to end.'},
+  {...VOSS,text:'I opened it. For a hundred years this road was a ditch with a bell at each end. Soon the towers will answer each other again, and nobody will starve waiting for a quarrel to end.'},
   {...VOSS,text:'Aster refused my garrison. Until it accepts, Aster folk do not cross my bridges. Captain.'},
   {text:'The figure turns away. The crimson banners stir, though there is no wind.',fx:()=>{showVoss(false);look(60)}},
   {...ROWAN,text:'Ilyan. You knew him.'},
@@ -1008,19 +1010,27 @@ function choose(k){state.choice=k;save();
   {...TESSA,text:'There’s a fire by the hut. Catch your breath and pick who stands with you before you do anything brave.',end:'Continue'}
  ],()=>{state.position={area:'grain',x:52,y:71};save();openField('grain')})
 }
-const afterHarrow=[
- {text:'Harrow drops to one knee, his shield cracked across the crimson bell.'},
- {...HARROW,text:'Enough. Go, then. The Warden will know an Aster courier crossed his bridge.'},
- {...HARROW,text:'You think this is about a toll? He means every tower: Aster’s, the eastern gate, the Drowned Station. One master bell, and every bridge opens or closes when it rings.'},
- {...TESSA,text:'Hold still, Captain. You’re bleeding on your own orders.'},
- {text:'Harrow’s men swing the gate wide. Up and down the line, carts begin to move.'},
- {...MARA,text:'Rowan. The guard hut, by the bridge. Is that chalk?',end:'Continue'}
-];
+// After the Harrow fight: his plan stays a barracks rumour, and you choose whether he is spared
+// (state.harrowSpared). A spared Harrow can return as an ally later in the campaign.
+function harrowAftermath(done){
+ const spare=k=>{state.harrowSpared=k;save();say([
+  ...(k?[{...TESSA,text:'Hold still, Captain. You’re bleeding on your own orders.'},{...HARROW,text:'…Why?'},{...TESSA,text:'Patients first. You became one when you went down.'},{...HARROW,text:'I won’t forget it, medic.'}]
+   :[{text:'Rowan steps past him. Two guards haul their captain up by the arms.'},{...HARROW,text:'Remember my face, courier. I’ll remember yours.'}]),
+  {text:'Harrow’s men swing the gate wide. Up and down the line, carts begin to move.'},
+  {...MARA,text:'Rowan. The guard hut, by the bridge. Is that chalk?',end:'Continue'}
+ ],done)};
+ say([
+  {text:'Harrow drops to one knee, his shield cracked across the crimson bell.'},
+  {...HARROW,text:'Enough. Go, then. The Warden will know an Aster courier crossed his bridge.'},
+  {...HARROW,text:'You think this is about a toll? There’s talk in the barracks of every tower answering to one. I don’t ask what the Warden means by it.'},
+  {text:'He tries to stand and can’t. Blood runs from under his gorget.'}
+ ],()=>{mode='dialog';controls('Story','Captain Harrow','He is badly hurt, and his men are watching from the gate.',[['Let Tessa treat him',()=>spare(true)],['Leave him to his men',()=>spare(false)]]);panel.querySelector('button').focus({preventScroll:true})})
+}
 function markScene(){
  say([
   {text:'Low on the guard hut wall, a courier’s route mark in white chalk: a wave, a bell, an arrow pointing down the coast.',fx:()=>look(84)},
   {...ROWAN,text:'That’s hers. Wave means coast. A bell with a line through it means a station that doesn’t ring any more.'},
-  {...ROWAN,text:'And underneath, small: “They’re all connected. I rang ours anyway. Don’t follow. R.”'},
+  {...ROWAN,text:'And underneath, small: “They’re all connected. I rang ours anyway. Don’t follow. W.”'},
   {...MARA,text:'She knew. When she brought me that broken key, she knew what ringing it would start.'},
   {...ILYAN,text:'Ringing it opened the road for Voss’s first convoy. She chose that.'},
   {...TESSA,text:'Then she’ll want someone who knows how to stop the rest. The Drowned Station is two days down the coast.'},
@@ -1028,12 +1038,12 @@ function markScene(){
  ],()=>{state.mark=true;state.position={area:'grain',x:86,y:64};save();backToField('Cross the bridge east to follow your sister.')})
 }
 function chapterThree(){gate(['grain'],()=>{cancelAnimationFrame(raf);held.clear();mode='card';state.scene='grain';screen('grain');
- view.innerHTML='<div class="title"><small>CHAPTER III</small><h1>The Grain Road</h1><i>One wagon per bell</i></div>';
- controls('Chapter III','','Beyond the eastern gate, the coast road is jammed with grain carts, and a new toll gate flies the First Warden’s crimson bell.',[['Begin Chapter III',()=>{state.ch3=true;state.position=null;save();openField('grain',4,'',()=>say(ch3Intro,()=>backToField()))}]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})})}
+ view.innerHTML='<div class="title"><small>PROLOGUE · PART III</small><h1>The Grain Road</h1><i>One wagon per bell</i></div>';
+ controls('Prologue · Part III','','Beyond the eastern gate, the coast road is jammed with grain carts, and a new toll gate flies the First Warden’s crimson bell.',[['Begin Part III',()=>{state.ch3=true;state.position=null;save();openField('grain',4,'',()=>say(ch3Intro,()=>backToField()))}]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})})}
 function chapterThreeEnd(){gate(['grainOpen'],()=>{cancelAnimationFrame(raf);held.clear();state.ch3done=true;state.scene='ch3end';state.position={area:'grain',x:88,y:64};save();mode='card';screen('grainOpen');
- view.innerHTML='<div class="title end"><small>END OF CHAPTER III</small><h1>The Grain Road</h1><i>Next: The Drowned Station</i></div>';
+ view.innerHTML='<div class="title end"><small>END OF THE PROLOGUE</small><h1>The Grain Road</h1><i>Next: Act I · The Answering Towers</i></div>';
  const after=state.choice==='grain'?'Hollin eats tonight. Wenna and Pip have gone back to Aster.':'Wenna and Pip are home in Saltmere. Pell’s grain sits impounded under a crimson bell.';
- controls('The Bronze Horizon','The road is open',after+' Down the coast, the Drowned Station waits.',[['Walk the Grain Road',()=>openField('grain',86)],['Visit Aster',()=>openField('village',94)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})})}
+ controls('The Bronze Horizon','The road is open',after+' Down the coast lie Saltmere and the Drowned Station. Act I is next.',[['Walk the Grain Road',()=>openField('grain',86)],['Visit Aster',()=>openField('village',94)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})})}
 // Aster remembers: Bram's festival favour, and whoever the gate turned back.
 function setupVillage(f){
  if(state.ch3done&&state.choice==='grain'){npc('n-wenna','wennaSteps',36,58,1,20);npc('n-pip','pipSteps',39.5,59,-1,20,.68)}
@@ -1091,5 +1101,5 @@ const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;
 </script>
 <!-- Bump ?v= on these three links whenever battle.js, vale.js or illustrated.css change, so browsers never mix old and new files. -->
-<script src="battle.js?v=20261209n"></script>
-<script src="vale.js?v=20261209n"></script></body></html>
+<script src="battle.js?v=20261209o"></script>
+<script src="vale.js?v=20261209o"></script></body></html>

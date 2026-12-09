@@ -285,7 +285,7 @@ function valeFieldText(f, message, spot) {
  const titles = {village: state.joined ? 'Aster · Festival square' : 'The last delivery', cartroad: 'East Cart Road', riverside: 'Riverside Steps', tollhouse: 'The Old Tollhouse', pond: 'Mill Pond and Orchard', mill: 'The Old Mill'};
  let goal = valeGoal();
  if (f.area === 'village' && state.ch3) goal = state.ch3done ? 'Home. Talk to Bram and anyone the toll gate sent back, or take the eastern road back to the coast.' : 'Home for a moment. The eastern road leads back to the Grain Road.';
- controls('Chapter I · The First Bell', titles[f.area], message || goal, spot);
+ controls('Prologue · Part I', titles[f.area], message || goal, spot);
 }
 // A message that stays while the player walks a little, then folds away.
 function note(msg) { if (!field) return; field.showGoal = true; field.goalStart = field.dist + 12; fieldText(msg); controlsHint() }
@@ -698,7 +698,7 @@ function toothScene() {
   {text: 'It taps against the wood. Once. By itself.', fx: () => { sfx('ring'); tapRing(76, 44, 1.4) }},
   {text: '…and from far beyond the hills, a bell answers.', fx: () => { setTimeout(() => sfx('bell'), 300); tapRing(97, 22, 4) }},
   {...MARA, text: 'That isn’t ours.'},
-  {...ROWAN, text: 'No. That came from the east. Past the mill, up the sky road. Where she went.', fx: () => look(), end: 'Chapter end'}
+  {...ROWAN, text: 'No. That came from the east. Past the mill, up the sky road. Where she went.', fx: () => look(), end: 'End of Part I'}
  ], chapterOneEnd));
 }
 function tapRing(x, y, scale) {
@@ -707,7 +707,7 @@ function tapRing(x, y, scale) {
 }
 function chapterOneEnd() {
  state.complete = true; vset('end'); cancelAnimationFrame(raf); mode = 'card'; screen('plaza');
- view.insertAdjacentHTML('beforeend', '<div class="title end"><small>END OF CHAPTER I</small><h1>The First Bell</h1><i>Next: The Sky Road</i></div>');
+ view.insertAdjacentHTML('beforeend', '<div class="title end"><small>END OF PART I</small><h1>The First Bell</h1><i>Next: The Sky Road</i></div>');
  controls('The Bronze Horizon', 'Aster has its flour', 'The wheel turns and the footbridge is down. Somewhere east, beyond the mill and up the sky road, something has answered.', [
   ['Follow the bell east', () => { state.position = {area: 'mill', x: 90, y: 73}; save(); openField('mill', null, 'The bridge runs east to the sky road.') }],
   ['Stay in the Vale', () => openField('village', null, 'The Vale will wait. The sky road starts east of the mill bridge.')],
