@@ -495,7 +495,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .forge-chimney i{position:absolute;left:47%;top:1%;width:2px;height:2px;background:#ffe4a3;box-shadow:3px -4px #ffad54,-3px 2px #ffb43c;animation:forge-embers 1.4s infinite}
 @keyframes forge-embers{to{transform:translate(6px,-13px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.wheel-face svg,.mill-foam,.forge-chimney i{animation:none!important}}
-</style><link rel="stylesheet" href="illustrated.css?v=20261210a"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>PROLOGUE · PART I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
+</style><link rel="stylesheet" href="illustrated.css?v=20261210b"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>PROLOGUE · PART I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
 <script>
 const art={"gateCourt":"assets/gateCourt.webp","townSteps": "assets/townSteps.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/frames/rowan-0.webp", "hammer": "assets/frames/mara-0.webp", "wolf": "assets/frames/wolf-0.webp", "wind": "assets/frames/ilyan-0.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/frames/tessa-0.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/frames/harrow-0.webp","guard": "assets/guard.webp","voss": "assets/voss.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp","vossSteps":"assets/vossSteps.webp","harrowSteps":"assets/harrowSteps.webp","guardSteps":"assets/guardSteps.webp"};
 // First Warden Elian Voss: a tall bell-shaped mantle, a bell-crested helm and a bell staff, rim-lit in gold.
@@ -1119,13 +1119,16 @@ const TALKS=[
  ['Ilyan and Tessa',[{...TESSA,text:'You flinch every time that bell rings.'},{...ILYAN,text:'He trained us to answer it. Low, low, high: drop what you’re doing and run.'},{...TESSA,text:'And now?'},{...ILYAN,text:'Now I don’t know if I’m running towards it or away.'},{...TESSA,text:'Towards. You keep walking towards it. I’ve been watching.'}]],
  ['Rowan and Tessa',[{...TESSA,text:'You read that notice like a letter from home.'},{...ROWAN,text:'Couriers read everything twice. Seals, chalk, the way a man holds a dispatch.'},{...TESSA,text:'Medics too. Which of us is lying, which of us is hurt.'},{...ROWAN,text:'And which am I?'},{...TESSA,text:'Hurt. Ask me again when we find her.'}]]
 ];
-function campTalk(){const seen=state.talks??=[];const i=TALKS.findIndex((_,k)=>!seen.includes(k));const k=i<0?(seen.length?seen.at(-1):0):i;
- say(TALKS[k][1],()=>{if(!seen.includes(k))seen.push(k);save();campMenu(i<0?'Everyone has talked. The fire crackles.':TALKS[k][0]+' talked by the fire.')})}
+// A talk with a third entry waits until that test passes (both heroes have joined).
+function campTalk(){const seen=state.talks??=[];const ready=k=>!TALKS[k][2]||TALKS[k][2]();
+ const i=TALKS.findIndex((_,k)=>!seen.includes(k)&&ready(k));const k=i<0?(seen.length?seen.at(-1):0):i;
+ const inn=typeof SALTMERE!=='undefined'&&SALTMERE.includes(field?.area);
+ say(TALKS[k][1],()=>{if(!seen.includes(k))seen.push(k);save();campMenu(i<0?(inn?'Everyone has talked. The inn fire crackles.':'Everyone has talked. The fire crackles.'):TALKS[k][0]+(inn?' talked over supper at the inn.':' talked by the fire.'))})}
 function campMastery(){mode='camp';controls('Camp · Mastery','Mastery spar: the road wolf',(state.steady?'Already mastered. ':'')+'The road wolf is back, angrier: 130 HP and a frenzy that makes everyone bleed. Win for Steady Hands: every hero’s skill recharges a turn faster.',[['Spar',()=>startRoad('wolf',false,true)],['Back',()=>campMenu()]])}
 const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;
 </script>
 <!-- Bump ?v= on these three links whenever battle.js, vale.js or illustrated.css change, so browsers never mix old and new files. -->
-<script src="battle.js?v=20261210a"></script>
-<script src="vale.js?v=20261210a"></script>
-<script src="saltmere.js?v=20261210a"></script></body></html>
+<script src="battle.js?v=20261210b"></script>
+<script src="vale.js?v=20261210b"></script>
+<script src="saltmere.js?v=20261210b"></script></body></html>

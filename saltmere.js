@@ -34,6 +34,48 @@ FRAME_OF['salt-brine']='brine';
 for(let i=0;i<5;i++) art['brine-'+i]=SALT+'brine-'+i+'.webp';
 
 const BRINE={who:'Brine'},CANTOR={who:'The Cantor'},QUELL={who:'Harbourmaster Quell'},NESSA={who:'Nessa'},OSSIN={who:'Ossin'};
+// Pair talks at the Lantern & Gull. Appended after the Prologue's four so saved talk indices keep their meaning.
+// Each one waits until both heroes have joined.
+{
+ const has=id=>id==='brine'?!!salt()?.brine:salt()?.recruit===id;
+ TALKS.push(
+  ['Wenna and Tessa',[
+   {...WENNA,text:'Pip asked me last night if you were a real doctor or a pretend one.'},
+   {...TESSA,text:'What did you tell her?'},
+   {...WENNA,text:'That a pretend one wouldn’t have sat up with her through a fever on a cart.'},
+   {...TESSA,text:'I learned on cart roads. Proper doctors stay where the beds are.'},
+   {...WENNA,text:'Then I’ll keep the improper one. She’s safer with Nessa till the boat’s back. I keep telling myself that.'}
+  ],()=>has('wenna')],
+  ['Pell and Rowan',[
+   {...PELL,text:'You picked the grain over my family, back on the road.'},
+   {...ROWAN,text:'I did. I’ve thought about it since.'},
+   {...PELL,text:'So have I. Hollin ate for a week on that wagon. My girl’s cousins live in Hollin.'},
+   {...ROWAN,text:'That doesn’t make it right.'},
+   {...PELL,text:'No. It makes it done. Carters learn the difference or they stop carting.'}
+  ],()=>has('pell')],
+  ['Brine and Mara',[
+   {...BRINE,text:'You looked at my rope splices like they owed you money.'},
+   {...MARA,text:'They’re good. Better than good. Who taught you?'},
+   {...BRINE,text:'My mother. She said a knot should hold until you want it to stop holding.'},
+   {...MARA,text:'A smith says the same about a rivet.'},
+   {...BRINE,text:'Then we’ll get on. Just keep your hammer away from my boat.'}
+  ],()=>has('brine')],
+  ['Brine and Ilyan',[
+   {...BRINE,text:'You wore the crimson once. I can tell from how you stand when the bell goes.'},
+   {...ILYAN,text:'I did. I rang the signal that emptied a harbour like this one.'},
+   {...BRINE,text:'And now you’re sleeping under my roof beams.'},
+   {...ILYAN,text:'If you want me gone, say so.'},
+   {...BRINE,text:'I want you useful. Saltmere has had enough of men who only felt sorry.'}
+  ],()=>has('brine')],
+  ['Brine and Rowan',[
+   {...ROWAN,text:'You watched the convoy leave. Did you see anyone who didn’t look like a soldier?'},
+   {...BRINE,text:'One. On the last barge, wrapped in a garrison cloak too big for her. She was counting the bells as we rang them out.'},
+   {...ROWAN,text:'Counting them?'},
+   {...BRINE,text:'Out loud. Like she was checking they were all still there.'},
+   {...ROWAN,text:'That’s my sister.'}
+  ],()=>has('brine')]
+ );
+}
 const RECRUIT_SHEETS={brine:'salt-brine-steps',pell:'pellSteps',wenna:'wennaSteps'};
 const saltArtNeeds={
  saltCliff:['salt-mark2','salt-gulls'],
