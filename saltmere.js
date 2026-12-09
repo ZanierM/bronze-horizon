@@ -331,12 +331,19 @@ const saltBattles={
  cutters:{area:'saltHarbour',x:45,flag:'cutters',xp:55,name:'Toll cutters',tip:'Each cutter telegraphs its own target. Concentrate on one before the pair can pin you.'},
  quell:{area:'saltHarbour',x:72,flag:'quell',xp:105,name:'Harbourmaster Quell',tip:''}
 };
-const saltParty=()=>{const ids=partyIds();const pick=(state.party||[]).filter(id=>ids.includes(id));return pick.length===3?pick:ids.slice(0,3)};
+// Act I fields four heroes and benches up to two more. The lineup keeps the Prologue party first,
+// then everyone else in the order they joined; the camp's Party screen chooses the four.
+function saltLineup(){const ids=partyIds(),l=(state.lineup||state.party||[]).filter(id=>ids.includes(id));for(const id of ids)if(!l.includes(id))l.push(id);return l.slice(0,6)}
+const saltParty=()=>saltLineup().slice(0,4);
+const saltBench=()=>saltLineup().slice(4,6);
+// Four fighters instead of three: foes get about a third more health to match.
+const saltHp=n=>Math.round(n*1.3);
 function saltFoe(k,i,details){
  return {k,uid:'sf'+i,art:'salt-'+k,...details};
 }
 const saltCutter=(i,x,b,hp=24)=>saltFoe('cutter',i,{name:i===0?'Quay cutter':'Boom cutter',aff:'steel',hp,x,bottom:b,h:28});
-function saltFoes({kind}){
+function saltFoes(o){return saltFoeList(o).map(f=>f.hp?{...f,hp:saltHp(f.hp)}:f)}
+function saltFoeList({kind}){
  if(kind==='gulls')return [0,1,2].map(i=>saltFoe('gulls',i,{art:'salt-gull'+i,name:['Lead gull','Bank gull','Shore gull'][i],aff:'wild',hp:11,x:61+i*15,bottom:[44,38,34][i],h:17,cls:['salt-gull']}));
  if(kind==='crabs')return [0,1].map(i=>saltFoe('crab',i,{name:i?'Shore crab':'Barnacle crab',aff:'steel',hp:i?21:33,x:64+i*17,bottom:24-i*4,h:20,shell:true,shellName:'Raised shell'}));
  if(kind==='eel')return [saltFoe('eel',0,{name:'Tide eel',aff:'wild',hp:55,x:79,bottom:24,h:44})];
@@ -401,7 +408,7 @@ function saltAfterHit(c,H,cmd,foe,lines){
    if(reserve.hp>0){reserve.hp=reserve.show=0;foeDown(reserve)}
    lines.push('Quell drops the whistle. The crane falls still.');
   }else if(quell.hp<=quell.max/2&&!c.craneBroken&&crane.hidden){
-   crane.hidden=false;crane.hp=crane.max=crane.show=29;
+   crane.hidden=false;crane.hp=crane.max=crane.show=saltHp(29);
    lines.push('The cabin lurches and the crane’s bronze gear is exposed. Mara can break it with her skill.');
   }
   if(foe===crane){
@@ -414,10 +421,14 @@ function saltAfterHit(c,H,cmd,foe,lines){
   }
  }
 }
+function saltPull(foe,lines){
+ const target=document.getElementById('unit-'+foe.uid);
+ if(foe.x>63&&foe.k!=='crane'&&target){foe.x=63;foe.bottom=22;target.style.left='63%';target.style.bottom='22%';lines.push('Brine pulls '+foe.the+' into the front row.')}
+}
 function saltHeroAfterHit(H,foe,lines){
  if(H.id==='brine'){
   const target=document.getElementById('unit-'+foe.uid);
-  if(foe.x>63&&foe.k!=='crane'){foe.x=63;foe.bottom=22;target.style.left='63%';target.style.bottom='22%';lines.push('Brine pulls '+foe.the+' into the front row.')}
+  saltPull(foe,lines);
   if(foe.plan.windup){foe.plan=saltWait('Wind-up interrupted');lines.push('The harpoon interrupts its wind-up.')}
   if(techOf('brine')==='Barbed Line')foe.exposed=true;
  }
@@ -476,7 +487,7 @@ async function saltFoeTurn(c,f,lines){
  if(p.act==='whistle'){
   spark(f.uid,'#f2ede1','wind');
   const cutter=c.foes[2],el=document.getElementById('unit-'+cutter.uid);
-  cutter.hp=cutter.show=cutter.max=21;cutter.hidden=false;cutter.dazed=cutter.crack=0;cutter.exposed=false;
+  cutter.hp=cutter.show=cutter.max=saltHp(21);cutter.hidden=false;cutter.dazed=cutter.crack=0;cutter.exposed=false;
   cutter.plan=saltWait('Just arrived','');
   el.getAnimations().forEach(a=>a.cancel());
   el.hidden=false;
@@ -486,6 +497,15 @@ async function saltFoeTurn(c,f,lines){
  }
  return false;
 }
+function saltCampParty(){
+ const order=partyIds(),need=Math.min(4,order.length);let pick=saltParty();
+ const draw=()=>{const bench=order.filter(h=>!pick.includes(h));
+  controls('Camp · Party',pick.length===need?'Four fighters':'Choose '+(need-pick.length)+' more',
+   order.map(h=>'<span class="'+(pick.includes(h)?'pick':'')+'">'+HEROES[h].name+' '+HEROES[h].role+'</span>').join(' · ')+(pick.length===need&&bench.length?'<span class="skill-desc">Bench: '+nameList(bench)+'. Tag them in during a fight; the bell restores them every fourth round.</span>':''),
+   [...order.map(h=>[(pick.includes(h)?'✓ ':'')+HEROES[h].name,()=>{pick=pick.includes(h)?pick.filter(x=>x!==h):pick.length<need?order.filter(x=>pick.includes(x)||x===h):pick;draw()}]),
+    ['Done',()=>{if(pick.length!==need)return;state.lineup=[...pick,...order.filter(h=>!pick.includes(h))];save();campMenu(saltFighting())}]])};
+ draw()}
+const saltFighting=()=>{const b=saltBench();return 'Fighting: '+nameList(saltParty())+'.'+(b.length?' Bench: '+nameList(b)+'.':'')};
 function saltSpar(){
  startBattle('saltmere',{kind:'quell',practice:true});
 }
@@ -510,15 +530,16 @@ function saltTagBrine(c,H,lines){
 }
 FIGHTS.saltmere={
  assets(o){
-  const heroes=[...new Set([...saltParty(),...saltRoster().filter(id=>id==='brine')])];
+  const heroes=saltLineup();
   return [this.bg(o),...heroes.flatMap(id=>[HEROES[id].face,HEROES[id].art]),...saltFoes(o).map(f=>f.art),...(heroes.includes('brine')?Array.from({length:5},(_,i)=>'brine-'+i):[])];
  },
- party:saltParty,techs:true,foes:saltFoes,
+ party:saltParty,bench:saltBench,techs:true,foes:saltFoes,
+ pullForward:(c,f,lines)=>saltPull(f,lines),
  setup(c){c.boss=c.kind==='quell'},
  bg:o=>o.kind==='quell'?'salt-arena':areas[saltBattles[o.kind].area].art,
  label:o=>areas[saltBattles[o.kind].area].name,
  classes:()=>['salt-battle'],heroClass:'salt-hero',
- heroAt:i=>[[13,24,37][i],[21,22,26][i],32],
+ heroAt:i=>[[13,24,35,46][i],[21,23,25,27][i],30],
  chooseOrder:()=>true,
  plans:saltPlans,
  intent(c){return c.foes.filter(f=>f.hp>0).map(f=>f.plan.chip).join(' · ')},
@@ -530,7 +551,7 @@ FIGHTS.saltmere={
  extraButtons(c,H){
   if(c.kind==='gulls'&&c.foes.filter(f=>f.hp>0).length>1)return [['Sweep',()=>act('scatter')]];
   if(c.kind==='quell'&&c.foes[0].plan?.act==='hook'&&!c.brineCover)return [['Signal Brine',()=>act('signalBrine')]];
-  if(salt().brine&&!c.tagged&&!c.heroes.some(hero=>hero.id==='brine')&&c.foes.some(f=>f.hp>0&&f.plan?.windup))return [['Tag in Brine',()=>act('tagBrine')]];
+  if(!c.bench?.length&&salt().brine&&!c.tagged&&!c.heroes.some(hero=>hero.id==='brine')&&c.foes.some(f=>f.hp>0&&f.plan?.windup))return [['Tag in Brine',()=>act('tagBrine')]];
   return [];
  },
  command:{

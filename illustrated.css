@@ -422,3 +422,36 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
  .frame #view.battlefield.salt-battle img#unit-0{margin-left:2%}
  .frame #view.battlefield.salt-battle img#unit-sf2.salt-gull{margin-left:-4%}
 }
+
+/* Rotation: the bench chip sits just above the party cards on the left, away from the command bar. */
+html body .frame:has(.battlefield) #stats.stats>span.bench-chip{position:absolute;bottom:calc(100% + 4px);left:1%;right:auto;display:flex;align-items:center;gap:6px;padding:3px 8px;background:#1a2038e6;border:1px solid #9b7a48;border-radius:4px;font:12px/1.2 Georgia,serif;color:#fff2d3;white-space:nowrap;min-width:0;width:auto;height:auto}
+.bench-chip b{color:#f3cf7a;font-weight:bold;letter-spacing:.03em}
+.bench-chip i{display:inline-flex;align-items:center;gap:3px;font-style:normal}
+.bench-chip i.fallen{opacity:.5;text-decoration:line-through}
+.bench-chip img{width:18px;height:18px;border-radius:50%;object-fit:cover;object-position:center 20%;border:1px solid #dba757}
+/* Four party cards share the row. */
+.frame:has(.battlefield) #stats.stats:has(>span:nth-child(4) .hud-face)>span:has(.hud-face){min-width:0!important;flex:1 1 0}
+@media(orientation:portrait) and (max-width:620px){
+ .frame #stats.stats:has(>span:nth-child(4) .hud-face)>span:has(.hud-face){--plate-width:23.5vw;padding-left:24px!important;padding-right:2px!important;font-size:11px}
+ .frame #stats.stats:has(>span:nth-child(4) .hud-face) .hud-diamond{transform:scale(.8);transform-origin:left bottom}
+ html body .frame:has(.battlefield) #stats.stats>span.bench-chip{font-size:10.5px;gap:4px;padding:2px 5px}
+}
+@media(orientation:landscape){
+ html .frame:has(.battlefield) #stats.stats:has(>span:nth-child(4) .hud-face){grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6%}
+ html .frame:has(.battlefield) #stats.stats:has(>span:nth-child(4) .hud-face)>span:has(.hud-face){padding-left:clamp(38px,5.6vw,70px);font-size:clamp(12px,1.4vw,17px)}
+}
+/* With four cards on a phone, the skill gauge shows its bar only: the number of turns stays in its tooltip. */
+@media(max-width:950px),(pointer:coarse){
+ .frame #stats.stats:has(>span:nth-child(4) .hud-face) .hud-gauge+.hud-gauge small{display:none}
+ .frame #stats.stats:has(>span:nth-child(4) .hud-face) .hud-gauge small{font-size:9px}
+}
+@media(orientation:portrait) and (max-width:620px){
+ /* Four cards: name and bars only, so the numbers have room. */
+ .frame #stats.stats:has(>span:nth-child(4) .hud-face)>span:has(.hud-face){padding-left:6px!important;padding-right:4px!important}
+ .frame #stats.stats:has(>span:nth-child(4) .hud-face) .hud-diamond{display:none}
+ /* Four heroes stand two by two: the back pair higher up, the front pair a step forward and between them. */
+ html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img#unit-0{left:15.5%!important;margin-left:0}
+ html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img#unit-1{left:35%!important}
+ html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img#unit-2{left:22%!important}
+ html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img#unit-3{left:44%!important}
+}
