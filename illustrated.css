@@ -294,3 +294,8 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 .frame .battlefield .badge.battle-place{font-size:clamp(11px,1.15vw,15px);padding:3px 9px;white-space:nowrap;max-width:none}
 /* Hounds fight: Mara stands a little right and higher, so her marker clears the hounds' health plates. */
 @media(orientation:landscape){html .frame #view.battlefield.vb-hounds #unit-1{left:23%!important;bottom:34%!important}}
+/* Command bar: the navy plate always sits behind the words, which get a firmer shadow and stay at least 16px on phones. */
+.frame .battlefield~#panel .actions{isolation:isolate}
+.frame .battlefield~#panel[data-kind=turn] .actions button{text-shadow:0 1px 2px #000,0 0 4px #000a}
+@media(max-height:520px),(max-width:600px){.frame .battlefield~#panel[data-kind=turn] .actions button{font-size:16px!important}}
+.frame .battlefield~#panel .turn-intent>*{font-size:13px!important}
