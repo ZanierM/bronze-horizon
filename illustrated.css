@@ -292,3 +292,5 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 @media(orientation:landscape){html .frame .vb-hounds~#stats.stats>span:not(:has(.hud-face)){display:none}}
 /* Battle place label: one small line, so it never wraps over the health plates. */
 .frame .battlefield .badge.battle-place{font-size:clamp(11px,1.15vw,15px);padding:3px 9px;white-space:nowrap;max-width:none}
+/* Hounds fight: Mara stands a little right and higher, so her marker clears the hounds' health plates. */
+@media(orientation:landscape){html .frame #view.battlefield.vb-hounds #unit-1{left:23%!important;bottom:34%!important}}
