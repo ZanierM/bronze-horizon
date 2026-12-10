@@ -29,9 +29,19 @@ The references are:
 - **Props on the ground** (ruts, thorns, harness): the same outline and banding rules, and no hard horizontal or
   vertical edges, which read as screen tearing.
 
-## What doesn't match yet
+## What's missing, most noticeable first
 
-Nothing known. Everything on the earlier list has been redone:
+1. **Pell's and Wenna's battle frames.** Each has one standing sprite (`assets/saltmere/pell.webp`, `wenna.webp`), so
+   they can't wind up, strike or guard like the other heroes. They need five frames each on Brine's canvas
+   (`assets/saltmere/brine-0.webp` to `brine-4.webp`: 240×170, feet at the same point): 0 battle stance, 1 wind-up,
+   2 strike, 3 follow-through, 4 guard.
+2. **Portraits** (about 230×230, framed like `rowanFace`) for characters who speak without one: **Linn** (the girl
+   at the Lantern & Gull, `assets/saltmere/child-steps.webp`), **the innkeeper** (`assets/saltmere/keeper-steps.webp`),
+   **Pip** (`assets/pipSteps.webp`) and, least important, **a garrison cutter** (`assets/saltmere/cutter-steps.webp`).
+3. *(Nice to have)* Battle frames for Saltmere's foes, which have one sprite each while the Prologue's foes have
+   frame sets: the shore crab (shell raised, shell cracked), the toll cutter (wind-up, slash) and Quell (whistle).
+
+Earlier list, all done:
 - Ilyan's battle sprite: replaced by the frame sheet `assets/frames/ilyan-*.webp` (December 2026).
 - Cart-road ruts, thorns and harness: repainted (`assets/ruts.webp`, `thorns.webp`, `harness.webp`).
 - Riverside Steps background: repainted (`assets/riverside.webp`).
