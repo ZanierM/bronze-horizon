@@ -23,6 +23,10 @@ Screenshots go to `tests/shots/` (not committed).
 | `battle-layout.js` | Screenshots three battles on desktop and iPhone 13, and reports panel and unit positions. |
 | `panel-height.js` | The turn panel doesn't jump in height between turns or when Skill is opened. |
 | `visual-sweep.js` | Screenshots every area and battle on tablet and phone, for a contact sheet. |
+| `saltmere-route.js [desk\|ip13L\|ip13] [grain\|family]` | Plays Act I's Saltmere Coast from the end of the Prologue to Brine's boat leaving, with every side quest. The suite runs it on desktop and on a landscape iPhone. |
+| `saltmere-layout.js [device,...]` | Every Saltmere battle on desktop, iPhone 13 (both ways round) and iPhone SE landscape: heroes not crowded or off screen, feet above the cards and bench chip, labels off the health plates, every command fits its button. Checks the first turn, the Skill menu, the target screen and Quell's hook turn. |
+| `prologue-layout.js [device,...] [fight,...]` | The same layout checks for every Prologue fight, from the Milljaw to the mastery spar, at the first turn, the Skill menu and the target screen. |
+| `saltmere-unaided.js [device]` | Plays every Saltmere battle on a landscape iPhone with no cheats, clicking the real buttons and following the tips. Every fight should be won. |
 | `sim.js [runs]` | Balance simulator (below). |
 
 Each test prints `errors [...]` at the end: anything in it is a page error and a failure.
@@ -30,13 +34,16 @@ Each test prints `errors [...]` at the end: anything in it is a page error and a
 ## Balance simulator
 `sim.js` plays every battle with fixed strategies, plus a random strategy many times, with animations
 and waits sped up. For each it prints the win rate, average rounds and HP left (as a share of the party's maximum),
-and writes `tests/sim-results.json`. Use `ONLY=Wolf` to run only the fights whose name contains "Wolf".
+and writes `tests/sim-results.json`. Use `ONLY=Wolf` to run only the fights whose name contains "Wolf" (it's a pattern, so `ONLY='crab|Quell'` works too).
 
 Strategies: `attack` (only Attack), `skill-first` (Skill whenever ready), `skill-guard` (Skill when ready,
 otherwise Guard), `gimmick` (uses the fight's special action at the right moment, Cover when Mara is
 threatened, otherwise skill-first), `random`.
+In Saltmere's fights `gimmick` follows the tips: Sweep the gulls, Mara's skill on the crabs' shells, Guard while the
+eel is under, and against Quell Guard the chain sweep when it would hurt, Cover or Signal Brine on the hook, Gust the whistle and
+break the crane's gear with Mara.
 
 Targets to aim for when tuning:
 - Early fights (Milljaw, hounds): `attack` wins.
-- Set-piece fights (Thorn Wolf, Sentinel, Harrow): `attack` loses or barely wins, and `gimmick` wins comfortably.
+- Set-piece fights (Thorn Wolf, Sentinel, Harrow, Quell): `attack` loses or barely wins, and `gimmick` wins comfortably.
 - No single strategy wins every fight with most HP left.

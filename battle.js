@@ -314,9 +314,16 @@ function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;con
 function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stageDepth(combat);const frame=view.parentElement;frame.style.setProperty('--command-bottom',(stats.offsetHeight+9)+'px');frame.style.setProperty('--command-width',panel.offsetWidth+'px');frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
  // Fighters standing low in the scene step up the battlefield so the cards never hide them.
  const units=[...view.querySelectorAll('img.unit')],top=stats.getBoundingClientRect().top;if(!units.length||!stats.children.length)return;
- const cards=[...stats.children].map(e=>e.getBoundingClientRect()),over=u=>{const r=u.getBoundingClientRect();return cards.some(k=>r.right>k.left+8&&r.left<k.right-8)};
- const lift=parseFloat(view.style.getPropertyValue('--unit-lift'))||0,low=Math.max(0,...units.filter(over).map(u=>u.getBoundingClientRect().bottom+lift));
- const want=low?Math.round(clamp(low-top+4,0,view.clientHeight*.16)):0;if(Math.abs(want-lift)>2)view.style.setProperty('--unit-lift',want+'px')}
+ const cards=[...stats.children].map(e=>e.getBoundingClientRect()),max=view.clientHeight*.16,px=v=>parseFloat(v)||0;
+ const lift=px(view.style.getPropertyValue('--unit-lift')),heroes=units.filter(u=>/^unit-\d$/.test(u.id));
+ // Where each unit's feet would be with no lift, and the cards it stands over.
+ const feet=u=>u.getBoundingClientRect().bottom+(px(u.style.getPropertyValue('--unit-lift'))||lift),under=u=>{const r=u.getBoundingClientRect();return cards.filter(k=>r.right>k.left+8&&r.left<k.right-8)};
+ const need=Math.max(0,...units.filter(u=>under(u).length).map(u=>feet(u)-top+4));
+ const want=Math.round(clamp(need,0,max));if(Math.abs(want-lift)>2)view.style.setProperty('--unit-lift',want+'px');
+ // The bench chip sits above the cards: heroes standing over it step up a little more, on their own, so the
+ // whole battle line (and the foes' intent labels) doesn't rise with them.
+ const extra=Math.round(clamp(Math.max(0,...heroes.flatMap(u=>under(u).map(k=>feet(u)-Math.min(top,k.top)+4))),0,max));
+ for(const u of heroes){if(extra>Math.max(want,lift)+2)u.style.setProperty('--unit-lift',extra+'px');else u.style.removeProperty('--unit-lift')}}
 {const o=new ResizeObserver(alignPartyHUD);for(const el of [view.parentElement,panel,view])o.observe(el)}
 function battleStats(c){
  const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},firstFoe=c.foes.find(f=>f.hp>0);
@@ -352,6 +359,8 @@ function battleMarks(c){
   const q=d.getBoundingClientRect(),floor=Math.max(box.top,view.querySelector('.turn-diamonds')?.getBoundingClientRect().bottom||0)+4;
   if(q.top<floor){top+=floor-q.top;d.style.top=top+'px'}
   const shift=q.right>box.right-4?box.right-4-q.right:q.left<box.left+4?box.left+4-q.left:0;if(shift)d.style.left=(r.left+r.width/2-box.left+shift)+'px';
+  // On short screens the foes' health plates share the top row: a label never covers one, it drops below it.
+  for(const p of [...view.querySelectorAll('.enemy-plate')].map(e=>e.getBoundingClientRect())){const q=d.getBoundingClientRect();if(q.left<p.right&&q.right>p.left&&q.top<p.bottom&&q.bottom>p.top){top+=p.bottom-q.top+3;d.style.top=top+'px'}}
   placed.push(d.getBoundingClientRect());return d};
  if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse');if(horse)above(horse,'intent horse-status',c.horse.fear?'Frightened':'Calm')}
  c.foes.forEach(f=>{

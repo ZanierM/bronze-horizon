@@ -117,7 +117,7 @@ function saltGoal(){
  return 'Meet Brine at the end of the breakwater.';
 }
 function saltFieldText(f,message,spot){
- controls('Act I · Saltmere Coast',areas[f.area].name,message||f.spot?.hint||saltGoal(),spot.length?spot:[['Title screen',()=>{persistField();title()}]]);
+ controls('Act I · Saltmere Coast',areas[f.area].name,message||f.spot?.hint||saltGoal(),spot);
  panel.classList.toggle('salt-route',!spot.length);
 }
 function saltExit(area,dir){
@@ -126,9 +126,11 @@ function saltExit(area,dir){
  return {saltCliff:s.mark2&&s.gulls&&['saltVillage',5],saltVillage:s.recruit&&['saltFlats',5],saltFlats:s.flats&&['saltHarbour',5],saltHarbour:s.quell&&['saltLight',5]}[area];
 }
 function saltTick(f,foe){
- if(f.area==='saltCliff'&&!salt().arrived&&f.x>12){
+ // The first sight of the sea waits until the party has finished walking in, so nobody is left off screen.
+ // On an upright phone the camera looks out to sea, then at the milestone, as each line is spoken.
+ if(f.area==='saltCliff'&&!salt().arrived&&!f.arrive&&f.x>12){
   persistField();
-  say([{...MARA,text:'It doesn’t end.',fx:()=>look(81)},{...ILYAN,text:'That’s a sea wind. It tastes different because it’s carried nothing but water all morning.'},{...ROWAN,text:'Look at the milestone. Someone’s written on the seaward face.'}],()=>{saltCommit({arrived:true});backToField()});
+  say([{...MARA,text:'It doesn’t end.',fx:()=>look(84)},{...ILYAN,text:'That’s a sea wind. It tastes different because it’s carried nothing but water all morning.'},{...ROWAN,text:'Look at the milestone. Someone’s written on the seaward face.',fx:()=>look(66)}],()=>{saltCommit({arrived:true});backToField()});
   return true;
  }
  if(foe){
@@ -150,7 +152,7 @@ function aimAtSalt(f,e){
 function setupSalt(f){
  const s=salt(),y=areas[f.area].feet;
  document.querySelector('header small').textContent='ACT I';
- view.classList.add('salt-scene');
+ view.classList.add('salt-scene');view.dataset.area=f.area;
  f.foes=[];
  for(const id of saltRoster())f.followers.push(walker('walker-'+id,RECRUIT_SHEETS[id],f.x,y,18));
  const item=(id,x,w,feet=y)=>prop('salt-object',x,feet,w,'<img src="'+art['salt-'+id]+'" alt="">');
@@ -165,7 +167,7 @@ function setupSalt(f){
  };
  if(f.area==='saltCliff'){
   const chalk=findable(item('mark2',65.7,3.6,69),()=>!salt().mark2);
-  prop('salt-milestone',65.7,65.2,7,'<small>SALTMERE 1</small>');
+  prop('salt-milestone salt-plaque',65.7,62.4,7,'<small>Saltmere 1</small>');
   spot(66,'Read the milestone',()=>say([{...ROWAN,text:'A wave and a boat. Wren always draws the sail before the hull.'},{...ROWAN,text:'She didn’t walk. She sailed.'}],()=>saltReturn({mark2:true},'Wren boarded the convoy.',20)),chalk);
   if(s.mark2&&!s.gulls)spawn('gulls',86,'gulls','Saltgulls','Three wingsets over the fish basket.');
  }
@@ -327,7 +329,7 @@ function saltTalk(){
 const saltBattles={
  gulls:{area:'saltCliff',x:86,flag:'gulls',xp:25,name:'Saltgulls',tip:'Sweep the flock for light damage to all three, or finish one gull with a focused attack.'},
  crabs:{area:'saltFlats',x:55,flag:'crabs',xp:40,name:'Shore crabs',tip:'Armour halves ordinary hits. Mara’s skill splits the shell.'},
- eel:{area:'saltFlats',x:76,flag:'eel',xp:50,name:'Tide eel',tip:'Guard while it dives. Strike when the eel surfaces.'},
+ eel:{area:'saltFlats',x:76,flag:'eel',xp:50,name:'Tide eel',tip:'Guard while it dives: strike the water and it bites back. Hit it when it surfaces.'},
  cutters:{area:'saltHarbour',x:45,flag:'cutters',xp:55,name:'Toll cutters',tip:'Each cutter telegraphs its own target. Concentrate on one before the pair can pin you.'},
  quell:{area:'saltHarbour',x:72,flag:'quell',xp:105,name:'Harbourmaster Quell',tip:''}
 };
@@ -349,7 +351,7 @@ function saltFoeList({kind}){
  if(kind==='eel')return [saltFoe('eel',0,{name:'Tide eel',aff:'wild',hp:55,x:79,bottom:24,h:44})];
  if(kind==='cutters')return [saltCutter(0,66,25,31),saltCutter(1,83,21,35)];
  return [
-  saltFoe('quell',0,{name:'Harbourmaster Quell',the:'Quell',aff:'steel',hp:122,x:87,bottom:47,h:29,cls:['salt-quell']}),
+  saltFoe('quell',0,{name:'Harbourmaster Quell',the:'Quell',aff:'steel',hp:200,x:87,bottom:47,h:29,cls:['salt-quell']}),
   saltFoe('crane',1,{name:'Boom crane',aff:'forge',hp:0,x:77,bottom:26,h:58,hidden:true,cls:['salt-crane']}),
   {...saltCutter(2,58,22,21),name:'Reserve cutter',hp:0,hidden:true}
  ];
@@ -368,16 +370,17 @@ function saltPlans(c){
    f.plan=f.submerged?saltWait('Submerged','Only a ripple moves over the deep pan.'):saltStrike(t,16,'Surface strike → '+name);
   }else if(f.k==='quell'){
    const phase=(c.round-1)%3;
-   if(phase===0){
+   if(c.staggered){c.staggered=false;f.plan=saltWait('Off balance','Quell is still finding his feet after the gust.')}
+   else if(phase===0){
     const targets=alive.filter(i=>i>0);
-    f.plan={act:'sweep',targets:targets.length?targets:alive,dmg:17,chip:'Chain sweep → front row',noCover:true,danger:true};
+    f.plan={act:'sweep',targets:targets.length?targets:alive,dmg:30,chip:'Chain sweep → front row',noCover:true,danger:true};
    }else if(phase===1){
     f.plan=c.craneBroken?saltStrike(t,8,'Crane jammed · Cutlass → '+name):{act:'hook',t,chip:'Hook → '+name,danger:true,windup:true};
    }else{
     f.plan=c.foes[2].hp>0?saltStrike(t,11,'Cutlass → '+name):{act:'whistle',t,chip:'Whistle → recruit cutter',danger:true,windup:true};
    }
   }else if(f.k==='gulls')f.plan=saltStrike(t,5,'Dive → '+name);
-  else if(f.k==='crab')f.plan=saltStrike(t,10,'Claw → '+name);
+  else if(f.k==='crab')f.plan=saltStrike(t,14,'Claw → '+name);
   else f.plan=saltStrike(t,8,'Cutlass → '+name);
  }
 }
@@ -416,9 +419,17 @@ function saltAfterHit(c,H,cmd,foe,lines){
    if(!crane.hp){c.craneBroken=true;if(quell.plan.act==='hook')quell.plan=saltWait('Hook jammed');lines.push('The gear cracks. The hook can’t rise again.')}
   }
   if(H.id==='ilyan'&&cmd==='skill'&&quell.plan.act==='whistle'){
+   // Answering the whistle pays twice: no cutter comes, and Quell loses his next move (the chain sweep).
    quell.plan=saltWait('Whistle silenced','A gust takes the note out over the water. No cutter comes.');
-   lines.push('Ilyan’s Gust drowns the whistle.');
+   c.staggered=true;
+   lines.push('Ilyan’s Gust drowns the whistle and throws Quell off balance. He’ll lose his next move.');
   }
+ }
+ // Striking the water while the eel is under does nothing, and it bites back.
+ if(foe.k==='eel'&&foe.submerged&&foe.hp>0&&H.hp>0){
+  const i=c.heroes.indexOf(H);H.hp=Math.max(0,H.hp-12);numberAt(i,'−12');
+  if(!H.hp){const el=document.getElementById('unit-'+i);if(el)el.style.opacity='.32'}
+  lines.push('The eel snaps up out of the churned water and bites '+H.name+' for 12.');
  }
 }
 function saltPull(foe,lines){
@@ -478,16 +489,19 @@ async function saltFoeTurn(c,f,lines){
    lines.push('Brine’s harpoon knocks the hook clear. '+hero.name+' stays on the quay.');
    return true;
   }
+  // Lifted and dropped: the hero loses a turn and takes a hard fall, unless Cover or Brine stops the hook.
   hero.down=1;
   await saltChain(c,t,true,()=>spark(t,'#f7ce75','ward'));
   await motion(t,[{transform:'none'},{transform:'translateY(-30px)'},{transform:'none'}],470);
-  lines.push('The hook lifts '+hero.name+' off the quay for a turn.');
+  hero.hp=Math.max(0,hero.hp-20);numberAt(t,'−20');
+  if(!hero.hp){const el=document.getElementById('unit-'+t);if(el)el.style.opacity='.32'}
+  lines.push('The hook lifts '+hero.name+' off the quay and drops them hard: 20 damage, and they miss a turn.');
   return true;
  }
  if(p.act==='whistle'){
   spark(f.uid,'#f2ede1','wind');
   const cutter=c.foes[2],el=document.getElementById('unit-'+cutter.uid);
-  cutter.hp=cutter.show=cutter.max=saltHp(21);cutter.hidden=false;cutter.dazed=cutter.crack=0;cutter.exposed=false;
+  cutter.hp=cutter.show=cutter.max=saltHp(26);cutter.hidden=false;cutter.dazed=cutter.crack=0;cutter.exposed=false;
   cutter.plan=saltWait('Just arrived','');
   el.getAnimations().forEach(a=>a.cancel());
   el.hidden=false;
@@ -539,13 +553,14 @@ FIGHTS.saltmere={
  bg:o=>o.kind==='quell'?'salt-arena':areas[saltBattles[o.kind].area].art,
  label:o=>areas[saltBattles[o.kind].area].name,
  classes:()=>['salt-battle'],heroClass:'salt-hero',
- heroAt:i=>[[13,24,35,46][i],[21,23,25,27][i],30],
+ // Four heroes need more room than three: a wider line, all on one ground line (the engine adds the depth step).
+ heroAt:i=>[[9,21,33,45][i],23,30],
  chooseOrder:()=>true,
  plans:saltPlans,
  intent(c){return c.foes.filter(f=>f.hp>0).map(f=>f.plan.chip).join(' · ')},
  tip(c){
   if(c.kind!=='quell')return saltBattles[c.kind].tip;
-  return ['Guard halves the chain sweep. The front row is marked.','Rowan’s Cover cuts the line. Or call on Brine to deflect the hook.','Hit with Ilyan’s Gust before Quell can whistle.'][ (c.round-1)%3 ];
+  return ['Guard halves the chain sweep. The front row is marked.','Rowan’s Cover cuts the line. Or call on Brine to deflect the hook.','Hit with Ilyan’s Gust before Quell can whistle. It throws him off balance, too.'][ (c.round-1)%3 ];
  },
  afterHit:saltAfterHit,foeTurn:saltFoeTurn,foeStrike:saltEnemyStrike,
  extraButtons(c,H){

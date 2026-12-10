@@ -11,7 +11,7 @@ const dn=process.argv[2]||'desk',choice=process.argv[3]||'grain';
  const losses=[];
  const fight=async()=>{
   let minHp=999,kind=await page.evaluate(()=>combat?.kind||combat?.foes?.map(f=>f.name).join('+'));
-  for(let i=0;i<500;i++){
+  for(let i=0;i<1500;i++){
    const c=await page.evaluate(()=>({mode,busy,b:[...document.querySelectorAll('#panel .actions button')].map(b=>b.textContent),hp:combat?.heroes?.map(h=>h.hp)||[]}));
    if(c.mode!=='encounter'){
     if(c.b.some(t=>/Retry/.test(t))){losses.push(kind);log(`LOST ${kind}; retrying`);await page.locator('#panel button',{hasText:'Retry'}).first().click();await page.waitForTimeout(1500);continue}

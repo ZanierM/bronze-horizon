@@ -13,8 +13,13 @@ const FIGHTS=[
  ['Warden (Ch II)',480,'startEncounterNow(false,true)'],['Sentinel',480,'startEncounterNow(true,false)'],
  ['Road wolf (Ch III)',480,'state.party=["rowan","mara","tessa"];startRoadNow("wolf",false,false)'],
  ['Harrow',480,'state.party=["rowan","mara","tessa"];startRoadNow("harrow",false,false)'],
- ['Mastery wolf',480,'state.party=["rowan","mara","tessa"];startRoadNow("wolf",false,true)']];
-// gimmick: uses the fight's special action when offered (kick the sluice), otherwise skill-first.
+ ['Mastery wolf',480,'state.party=["rowan","mara","tessa"];startRoadNow("wolf",false,true)'],
+ // Act I, Saltmere Coast: four fighters, with the party each fight really has (the gulls come before Pell joins).
+ ...[['Saltgulls (Act I)','gulls',false],['Shore crabs','crabs',true],['Tide eel','eel',true],['Toll cutters','cutters',true],['Quell + crane','quell',true]].map(([name,kind,pell])=>
+  [name,480,`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:"grain",party:["rowan","mara","tessa"]});Object.assign(state.saltmere,{arrived:true${pell?',recruit:"pell"':''}});startBattleNow("saltmere",{kind:"${kind}",practice:true})`])];
+// gimmick: uses the fight's special action when offered (kick the sluice), otherwise skill-first. In Saltmere it
+// follows the tips: Sweep the gulls, Mara's skill on the crabs' shells, Guard while the eel is under, and against
+// Quell: Guard the chain sweep when it would hurt, Cover or Signal Brine on the hook, Gust the whistle, Mara's skill on the crane gear.
 const POLICIES=['attack','skill-first','skill-guard','gimmick','random'];
 (async()=>{
  const browser=await chromium.launch(),ctx=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce'});
@@ -24,11 +29,28 @@ const POLICIES=['attack','skill-first','skill-guard','gimmick','random'];
  const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(URL);await page.waitForFunction(()=>{try{return mode==='title'}catch{return false}});
  const rows=[];
- for(const [name,xp,start] of FIGHTS.filter(f=>!ONLY||f[0].includes(ONLY))){const row={name};
+ for(const [name,xp,start] of FIGHTS.filter(f=>!ONLY||new RegExp(ONLY,"i").test(f[0]))){const row={name};
   for(const pol of POLICIES){const n=pol==='random'?RUNS:1;let wins=0,rounds=0,hpLeft=0,acts={};
    for(let r=0;r<n;r++){
     const res=await page.evaluate(async({xp,start,pol})=>{
-     state=fresh();migrateSave();state.xp=xp;state.party=['rowan','mara','ilyan'];eval(start);const c=combat,acts={};
+     state=fresh();migrateSave();state.xp=xp;state.party=['rowan','mara','ilyan'];eval(start);const c=combat,acts={};let plan=null;
+     // Saltmere's gimmick policy: what to press first, which skill in the Skill menu, and which foe to target.
+     const salt=bs=>{const H=c.heroes[c.actor],id=H.id,ready=!c.cd[c.actor],has=t=>bs.some(b=>b.textContent===t);
+      const alive=c.foes.filter(f=>f.hp>0&&!f.hidden&&f.k!=='crane'),low=c.heroes.some(h=>h.hp>0&&h.hp<h.max*.45);
+      const q=c.foes.find(f=>f.k==='quell'),crane=c.foes.find(f=>f.k==='crane'),lowest=alive.reduce((a,f)=>f.hp<a.hp?f:a,alive[0])?.i;
+      if(id==='tessa'&&low&&has('Skill'))return {first:'Skill',sub:'Mend'};
+      if(c.kind==='quell'&&q?.hp>0){
+       if(q.plan?.act==='hook'){if(id==='rowan'&&ready&&has('Skill'))return {first:'Skill',sub:'Cover'};if(has('Signal Brine'))return {first:'Signal Brine'}}
+       if(q.plan?.act==='whistle'&&id==='ilyan'&&ready&&has('Skill'))return {first:'Skill',target:q.i};
+       if(crane&&!crane.hidden&&crane.hp>0&&id==='mara'&&ready&&has('Skill'))return {first:'Skill',target:crane.i};
+       if(q.plan?.act==='sweep'&&id!=='rowan'&&H.hp<=q.plan.dmg*2)return id==='tessa'?{first:'Skill',sub:'Prepare'}:{first:'Guard'};
+       const cut=c.foes.find(f=>f.k==='cutter'&&f.hp>0&&!f.hidden);return {first:'Attack',target:(cut||q).i};
+      }
+      if(c.kind==='gulls'&&has('Sweep'))return {first:'Sweep'};
+      if(c.kind==='eel'&&alive[0]?.submerged)return {first:'Guard'};
+      if(c.kind==='crabs'){const sh=alive.find(f=>f.shell);if(id==='mara'&&ready&&sh&&has('Skill'))return {first:'Skill',target:sh.i};const open=alive.find(f=>!f.shell);if(open)return {first:'Attack',target:open.i}}
+      if(['mara','ilyan','pell','wenna','brine'].includes(id)&&ready&&has('Skill'))return {first:'Skill',target:lowest};
+      return {first:'Attack',target:lowest}};
      const won=()=>c.foes.every(f=>f.hp<=0),hps=()=>c.heroes.map(h=>[h.hp,h.max]);
      const wait=()=>new Promise(r=>setTimeout(r,0));
      for(let i=0;i<4000;i++){
@@ -36,8 +58,9 @@ const POLICIES=['attack','skill-first','skill-guard','gimmick','random'];
       const bs=[...document.querySelectorAll('#panel .actions button')].filter(b=>!b.disabled);
       if(busy||!bs.length){await wait();continue}
       const L=t=>bs.find(b=>b.textContent.startsWith(t)),pick=b=>{acts[b.textContent.replace(/ ⟳\d/,'')]=(acts[b.textContent]||0)+1;b.click()};
-      if(L('Confirm')){pick(L('Confirm'));continue}
-      if(L('Back')){const opts=bs.filter(b=>b.textContent!=='Back');pick(pol==='random'?opts[Math.floor(Math.random()*opts.length)]:opts[0]);continue}
+      if(L('Confirm')){if(plan?.target!=null&&c.foes[plan.target]?.hp>0)c.sel=plan.target;plan=null;pick(L('Confirm'));continue}
+      if(L('Back')){const opts=bs.filter(b=>b.textContent!=='Back');pick(plan?.sub&&L(plan.sub)||(pol==='random'?opts[Math.floor(Math.random()*opts.length)]:opts[0]));if(plan)plan.sub=null;continue}
+      if(pol==='gimmick'&&c.key==='saltmere'){plan=salt(bs);pick(L(plan.first)||L('Attack')||bs[0]);await wait();continue}
       let b;if(pol==='attack')b=L('Attack');
       else if(pol==='skill-first')b=L('Skill')||L('Attack');
       else if(pol==='skill-guard')b=L('Skill')||L('Guard');

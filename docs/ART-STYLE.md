@@ -1,8 +1,11 @@
 # Art style guide
 
 Use this for every new or repainted sprite, so new art sits beside the existing art without standing out.
-The reference sprites are **Rowan (`assets/blade.webp`) and Mara (`assets/hammer.webp`)** in battle, and their
-portraits (`rowanFace`, `maraFace`).
+The references are:
+- **Battle:** Rowan and Mara's frame sheets, `assets/frames/rowan-0.webp` and `assets/frames/mara-0.webp`.
+- **Portraits:** `assets/rowanFace.webp` and `assets/maraFace.webp`.
+- **Walking:** the Saltmere walk sheets, for example `assets/saltmere/brine-steps.webp`. Every Prologue walk sheet
+  was redrawn in this style in December 2026.
 
 ## The rules
 - **Pixel art, 16-bit JRPG look.** Visible pixels, no smooth gradients, no painterly blur.
@@ -15,16 +18,36 @@ portraits (`rowanFace`, `maraFace`).
   casting hand forward.
 - **Colour:** saturated but warm. Each hero has one signature colour: Rowan red scarf and blue tunic, Mara copper
   hair and brown leather, Ilyan teal coat with gold trim, Tessa straw hat with green scarf. Gold trim stays `#d9a441`-ish.
-- **Size:** battle sprites about 160 px tall at source. Transparent background, no ground shadow (the game adds its own).
+- **Size:**
+  - Hero battle frames: about 350 px tall at source, one canvas per set with the feet at the same point in every
+    frame (see `FRAMESETS` in `game.js`).
+  - Saltmere battle sprites: about 160–170 px tall (the crane is bigger).
+  - Walk sheets: 448×448, a 4×4 grid of 112 px frames (rows: front, side facing right, back, side).
+  - Portraits: about 230×230, bust, three-quarter view.
+  - Backgrounds: 1376×688 (2:1), with the walkable ground band at roughly 62–80% of the height.
+  - Transparent background, no ground shadow (the game adds its own).
 - **Props on the ground** (ruts, thorns, harness): the same outline and banding rules, and no hard horizontal or
   vertical edges, which read as screen tearing.
 
-## What doesn't match yet, in priority order
-1. **Ilyan's battle sprite** (`assets/wind.webp`): built by hand from his portrait (`tools/paint_ilyan_battle.py`).
-   The coat is too flat and geometric next to Rowan and Mara.
-2. **Cart-road ruts, thorns and harness** (`assets/ruts.webp`, `thorns.webp`, `harness.webp`): drawn by scripts in `tools/`.
-   They are simpler than the painted backgrounds around them.
-3. **Riverside Steps background**: plain next to the other areas.
+## What doesn't match yet
+
+Nothing known. Everything on the earlier list has been redone:
+- Ilyan's battle sprite: replaced by the frame sheet `assets/frames/ilyan-*.webp` (December 2026).
+- Cart-road ruts, thorns and harness: repainted (`assets/ruts.webp`, `thorns.webp`, `harness.webp`).
+- Riverside Steps background: repainted (`assets/riverside.webp`).
+
+Add anything that stands out here, most noticeable first.
+
+The older single battle sprites these frame sheets replaced (`blade`, `hammer`, `wind`, `tessa`, `harrow`, `wolf`,
+`milljaw`) were deleted in December 2026. `tools/paint_ilyan_battle.py`, `tools/restyle_ilyan.py` and
+`tools/paint_milljaw.py` still write two of them (`wind.webp`, `milljaw.webp`); the game no longer loads those files.
+
+## Files and compression
+- Backgrounds are lossy WebP at about quality 90. Don't re-save them at lower quality: the stone and cloth textures
+  soften visibly.
+- Walk sheets and small pixel sprites stay lossless, so the walkers stay crisp at whole-pixel scale.
+- Large painted sprites with transparency (the bronze sentinel, the crane) are lossy WebP at quality 92 with
+  full-quality alpha. They look the same and are about a third of the size.
 
 ## Ready prompts (for an image model, with Rowan's and Mara's battle sprites attached as style references)
 - **Ilyan, battle:** "16-bit JRPG pixel-art battle sprite, same style, outline and shading as the reference
@@ -36,5 +59,5 @@ portraits (`rowanFace`, `maraFace`).
 - **Thorns:** "Pixel-art clump of bramble stems with leaves and red rose hips wound round a wagon wheel rim,
   dark outline, 3–4 shading bands, transparent background."
 
-Higgsfield's cheapest image model costs 0.75 credits per image; the account has 0.25 and is on the free plan.
-Generate the three images in one session so they come out consistent, and check them in battle before keeping them.
+These were written for the items above, which are now done. Reuse them as a starting point for new sprites. Generate
+related images in one session so they come out consistent, and check them in the game before keeping them.
