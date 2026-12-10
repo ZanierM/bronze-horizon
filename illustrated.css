@@ -163,8 +163,8 @@
 @media(min-width:951px) and (pointer:fine){.frame #view.battlefield.vale-battle img.unit{--unit-base:-1.2%}}
 /* The three-quarter hero sprites share one canvas height, so the East Gate sizes them by height
    (a width cap shrank the wider poses). */
-.frame #view.sentinel-stage img.unit[id^=unit-]:not(#unit-enemy){height:min(34%,33vw)!important;width:auto!important;max-width:none!important;max-height:none!important}
-.frame #view.battlefield:not(.road-battle):not(.sentinel-stage) img.unit:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(45.5%,30vw)!important;width:auto!important;max-width:none!important;max-height:none!important}
+.frame #view.sentinel-stage img.unit[id^=unit-]:not(#unit-enemy){height:min(34%,30vw)!important;width:auto!important;max-width:none!important;max-height:none!important}
+.frame #view.battlefield:not(.road-battle):not(.sentinel-stage) img.unit:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(38%,30vw)!important;width:auto!important;max-width:none!important;max-height:none!important}
 /* Animation-frame canvases: heroes include headroom for big swings; enemies include their whole range of poses. */
 .frame #view.battlefield.road-battle img.unit.road-hero:not(#unit-enemy){height:calc(var(--body-h)*1.26)!important}
 .frame .battlefield.road-battle img#unit-enemy.harrow.unit{height:calc(var(--body-h)*1.16)!important}
@@ -264,10 +264,10 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 }
 @media(orientation:landscape){
  .frame #view.battlefield.sentinel-stage{background-size:100% 100%!important}
- .frame #view.battlefield.sentinel-stage img.unit#unit-1{left:10%!important;bottom:36%!important;height:43%!important}
- .frame #view.battlefield.sentinel-stage img.unit#unit-0{left:35%!important;bottom:29%!important;height:40%!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-1{left:10%!important;bottom:36%!important;height:41%!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-0{left:35%!important;bottom:29%!important;height:38%!important}
  /* Ilyan stands front left, his feet clear of the party cards. */
- .frame #view.battlefield.sentinel-stage img.unit#unit-2{left:20%!important;bottom:18%!important;height:44%!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-2{left:20%!important;bottom:18%!important;height:42%!important}
  .frame #view.battlefield.sentinel-stage img.unit#unit-enemy.sentinel{left:75.5%!important;bottom:25%!important;height:75%!important;max-height:75%!important;max-width:48%!important}
  .frame:has(.sentinel-stage) #stats.stats{inset:auto 2% 1.5%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.3%;padding:0}
  .frame:has(.sentinel-stage) #stats.stats>span:has(.hud-face){--plate-width:100%;width:100%;padding-left:clamp(42px,7vw,82px);height:clamp(48px,6vw,68px);align-content:center;font-size:clamp(13px,1.6vw,19px)}
@@ -340,7 +340,7 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 .salt-battle img[hidden]{display:none!important}
 /* Coast heroes stand a little smaller than the Prologue's three, so four fit beside the coast's foes. The ids
    outrank the general battle-unit height rule, which otherwise drew them a third too tall. */
-html body .frame #view.battlefield.salt-battle img.unit.salt-hero:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(36%,25vw)!important}
+html body .frame #view.battlefield.salt-battle img.unit.salt-hero:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(36%,27vw)!important}
 .salt-ended-boat{position:absolute;left:25%;top:57%;width:13%;transform:translate(-50%,-100%);image-rendering:pixelated;animation:salt-sail 7s ease-in-out forwards}
 @keyframes salt-sail{
  0%{transform:translate(-50%,-100%) scale(.95)}
@@ -611,3 +611,31 @@ html body .frame:has(.battlefield) #stats.stats>span.bench-chip{position:absolut
  .frame #panel.opening-menu{bottom:7%;width:min(55%,365px)}
  .frame #panel.opening-menu .actions button:not(.dialog-advance){min-height:36px}
 }
+
+/* The victory card: what the fight earned and how far it is to the next level. A compact card over the scene,
+   centred near the bottom, so the battlefield stays visible behind it. */
+.levelup{pointer-events:none}
+html body .frame #panel.victory-card{left:50%!important;right:auto!important;top:auto!important;bottom:4%!important;transform:translateX(-50%)!important;width:min(92%,440px)!important;max-width:none!important;min-height:0!important;height:auto!important;text-align:center;padding:12px 18px 14px!important}
+#panel.victory-card .face{display:none}
+#panel.victory-card h2{margin:2px 0 6px;font-size:clamp(19px,2.4vw,26px)}
+#panel.victory-card p{margin:0 0 10px;font-size:clamp(13px,1.5vw,16px);line-height:1.35}
+#panel.victory-card .vc-xp{color:#ffd25e;font-size:1.15em}
+#panel.victory-card .vc-level{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:8px 0 0;font:bold 12px/1.2 monospace;letter-spacing:.04em;color:#ecca86;text-transform:uppercase}
+#panel.victory-card .vc-level i{display:block;height:8px;border-radius:4px;background:#2b2440;box-shadow:inset 0 0 0 1px #8f744c;overflow:hidden}
+#panel.victory-card .vc-level u{display:block;height:100%;background:linear-gradient(90deg,#d9a441,#ffd25e);animation:vc-fill .9s ease-out both}
+@keyframes vc-fill{from{width:0}}
+@media(prefers-reduced-motion:reduce){#panel.victory-card .vc-level u{animation:none}}
+#panel.victory-card .vc-up{display:block;margin-top:8px;color:#fff1ce}
+#panel.victory-card .vc-up b{color:#ffd25e}
+#panel.victory-card .actions{justify-content:center;margin-top:4px}
+#panel.victory-card .actions button{min-width:140px;min-height:44px}
+@media(orientation:landscape) and (max-height:500px){
+ html body .frame #panel.victory-card{bottom:3%!important;padding:8px 14px 10px!important;width:min(70%,440px)!important}
+ #panel.victory-card h2{margin:0 0 4px}
+ #panel.victory-card p{margin:0 0 6px}
+ #panel.victory-card .actions button{min-height:38px}
+}
+
+/* One hero size in every battle on landscape screens and desktop: Rowan stands at 38% of the battle view, whether
+   in the Vale, at the East Gate, on the Grain Road or in Saltmere. The Grain Road scales its foes with its heroes. */
+@media(orientation:landscape){html .frame .battlefield.road-battle{--body-h:30%}}

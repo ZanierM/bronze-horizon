@@ -28,6 +28,7 @@ Screenshots go to `tests/shots/` (not committed).
 | `prologue-layout.js [device,...] [fight,...]` | The same layout checks for every Prologue fight, from the Milljaw to the mastery spar, at the first turn, the Skill menu and the target screen. |
 | `saltmere-unaided.js [device]` | Plays every Saltmere battle on a landscape iPhone with no cheats, clicking the real buttons and following the tips. Every fight should be won. |
 | `field-menu.js` | The Menu button: what it offers at each point in the story (Skills, Party, Techniques, Map, Battle speed, Sound), that each screen returns to it, and that Fast battle speed halves waits in battle only. |
+| `progression.js` | Party levels 1–6, health holding at level 3, every hero's tree (all but one node learnable, tier gates), a skill changing battle damage, learning from the Menu, the victory card (XP, level bar, waits for Continue, no XP on a rematch) and XP for older saves. |
 | `sim.js [runs]` | Balance simulator (below). |
 
 Each test prints `errors [...]` at the end: anything in it is a page error and a failure.
@@ -35,7 +36,7 @@ Each test prints `errors [...]` at the end: anything in it is a page error and a
 ## Balance simulator
 `sim.js` plays every battle with fixed strategies, plus a random strategy many times, with animations
 and waits sped up. For each it prints the win rate, average rounds and HP left (as a share of the party's maximum),
-and writes `tests/sim-results.json`. Use `ONLY=Wolf` to run only the fights whose name contains "Wolf" (it's a pattern, so `ONLY='crab|Quell'` works too).
+and writes `tests/sim-results.json`. `SKILLS='{"ilyan":["Cutting Wind"]}'` gives heroes learned skills and `XP=800` sets the party's XP, to check a build against a fight. Use `ONLY=Wolf` to run only the fights whose name contains "Wolf" (it's a pattern, so `ONLY='crab|Quell'` works too).
 
 Strategies: `attack` (only Attack), `skill-first` (Skill whenever ready), `skill-guard` (Skill when ready,
 otherwise Guard), `gimmick` (uses the fight's special action at the right moment, Cover when Mara is

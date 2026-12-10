@@ -16,7 +16,10 @@ async function boot(opts={}){
 const S=page=>page.evaluate(()=>({mode,scene:state.scene,area:field?.area,x:field?.x,y:field?.y,xp:state.xp,v:state.v,panel:document.querySelector('#panel h2')?.textContent+' | '+document.querySelector('#panel p')?.textContent}));
 async function btn(page,text){const b=page.locator('#panel button',{hasText:text}).first();await b.click();await page.waitForTimeout(250)}
 // Advance dialogue until the mode leaves 'dialog' (or max steps).
-async function talk(page,max=30){for(let i=0;i<max;i++){const m=await page.evaluate(()=>mode);if(m!=='dialog')return;const adv=page.locator('#panel button.dialog-advance'),all=page.locator('#panel .actions button');if(await adv.count())await adv.first().click();else if(await all.count()===1)await all.first().click();else return;await page.waitForTimeout(120)}}
+async function talk(page,max=30){for(let i=0;i<max;i++){const m=await page.evaluate(()=>mode);
+  // The victory card waits for Continue; dialogue after a fight follows it.
+  if(m==='victory'){const c=page.locator('#panel.victory-card button',{hasText:'Continue'});if(await c.count()){await c.first().click();await page.waitForTimeout(300)}else await page.waitForTimeout(200);continue}
+  if(m!=='dialog')return;const adv=page.locator('#panel button.dialog-advance'),all=page.locator('#panel .actions button');if(await adv.count())await adv.first().click();else if(await all.count()===1)await all.first().click();else return;await page.waitForTimeout(120)}}
 // Walk with keys towards (x,y) in the current area; stops at spot/engage/area change.
 async function walkTo(page,x,y=null,maxMs=15000){
  const t0=Date.now();let area0=null;

@@ -52,7 +52,16 @@ gate, the second on the Cliff Road milestone ("She didn't walk. She sailed."), t
 
 ## The party
 
-Nobody levels up, so a reserve hero never falls behind.
+The party levels up together, so a reserve hero never falls behind.
+
+- **Party levels 1–6** at 0 / 100 / 260 / 520 / 760 / 1150 XP: about level 3 by the end of Part I, 4 in Part II, 5 at
+  Harrow and 6 at Quell. Health grows to level 3 and then holds, so the fights tuned there keep their balance;
+  later levels add skills instead.
+- **Skill trees for every hero:** two branches each. Each level after the first gives a skill point, but every hero
+  can learn all but one node, so each build leaves something out. Rowan's and Mara's trees have a third tier at
+  level 5; Ilyan, Tessa, Brine, Pell and Wenna have tiers at levels 3 and 5. Their techniques are separate and still
+  swapped at a camp, the inn or from the Menu.
+- **XP:** discoveries, rescues and the first win of each fight pay once.
 
 - **Prologue:** four heroes; three fight at once. You pick the three at a camp fire and can swap them freely.
 - **Act I:** four heroes fight at once and up to two wait on the bench (see *Act I rotation* below). The inn is the
@@ -206,6 +215,8 @@ has named is ever labelled, so the map shows how big the world is without giving
 
   Below half HP, his hits grow stronger. Any three heroes can win, but each team wins a different way.
 - **Mastery:** a road wolf rematch at camp (130 HP, frenzy). Winning grants **Steady Hands**: every hero's skill recharges a turn faster.
+- **Victory card:** after every win, the XP earned, a bar to the next level, and any level gained with who has a
+  skill point to spend. It waits for Continue.
 - **Defeat:** Retry (full health) or Step back to the field.
 - **Respec:** techniques and party are swapped freely at the camp fire, or from the field Menu (which doesn't heal).
 - **Battle speed and sound:** from the field Menu, available from the first step of the game. Fast plays battles at

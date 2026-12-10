@@ -7,6 +7,8 @@ const {chromium}=require('playwright');
 const URL=process.env.GAME_URL||'http://localhost:8123/index.html';
 const RUNS=+process.argv[2]||20;
 const ONLY=process.env.ONLY;
+// SKILLS='{"ilyan":["Cutting Wind"]}' gives heroes learned skills; XP=800 sets the party's XP for every fight.
+const SKILLS=process.env.SKILLS?JSON.parse(process.env.SKILLS):null,XPALL=process.env.XP?+process.env.XP:null;
 const FIGHTS=[
  ['Milljaw (Ch I)',80,'startValeNow("milljaw")'],['Towpath Milljaw',150,'startValeNow("patrol")'],['Briar Hounds',150,'startValeNow("hounds")'],
  ['Gate Beetle',280,'startValeNow("gate")'],['Thorn Wolf',320,'startValeNow("wolf")'],
@@ -32,8 +34,8 @@ const POLICIES=['attack','skill-first','skill-guard','gimmick','random'];
  for(const [name,xp,start] of FIGHTS.filter(f=>!ONLY||new RegExp(ONLY,"i").test(f[0]))){const row={name};
   for(const pol of POLICIES){const n=pol==='random'?RUNS:1;let wins=0,rounds=0,hpLeft=0,acts={};
    for(let r=0;r<n;r++){
-    const res=await page.evaluate(async({xp,start,pol})=>{
-     state=fresh();migrateSave();state.xp=xp;state.party=['rowan','mara','ilyan'];eval(start);const c=combat,acts={};let plan=null;
+    const res=await page.evaluate(async({xp,start,pol,SKILLS})=>{
+     state=fresh();migrateSave();state.xp=xp;state.party=['rowan','mara','ilyan'];if(SKILLS)Object.assign(state.skills,SKILLS);eval(start);const c=combat,acts={};let plan=null;
      // Saltmere's gimmick policy: what to press first, which skill in the Skill menu, and which foe to target.
      const salt=bs=>{const H=c.heroes[c.actor],id=H.id,ready=!c.cd[c.actor],has=t=>bs.some(b=>b.textContent===t);
       const alive=c.foes.filter(f=>f.hp>0&&!f.hidden&&f.k!=='crane'),low=c.heroes.some(h=>h.hp>0&&h.hp<h.max*.45);
@@ -71,7 +73,7 @@ const POLICIES=['attack','skill-first','skill-guard','gimmick','random'];
      const h=hps(),out={won:won(),rounds:c.round,hp:h.reduce((s,[a])=>s+a,0)/h.reduce((s,[,m])=>s+m,0),acts};
      // Let the victory or defeat scene finish so it can't close the next fight.
      for(let i=0;i<400&&['victory','encounter'].includes(mode);i++)await wait();for(let i=0;i<40;i++)await wait();
-     return out},{xp,start,pol});
+     return out},{xp:XPALL??xp,start,pol,SKILLS});
     wins+=res.won;rounds+=res.rounds;hpLeft+=res.won?res.hp:0;for(const k in res.acts)acts[k]=(acts[k]||0)+res.acts[k];
    }
    row[pol]={win:wins/n,rounds:rounds/n,hp:wins?hpLeft/wins:0,acts};

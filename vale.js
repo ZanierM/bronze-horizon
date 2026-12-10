@@ -41,7 +41,11 @@ const vset = (k, val = 1) => { state.v[k] = val; save() };
 // ───────── Saves: older saves gain the region's fields with sensible values ─────────
 function migrateSave() {
  const s = state, legacy = !s.v?.migrated && s.xpGot === undefined;
- s.saltmere ??= {}; s.v ??= {}; s.xp ??= 0; s.xpGot ??= []; s.skills ??= {}; s.skills.rowan ??= []; s.skills.mara ??= [];
+ s.saltmere ??= {}; s.v ??= {}; s.xp ??= 0; s.xpGot ??= []; s.skills ??= {};
+ for (const h of ['rowan', 'mara', 'ilyan', 'tessa', 'brine', 'pell', 'wenna']) s.skills[h] ??= [];
+ // Fights that pay XP since the victory card: a save that has already won them gets it now, once.
+ for (const [id, xp, won] of [['warden', 40, s.warden], ['sentinel', 100, s.bossWon], ['roadwolf', 40, s.wolfDown], ['harrow', 120, s.harrowWon], ['mastery', 40, s.steady]])
+  if (won && !s.xpGot.includes(id)) { s.xpGot.push(id); s.xp += xp }
  if (s.v.migrated) return;
  s.v.migrated = 1;
  if (!legacy) return;
@@ -70,11 +74,19 @@ function migrateSave() {
 }
 
 // ───────── Levels and experience ─────────
-const LEVELS = [0, 100, 260];
-const level = () => state.xp >= LEVELS[2] ? 3 : state.xp >= LEVELS[1] ? 2 : 1;
+// Party levels 1–6: about level 3 by the end of Part I, 4 in Part II, 5 at Harrow and 6 at Quell.
+const LEVELS = [0, 100, 260, 520, 760, 1150];
+const level = () => LEVELS.filter(x => state.xp >= x).length;
+// Health grows to level 3 and then holds, so the fights tuned there keep their balance; later levels add skills.
+const growth = () => Math.min(level(), 3) - 1;
 const hasSkill = (h, name) => !!state.skills?.[h]?.includes(name);
 const partyIds = () => ['rowan', ...(state.joined ? ['mara'] : []), ...(state.mage ? ['ilyan'] : []), ...(state.tessa ? ['tessa'] : []), ...saltRoster()];
-const points = h => TREE[h].tech ? 0 : Math.max(0, level() - 1 - (state.skills[h]?.length || 0));
+// A skill point per level after the first, but always one node fewer than the tree holds: every hero leaves one out.
+const treeSize = h => TREE[h]?.paths?.reduce((n, p) => n + p.tiers.length, 0) || 0;
+const points = h => Math.max(0, Math.min(level() - 1, treeSize(h) - 1) - (state.skills[h]?.length || 0));
+// What a hero's learned skills add: skill or attack damage, damage taken off each hit, healing, or a faster recharge.
+const perk = (h, kind) => (TREE[h]?.paths || []).flatMap(p => p.tiers).filter(t => t.perk?.[kind] && hasSkill(h, t.name)).reduce((n, t) => n + t.perk[kind], 0);
+const perkNames = (h, kind) => (TREE[h]?.paths || []).flatMap(p => p.tiers).filter(t => t.perk?.[kind] && hasSkill(h, t.name)).map(t => t.name);
 // Each discovery, rescue and first victory pays once, whatever is repeated or reloaded.
 function award(id, amount, label, announce = true) {
  if (state.xpGot.includes(id)) return false;
@@ -92,7 +104,7 @@ function toast(text) {
 function levelUp(L) {
  sfx('win'); const fr = view.parentElement; fr.querySelector('.levelup')?.remove();
  const b = document.createElement('div'); b.className = 'levelup'; b.setAttribute('role', 'status');
- b.innerHTML = '<small>Party level</small><b>' + L + '</b><span>Every hero gains a skill point. Open <i>Skills</i> to choose.</span>';
+ b.innerHTML = '<small>Party level</small><b>' + L + '</b><span>' + (partyIds().some(h => points(h) > 0) ? 'Skill points to spend: open <i>Skills</i> from the Menu.' : 'Every hero grows stronger.') + '</span>';
  fr.append(b); setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 600) }, 4300);
 }
 
@@ -101,25 +113,41 @@ const TREE = {
  rowan: {base: ['Cover', 'Take an ally’s next single hit at half damage, then strike back for 8.'], paths: [
   {path: 'Protection', tiers: [
    {name: 'Brace', lv: 2, text: 'Covering also blocks whatever comes with the hit: knock-downs, pins, bleeding, ringing ears.', ex: 'The Gate Beetle charges Mara. Rowan covers her and stays on his feet. Nobody is knocked flat.'},
-   {name: 'Bulwark', lv: 3, text: 'Cover takes the hit at a quarter instead of half.', ex: 'A 26-damage pounce at Mara costs Rowan 7 instead of 13.'}]},
+   {name: 'Bulwark', lv: 3, text: 'Cover takes the hit at a quarter instead of half.', ex: 'A 26-damage pounce at Mara costs Rowan 7 instead of 13.'},
+   {name: 'Iron Will', lv: 5, perk: {tough: 4}, text: 'Rowan takes 4 less damage from every hit.', ex: 'Harrow’s 12-damage bash costs Rowan 8.'}]},
   {path: 'Counter', tiers: [
    {name: 'Riposte', lv: 2, text: 'A successful Cover strikes back for 14 instead of 8.', ex: 'Rowan takes the beetle’s charge for Mara and cuts back for 14.'},
-   {name: 'Rebuke', lv: 3, text: 'Each riposte knocks the enemy off balance: the party’s next hit deals +5.', ex: 'After Rowan’s riposte, Mara’s next blow lands 5 harder.'}]}]},
+   {name: 'Rebuke', lv: 3, text: 'Each riposte knocks the enemy off balance: the party’s next hit deals +5.', ex: 'After Rowan’s riposte, Mara’s next blow lands 5 harder.'},
+   {name: 'Flurry', lv: 5, perk: {attack: 5}, text: 'Rowan’s Attack deals +5.', ex: 'A plain sword cut deals 16 instead of 11.'}]}]},
  mara: {base: ['Hammerfall', 'A heavy blow for 18 that cracks a shell. Any hammer blow knocks a hound off its line.'], paths: [
   {path: 'Armour-breaking', tiers: [
    {name: 'Split Shell', lv: 2, text: 'Mara’s plain Attack cracks shells too, and Hammerfall deals +6 to armoured beetles.', ex: 'The Gate Beetle shells up. Mara’s plain swing still lands in full instead of half.'},
-   {name: 'Deep Crack', lv: 3, text: 'Hammerfall leaves armour cracked: everyone deals +3 to that enemy for the rest of the battle.', ex: 'After one Hammerfall, every sword cut deals 3 more.'}]},
+   {name: 'Deep Crack', lv: 3, text: 'Hammerfall leaves armour cracked: everyone deals +3 to that enemy for the rest of the battle.', ex: 'After one Hammerfall, every sword cut deals 3 more.'},
+   {name: 'Forge Weight', lv: 5, perk: {skill: 6}, text: 'Mara’s skill deals +6.', ex: 'Sunder hits for 25 instead of 19.'}]},
   {path: 'Disruption', tiers: [
    {name: 'Ringing Blow', lv: 2, text: 'Hammerfall dazes: the target’s next attack deals 6 less. Against a pack it also knocks the enemy beside it off its line.', ex: 'One Hammerfall stops both briar hounds: the lunge and the hound at the horse.'},
-   {name: 'Aftershock', lv: 3, text: 'The daze lasts for two attacks instead of one.', ex: 'The wolf’s next two attacks each deal 6 less, pounces included.'}]}]},
- ilyan: {base: ['Gust', 'Interrupts a wind-up and knocks the enemy off balance.'], tech: true},
- tessa: {base: ['Mend · Prepare', 'Mend heals and cures; Prepare pre-empts the next bleed or bell.'], tech: true}
+   {name: 'Aftershock', lv: 3, text: 'The daze lasts for two attacks instead of one.', ex: 'The wolf’s next two attacks each deal 6 less, pounces included.'},
+   {name: 'Quick Hammer', lv: 5, perk: {cd: 1}, text: 'Mara’s skill recharges a turn faster.', ex: 'Sunder is ready again one turn after use instead of two.'}]}]},
+ ilyan: {base: ['Gust', 'Interrupts a wind-up and knocks the enemy off balance.'], paths: [
+  {path: 'Gale', tiers: [
+   {name: 'Cutting Wind', lv: 3, perk: {skill: 5}, text: 'Gust deals +5.', ex: 'Gale hits for 21 instead of 16.'},
+   {name: 'Tempest', lv: 5, perk: {skill: 6}, text: 'Gust deals another +6.', ex: 'Gale hits for 27.'}]},
+  {path: 'Current', tiers: [
+   {name: 'Quick Breath', lv: 3, perk: {cd: 1}, text: 'Gust recharges a turn faster.', ex: 'Gust is ready one turn after use instead of two: every wind-up can be answered.'},
+   {name: 'Windward', lv: 5, perk: {tough: 4}, text: 'Ilyan takes 4 less damage from every hit.', ex: 'A 30-damage chain sweep costs Ilyan 26, or 13 when he guards.'}]}]},
+ tessa: {base: ['Mend · Prepare', 'Mend heals and cures; Prepare pre-empts the next bleed or bell.'], paths: [
+  {path: 'Remedy', tiers: [
+   {name: 'Strong Mend', lv: 3, perk: {heal: 6}, text: 'Mend heals 6 more.', ex: 'Poultice restores 30 instead of 24; Field Kit restores 18 to everyone.'},
+   {name: 'Quick Hands', lv: 5, perk: {cd: 1}, text: 'Mend recharges a turn faster.', ex: 'Mend is ready one turn after use instead of two.'}]},
+  {path: 'Field craft', tiers: [
+   {name: 'Thick Satchel', lv: 3, perk: {tough: 4}, text: 'Tessa takes 4 less damage from every hit.', ex: 'The road wolf’s bite costs her 4 less.'},
+   {name: 'Staff Work', lv: 5, perk: {attack: 5}, text: 'Tessa’s Attack deals +5.', ex: 'Her staff hits for 12 instead of 7.'}]}]}
 };
 function nodeState(h, tier, t, path) {
  const mine = state.skills[h] || [];
  if (mine.includes(t.name)) return ['learned', 'Learned'];
  if (level() < t.lv) return ['locked', 'Needs party level ' + t.lv];
- if (tier === 1 && !mine.includes(path.tiers[0].name)) return ['locked', 'Learn ' + path.tiers[0].name + ' first'];
+ if (tier > 0 && !mine.includes(path.tiers[tier - 1].name)) return ['locked', 'Learn ' + path.tiers[tier - 1].name + ' first'];
  if (!points(h)) return ['locked', 'No skill point free'];
  return ['open', '1 skill point'];
 }
@@ -127,7 +155,7 @@ function openSkills(h = null, camp = false, back = null) {
  const ids = partyIds(); h = ids.includes(h) ? h : ids.find(x => points(x) > 0) || 'rowan';
  cancelAnimationFrame(raf); held.clear(); if (field) { field.target = null; field.vx = field.vy = 0 }
  const was = mode; mode = 'skills';
- const fr = view.parentElement; fr.querySelector('.skills')?.remove();
+ const fr = view.parentElement; fr.querySelector('.skills')?.remove(); fr.querySelector('.levelup')?.remove();
  const box = document.createElement('section'); box.className = 'skills'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Skills'); fr.append(box);
  let pick = null;
  const close = () => { box.remove(); document.removeEventListener('keydown', esc, true); updateSkillBadge(); mode = was === 'skills' ? 'field' : was; back ? back() : backToField() };
@@ -150,12 +178,12 @@ function openSkills(h = null, camp = false, back = null) {
    if (pick) {
     const p = T.paths[pick[0]], t = p.tiers[pick[1]], [cls, why] = nodeState(h, pick[1], t, p);
     html += '<div class="sk-preview"><b>' + t.name + '</b> · ' + p.path + ' · ' + why + '<br>' + t.text + '<br><em>In battle: ' + t.ex + '</em></div>';
-    html += '<div class="sk-foot">' + (cls === 'open' ? '<button type="button" class="sk-learn">Learn ' + t.name + ' · 1 point</button>' : '') + (camp && state.skills[h].length ? '<button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button>' : '') + '</div>';
+    html += '<div class="sk-foot">' + (cls === 'open' ? '<button type="button" class="sk-learn">Learn ' + t.name + ' · 1 point</button>' : '') + (camp && state.skills[h]?.length ? '<button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button>' : '') + '</div>';
    } else {
-    html += '<div class="sk-preview">' + (points(h) ? HEROES[h].name + ' has ' + points(h) + ' skill point' + (points(h) > 1 ? 's' : '') + '. Choose a branch to see what changes before you spend it.' : (T.paths.map(p=>p.tiers.find(t=>!hasSkill(h,t.name))).filter(Boolean).map(t=>'Lv '+t.lv+' · '+t.name).join(' / ') || 'Both branches mastered.')) +
-     (h === 'mara' ? '<br><em>Signature technique: ' + (state.v.end || state.complete ? (state.upgrade || 'Sunder') + ', learned at her own forge.' : 'Mara learns this at her own forge, not by levelling.') + '</em>' : '') +
+    html += '<div class="sk-preview">' + (points(h) ? HEROES[h].name + ' has ' + points(h) + ' skill point' + (points(h) > 1 ? 's' : '') + '. Choose a branch to see what changes before you spend it.' : (T.paths.map(p=>p.tiers.find(t=>!hasSkill(h,t.name))).filter(Boolean).map(t=>'Lv '+t.lv+' · '+t.name).join(' / ') || 'Every branch you can take is learned.')) +
+     (h === 'mara' ? '<br><em>Signature technique: ' + (state.v.end || state.complete ? (state.upgrade || 'Sunder') + ', learned at her own forge.' : 'Mara learns this at her own forge, not by levelling.') + '</em>' : TECH[h] && h !== 'rowan' ? '<br><em>Technique: ' + techOf(h) + '. Swap it at a camp, the inn or from the Menu (Techniques).</em>' : '') +
      (camp ? '' : '<br><em>Learned skills can be reset at a camp: the forge, the orchard or a camp fire.</em>') + '</div>';
-    if (camp && state.skills[h].length) html += '<div class="sk-foot"><button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button></div>';
+    if (camp && state.skills[h]?.length) html += '<div class="sk-foot"><button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button></div>';
    }
   }
   box.innerHTML = html;
@@ -163,7 +191,7 @@ function openSkills(h = null, camp = false, back = null) {
   box.querySelectorAll('nav button').forEach(b => b.onclick = () => { h = b.dataset.h; pick = null; draw() });
   box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { pick = [+b.dataset.p, +b.dataset.t]; draw() });
   box.querySelectorAll('[data-tech]').forEach(b => b.onclick = () => { if (!camp) return; (state.tech ??= {})[h] = b.dataset.tech; save(); draw() });
-  box.querySelector('.sk-learn')?.addEventListener('click', () => { const t = T.paths[pick[0]].tiers[pick[1]]; state.skills[h].push(t.name); save(); sfx('ward'); toast(HEROES[h].name + ' learned ' + t.name); draw() });
+  box.querySelector('.sk-learn')?.addEventListener('click', () => { const t = T.paths[pick[0]].tiers[pick[1]]; (state.skills[h] ??= []).push(t.name); save(); sfx('ward'); toast(HEROES[h].name + ' learned ' + t.name); draw() });
   box.querySelector('.sk-reset')?.addEventListener('click', () => { state.skills[h] = []; save(); pick = null; toast(HEROES[h].name + '’s skill points are free again'); draw() });
   (box.querySelector('.sk-learn') || box.querySelector('.sk-node.open') || box.querySelector('.sk-close')).focus({preventScroll: true});
  };
@@ -963,20 +991,11 @@ function endPractice(c) {
 }
 async function valeVictory(c) {
  if (c.practice) return endPractice(c);
- mode = 'victory'; stats.replaceChildren(); sfx('win');
  const K = VKINDS[c.kind]; state.v[K.flag] = 1; if (c.kind === 'hounds' && !c.horse.bolted) pose('horse', 2); if (c.kind === 'hounds') state.v.horse = c.horse.bolted ? 'bolted' : 'saved';
  const [area, x, y] = K.back; state.position = {area, x, y}; state.scene = area; save();
- controls('Victory', {milljaw: 'The road is clear', patrol: 'The towpath is clear', gate: 'The walkway is open', hounds: 'The hounds scatter', wolf: 'The wolf retreats'}[c.kind], '', []);
- const startXP = state.xp, startLevel = level();
- award(c.kind, K.xp[0], K.xp[1], false);
- if (c.kind === 'hounds' && !c.horse.bolted) award('horse', 30, 'Saved the cart horse', false);
- const earned = state.xp - startXP, gainedLevel = level() > startLevel;
- await pause(1300);
- openField(area, null, '', () => say(AFTER[c.kind](c), () => {
-  backToField();
-  if (earned) toast('+' + earned + ' XP · ' + (c.horse && !c.horse.bolted ? 'Hounds driven off · Horse saved' : K.xp[1]));
-  if (gainedLevel) levelUp(level());
- }));
+ await victoryCard({milljaw: 'The road is clear', patrol: 'The towpath is clear', gate: 'The walkway is open', hounds: 'The hounds scatter', wolf: 'The wolf retreats'}[c.kind],
+  [[c.kind, K.xp[0], K.xp[1]], ...(c.kind === 'hounds' && !c.horse.bolted ? [['horse', 30, 'Saved the cart horse']] : [])]);
+ openField(area, null, '', () => say(AFTER[c.kind](c), () => backToField()));
 }
 
 // ───────── Start ─────────
