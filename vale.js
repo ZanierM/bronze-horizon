@@ -821,9 +821,9 @@ function vPlans(c) {
  }
  if (c.kind === 'gate') {
   const f = alive[0], step = c.gseq % 3;
-  if (step === 0) { const t = up(Math.floor(c.gseq / 3) % 2 ? 0 : 1); f.shell = false; f.exposed = false; f.plan = {act: 'charge', t, dmg: 18, attach: 'down', tell: 'lower', chip: 'Horn charge → ' + H[t].name, text: 'The Gate Beetle lowers its horn towards ' + H[t].name + '. The charge will knock its target flat.'} }
+  if (step === 0) { const t = up(Math.floor(c.gseq / 3) % 2 ? 0 : 1); f.shell = false; f.exposed = false; f.plan = {act: 'charge', t, dmg: 32, attach: 'down', tell: 'lower', chip: 'Horn charge → ' + H[t].name, text: 'The Gate Beetle lowers its horn towards ' + H[t].name + '. The charge will knock its target flat.'} }
   else if (step === 1) { f.shell = false; f.exposed = true; f.plan = {act: 'none', tell: 'exposed', chip: 'Belly exposed', text: 'The charge carried the beetle over its own feet. Its pale underside is open: hammer blows land +8, sword cuts +4.'} }
-  else { f.exposed = false; f.shell = true; const t = up(c.round % 2); f.plan = {act: 'snap', t, dmg: 8, tell: 'shell', chip: 'Shell up · snap → ' + H[t].name, text: 'The Gate Beetle tucks into its shell: hits are halved unless they crack it. It snaps at ' + H[t].name + '.'} }
+  else { f.exposed = false; f.shell = true; const t = up(c.round % 2); f.plan = {act: 'snap', t, dmg: 10, tell: 'shell', chip: 'Shell up · snap → ' + H[t].name, text: 'The Gate Beetle tucks into its shell: hits are halved unless they crack it. It snaps at ' + H[t].name + '.'} }
  }
  if (c.kind === 'hounds') {
   const lunge = (f, t) => f.plan = {act: 'lunge', t, dmg: 13, tell: 'crouch', chip: 'Lunge → ' + H[t].name};

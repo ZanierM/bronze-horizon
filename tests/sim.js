@@ -17,12 +17,14 @@ const FIGHTS=[
  ['Harrow',480,'state.party=["rowan","mara","tessa"];startRoadNow("harrow",false,false)'],
  ['Mastery wolf',480,'state.party=["rowan","mara","tessa"];startRoadNow("wolf",false,true)'],
  // Act I, Saltmere Coast: four fighters, with the party each fight really has (the gulls come before Pell joins).
+ // 800 XP is about what a player has on arrival after Parts II and III.
  ...[['Saltgulls (Act I)','gulls',false],['Shore crabs','crabs',true],['Tide eel','eel',true],['Toll cutters','cutters',true],['Quell + crane','quell',true]].map(([name,kind,pell])=>
-  [name,480,`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:"grain",party:["rowan","mara","tessa"]});Object.assign(state.saltmere,{arrived:true${pell?',recruit:"pell"':''}});startBattleNow("saltmere",{kind:"${kind}",practice:true})`])];
+  [name,800,`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:"grain",party:["rowan","mara","tessa"]});Object.assign(state.saltmere,{arrived:true${pell?',recruit:"pell"':''}});startBattleNow("saltmere",{kind:"${kind}",practice:true})`])];
+// spread: only Attack, but each hit on the next foe in turn instead of focusing one.
 // gimmick: uses the fight's special action when offered (kick the sluice), otherwise skill-first. In Saltmere it
 // follows the tips: Sweep the gulls, Mara's skill on the crabs' shells, Guard while the eel is under, and against
 // Quell: Guard the chain sweep when it would hurt, Cover or Signal Brine on the hook, Gust the whistle, Mara's skill on the crane gear.
-const POLICIES=['attack','skill-first','skill-guard','gimmick','random'];
+const POLICIES=['attack','spread','skill-first','skill-guard','gimmick','random'];
 (async()=>{
  const browser=await chromium.launch(),ctx=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce'});
  await ctx.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,ms,...a)=>st(f,0,...a);
@@ -35,7 +37,7 @@ const POLICIES=['attack','skill-first','skill-guard','gimmick','random'];
   for(const pol of POLICIES){const n=pol==='random'?RUNS:1;let wins=0,rounds=0,hpLeft=0,acts={};
    for(let r=0;r<n;r++){
     const res=await page.evaluate(async({xp,start,pol,SKILLS})=>{
-     state=fresh();migrateSave();state.xp=xp;state.party=['rowan','mara','ilyan'];if(SKILLS)Object.assign(state.skills,SKILLS);eval(start);const c=combat,acts={};let plan=null;
+     state=fresh();migrateSave();state.xp=xp;state.party=['rowan','mara','ilyan'];if(SKILLS)Object.assign(state.skills,SKILLS);eval(start);const c=combat,acts={};let plan=null,spreadN=0;
      // Saltmere's gimmick policy: what to press first, which skill in the Skill menu, and which foe to target.
      const salt=bs=>{const H=c.heroes[c.actor],id=H.id,ready=!c.cd[c.actor],has=t=>bs.some(b=>b.textContent===t);
       const alive=c.foes.filter(f=>f.hp>0&&!f.hidden&&f.k!=='crane'),low=c.heroes.some(h=>h.hp>0&&h.hp<h.max*.45);
@@ -64,6 +66,7 @@ const POLICIES=['attack','skill-first','skill-guard','gimmick','random'];
       if(L('Back')){const opts=bs.filter(b=>b.textContent!=='Back');pick(plan?.sub&&L(plan.sub)||(pol==='random'?opts[Math.floor(Math.random()*opts.length)]:opts[0]));if(plan)plan.sub=null;continue}
       if(pol==='gimmick'&&c.key==='saltmere'){plan=salt(bs);pick(L(plan.first)||L('Attack')||bs[0]);await wait();continue}
       let b;if(pol==='attack')b=L('Attack');
+      else if(pol==='spread'){b=L('Attack');const al=c.foes.filter(f=>f.hp>0&&!f.hidden);if(b&&al.length)plan={target:al[spreadN++%al.length].i}}
       else if(pol==='skill-first')b=L('Skill')||L('Attack');
       else if(pol==='skill-guard')b=L('Skill')||L('Guard');
       else if(pol==='gimmick')b=(c.foes?.[0]?.plan?.act==='pounce'&&L('Kick'))||(c.vale&&c.actor===0?(c.foes.some(f=>f.hp>0&&f.plan?.t===1&&['pounce','charge','lunge'].includes(f.plan.act))&&L('Skill')||L('Attack')):L('Skill')||L('Attack'));

@@ -39,7 +39,7 @@ Each test prints `errors [...]` at the end: anything in it is a page error and a
 and waits sped up. For each it prints the win rate, average rounds and HP left (as a share of the party's maximum),
 and writes `tests/sim-results.json`. `SKILLS='{"ilyan":["Cutting Wind"]}'` gives heroes learned skills and `XP=800` sets the party's XP, to check a build against a fight. Use `ONLY=Wolf` to run only the fights whose name contains "Wolf" (it's a pattern, so `ONLY='crab|Quell'` works too).
 
-Strategies: `attack` (only Attack), `skill-first` (Skill whenever ready), `skill-guard` (Skill when ready,
+Strategies: `attack` (only Attack, always at the first foe), `spread` (only Attack, each hit at the next foe in turn), `skill-first` (Skill whenever ready), `skill-guard` (Skill when ready,
 otherwise Guard), `gimmick` (uses the fight's special action at the right moment, Cover when Mara is
 threatened, otherwise skill-first), `random`.
 In Saltmere's fights `gimmick` follows the tips: Sweep the gulls, Mara's skill on the crabs' shells, Guard while the
@@ -50,3 +50,5 @@ Targets to aim for when tuning:
 - Early fights (Milljaw, hounds): `attack` wins.
 - Set-piece fights (Thorn Wolf, Sentinel, Harrow, Quell): `attack` loses or barely wins, and `gimmick` wins comfortably.
 - No single strategy wins every fight with most HP left.
+- Fights with a trick (Gate Beetle, gulls, crabs, eel, cutters): using the trick leaves clearly more HP (10 points or
+  more) than plain attacking. For the cutters the trick is focusing one, so compare `attack` (focused) with `spread`.

@@ -59,7 +59,7 @@ const skillLine=(name,text,on)=>!on && compactCombat() ? '' : '<span class="skil
 // foes(o), heroAt(i), heroClass, layout(c), chooseOrder(c), plans(c), intent(c,H), tip(c,H),
 // skillNote(c,H), preButtons(c,H), extraButtons(c,H), command{name:fn}, afterHit(c,H,cmd,foe,lines),
 // onShellBreak(c,foe), onContact(c), foeTurn(c,f,lines), onIntercept(c), afterFoes(c,lines),
-// endRound(c), foeTags(c,f), extraStats(c), onStats(c), onRender(c), onMark(c,f,el), markInset(c,el),
+// endRound(c), halves(c,f) (true: hits on f are halved), foeTags(c,f), extraStats(c), onStats(c), onRender(c), onMark(c,f,el), markInset(c,el),
 // targetNote(c,f), enemyTitle(c), victory(c), retry(c), stepBack(c), defeatText, endPractice(c).
 const FIGHTS={};
 const VERB={charge:'charges',snap:'snaps',lunge:'lunges',claw:'rakes',pounce:'pounces',bite:'bites',rake:'rakes',bash:'bashes',thrust:'thrusts',bell:'rings the bell',sweep:'sweeps',strike:'strikes'};
@@ -127,7 +127,7 @@ function heroDamage(c,H,cmd,foe){
  if(foe.crack){dmg+=3;bonus.push('cracked +3')}
  if(foe.exposed){const e=foe.openBonus?foe.openBonus(H):6;dmg+=e;bonus.push((foe.openLabel||'open')+' +'+e)}
  const breaks=!!foe.shell&&!foe.unbreakable&&hammer&&(skill||(c.vale&&hasSkill('mara','Split Shell')));
- const halved=!!foe.shell&&!breaks;if(halved)dmg=Math.ceil(dmg/2);
+ const halved=!!foe.shell&&!breaks||!!c.def.halves?.(c,foe);if(halved)dmg=Math.ceil(dmg/2);
  const note=affNote(AFF[H.id],foe.aff);if(note)bonus.push(note);
  return {dmg:affDmg(dmg,AFF[H.id],foe.aff),bonus,breaks,halved}}
 // The word under a damage number: why it was bigger or smaller than usual.

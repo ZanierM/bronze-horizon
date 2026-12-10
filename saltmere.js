@@ -359,10 +359,10 @@ function saltTalk(){
 const SALT_BENCH_TIP='Your bench: Tag swaps a rested hero in, with a move of their own. The bell every fourth round restores the bench.';
 // Coastal encounters use the shared formation, turn order and battle presentation.
 const saltBattles={
- gulls:{area:'saltCliff',x:86,flag:'gulls',xp:25,name:'Saltgulls',tip:'Sweep the flock for light damage to all three, or finish one gull with a focused attack.'},
+ gulls:{area:'saltCliff',x:86,flag:'gulls',xp:25,name:'Saltgulls',tip:'While the flock holds together, single hits are halved and all three mob one hero. Sweep hits every gull and scatters them for the round.'},
  crabs:{area:'saltFlats',x:55,flag:'crabs',xp:40,name:'Shore crabs',tip:'Armour halves ordinary hits. Mara’s skill splits the shell.'},
  eel:{area:'saltFlats',x:76,flag:'eel',xp:50,name:'Tide eel',tip:'Guard while it dives: strike the water and it bites back. Hit it when it surfaces.'},
- cutters:{area:'saltHarbour',x:45,flag:'cutters',xp:55,name:'Toll cutters',tip:'Each cutter telegraphs its own target. Concentrate on one before the pair can pin you.'},
+ cutters:{area:'saltHarbour',x:45,flag:'cutters',xp:55,name:'Toll cutters',tip:'Every other round the pair closes on one hero: if both reach them, that hero is pinned. Drop one cutter first and the pincer falls apart.'},
  quell:{area:'saltHarbour',x:72,flag:'quell',xp:105,name:'Harbourmaster Quell',tip:''}
 };
 // Act I fields four heroes and benches up to two more. The lineup keeps the Prologue party first,
@@ -378,16 +378,18 @@ function saltFoe(k,i,details){
 const saltCutter=(i,x,b,hp=24)=>saltFoe('cutter',i,{name:i===0?'Quay cutter':'Boom cutter',aff:'steel',hp,x,bottom:b,h:28});
 function saltFoes(o){return saltFoeList(o).map(f=>f.hp?{...f,hp:saltHp(f.hp)}:f)}
 function saltFoeList({kind}){
- if(kind==='gulls')return [0,1,2].map(i=>saltFoe('gulls',i,{art:'salt-gull'+i,name:['Lead gull','Bank gull','Shore gull'][i],aff:'wild',hp:11,x:61+i*15,bottom:[44,38,34][i],h:17,cls:['salt-gull']}));
+ if(kind==='gulls')return [0,1,2].map(i=>saltFoe('gulls',i,{art:'salt-gull'+i,name:['Lead gull','Bank gull','Shore gull'][i],aff:'wild',hp:18,x:61+i*15,bottom:[44,38,34][i],h:17,cls:['salt-gull']}));
  if(kind==='crabs')return [0,1].map(i=>saltFoe('crab',i,{name:i?'Shore crab':'Barnacle crab',aff:'steel',hp:i?21:33,x:64+i*17,bottom:24-i*4,h:20,shell:true,shellName:'Raised shell'}));
  if(kind==='eel')return [saltFoe('eel',0,{name:'Tide eel',aff:'wild',hp:55,x:79,bottom:24,h:44})];
- if(kind==='cutters')return [saltCutter(0,66,25,31),saltCutter(1,83,21,35)];
+ if(kind==='cutters')return [saltCutter(0,66,25,45),saltCutter(1,83,21,50)];
  return [
   saltFoe('quell',0,{name:'Harbourmaster Quell',the:'Quell',aff:'steel',hp:200,x:87,bottom:47,h:29,cls:['salt-quell']}),
   saltFoe('crane',1,{name:'Boom crane',aff:'forge',hp:0,x:77,bottom:26,h:58,hidden:true,cls:['salt-crane']}),
   {...saltCutter(2,58,22,21),name:'Reserve cutter',hp:0,hidden:true}
  ];
 }
+const saltGulls=c=>c.foes.filter(f=>f.k==='gulls'&&f.hp>0);
+const gullsFlocking=c=>c.kind==='gulls'&&c.scattered!==c.round&&saltGulls(c).length>1;
 const saltWait=(chip,line=chip)=>({act:'none',danger:false,chip,line});
 const saltStrike=(t,dmg,chip,extra={})=>({act:'strike',t,dmg,chip,...extra});
 function saltPlans(c){
@@ -411,8 +413,17 @@ function saltPlans(c){
    }else{
     f.plan=c.foes[2].hp>0?saltStrike(t,11,'Cutlass → '+name):{act:'whistle',t,chip:'Whistle → recruit cutter',danger:true,windup:true};
    }
-  }else if(f.k==='gulls')f.plan=saltStrike(t,5,'Dive → '+name);
-  else if(f.k==='crab')f.plan=saltStrike(t,14,'Claw → '+name);
+  }else if(f.k==='gulls'){
+   // The flock dives together at one hero, harder for each gull still in it. Sweep scatters it for the round.
+   const mob=alive[(c.round-1)%alive.length];
+   f.plan=gullsFlocking(c)?saltStrike(mob,c=>5+4*Math.max(0,saltGulls(c).length-1),'Mob → '+c.heroes[mob].name):saltStrike(t,5,'Dive → '+name);
+  }else if(f.k==='crab')f.plan=saltStrike(t,14,'Claw → '+name);
+  else if(c.kind==='cutters'&&c.round%2===0&&c.foes.filter(g=>g.hp>0).length>1){
+   // Every other round the pair closes on one hero; the second blade pins them if the first cutter still stands.
+   const pin=alive.at(-1-(c.round/2-1)%alive.length),who=c.heroes[pin].name;
+   f.plan=f.i===0?saltStrike(pin,12,'Pincer → '+who):saltStrike(pin,18,'Pincer → '+who,{attach:'pinned',verb:'closes the pincer'});
+  }
+  else if(c.kind==='cutters')f.plan=saltStrike(t,10,'Cutlass → '+name);
   else f.plan=saltStrike(t,8,'Cutlass → '+name);
  }
 }
@@ -456,6 +467,10 @@ function saltAfterHit(c,H,cmd,foe,lines){
    c.staggered=true;
    lines.push('Ilyan’s Gust drowns the whistle and throws Quell off balance. He’ll lose his next move.');
   }
+ }
+ if(c.kind==='cutters'&&foe.k==='cutter'&&foe.hp<=0){
+  const other=c.foes.find(f=>f.k==='cutter'&&f.hp>0);
+  if(other?.plan?.chip?.startsWith('Pincer')){const t=other.plan.t;other.plan=saltStrike(t,10,'Cutlass → '+c.heroes[t].name);lines.push('With its partner down, the pincer falls apart.')}
  }
  // Striking the water while the eel is under does nothing, and it bites back.
  if(foe.k==='eel'&&foe.submerged&&foe.hp>0&&H.hp>0){
@@ -598,7 +613,8 @@ FIGHTS.saltmere={
  heroAt:i=>[[12,23,34,45][i],23,30],
  chooseOrder:()=>true,
  plans:saltPlans,
- intent(c){return c.foes.filter(f=>f.hp>0).map(f=>f.plan.chip).join(' · ')},
+ // A flock or a pincer shares one target: name it once.
+ intent(c){return [...new Set(c.foes.filter(f=>f.hp>0).map(f=>f.plan.chip))].join(' · ')},
  tip(c){
   // The first fight with a bench explains it once, before the fight's own tip.
   if(c.bench?.length&&c.round===1&&!(state.tips||[]).includes(SALT_BENCH_TIP.slice(0,48)))return SALT_BENCH_TIP;
@@ -606,6 +622,8 @@ FIGHTS.saltmere={
   return ['Guard halves the chain sweep. The front row is marked.','Rowan’s Cover cuts the line. Or call on Brine to deflect the hook.','Hit with Ilyan’s Gust before Quell can whistle. It throws him off balance, too.'][ (c.round-1)%3 ];
  },
  afterHit:saltAfterHit,foeTurn:saltFoeTurn,foeStrike:saltEnemyStrike,
+ halves:(c,f)=>f.k==='gulls'&&gullsFlocking(c),
+ foeTags:(c,f)=>f.k==='gulls'&&gullsFlocking(c)?'<em class="tag shield">Flock</em>':'',
  extraButtons(c,H){
   if(c.kind==='gulls'&&c.foes.filter(f=>f.hp>0).length>1)return [['Sweep',()=>act('scatter')]];
   if(c.kind==='quell'&&c.foes[0].plan?.act==='hook'&&!c.brineCover)return [['Signal Brine',()=>act('signalBrine')]];
@@ -624,6 +642,12 @@ FIGHTS.saltmere={
     }
    }));
    lines.push(H.name+' sweeps the flock for '+dmg+' damage to each gull.');
+   const left=saltGulls(c),alive=aliveHeroes(c);
+   if(left.length&&c.scattered!==c.round){
+    c.scattered=c.round;
+    left.forEach((f,k)=>{const t=alive[(c.round+k-1)%alive.length];f.plan=saltStrike(t,5,'Dive → '+c.heroes[t].name)});
+    lines.push('The flock scatters. This round each gull dives alone.');
+   }
    return false;
   },
   signalBrine(c,H,lines){c.brineCover=true;lines.push(H.name+' signals Brine to ready her harpoon.');return false},

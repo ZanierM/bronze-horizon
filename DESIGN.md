@@ -151,8 +151,11 @@ The party levels up together, so a reserve hero never falls behind.
 - The first sight of the sea, Voss's reach (the chained boats), Wren's second and third marks, and the Cantor.
 - Side quests: the salt-rakers' fevers (Tessa), a forged requisition order (Rowan spots the smudged seal), and the
   inn sign blown into the harbour.
-- Fights: Saltgulls (many weak foes), shore crabs (shells Mara breaks; their claws punish hitting through the
-  shell), a tide eel (dives on alternate rounds and bites anyone who strikes the water), toll cutters, and the boss.
+- Fights: Saltgulls (a flock: while two or more fly together, single hits are halved and they all mob one hero; Sweep
+  hits every gull and scatters them for the round), shore crabs (shells Mara breaks; their claws punish hitting through
+  the shell), a tide eel (dives on alternate rounds and bites anyone who strikes the water), toll cutters (every
+  second round both close on one hero and the second blade pins them; dropping either cutter first breaks the
+  pincer), and the boss.
 - **Boss: Harbourmaster Quell and the Boom Crane**, a three-round cycle:
   1. **Chain sweep** hits the front row for 30. Guard halves it.
   2. **Hook** lifts one hero off the quay and drops them: 20 damage and a lost turn. Rowan's Cover cuts the line,
