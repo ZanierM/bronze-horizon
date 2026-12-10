@@ -27,6 +27,7 @@ Screenshots go to `tests/shots/` (not committed).
 | `saltmere-layout.js [device,...]` | Every Saltmere battle on desktop, iPhone 13 (both ways round) and iPhone SE landscape: heroes not crowded or off screen, feet above the cards and bench chip, labels off the health plates, every command fits its button. Checks the first turn, the Skill menu, the target screen and Quell's hook turn. |
 | `prologue-layout.js [device,...] [fight,...]` | The same layout checks for every Prologue fight, from the Milljaw to the mastery spar, at the first turn, the Skill menu and the target screen. |
 | `saltmere-unaided.js [device]` | Plays every Saltmere battle on a landscape iPhone with no cheats, clicking the real buttons and following the tips. Every fight should be won. |
+| `field-menu.js` | The Menu button: what it offers at each point in the story (Skills, Party, Techniques, Map, Battle speed), that each screen returns to it, and that Fast battle speed halves waits in battle only. |
 | `sim.js [runs]` | Balance simulator (below). |
 
 Each test prints `errors [...]` at the end: anything in it is a page error and a failure.

@@ -25,7 +25,7 @@ const route=process.argv[2];const bye=async p=>{if(await p.locator('#panel butto
  }
  await W(40,73);await page.waitForTimeout(1500);console.log('gate',await F(),await st());
  if(await page.evaluate(()=>mode)!=='field'){await page.evaluate(()=>backToField())}
- if(route==='B'&&await page.evaluate(()=>level()>=2&&points('rowan')>0)){await page.click('#skills-toggle');await page.locator('.skills nav button',{hasText:'Rowan'}).click();await page.locator('.skills .sk-node',{hasText:'Riposte'}).click();await page.locator('.skills .sk-learn').click();await page.locator('.skills .sk-close').click();console.log('skills',await page.evaluate(()=>JSON.stringify(state.skills)))}
+ if(route==='B'&&await page.evaluate(()=>level()>=2&&points('rowan')>0)){await page.click('#skills-toggle');await page.locator('#panel .actions button',{hasText:'Skills'}).first().click();await page.locator('.skills nav button',{hasText:'Rowan'}).click();await page.locator('.skills .sk-node',{hasText:'Riposte'}).click();await page.locator('.skills .sk-learn').click();await page.locator('.skills .sk-close').click();console.log('skills',await page.evaluate(()=>JSON.stringify(state.skills)))}
  await W(48,73);await T();
  await W(70,73);await page.waitForTimeout(1500);console.log('wolf',await F(),await st());
  await W(74,73);await T();await W(48,73);await T();await W(9,73);await T();

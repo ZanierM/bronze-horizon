@@ -561,6 +561,12 @@ function retreat(c){
 
 // ───────── Units, motion and hit effects ─────────
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+// Battle speed. On Fast (state.fast), everything timed during a battle runs at double speed: waits, scripted
+// animations and CSS animations. Walking, dialogue and the victory card keep their normal pace.
+const battlePace=()=>mode==='encounter'&&state.fast?2:1;
+{const wait=window.setTimeout.bind(window);window.setTimeout=(f,ms=0,...a)=>wait(f,ms/battlePace(),...a);
+ const animate=Element.prototype.animate;Element.prototype.animate=function(...a){const run=animate.apply(this,a);if(battlePace()>1)run.playbackRate=battlePace();return run};
+ document.addEventListener('animationstart',e=>{if(battlePace()>1)for(const run of e.target.getAnimations?.()||[])if(run.animationName===e.animationName)run.playbackRate=battlePace()},true)}
 function unit(id,asset,x,bottom,height){
  const img=document.createElement('img');img.src=art[asset];img.alt=id;img.className='unit';img.id='unit-'+id;const set=FRAME_OF[asset];if(set){img.dataset.set=set;img.dataset.top=FRAMESETS[set].top}img.style.left=x+'%';img.style.bottom=bottom+'%';img.style.height=height+'%';view.append(img);return img;
 }
