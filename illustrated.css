@@ -264,9 +264,10 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 }
 @media(orientation:landscape){
  .frame #view.battlefield.sentinel-stage{background-size:100% 100%!important}
- .frame #view.battlefield.sentinel-stage img.unit#unit-1{left:12%!important;bottom:33%!important;height:43%!important}
- .frame #view.battlefield.sentinel-stage img.unit#unit-0{left:27%!important;bottom:30%!important;height:40%!important}
- .frame #view.battlefield.sentinel-stage img.unit#unit-2{left:16%!important;bottom:13%!important;height:44%!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-1{left:10%!important;bottom:36%!important;height:43%!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-0{left:35%!important;bottom:29%!important;height:40%!important}
+ /* Ilyan stands front left, his feet clear of the party cards. */
+ .frame #view.battlefield.sentinel-stage img.unit#unit-2{left:20%!important;bottom:18%!important;height:44%!important}
  .frame #view.battlefield.sentinel-stage img.unit#unit-enemy.sentinel{left:75.5%!important;bottom:25%!important;height:75%!important;max-height:75%!important;max-width:48%!important}
  .frame:has(.sentinel-stage) #stats.stats{inset:auto 2% 1.5%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.3%;padding:0}
  .frame:has(.sentinel-stage) #stats.stats>span:has(.hud-face){--plate-width:100%;width:100%;padding-left:clamp(42px,7vw,82px);height:clamp(48px,6vw,68px);align-content:center;font-size:clamp(13px,1.6vw,19px)}
@@ -314,7 +315,8 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 /* Battle place label: one small line, so it never wraps over the health plates. */
 .frame .battlefield .badge.battle-place{font-size:clamp(11px,1.15vw,15px);padding:3px 9px;white-space:nowrap;max-width:none}
 /* Hounds fight: Mara stands a little right and higher, so her marker clears the hounds' health plates. */
-@media(orientation:landscape){html .frame #view.battlefield.vb-hounds #unit-1{left:23%!important;bottom:34%!important}}
+/* Mara stands well behind Rowan so he doesn't cover her. */
+@media(orientation:landscape){html .frame #view.battlefield.vb-hounds #unit-1{left:14%!important;bottom:34%!important}}
 /* Command bar: the navy plate always sits behind the words, which get a firmer shadow and stay at least 16px on phones. */
 .frame .battlefield~#panel .actions{isolation:isolate}
 .frame .battlefield~#panel[data-kind=turn] .actions button{text-shadow:0 1px 2px #000,0 0 4px #000a}
@@ -358,8 +360,8 @@ html body .frame #view.battlefield.salt-battle img.unit.salt-hero:is(#unit-0,#un
     (the sea, the flats' windmill, the crane, the lighthouse), so the note sits top left. The village is the
     exception: its inn sign is top left. */
  html body .frame .salt-scene:not([data-area=saltVillage])~#panel[data-kind=field]{left:10px!important;right:auto!important}
- /* With the note on the left, an "Enemy nearby" banner stands under the Quest button on the right. */
- html body .frame .view.field.salt-scene:not([data-area=saltVillage]) .nearby{left:auto!important;right:10px!important;top:calc(62px - var(--stage-top,0px))!important;transform:none!important;width:auto!important;max-width:36%!important;white-space:normal!important;text-align:right}
+ /* With the note on the left, an "Enemy nearby" banner stands in the top row, left of the Quest and Skills buttons. */
+ html body .frame .view.field.salt-scene:not([data-area=saltVillage]) .nearby{left:auto!important;right:86px!important;top:calc(12px - var(--stage-top,0px))!important;transform:none!important;width:auto!important;max-width:44%!important;white-space:normal!important;text-align:right}
 }
 /* Landscape phones: the scene is short, so the command bar joins the party cards in the bottom row
    instead of standing over the foes. Cards take the left two-thirds, the bar the right third. */
@@ -471,6 +473,19 @@ html body .frame:has(.battlefield) #stats.stats>span.bench-chip{position:absolut
  html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img.unit#unit-3{left:46%!important;bottom:21%!important;z-index:25!important}
 }
 
+/* Landscape phones: the second hound stands a little further up the bank, above the command bar. */
+@media(orientation:landscape) and (max-height:500px){
+ html body .frame #view.battlefield.vb-hounds #unit-f1{left:74%!important;bottom:31%!important}
+}
+/* Small landscape phones (iPhone SE and similar), every battle: the command bar is a little wider and each button
+   takes the width its label needs, so "Attack Skill Guard" fit; the cards leave the portrait room before "HP". */
+@media(orientation:landscape) and (max-height:500px) and (max-width:700px){
+ html .frame:has(.battlefield) #stats.stats{right:39%!important}
+ html .frame:has(.battlefield) #stats.stats>span:has(.hud-face){padding-left:40px!important}
+ html .frame:has(.battlefield) #stats.stats .hud-gauge+.hud-gauge small{display:none}
+ html body .frame .battlefield~#panel[data-kind=turn]{width:37%!important}
+ html body .frame .battlefield~#panel[data-kind=turn] .actions button{flex:1 1 auto!important;min-width:min-content!important;font-size:13px!important;padding-left:2px!important;padding-right:2px!important}
+}
 /* Small landscape phones (iPhone SE and similar) in Act I: four party cards and up to five commands share one short
    row. The cards drop their portraits (as they do upright) and give the command bar the extra room it needs. */
 @media(orientation:landscape) and (max-height:500px) and (max-width:700px){
@@ -487,6 +502,10 @@ html body .frame:has(.battlefield) #stats.stats>span.bench-chip{position:absolut
  html body .frame .battlefield~#panel[data-kind=turn]:not(:has(.turn-intent)){position:absolute!important;top:auto!important;bottom:1.5%!important;right:2%!important;left:auto!important;width:32%!important;max-width:none!important;transform:none!important;min-height:0!important;height:auto!important;padding-top:4px!important;padding-bottom:4px!important}
  html body .frame .battlefield~#panel[data-kind=turn]:not(:has(.turn-intent)) p{font-size:11px!important;line-height:1.25!important;margin:0 0 3px!important}
  html body .frame .battlefield~#panel[data-kind=turn]:not(:has(.turn-intent)) :is(.kicker,h2,.face){display:none!important}
+ /* The target screen keeps one short line, the damage preview, so it covers as little of the foe as it can: the
+    target ring and the highlighted health plate already show who is chosen, and the plate and label its HP and plan. */
+ html body .frame .battlefield~#panel[data-kind=turn] p:has(>.pick){font-size:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html body .frame .battlefield~#panel[data-kind=turn] p:has(>.pick) .skill-desc{display:inline;font-size:11px!important;line-height:1.25}
 }
 @media(orientation:landscape) and (max-height:500px) and (max-width:700px){
  html body .frame .battlefield~#stats.stats:has(>span:nth-child(4) .hud-face)~#panel[data-kind=turn]:not(:has(.turn-intent)){width:43%!important}
