@@ -223,7 +223,7 @@ function controlsHint(){
  const tip=matchMedia('(pointer:coarse)').matches?'Tap where to walk · drag to steer':'Arrow keys / WASD to walk · E to act · or click where to go';
  hint.textContent=tip;const t=document.createElement('small');t.className='controls-hint';t.textContent=tip;panel.append(t)
 }
-function openField(area,edge=null,msg='',after=null){gate([...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(state.tessa?['tessaSteps']:[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
+function openField(area,edge=null,msg='',after=null){gate([...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
 function openFieldNow(area,edge=null,msg=''){
  cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;
  const x=clamp(edge??savedPos?.x??a.start,3,area==='grain'?grainLimit():97),y0=savedPos?.y??(area==='grain'&&x>76?64:a.feet),fl=floorOf(area,x,y0),y=clamp(y0,fl.back,fl.front);
@@ -231,10 +231,10 @@ function openFieldNow(area,edge=null,msg=''){
  const f=field={area,x,y,vx:0,vy:0,face:x>50?-1:1,target:null,dist:0,trail:[],followers:[],npcs:[],signs:[],spots:[],spot:null,last:0,lastSave:0,showGoal:true,goalStart:0,drag:null,pace:0,partyMotion:[]};
  f.heading=area==='village'?0:1;
  f.hero=walker('walker-rowan','townSteps',x,y,a.size);
+ // Only Rowan and Mara walk the field: a longer line crowds a phone screen and mixes with the townsfolk.
+ // Everyone else is still in the party, in battle and in conversation.
  if(state.joined)f.followers.push(walker('walker-mara','maraSteps',x-5,y,a.size));
  else if(area==='village')f.npc=walker('forge-smith','maraSteps',76,52,20);
- if(state.mage)f.followers.push(walker('walker-ilyan','ilyanSteps',x-9,y,a.size));
- if(state.tessa||(area==='grain'&&state.metTessa))f.followers.push(walker('walker-tessa','tessaSteps',x-13,y,a.size));
  if(SALTMERE.includes(area))setupSalt(f);
  if(area==='grain')setupGrain(f);if(VALE.includes(area))setupVale(f);
  else if(area==='sky'&&!state.mage)f.npc=walker('gate-ilyan','ilyanSteps',52,55,25);

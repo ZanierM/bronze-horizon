@@ -8,7 +8,8 @@ that is planned.
 
 ## Pillars
 
-- **Walk, then decide.** You move freely through each scene with small walking sprites. Every battle is turn-based and uses the large battle sprites. Dialogue, portraits, HP and commands all stay inside the game screen. There are no forced cutscenes, and every story beat advances on a button press.
+- **Walk, then decide.** You move freely through each scene with small walking sprites. Only Rowan and Mara walk
+  the field; everyone else in the party appears in battle and in conversation, so the screen stays clear on a phone. Every battle is turn-based and uses the large battle sprites. Dialogue, portraits, HP and commands all stay inside the game screen. There are no forced cutscenes, and every story beat advances on a button press.
 - **Every fight teaches one thing.**
   - Enemies are visible in the world before you reach them.
   - An "Enemy nearby" banner warns you, and you can always walk away.

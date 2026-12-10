@@ -44,7 +44,7 @@ for (const [i,area] of SALTMERE.entries()) {
  areas[area] = {get art(){return area==='saltHarbour'&&salt()?.quell?'salt-freed':'salt-'+saltBackdrop[area]},name:saltNames[i],top:saltFeet[i]-1,bottom:saltFeet[i]+2,start:5,feet:saltFeet[i],size:18};
  ratios[area] = 2;
  fronts[area] = (saltFeet[i]+9)/100;
- needs[area] = ['townSteps','maraSteps','ilyanSteps','tessaSteps'];
+ needs[area] = ['townSteps','maraSteps'];
 }
 for (const name of [...Object.values(saltBackdrop),'freed','arena','boat','brine','gulls','gull0','gull1','gull2','crab','eel','cutter','quell','crane','brine-steps','cantor-steps','netter-steps','raker-steps','keeper-steps','child-steps','cutter-steps','quell-steps']) art['salt-'+name] = SALT+name+'.webp';
 for (const [who,id] of [['Brine','brine'],['The Cantor','cantor'],['Harbourmaster Quell','quell'],['Nessa','netter'],['Ossin','raker'],['Linn','linn'],['The innkeeper','keeper'],['Pip','pip'],['Garrison cutter','cutter']]) {
@@ -122,7 +122,7 @@ const saltArtNeeds={
  saltHarbour:['salt-cutter-steps','salt-quell-steps','salt-brine-steps','salt-chain','salt-inn-sign','quellFace','brineFace'],
  saltLight:['salt-boat','salt-cantor-steps','salt-brine-steps','salt-mark3','salt-kit','cantorFace','brineFace']
 };
-function saltNeeds(area){return [areas[area].art,...saltArtNeeds[area],...saltRoster().map(id=>RECRUIT_SHEETS[id])]}
+function saltNeeds(area){return [areas[area].art,...saltArtNeeds[area]]}
 function enterSaltmere(){
  state.ch3done=true;
  openField('saltCliff',5);
@@ -185,7 +185,6 @@ function setupSalt(f){
  document.querySelector('header small').textContent='ACT I';
  view.classList.add('salt-scene');view.dataset.area=f.area;
  f.foes=[];
- for(const id of saltRoster())f.followers.push(walker('walker-'+id,RECRUIT_SHEETS[id],f.x,y,18));
  const item=(id,x,w,feet=y)=>prop('salt-object',x,feet,w,'<img src="'+art['salt-'+id]+'" alt="">');
  const actor=(id,x,sheet='salt-'+id+'-steps',size=18)=>npc('salt-n-'+id,sheet,x,y,1,size);
  const spot=(x,label,act,el=null,hint=null)=>{
