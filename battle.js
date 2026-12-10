@@ -42,7 +42,7 @@ const skillCd=()=>state.steady?1:2;
 // Battle tips show the first time a pattern is met, and again on a retry after a loss. Winning marks them learned.
 function tipOnce(c,t){if(!t)return '';const k=t.trim().slice(0,48);if(c.retry||!(state.tips||[]).includes(k)){(c.tipsShown??=new Set).add(k);return t}return ''}
 function tipsLearned(c){if(!c?.tipsShown)return;state.tips??=[];for(const k of c.tipsShown)if(!state.tips.includes(k))state.tips.push(k);save()}
-function turnDone(c,i,cmd){if(cmd==='skill'||cmd==='cover')c.cd[i]=Math.max(1,skillCd()-(c.fast?.[i]||0));else c.cd[i]=Math.max(0,c.cd[i]-(cmd==='guard'||cmd==='prepare'?2:1))}
+function turnDone(c,i,cmd){if(cmd==='skill'||cmd==='cover')c.cd[i]=Math.max(1,skillCd()-(c.fast?.[i]||0)-perk(c.heroes[i].id,'cd'));else c.cd[i]=Math.max(0,c.cd[i]-(cmd==='guard'||cmd==='prepare'?2:1))}
 // The skill line is shown on every turn (dimmed) so choosing Skill doesn't add a line.
 // On phones and small screens the dimmed skill line is left out until Skill is chosen.
 const compactCombat=()=>matchMedia('(pointer:coarse), (max-width:950px)').matches;
@@ -75,12 +75,12 @@ function startBattle(key,o={}){
  gate([...D.assets(o),...FRAME_KEYS,...assets],()=>startBattleNow(key,o));
 }
 function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();
- const D=FIGHTS[key],ids=D.party(o),L=level()-1;
+ const D=FIGHTS[key],ids=D.party(o),L=growth();
  const make=id=>{const H=HEROES[id],hp=H.hp+6*L;return {id,name:H.name,hp,max:hp,atk:H.atk+(D.vale?L:0),down:0,bleed:0,ring:0,prep:0}};
  const heroes=ids.map(make),bench=D.bench?D.bench(o).map(make):null;
  const foes=D.foes(o).map((f,i)=>({i,short:f.name,the:'the '+f.name.toLowerCase(),...f,max:f.hp,show:f.hp,plan:null,dazed:0,crack:0,exposed:false,shell:!!f.shell}));
  combat={key,def:D,vale:!!D.vale,kind:o.kind,retry:!!o.retry,practice:!!o.practice,party:ids,heroes,foes,cd:ids.map(()=>0),bench,benchCd:bench?.map(()=>0),fast:null,round:1,actor:-1,step:'cmd',sel:0,cover:-1,guards:[],weak:0};
- const c=combat;D.setup?.(c,o);
+ const c=combat;D.setup?.(c,o);view.parentElement.querySelectorAll('.toast,.levelup').forEach(e=>e.remove());
  mode='encounter';busy=false;selectSkill=false;screen(D.bg(o),placeName(D.label(o)));view.querySelector('.badge')?.classList.add('battle-place');view.classList.add('battlefield',...(D.classes?.(o)||[]));
  foes.forEach((f,i)=>{const el=unit(f.uid,f.art,f.x,f.bottom,f.h);el.classList.add(...(f.cls||[]));el.dataset.k=f.k;if(f.fh)el.style.setProperty('--fh',f.fh+'%');el.onclick=()=>pickFoe(i)});
  heroes.forEach((h,i)=>{const [x,b,ht]=D.heroAt(i,o);const el=unit(i,HEROES[h.id].art,x,b,ht);if(D.heroClass)el.classList.add(D.heroClass)});
@@ -116,6 +116,7 @@ function skillDesc(c,H){
 function heroDamage(c,H,cmd,foe){
  const skill=cmd==='skill',hammer=H.id==='mara',bonus=[];let dmg=skill?(saltSkillPower(H.id)??skillBase(c,H.id)):H.atk;
  if(H.rally){dmg+=H.rally;bonus.push('rallied +'+H.rally)}
+ {const k=skill?'skill':'attack',add=perk(H.id,k);if(add){dmg+=add;bonus.push(perkNames(H.id,k).join(', ')+' +'+add)}}
  if(foe.submerged)return {dmg:0,bonus:['underwater'],breaks:false,halved:false};
  if(c.vale){
   if(skill&&hammer&&foe.armour&&hasSkill('mara','Split Shell')){dmg+=6;bonus.push('Split Shell +6')}
@@ -193,7 +194,7 @@ async function act(cmd,ti=null){
  if(cmd==='guard'){c.guards[a]=true;animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('ward');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
  else if(cmd==='cover'){c.cover=a;c.guards[a]=true;animateUnit(a,'brace');spark(a,'#ffd25e','ward');sfx('ward');lines.push(c.heroes.length===2?'Rowan steps up beside '+c.heroes.find(h=>h!==H).name+', sword raised. He will take the next hit meant for her.':'Rowan moves to shield an ally. He will take the next single hit meant for one of them.')}
  else if(cmd==='prepare'){aliveHeroes(c).forEach(i=>{c.heroes[i].prep=1;spark(i,'#a8f0b0','ward')});sfx('heal');lines.push('Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.')}
- else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');setTimeout(()=>{pose(a,3);setTimeout(()=>pose(a,0),220)},520);const heal=(i,n)=>{const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
+ else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');setTimeout(()=>{pose(a,3);setTimeout(()=>pose(a,0),220)},520);const heal=(i,n)=>{n+=perk('tessa','heal');const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
   if(techOf('tessa')==='Poultice'){const i=c.heroes.map((_,k)=>k).sort((x,y)=>c.heroes[x].hp/c.heroes[x].max-c.heroes[y].hp/c.heroes[y].max)[0],[h,was]=heal(i,24);lines.push('Tessa’s poultice restores '+(h.hp-was)+' HP to '+h.name+(was?'':' and gets them back on their feet')+'.')}
   else{aliveHeroes(c).forEach(i=>heal(i,12));lines.push('Tessa’s field kit restores up to 12 HP to everyone standing and cures them.')}}
  else if(cmd.startsWith('tag:'))await tagIn(c,a,+cmd.slice(4),lines);
@@ -252,7 +253,8 @@ async function foeAttack(c,f,lines){
  let dazed=0;if(f.dazed){dazed=6;f.dazed--}
  const base=typeof p.dmg==='function'?p.dmg(c,f):p.dmg;
  const hits=targets.map(i=>{const H=c.heroes[i];let d=Math.max(0,base-dazed);const ready=H.prep;if(ready)d=Math.max(0,d-4);
-  const guarded=!intercept&&(!!c.guards[i]||!!H.cartShield);if(intercept)d=Math.ceil(d/(hasSkill('rowan','Bulwark')?4:2));else if(guarded)d=Math.ceil(d/2);return {i,H,d,ready,guarded}});
+  const guarded=!intercept&&(!!c.guards[i]||!!H.cartShield);if(intercept)d=Math.ceil(d/(hasSkill('rowan','Bulwark')?4:2));else if(guarded)d=Math.ceil(d/2);
+  const tough=perk(H.id,'tough');if(tough&&d>0)d=Math.max(1,d-tough);return {i,H,d,ready,guarded}});
  let applied=false;const apply=()=>{if(applied)return;applied=true;for(const h of hits){h.H.hp=Math.max(0,h.H.hp-h.d);numberAt(h.i,'−'+h.d);if(sweep&&h.i!==targets[0])spark(h.i,'#ffce78')}battleStats(c)};
  await foeStrike(c,f,targets[0],p,apply);apply();
  const braced=intercept&&hasSkill('rowan','Brace'),verb=p.verb||VERB[p.act]||'strikes',after=[];let ringing=false;
@@ -298,6 +300,19 @@ async function enemies(c){
 function foeDown(f){const el=document.getElementById('unit-'+f.uid);el?.animate([{opacity:1},{opacity:0,transform:'translateX(25%)'}],{duration:700,fill:'forwards'});el?.classList.remove(...[...(el?.classList||[])].filter(k=>k.startsWith('tell-')))}
 function clearMarks(){view.querySelectorAll('.intent,.threat,.cursor').forEach(e=>e.remove())}
 function battleVictory(c){busy=false;clearMarks();if(!c.practice)tipsLearned(c);return c.def.victory(c)}
+// The victory card: what the fight earned, how far it is to the next level, and any level gained. Every fight's
+// victory shows it and waits for Continue. rewards: [id, xp, label]; each pays once, so a rematch shows no XP.
+function victoryCard(title,rewards=[]){
+ mode='victory';busy=false;clearMarks();stats.replaceChildren();sfx('win');
+ view.parentElement.querySelectorAll('.toast,.levelup').forEach(e=>e.remove());
+ const xp0=state.xp,L0=level(),paid=rewards.filter(([id,xp,label])=>award(id,xp,label,false)).map(r=>r[2]);
+ const earned=state.xp-xp0,L=level(),lo=LEVELS[L-1],hi=LEVELS[L];
+ const pct=hi?Math.round(100*(state.xp-lo)/(hi-lo)):100;
+ let body=earned?'<b class="vc-xp">+'+earned+' XP</b> · '+paid.join(' · '):'';
+ body+='<span class="vc-level"><span>Level '+L+'</span><i aria-hidden="true"><u style="width:'+pct+'%"></u></i><span>'+(hi?state.xp+' / '+hi+' XP':'Highest level')+'</span></span>';
+ if(L>L0){const who=partyIds().filter(h=>points(h)>0);
+  body+='<span class="vc-up"><b>Level '+L+'!</b> '+(who.length?nameList(who)+(who.length>1?' each have':' has')+' a skill point to spend. Open Skills from the Menu.':'Every hero grows stronger.')+'</span>'}
+ return new Promise(done=>{controls('Victory',title,body,[['Continue',done]]);panel.classList.add('victory-card');panel.querySelector('button')?.focus({preventScroll:true})})}
 function battleDefeat(c){const D=c.def;if(c.practice)return D.endPractice(c);mode='defeat';clearMarks();
  controls('Party defeated','Regroup',D.defeatText||'The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>D.retry(c)],['Step back',()=>D.stepBack(c)]])}
 // A party card: portrait, name, HP, and the skill gauge, full when the skill is ready and filling as it recharges.
@@ -485,7 +500,7 @@ function startRoad(kind,retry=false,mastery=false){startBattle('road',{kind,retr
 function startRoadNow(kind,retry=false,mastery=false){startBattleNow('road',{kind,retry,mastery})}
 async function roadVictory(c){mode='victory';stats.replaceChildren();sfx('win');
  document.getElementById('unit-enemy')?.animate([{opacity:1},{opacity:0,transform:'translateX(25%)'}],{duration:800,fill:'forwards'});
- controls('Victory',c.road==='wolf'?'The wolf slinks off':'Harrow yields','',[]);await pause(1300);
+ await pause(500);await victoryCard(c.road==='wolf'?'The wolf slinks off':'Harrow yields',c.mastery?[['mastery',40,'Mastery spar']]:c.road==='wolf'?[['roadwolf',40,'Drove off the road wolf']]:[['harrow',120,'Captain Harrow yields']]);
  if(c.mastery){const first=!state.steady;state.steady=true;save();return openField('grain',44,first?'Mastered. Steady Hands: every hero’s skill now recharges a turn faster.':'Mastery spar won again.',()=>first&&say([{...MARA,text:'It changed its pattern halfway through. You saw it before I did.'},{...ROWAN,text:'Couriers watch dogs. Same thing, with more teeth.'}],()=>backToField('Steady Hands: every hero’s skill now recharges a turn faster.')))}
  if(c.road==='wolf'){state.wolfDown=true;state.position={area:'grain',x:43,y:69};save();return openField('grain',null,'',()=>say(afterWolf,()=>backToField()))}
  state.harrowWon=true;state.position={area:'grain',x:66,y:70};save();openField('grain',null,'',()=>harrowAftermath(()=>backToField()))}
@@ -554,7 +569,7 @@ FIGHTS.gate={
  stepBack:c=>retreat(c)};
 function startEncounter(boss=false,warden=false,retry=false){startBattle('gate',{boss,warden,retry})}
 function startEncounterNow(boss=false,warden=false,retry=false){startBattleNow('gate',{boss,warden,retry})}
-async function gateVictory(c){if(c.warden){state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');stats.replaceChildren();controls('Victory','The sentinel’s hand opens','',[]);await pause(1500);if(state.ended)return openField('sky',70,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}}
+async function gateVictory(c){if(c.warden){await victoryCard('The warden is down',[['warden',40,'Bronze warden']]);state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');await pause(500);await victoryCard('The sentinel’s hand opens',[['sentinel',100,'The bronze sentinel']]);if(state.ended)return openField('sky',70,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}}
 function retreat(c){
  openField('sky',state.bossWon?90:60,'You fall back from the arch to catch your breath.')
 }
