@@ -169,14 +169,34 @@ function openSkills(h = null, camp = false, back = null) {
  };
  draw();
 }
+// The field menu (under the Quest button): skills, and once the story has them, the party, techniques and the
+// world map, plus the battle speed. Unlike the camp it doesn't heal anyone.
 const skillsToggle = document.createElement('button');
-skillsToggle.id = 'skills-toggle'; skillsToggle.type = 'button'; skillsToggle.textContent = 'Skills';
+skillsToggle.id = 'skills-toggle'; skillsToggle.type = 'button'; skillsToggle.textContent = 'Menu';
 document.querySelector('#quest-toggle').after(skillsToggle);
-skillsToggle.onclick = () => { if (mode === 'field' && state.joined) openSkills() };
+skillsToggle.onclick = () => { if (mode === 'field' && state.joined) fieldMenu() };
+const freePoints = () => partyIds().some(h => points(h) > 0);
 function updateSkillBadge() {
- const free = partyIds().some(h => points(h) > 0);
+ const free = freePoints();
  skillsToggle.classList.toggle('has-points', free); skillsToggle.classList.toggle('ready', !!state.joined);
- skillsToggle.innerHTML = 'Skills' + (free ? ' <i>●</i>' : '');
+ skillsToggle.innerHTML = 'Menu' + (free ? ' <i>●</i>' : '');
+}
+function fieldMenu(msg = '') {
+ cancelAnimationFrame(raf); held.clear(); if (field) { field.target = null; field.vx = field.vy = 0; field.drag = null; if (field.banner) field.banner.hidden = true }
+ persistField(); mode = 'camp'; menuFrom = 'field';
+ const coast = typeof salt === 'function' && !!salt()?.arrived, ids = partyIds();
+ const canPick = ids.length > (coast ? 4 : 3), hasTech = !!(state.ch3 || coast), hasMap = !!(state.ended || coast);
+ const close = () => { menuFrom = 'camp'; backToField() };
+ if (canPick && !coast) state.party ??= ['rowan', 'mara', 'tessa'];
+ const lineup = coast ? saltFighting() : canPick ? 'Fighting: ' + nameList(state.party) + '.' : 'Spend skill points, or change how fast battles play.';
+ controls('Menu', areas[field?.area]?.name || 'On the road', msg || lineup, [
+  ['Skills' + (freePoints() ? ' ●' : ''), () => openSkills(null, false, () => fieldMenu())],
+  ...(canPick ? [['Party', campParty]] : []),
+  ...(hasTech ? [['Techniques', () => campTech()]] : []),
+  ...(hasMap ? [['Map', () => showWorldMap(() => fieldMenu())]] : []),
+  ['Battle speed: ' + (state.fast ? 'Fast' : 'Normal'), () => { state.fast = !state.fast; save(); fieldMenu(state.fast ? 'Battles now play at double speed.' : 'Battles now play at normal speed.') }],
+  ['Close', close]]);
+ panel.querySelector('button')?.focus({preventScroll: true});
 }
 
 // ───────── Scenery: props, signs and small pictures drawn on the 2-pixel grid ─────────

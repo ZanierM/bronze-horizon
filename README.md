@@ -20,6 +20,9 @@ Then open <http://localhost:8123/>. The tests expect the game at this address.
 **Controls:** arrow keys or WASD to walk, E to act, and Enter or Space to choose in menus and battles. On touch screens, tap where to go or drag to
 steer, and tap the buttons in the panel.
 
+**Menu** (under the Quest button): skills, the party and techniques, the world map, and the battle speed (Normal or
+Fast, which plays battles at double speed).
+
 ## How the code is laid out
 
 | File | What it holds |

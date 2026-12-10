@@ -613,9 +613,12 @@ function showCampfire(){
  }
  fr.append(layer);
 }
+// The party, technique and map screens are shared by the camp and the field menu; when they finish they go back
+// to whichever opened them.
+let menuFrom='camp';
 function camp(){cancelAnimationFrame(raf);held.clear();persistField();if(field.banner)field.banner.hidden=true;showCampfire();sfx('heal');campMenu()}
 function leaveCamp(){view.parentElement.querySelector('.camp-dim')?.remove();backToField()}
-function campMenu(msg=''){mode='camp';state.party??=['rowan','mara','tessa'];
+function campMenu(msg=''){if(menuFrom==='field')return fieldMenu(msg);mode='camp';state.party??=['rowan','mara','tessa'];
  const inn=field?.area==='saltVillage';
  controls('Camp',inn?'The Lantern & Gull':'By the camp fire',msg||(typeof salt==='function'&&salt()?.arrived?saltFighting():'Fighting: '+nameList(state.party)+'.')+' Everyone rests to full here. Change the party, swap techniques, or talk.',[['Party',campParty],['Skills',()=>openSkills(null,true,()=>campMenu())],['Techniques',()=>campTech()],['Talk',inn?saltTalk:campTalk],...(inn&&innHasNews()?[['Rumours',innRumour]]:[]),['Map',()=>showWorldMap(()=>campMenu())],...(inn?(salt().brine?[['Crane rehearsal',saltSpar]]:[]):[['Mastery spar',campMastery]]),['Leave',leaveCamp]]);panel.querySelector('button').focus({preventScroll:true})}
 function campParty(){if(typeof salt==='function'&&salt()?.arrived)return saltCampParty();let pick=[...state.party];const order=partyIds();

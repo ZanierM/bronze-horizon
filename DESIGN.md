@@ -205,7 +205,8 @@ has named is ever labelled, so the map shows how big the world is without giving
   Below half HP, his hits grow stronger. Any three heroes can win, but each team wins a different way.
 - **Mastery:** a road wolf rematch at camp (130 HP, frenzy). Winning grants **Steady Hands**: every hero's skill recharges a turn faster.
 - **Defeat:** Retry (full health) or Step back to the field.
-- **Respec:** techniques and party are swapped freely at the camp fire.
+- **Respec:** techniques and party are swapped freely at the camp fire, or from the field Menu (which doesn't heal).
+- **Battle speed:** Normal or Fast (double speed), from the field Menu. It changes only how long battles take to watch.
 
 ## Act I rotation
 
