@@ -327,13 +327,18 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 /* Saltmere Coast */
 .salt-object,.salt-milestone{filter:drop-shadow(1px 1px 0 #1e1410a0)}
 .salt-milestone{width:auto!important;padding:3px 5px;background:#c9b9a0;color:#392f2a;box-shadow:inset 1px 1px #e8d8bc,-1px -1px #665544,1px 1px #635342;border-radius:2px;white-space:nowrap;font:bold clamp(8px,1vw,13px) Georgia}
+/* The page's gold monospace <small> style made the carved text tan on tan; the lettering is dark and carved instead. */
+.salt-milestone small{color:#2b211c;font:inherit;letter-spacing:.08em;text-transform:uppercase;text-shadow:1px 1px 0 #efe2c6}
+.salt-milestone.salt-plaque{font-size:clamp(9px,1.15vw,14px);padding:2px 6px}
 .salt-pan-cover{position:absolute;left:47%;top:67%;width:50%;height:5%;pointer-events:none;opacity:.7;clip-path:polygon(0 16%,89% 0,100% 100%,9% 81%);background:repeating-linear-gradient(174deg,#2f6f8f 0 4px,#5d9caa 4px 6px,#367691 6px 13px)}
 .salt-battle .salt-submerged{opacity:.16;filter:saturate(.45)}
 .salt-battle img.salt-crane{max-width:43%;z-index:17!important}
 .salt-battle img.salt-quell{z-index:30!important;max-width:21%}
 .salt-battle .salt-gear{filter:drop-shadow(1px 1px #d9a441) drop-shadow(-1px -1px #e4bb68)}
 .salt-battle img[hidden]{display:none!important}
-.frame #view.battlefield.salt-battle img.salt-hero{height:min(34%,29vw)!important}
+/* Coast heroes stand a little smaller than the Prologue's three, so four fit beside the coast's foes. The ids
+   outrank the general battle-unit height rule, which otherwise drew them a third too tall. */
+html body .frame #view.battlefield.salt-battle img.unit.salt-hero:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(36%,25vw)!important}
 .salt-ended-boat{position:absolute;left:25%;top:57%;width:13%;transform:translate(-50%,-100%);image-rendering:pixelated;animation:salt-sail 7s ease-in-out forwards}
 @keyframes salt-sail{
  0%{transform:translate(-50%,-100%) scale(.95)}
@@ -448,11 +453,16 @@ html body .frame:has(.battlefield) #stats.stats>span.bench-chip{position:absolut
  /* Four cards: name and bars only, so the numbers have room. */
  .frame #stats.stats:has(>span:nth-child(4) .hud-face)>span:has(.hud-face){padding-left:6px!important;padding-right:4px!important}
  .frame #stats.stats:has(>span:nth-child(4) .hud-face) .hud-diamond{display:none}
- /* Four heroes stand two by two: the back pair higher up, the front pair a step forward and between them. */
- html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img#unit-0{left:15.5%!important;margin-left:0}
- html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img#unit-1{left:35%!important}
- html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img#unit-2{left:22%!important}
- html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img#unit-3{left:44%!important}
+}
+/* Upright phones: four heroes stand in two ranks of two. Rowan and Tessa form the back rank, higher up and drawn
+   behind; Mara and the fourth hero form the front rank, a step lower and half a place to the right. The automatic
+   left-to-right depth step is switched off here so it can't flatten the ranks back into one diagonal. */
+@media(orientation:portrait){
+ html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img.unit:is(#unit-0,#unit-1,#unit-2,#unit-3){--depth-y:0px!important;margin-left:0}
+ html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img.unit#unit-0{left:15%!important;bottom:33%!important;z-index:20!important}
+ html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img.unit#unit-2{left:39%!important;bottom:33%!important;z-index:21!important}
+ html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img.unit#unit-1{left:24%!important;bottom:21%!important;z-index:24!important}
+ html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img.unit#unit-3{left:46%!important;bottom:21%!important;z-index:25!important}
 }
 
 /* World map: a parchment sheet over the scene; the panel below names what you tap. */

@@ -314,9 +314,10 @@ function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;con
 function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stageDepth(combat);const frame=view.parentElement;frame.style.setProperty('--command-bottom',(stats.offsetHeight+9)+'px');frame.style.setProperty('--command-width',panel.offsetWidth+'px');frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
  // Fighters standing low in the scene step up the battlefield so the cards never hide them.
  const units=[...view.querySelectorAll('img.unit')],top=stats.getBoundingClientRect().top;if(!units.length||!stats.children.length)return;
- const cards=[...stats.children].map(e=>e.getBoundingClientRect()),over=u=>{const r=u.getBoundingClientRect();return cards.some(k=>r.right>k.left+8&&r.left<k.right-8)};
- const lift=parseFloat(view.style.getPropertyValue('--unit-lift'))||0,low=Math.max(0,...units.filter(over).map(u=>u.getBoundingClientRect().bottom+lift));
- const want=low?Math.round(clamp(low-top+4,0,view.clientHeight*.16)):0;if(Math.abs(want-lift)>2)view.style.setProperty('--unit-lift',want+'px')}
+ const cards=[...stats.children].map(e=>e.getBoundingClientRect());
+ // The bench chip sits above the cards, so a fighter standing over it steps up as far as the chip's top.
+ const lift=parseFloat(view.style.getPropertyValue('--unit-lift'))||0,need=Math.max(0,...units.flatMap(u=>{const r=u.getBoundingClientRect();return cards.filter(k=>r.right>k.left+8&&r.left<k.right-8).map(k=>r.bottom+lift-Math.min(top,k.top)+4)}));
+ const want=Math.round(clamp(need,0,view.clientHeight*.16));if(Math.abs(want-lift)>2)view.style.setProperty('--unit-lift',want+'px')}
 {const o=new ResizeObserver(alignPartyHUD);for(const el of [view.parentElement,panel,view])o.observe(el)}
 function battleStats(c){
  const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},firstFoe=c.foes.find(f=>f.hp>0);

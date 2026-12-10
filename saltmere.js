@@ -126,9 +126,11 @@ function saltExit(area,dir){
  return {saltCliff:s.mark2&&s.gulls&&['saltVillage',5],saltVillage:s.recruit&&['saltFlats',5],saltFlats:s.flats&&['saltHarbour',5],saltHarbour:s.quell&&['saltLight',5]}[area];
 }
 function saltTick(f,foe){
- if(f.area==='saltCliff'&&!salt().arrived&&f.x>12){
+ // The first sight of the sea waits until the party has finished walking in, so nobody is left off screen.
+ // On an upright phone the camera looks out to sea, then at the milestone, as each line is spoken.
+ if(f.area==='saltCliff'&&!salt().arrived&&!f.arrive&&f.x>12){
   persistField();
-  say([{...MARA,text:'It doesn’t end.',fx:()=>look(81)},{...ILYAN,text:'That’s a sea wind. It tastes different because it’s carried nothing but water all morning.'},{...ROWAN,text:'Look at the milestone. Someone’s written on the seaward face.'}],()=>{saltCommit({arrived:true});backToField()});
+  say([{...MARA,text:'It doesn’t end.',fx:()=>look(84)},{...ILYAN,text:'That’s a sea wind. It tastes different because it’s carried nothing but water all morning.'},{...ROWAN,text:'Look at the milestone. Someone’s written on the seaward face.',fx:()=>look(66)}],()=>{saltCommit({arrived:true});backToField()});
   return true;
  }
  if(foe){
@@ -165,7 +167,7 @@ function setupSalt(f){
  };
  if(f.area==='saltCliff'){
   const chalk=findable(item('mark2',65.7,3.6,69),()=>!salt().mark2);
-  prop('salt-milestone',65.7,65.2,7,'<small>SALTMERE 1</small>');
+  prop('salt-milestone salt-plaque',65.7,62.4,7,'<small>Saltmere 1</small>');
   spot(66,'Read the milestone',()=>say([{...ROWAN,text:'A wave and a boat. Wren always draws the sail before the hull.'},{...ROWAN,text:'She didn’t walk. She sailed.'}],()=>saltReturn({mark2:true},'Wren boarded the convoy.',20)),chalk);
   if(s.mark2&&!s.gulls)spawn('gulls',86,'gulls','Saltgulls','Three wingsets over the fish basket.');
  }
@@ -539,7 +541,8 @@ FIGHTS.saltmere={
  bg:o=>o.kind==='quell'?'salt-arena':areas[saltBattles[o.kind].area].art,
  label:o=>areas[saltBattles[o.kind].area].name,
  classes:()=>['salt-battle'],heroClass:'salt-hero',
- heroAt:i=>[[13,24,35,46][i],[21,23,25,27][i],30],
+ // Four heroes need more room than three: a wider line, all on one ground line (the engine adds the depth step).
+ heroAt:i=>[[9,21,33,45][i],23,30],
  chooseOrder:()=>true,
  plans:saltPlans,
  intent(c){return c.foes.filter(f=>f.hp>0).map(f=>f.plan.chip).join(' · ')},

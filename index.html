@@ -495,7 +495,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .forge-chimney i{position:absolute;left:47%;top:1%;width:2px;height:2px;background:#ffe4a3;box-shadow:3px -4px #ffad54,-3px 2px #ffb43c;animation:forge-embers 1.4s infinite}
 @keyframes forge-embers{to{transform:translate(6px,-13px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.wheel-face svg,.mill-foam,.forge-chimney i{animation:none!important}}
-</style><link rel="stylesheet" href="illustrated.css?v=20261213a"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>PROLOGUE · PART I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
+</style><link rel="stylesheet" href="illustrated.css?v=20261214a"></head><body><main><header><strong>✦ THE BRONZE HORIZON</strong><small>PROLOGUE · PART I</small></header><div class="frame"><div id="view" class="view"></div><div id="stats"></div><button id="quest-toggle" type="button" aria-controls="panel" aria-expanded="true">Quest</button><section id="panel" aria-live="polite"></section></div><footer><span id="hint"></span><span id="saved"></span></footer></main>
 <script>
 const art={"gateCourt":"assets/gateCourt.webp","townSteps": "assets/townSteps.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/frames/rowan-0.webp", "hammer": "assets/frames/mara-0.webp", "wolf": "assets/frames/wolf-0.webp", "wind": "assets/frames/ilyan-0.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/frames/tessa-0.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/frames/harrow-0.webp","guard": "assets/guard.webp","voss": "assets/voss.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp","vossSteps":"assets/vossSteps.webp","harrowSteps":"assets/harrowSteps.webp","guardSteps":"assets/guardSteps.webp"};
 // First Warden Elian Voss: a tall bell-shaped mantle, a bell-crested helm and a bell staff, rim-lit in gold.
@@ -718,7 +718,7 @@ function openFieldNow(area,edge=null,msg=''){
   f.banner.textContent='Enemy nearby · '+(area==='grain'?(state.wolfDown?'Captain Harrow':'Road wolf'):f.wolf?'Bronze warden':'Bronze sentinel');f.banner.hidden=true;view.append(f.banner);
  }
  // Arriving at an edge, the party walks in far enough for everyone to be on screen.
- const room=Math.min(24,f.spacing*f.followers.length+4);
+ const room=Math.min(32,f.spacing*f.followers.length+8);
  if(f.followers.length&&(x<room||x>100-room)){const dir=x<room?1:-1;let tx=dir>0?room:100-room;
   // Walk in only as far as is safe: stop short of any foe so arriving never starts a fight.
   for(const o of f.foes||[]){if(o.band&&(y<o.band[0]||y>o.band[1]))continue;const lim=o.x-dir*(o.stop+4);if(dir*(tx-lim)>0)tx=lim}
@@ -753,7 +753,13 @@ addEventListener('resize',()=>{if(mode==='field'||mode==='dialog'||mode==='camp'
 function camera(f,dt=1,at=null){
  const fw=view.parentElement.clientWidth,vw=view.offsetWidth,badge=view.querySelector('.badge');
  if(vw<=fw+2){if(f.cam){f.cam=0;view.style.removeProperty('--cam');if(badge)badge.style.left='';if(f.banner)f.banner.style.left=''}return}
- const want=clamp((at??f.x)/100*vw-fw/2,0,vw-fw);
+ // Follow Rowan, but shift just enough to keep the followers on screen too. When the whole party can't fit,
+ // Rowan stays just inside the edge and as much of the party as possible shows behind him.
+ let aim=at??f.x;
+ if(at==null){const xs=(f.partyMotion||[]).map(m=>m?.x).filter(Number.isFinite);
+  if(xs.length){const seen=fw/vw*100,edge=Math.max(seen*.08,3),lo=Math.min(f.x,...xs),hi=Math.max(f.x,...xs);
+   aim=hi-lo<=seen-2*edge?clamp(f.x,hi+edge-seen/2,lo-edge+seen/2):clamp((lo+hi)/2,f.x+edge-seen/2,f.x-edge+seen/2)}}
+ const want=clamp(aim/100*vw-fw/2,0,vw-fw);
  f.cam=f.cam==null||dt>=1?want:f.cam+(want-f.cam)*(1-Math.exp(-9*dt));
  const offset=Math.round(f.cam);
  view.style.setProperty('--cam',(-offset)+'px');if(badge)badge.style.left=(offset+8)+'px';if(f.banner)f.banner.style.left=(offset+fw/2)+'px'
@@ -1138,7 +1144,7 @@ const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;
 </script>
 <!-- Bump ?v= on these three links whenever battle.js, vale.js or illustrated.css change, so browsers never mix old and new files. -->
-<script src="battle.js?v=20261213a"></script>
-<script src="vale.js?v=20261213a"></script>
-<script src="world.js?v=20261213a"></script>
-<script src="saltmere.js?v=20261213a"></script></body></html>
+<script src="battle.js?v=20261214a"></script>
+<script src="vale.js?v=20261214a"></script>
+<script src="world.js?v=20261214a"></script>
+<script src="saltmere.js?v=20261214a"></script></body></html>
