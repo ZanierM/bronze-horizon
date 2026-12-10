@@ -22,16 +22,30 @@ for (const [i,area] of SALTMERE.entries()) {
  fronts[area] = (saltFeet[i]+9)/100;
  needs[area] = ['townSteps','maraSteps','ilyanSteps','tessaSteps'];
 }
-for (const name of [...Object.values(saltBackdrop),'freed','arena','boat','brine','pell','wenna','gulls','gull0','gull1','gull2','crab','eel','cutter','quell','crane','brine-steps','cantor-steps','netter-steps','raker-steps','keeper-steps','child-steps','cutter-steps','quell-steps']) art['salt-'+name] = SALT+name+'.webp';
-for (const [who,id] of [['Brine','brine'],['The Cantor','cantor'],['Harbourmaster Quell','quell'],['Nessa','netter'],['Ossin','raker']]) {
+for (const name of [...Object.values(saltBackdrop),'freed','arena','boat','brine','gulls','gull0','gull1','gull2','crab','eel','cutter','quell','crane','brine-steps','cantor-steps','netter-steps','raker-steps','keeper-steps','child-steps','cutter-steps','quell-steps']) art['salt-'+name] = SALT+name+'.webp';
+for (const [who,id] of [['Brine','brine'],['The Cantor','cantor'],['Harbourmaster Quell','quell'],['Nessa','netter'],['Ossin','raker'],['Linn','linn'],['The innkeeper','keeper'],['Pip','pip'],['Garrison cutter','cutter']]) {
  art[id+'Face'] = SALT+id+'-face.webp';
  speakerPortraits[who] = id+'Face';
 }
 const saltProps = ['mark2','mark3','notice','jammed','wheel','chain','kit','inn-sign'];
 for (const id of saltProps) art['salt-'+id] = SALT+id+'.png';
+// Battle frames. Heroes: 0 stance, 1 wind-up, 2 strike, 3 follow-through, 4 guard. Foes: see saltPose below.
 FRAMESETS.brine={n:5,top:0};
 FRAME_OF['salt-brine']='brine';
 for(let i=0;i<5;i++) art['brine-'+i]=SALT+'brine-'+i+'.webp';
+for(const id of ['pell','wenna']){
+ FRAMESETS[id]={n:5,top:.04};FRAME_OF['salt-'+id]=id;art['salt-'+id]=SALT+id+'-0.webp';
+ for(let i=0;i<5;i++) art[id+'-'+i]=SALT+id+'-'+i+'.webp';
+}
+// Crab: 0 claws out, 1 tucked behind its raised shell, 2 shell cracked. Cutter: 0 ready, 1 wind-up, 2 slash.
+// Quell: 0 at the levers, 1 blowing the whistle. Frame 0 is the original single sprite.
+for(const [id,n] of [['crab',3],['cutter',3],['quell',2]]){
+ FRAMESETS[id]={n,top:0};FRAME_OF['salt-'+id]=id;
+ for(let i=0;i<n;i++) art[id+'-'+i]=SALT+id+(i?'-'+i:'')+'.webp';
+}
+FOE_POSE.cutter=p=>p.act==='strike'?1:0;
+FOE_POSE.quell=p=>p.act==='whistle'?1:0;
+const saltPose=f=>f.k==='crab'?(f.shell?1:2):0;
 
 const BRINE={who:'Brine'},CANTOR={who:'The Cantor'},QUELL={who:'Harbourmaster Quell'},NESSA={who:'Nessa'},OSSIN={who:'Ossin'};
 // Pair talks at the Lantern & Gull. Appended after the Prologue's four so saved talk indices keep their meaning.
@@ -464,7 +478,15 @@ async function saltChain(c,who,hook,apply){
  } finally {chain.remove()}
 }
 async function saltEnemyStrike(c,f,who,plan,apply,miss){
- if(f.k!=='quell')return strike(f.uid,who,'claw',apply);
+ if(f.k!=='quell'){
+  // The crab comes out from behind its shell to lunge; the cutter slashes. Both settle back afterwards.
+  const el=document.getElementById('unit-'+f.uid);
+  if(el&&f.k==='crab'&&f.shell)pose(el,0);
+  if(el&&f.k==='cutter')pose(el,2);
+  await strike(f.uid,who,'claw',apply);
+  if(el)pose(el,saltPose(f));
+  return;
+ }
  if(plan.act==='sweep')return saltChain(c,who,false,()=>{spark(who,'#d9a441','impact');apply?.()});
  spark(f.uid,'#f2ede1','wind');
  await pause(220);
@@ -545,7 +567,8 @@ function saltTagBrine(c,H,lines){
 FIGHTS.saltmere={
  assets(o){
   const heroes=saltLineup();
-  return [this.bg(o),...heroes.flatMap(id=>[HEROES[id].face,HEROES[id].art]),...saltFoes(o).map(f=>f.art),...(heroes.includes('brine')?Array.from({length:5},(_,i)=>'brine-'+i):[])];
+  const frames=a=>{const set=FRAME_OF[a];return set?Array.from({length:FRAMESETS[set].n},(_,i)=>set+'-'+i):[]};
+  return [this.bg(o),...heroes.flatMap(id=>[HEROES[id].face,HEROES[id].art,...frames(HEROES[id].art)]),...saltFoes(o).flatMap(f=>[f.art,...frames(f.art)])];
  },
  party:saltParty,bench:saltBench,techs:true,foes:saltFoes,
  pullForward:(c,f,lines)=>saltPull(f,lines),
@@ -586,7 +609,7 @@ FIGHTS.saltmere={
   signalBrine(c,H,lines){c.brineCover=true;lines.push(H.name+' signals Brine to ready her harpoon.');return false},
   tagBrine(c,H,lines){saltTagBrine(c,H,lines);return false}
  },
- onMark(c,f,el){el.classList.toggle('salt-submerged',!!f.submerged);el.classList.toggle('salt-gear',f.k==='crane'&&!f.hidden)},
+ onMark(c,f,el){el.classList.toggle('salt-submerged',!!f.submerged);el.classList.toggle('salt-gear',f.k==='crane'&&!f.hidden);if(f.k==='crab')pose(el,saltPose(f))},
  onStats(c){
   for(const f of c.foes){
    const el=document.getElementById('unit-'+f.uid);

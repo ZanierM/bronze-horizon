@@ -406,7 +406,7 @@ function learn(s){state.upgrade=s;save();toothScene()}
 function beacon(){state.bossWon=true;state.mage=true;state.scene='beacon';save();openField('sky',70,'',()=>say(finale,chapterEnd))}
 
 // ───────── Chapter III · The Grain Road ─────────
-const TESSA={who:'Tessa',face:'tessaFace'},VOSS={who:'The Warden'},HARROW={who:'Captain Harrow',face:'harrowFace'},PELL={who:'Pell'},WENNA={who:'Wenna'},BRAM={who:'Bram'};
+const TESSA={who:'Tessa',face:'tessaFace'},VOSS={who:'The Warden',face:'vossFace'},HARROW={who:'Captain Harrow',face:'harrowFace'},PELL={who:'Pell'},WENNA={who:'Wenna'},BRAM={who:'Bram'};
 // Small synthesised sounds. Every sound also has an on-screen cue, so the game reads with sound off.
 let actx=null;
 function sfx(kind){if(state.mute)return;try{actx??=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime,out=actx.destination;

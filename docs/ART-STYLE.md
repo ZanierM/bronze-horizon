@@ -29,9 +29,17 @@ The references are:
 - **Props on the ground** (ruts, thorns, harness): the same outline and banding rules, and no hard horizontal or
   vertical edges, which read as screen tearing.
 
-## What doesn't match yet
+## What's missing, most noticeable first
 
-Nothing known. Everything on the earlier list has been redone:
+Nothing known. Most recently added (December 2026):
+- Pell's and Wenna's battle frames, on Brine's 240×170 canvas: `assets/saltmere/pell-0.webp` to `pell-4.webp` and
+  `wenna-0.webp` to `wenna-4.webp` (0 stance, 1 wind-up, 2 strike, 3 follow-through, 4 guard).
+- Portraits for Linn, the innkeeper, Pip and a garrison cutter: `assets/saltmere/linn-face.webp`, `keeper-face.webp`,
+  `pip-face.webp`, `cutter-face.webp`.
+- Saltmere foe frames: the shore crab (`crab-1` shell raised, `crab-2` shell cracked), the toll cutter (`cutter-1`
+  wind-up, `cutter-2` slash) and Quell (`quell-1` whistle). The original single sprite is frame 0 of each.
+
+Earlier list, all done:
 - Ilyan's battle sprite: replaced by the frame sheet `assets/frames/ilyan-*.webp` (December 2026).
 - Cart-road ruts, thorns and harness: repainted (`assets/ruts.webp`, `thorns.webp`, `harness.webp`).
 - Riverside Steps background: repainted (`assets/riverside.webp`).

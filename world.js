@@ -140,7 +140,7 @@ function showWorldMap(done, travel = null) {
  }
  return layer;
 }
-// The innkeeper at the Lantern & Gull trades news for an ear: one rumour per ask, until she has told them all.
+// The innkeeper at the Lantern & Gull trades news for an ear: one rumour per ask, until he has told them all.
 function innRumour() {
  const next = ['concord', 'frostbell'].find(id => !heard(id));
  if (!next) return say([{who: 'The innkeeper', text: 'That’s all the news I’ve got. Come back when a ship’s been in.'}], () => campMenu());
