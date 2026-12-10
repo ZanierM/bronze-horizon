@@ -1,6 +1,10 @@
 # The Bronze Horizon: design brief
 
-A small, complete turn-based adventure of about 2–3 hours over five short chapters. It is warm pixel art with a navy-and-gold interface and runs as one static page on GitHub Pages.
+A turn-based adventure in warm pixel art with a navy-and-gold interface. It runs as one static page on GitHub Pages.
+
+The story is told in a **Prologue** (three parts, in the Vale of Aster) and then **Acts**, each made of regions on a
+world map. The Prologue and Act I's first region, **Saltmere Coast**, are playable end to end. Everything after
+that is planned.
 
 ## Pillars
 
@@ -10,7 +14,7 @@ A small, complete turn-based adventure of about 2–3 hours over five short chap
   - An "Enemy nearby" banner warns you, and you can always walk away.
   - Each enemy turn is announced on the hero's turn ("Harrow levels his halberd at Tessa").
   - The announcement names the answer ("Rowan's Cover can take it").
-- **Choices cost something.** Each chapter has one choice you can manage. It leaves a lasting mark on the world and changes how Voss looks: capable or dangerous.
+- **Choices cost something.** Each part has one choice you can manage. It leaves a lasting mark on the world and changes how Voss looks: capable or dangerous.
 - **Readable anywhere.**
   - Supports the iPhone Duo folded and unfolded, desktop, touch and keyboard.
   - Respects safe areas and survives rotation.
@@ -24,16 +28,37 @@ The harvest is failing, and reopening the old roads saves lives. Voss means to b
 - **Silhouette:** tall, with a bell-shaped mantle, a bell-crested helm and a staff topped with a small bell, rim-lit in gold.
 - **Signal:** three strikes, low-low-high. On screen this shows as gold rings from the tower and the caption **DONG · DONG · DING**.
 - **First seen:**
-  - **Chapter II:** his herald's order sends the first grain convoy east.
-  - **Chapter III:** his posted order, then the man himself on the bell tower.
+  - **Prologue Part II:** his herald's order sends the first grain convoy east.
+  - **Prologue Part III:** his posted order, then the man himself on the bell tower.
+  - **Act I, Saltmere:** never in person. Only his crimson bell banners, his requisition orders and his soldiers.
 - **How the threat becomes playable:**
-  - **Chapter III:** you choose which wagon crosses under his order.
-  - **Chapter III:** he closes his bridges to Aster folk because Aster refused his garrison.
-  - **Chapter V:** you find Aster's own bridge closed for the same reason.
+  - **Part III:** you choose which wagon crosses under his order.
+  - **Part III:** he closes his bridges to Aster folk because Aster refused his garrison.
+  - **Saltmere:** his garrison has chained the fishing boats to carry his convoys. People are fed but can't work.
+  - **Later (planned):** you find Aster's own bridge closed for the same reason.
+
+## The Cantor (spoiler: keep it out of the game's text)
+
+A gentle old bell-scholar with ink-stained fingers, a long grey coat and a satchel of tower rubbings. He is met at
+Lighthouse Point, explains that every tower is one voice in a single old choir, and gives the party a tower rubbing
+kit. He is secretly the main villain. Nothing in the game hints at that yet.
+
+## Wren
+
+Rowan's sister. She rang the First Bell on purpose, knowing what it would start, then left with Voss's grain convoy.
+Her chalk marks (a wave, a bell with a line through it, an arrow) lead the party: the first on the guard hut by the Grain Road
+gate, the second on the Cliff Road milestone ("She didn't walk. She sailed."), the third on the lighthouse door
+("THE STATION STILL BREATHES. W.").
 
 ## The party
 
-Four heroes; three fight at once. You pick the three at a camp fire, and you can swap them freely. Nobody levels up, so a reserve hero never falls behind.
+Nobody levels up, so a reserve hero never falls behind.
+
+- **Prologue:** four heroes; three fight at once. You pick the three at a camp fire and can swap them freely.
+- **Act I:** four heroes fight at once and up to two wait on the bench (see *Act I rotation* below). The inn is the
+  camp in Saltmere: party, techniques and pair talks.
+
+### Prologue heroes
 
 - **Rowan:** courier.
   - Silhouette: red scarf, sword.
@@ -62,6 +87,18 @@ Four heroes; three fight at once. You pick the three at a camp fire, and you can
   - Exploring: treats patients.
   - Technique choice: Poultice (24 HP to one ally, can revive) or Field Kit (12 HP to everyone).
 
+### Act I heroes
+
+- **Pell or Wenna** (Steel), depending on the Part III choice. They join in Saltmere Village.
+  - **Pell**, carter (grain first): his wagon came back empty from Hollin and the garrison wants it too.
+    Grain Sack (damage and daze) or Cart Shield (halves the party's next hits). Tag-in: Cart Block.
+  - **Wenna**, fisherman's wife (family first): she joins to get her husband's boat back.
+    Rally (+4 to everyone's next hit) or Gutting Knife (strikes an exposed foe and leaves it vulnerable).
+    Tag-in: Rally Call.
+- **Brine** (Steel), harpooner. Met on the Salt Flats; she joins after Harbourmaster Quell.
+  Harpoon (damage, pulls a foe out of the back row and interrupts its wind-up) or Barbed Line (stronger, exposes
+  the target). Tag-in: Harpoon Pull.
+
 **Pair moments:**
 - **Rowan & Mara:** the tower key (camp), and the mastery spar.
 - **Rowan & Ilyan:** Voss on the tower.
@@ -69,46 +106,85 @@ Four heroes; three fight at once. You pick the three at a camp fire, and you can
 - **Mara & Ilyan:** "a broken order" (camp).
 - **Mara & Tessa:** the brake and Pip.
 - **Ilyan & Tessa:** the bell he can't stop answering (camp).
+- **Saltmere inn:** five pair talks between the Prologue heroes and Pell or Wenna, and Brine. A talk waits until
+  both of its heroes have joined.
 
-## Five-chapter scope
+## Story so far, and what's next
 
-### I · The First Bell (playable)
+### Prologue · Part I · The First Bell (playable)
 - Festival in Aster, the parcel for Mara, the mill lane and the thorn wolf.
-- **New:** an optional festival favour. Bram asks Rowan to carry a honey cake to his son Pell on the coast road. In Chapter III, Pell recognises it and Tessa keeps the honey as a salve (Tessa's Mend recharges a turn faster in the boss fight).
+- An optional festival favour: Bram asks Rowan to carry a honey cake to his son Pell on the coast road. In Part III,
+  Pell recognises it and Tessa keeps the honey as a salve (Tessa's Mend recharges a turn faster in the boss fight).
 
-### II · The Eastern Crossing (playable)
+### Prologue · Part II · The sky road (playable)
 - Ilyan, the bronze warden and the sentinel. Mara's upgrade matters against the sentinel's grip.
-- **New:** after the First Bell rings, Voss's herald sends the first convoy east under crimson banners. The answering light gives Rowan's sister a destination (the Drowned Station), and she leaves with the convoy.
+- After the First Bell rings, Voss's herald sends the first convoy east under crimson banners. Wren leaves with it.
 
-### III · The Grain Road (playable, new)
+### Prologue · Part III · The Grain Road (playable)
 - A jammed coast road, a toll gate and one wagon per bell.
-- Meet Tessa treating a carter, Pell. Help her reach a second patient, Pip, who is behind a cart guarded by a road wolf. Mara releases the seized brake, and only then does Tessa ask to join.
+- Meet Tessa treating a carter, Pell. Help her reach a second patient, Pip, who is behind a cart guarded by a road
+  wolf. Mara releases the seized brake, and only then does Tessa ask to join.
 - Voss's bell, his silhouette, and his order over the gate.
 - **Choice:**
   - **Grain first:** Hollin is fed and Voss shows his competence. Wenna and Pip turn back and settle in Aster.
-  - **Family first:** Wenna's family goes home and Voss shows the danger. Pell's grain is impounded and he returns to Aster without his wagon.
+    Pell joins in Saltmere.
+  - **Family first:** Wenna's family goes home to Saltmere and Voss shows the danger. Pell's grain is impounded and
+    he returns to Aster without his wagon. Wenna joins in Saltmere.
 - Camp, then the boss: **Captain Harrow**.
-- The gate stays open afterwards. Rowan's sister's chalk mark points down the coast.
+- The gate stays open afterwards. Wren's chalk mark points down the coast, and the world map opens on the road to
+  Saltmere.
 
-### IV · The Drowned Station (planned)
+### Act I · The Answering Towers
+
+**Region 1 · Saltmere Coast (playable).** The full brief is `docs/locations/01-saltmere.md`.
+- Five areas in walking order: Cliff Road, Saltmere Village (the hub, with the Lantern & Gull inn as camp), the Salt
+  Flats, the Seized Harbour and Lighthouse Point.
+- The first sight of the sea, Voss's reach (the chained boats), Wren's second and third marks, and the Cantor.
+- Side quests: the salt-rakers' fevers (Tessa), a forged requisition order (Rowan spots the smudged seal), and the
+  inn sign blown into the harbour.
+- Fights: Saltgulls (many weak foes), shore crabs (shells Mara breaks), a tide eel (dives on alternate rounds),
+  toll cutters, and the boss.
+- **Boss: Harbourmaster Quell and the Boom Crane**, a three-round cycle:
+  1. **Chain sweep** hits the front row. Guard halves it.
+  2. **Hook** lifts one hero off the quay for a turn. Rowan's Cover cuts the line, or **Signal Brine** and her
+     harpoon knocks the hook clear.
+  3. **Whistle** calls a fresh cutter. Ilyan's Gust drowns it out.
+
+  Below half HP the crane's gear is exposed, and Mara's skill breaks it so the hook can't rise again.
+- Ends with Brine's boat leaving for the Drowned Station.
+
+**Region 2 · The Drowned Station (planned, next).**
 - A tidal signal station, half underwater.
-- The field abilities open the way: Mara opens flood sluices, Ilyan carries voices through the pipes, Rowan reads the old route ledgers, and Tessa treats the station keepers.
+- The field abilities open the way: Mara opens flood sluices, Ilyan carries voices through the pipes, Rowan reads the
+  old route ledgers, and Tessa treats the station keepers.
 - It reveals why the roads were lowered: the old kingdoms sank their own roads to stop one bell from ruling them.
-- It reveals what Rowan's sister knew: ringing the First Bell would wake the network.
-- Boss: the station's tide engine. The Chapter III choice changes who is waiting there: Pell's impounded grain fed the garrison, or Saltmere's people help you.
+- It reveals what Wren knew: ringing the First Bell would wake the network.
+- Boss: the station's tide engine. The Part III choice changes who is waiting there: Pell's impounded grain fed the
+  garrison, or Saltmere's people help you.
 
-### V · The Master Bell (planned)
-- Aster's own bridge is closed by garrison order, and the familiar town square has changed.
-- A confrontation with Voss in the master tower. His bell signal now controls the fight's turn order, which Ilyan can contest.
-- **Ending:** the towers answer each other instead of one master bell. That is slower and more argumentative, and some winters will be hungry. Each town's bell rope has a keeper chosen by that town.
+### Later (planned, not designed in detail)
+- The world map already names the regions still to come once rumours reach them: Glasswind Steppe, Frostbell Peaks,
+  Concord, the Cinder Marches (seeded by the "OCHRE FOUNDRY" ingots in Saltmere's harbour) and the Mirewood.
+- **The Master Bell:** Aster's own bridge is closed by garrison order, and the familiar town square has changed. A
+  confrontation with Voss in the master tower, where his bell signal controls the fight's turn order and Ilyan can
+  contest it.
+- **Ending:** the towers answer each other instead of one master bell. That is slower and more argumentative, and
+  some winters will be hungry. Each town's bell rope has a keeper chosen by that town.
 
-## Combat rules (Grain Road system)
+## World map and rumours
 
-- **Turn order:** heroes act in party order, then the enemy acts.
+A parchment map of the bronze roads (`world.js`), opened at camp, at the inn, at the end of the Prologue and on the
+crossing. Places show in three states: **visited** (named, in colour), **heard of** (named in ink, with the rumour
+that named them) and **uncharted** (faint land, no name). Townsfolk rumours add places. Nothing past what a rumour
+has named is ever labelled, so the map shows how big the world is without giving the story away.
+
+## Combat rules
+
+- **Turn order:** heroes act in party order, then the enemy acts. The portraits along the top show the order and whose turn it is.
 - **Commands:** Attack, Skill and Guard. A skill needs two more turns to recharge after use (shown as "skill ⟳2"); Guard halves the next hit and recharges the skill a turn faster.
 - **Affinities:** Forge (Mara, Warden, Sentinel) beats Steel (Rowan, beetles, Harrow), Steel beats Wild (Ilyan, Tessa, hounds, wolves), Wild beats Forge. Heroes' hits are ×1.25 when strong and ×0.8 when weak; enemies' hits ignore affinity.
 - **Tips** show the first time a pattern is met and again on a retry; winning marks them learned.
-- **Code:** every battle runs on one engine in `battle.js`. A fight is a definition in `FIGHTS` (party, foes and where they stand, what each foe telegraphs each round, tips, and hooks for its own rules); the Grain Road and East Gate definitions are in `battle.js`, the Vale's in `vale.js`. Cover, guard, cooldowns, dodges, statuses, previews, intent labels and the turn order work the same way in every fight. Balance is measured with `tests/sim.js`.
+- **Code:** every battle runs on one engine in `battle.js`. A fight is a definition in `FIGHTS` (party, foes and where they stand, what each foe telegraphs each round, tips, and hooks for its own rules); the Grain Road and East Gate definitions are in `battle.js`, the Vale's in `vale.js` and Saltmere's in `saltmere.js`. Cover, guard, cooldowns, dodges, statuses, previews, intent labels and the turn order work the same way in every fight. Balance is measured with `tests/sim.js`.
 - **Statuses:**
   - **Bleed:** 4 damage per round for 2 rounds.
   - **Deaf:** no skills next round.
@@ -126,23 +202,41 @@ Four heroes; three fight at once. You pick the three at a camp fire, and you can
 - **Defeat:** Retry (full health) or Step back to the field.
 - **Respec:** techniques and party are swapped freely at the camp fire.
 
+## Act I rotation
+
+- Four heroes fight and up to two wait on the bench. The camp's (or inn's) Party screen chooses the four; the
+  lineup keeps the Prologue party first, then everyone else in the order they joined.
+- **Tag:** swap a fighter for a bench hero. Each hero arrives with their own tag-in move: Rowan's Cut In (strikes
+  and covers), Mara's Drop Hammer (strikes and cracks), Ilyan's Updraft (breaks a wind-up), Tessa's Hand-off (heals
+  the hero she replaces), Brine's Harpoon Pull, Pell's Cart Block, Wenna's Rally Call.
+- **The bell:** every fourth round a bell restores the bench: a third of their HP back, statuses cleared and skills
+  recharged. The bench chip above the party cards counts down to it.
+- **Step-ins:** a fallen fighter is replaced from the bench.
+- With four fighters, Saltmere's foes have about a third more health.
+
 ## Saves and return
 
 - **Autosave:** saved on every scene change, every pause in walking, and when the page is hidden. The key is unchanged (`bronze-horizon-stage1-v1`), so old saves keep working.
 - **Resume note:** the title screen gives a specific note, for example "Pip is still behind the third cart, and its brake is seized."
+- **Act I flags** live under `state.saltmere` (`arrived`, `recruit`, `mark2`, `mark3`, `quell`, `brine`, `cantor`,
+  `done`, and the side quests `fevers`, `forgery`, `sign`).
 - **Lasting world changes:**
   - The Grain Road gate stays open after the boss.
-  - The choice decides who appears in Aster's square: Wenna and Pip, or Pell.
+  - The choice decides who appears in Aster's square (Wenna and Pip, or Pell) and who joins in Saltmere.
+  - Saltmere's harbour shows its boats freed after Quell.
   - Bram remembers whether you carried the cake.
-- **Backtracking:** you can walk all the way back: Aster ↔ mill lane ↔ mill ↔ sky road ↔ Grain Road.
+- **Backtracking:** you can walk all the way back: Aster ↔ mill lane ↔ mill ↔ sky road ↔ Grain Road ↔ Saltmere's five
+  areas.
 
 ## Playable now vs planned
 
 | Playable now | Planned |
 |---|---|
-| Chapters I–III end to end | Chapter IV: The Drowned Station |
-| Four heroes, camp party select, techniques with previews and respec | Chapter V: The Master Bell, the Voss fight and the ending |
-| Voss's order, signal, silhouette and two-way choice | Chapter V: Aster's closed bridge (set up by Voss's line in III) |
-| Road wolf, Captain Harrow, mastery spar | More mastery fights (sentinel rematch with a changed pattern) |
-| Bram's honey cake → Pell → Tessa's salve | Pair moments for Chapters IV–V |
-| Open gate, Aster NPCs and resume notes | Recorded audio and music (the current sounds are synthesised effects) |
+| Prologue Parts I–III end to end | Act I, region 2: the Drowned Station |
+| Act I, region 1: Saltmere Coast end to end | The other regions on the world map |
+| Six heroes (Pell or Wenna), party select, techniques with previews and respec | The Master Bell, the Voss fight and the ending |
+| Act I rotation: four fighters, bench, tag-ins and the bell | Aster's closed bridge (set up by Voss's line in Part III) |
+| Road wolf, Captain Harrow, Quell and the crane, mastery spar | More mastery fights (sentinel rematch with a changed pattern) |
+| Voss's order, signal, silhouette and two-way choice | Pair moments for later regions |
+| World map and rumours | Recorded audio and music (the current sounds are synthesised effects) |
+| Bram's honey cake → Pell → Tessa's salve; Wren's marks; the Cantor | |

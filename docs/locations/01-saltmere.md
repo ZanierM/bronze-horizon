@@ -1,7 +1,7 @@
 # Location brief 01 · Saltmere Coast (Act I, first region)
 
 Copy everything below the line into the tool or session you're building with. Attach `assets/grain.webp`,
-`assets/blade.webp`, `assets/hammer.webp`, `assets/pellSteps.webp` and `assets/rowanFace.webp` as style references.
+`assets/frames/rowan-0.webp`, `assets/frames/mara-0.webp`, `assets/pellSteps.webp` and `assets/rowanFace.webp` as style references.
 
 ---
 
