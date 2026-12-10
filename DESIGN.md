@@ -178,8 +178,10 @@ proposes the region's choice, where Wren goes next and how the Part III choice p
 
 ## World map and rumours
 
-A parchment map of the bronze roads (`world.js`), opened at camp, at the inn, at the end of the Prologue and on the
-crossing. Places show in three states: **visited** (named, in colour), **heard of** (named in ink, with the rumour
+An illustrated map of the bronze roads (`world.js`, art in `assets/maps/bronze-roads.webp`), opened from the field
+Menu, at camp, at the inn, at the end of the Prologue and on the crossing. Once the party reaches Saltmere, **Coast map**
+switches to a chart of the five Saltmere areas (`assets/maps/saltmere-coast.webp`): gold routes are open, dashed ones
+blocked, and tapping a place says how to get there. Places show in three states: **visited** (named, in colour), **heard of** (named in ink, with the rumour
 that named them) and **uncharted** (faint land, no name). Townsfolk rumours add places. Nothing past what a rumour
 has named is ever labelled, so the map shows how big the world is without giving the story away.
 

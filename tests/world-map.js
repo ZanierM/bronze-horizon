@@ -42,6 +42,19 @@ const {boot,talk}=require('./h');
  await press('Back');
  check(await page.evaluate(()=>mode==='camp'&&!document.querySelector('.world-map')),'Back returns to the inn');
 
+ // The coastal chart follows the game's route gates and the party's actual area.
+ await press('Map');
+ await press('Coast map');
+ check(await page.locator('.coast-svg .map-place').count()===5,'the coast map shows all five Saltmere areas');
+ check(await page.locator('.coast-svg [aria-current=location]').getAttribute('data-place')==='saltVillage','the chart marks the village as the current location');
+ const stair=page.locator('.coast-svg [data-route="saltVillage:saltHarbour"]');
+ check((await stair.getAttribute('class')).includes('walked'),'the stair opens after Quell');
+ await page.locator('.coast-svg [data-place=saltFlats]').focus();
+ await page.keyboard.press('Enter');
+ check(/sluices/.test(await page.evaluate(()=>panel.innerText)),'keyboard selection reads coastal directions');
+ await page.keyboard.press('Escape');
+ check(await page.evaluate(()=>mode==='camp'&&!document.querySelector('.world-map')),'Escape closes the coast map and returns to the inn');
+
  // The crossing: the ending card's Map shows the sea route.
  await page.evaluate(()=>{Object.assign(state.saltmere,{cantor:true,mark3:true,done:true});save();showSaltEnding()});await page.waitForTimeout(400);
  await press('Map');
