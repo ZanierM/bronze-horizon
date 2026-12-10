@@ -16,12 +16,14 @@ const {boot}=require('./h');
  let s=await C();
  check(s.field.length===4&&s.bench.length===2,'four on the field and two on the bench: '+s.field+' | '+s.bench);
  check(await page.locator('#panel .actions button',{hasText:'Tag'}).count()===1,'Tag is offered');
- check(await page.evaluate(()=>!!document.querySelector('#stats .bench-chip')),'bench chip shows');
+ check(await page.evaluate(()=>!document.querySelector('#stats .bench-chip')&&document.querySelectorAll('#stats>span').length===4),'no bench strip over the party cards');
 
  // Tag Pell in for Rowan: Rowan's turn is spent, Pell arrives in his slot and shields everyone.
  await press('Tag');
  const options=await page.evaluate(()=>[...document.querySelectorAll('#panel .actions button')].map(b=>b.textContent));
  check(options.some(t=>t.startsWith('Pell'))&&options.some(t=>t.startsWith('Brine')),'tag menu lists the bench: '+options.join(' / '));
+ check(options.filter(t=>/^(Pell|Brine) \d+\/\d+ · /.test(t)).length===2,'each bench hero shows their HP on the Tag screen');
+ check(/bell tolls \(in \d round/.test(await page.locator('#panel').innerText()),'the Tag screen counts down to the bell');
  await press('Pell');await settle();
  s=await C();
  check(s.field[0].startsWith('pell')&&s.bench.some(b=>b.startsWith('rowan')),'Pell took Rowan’s place: '+s.field+' | '+s.bench);

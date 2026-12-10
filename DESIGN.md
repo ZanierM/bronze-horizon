@@ -199,7 +199,10 @@ has named is ever labelled, so the map shows how big the world is without giving
 - **Turn order:** heroes act in party order, then the enemy acts. The portraits along the top show the order and whose turn it is.
 - **Commands:** Attack, Skill and Guard. A skill needs two more turns to recharge after use (shown as "skill ⟳2"); Guard halves the next hit and recharges the skill a turn faster.
 - **Affinities:** Forge (Mara, Warden, Sentinel) beats Steel (Rowan, beetles, Harrow), Steel beats Wild (Ilyan, Tessa, hounds, wolves), Wild beats Forge. Heroes' hits are ×1.25 when strong and ×0.8 when weak; enemies' hits ignore affinity.
-- **Tips** show the first time a pattern is met and again on a retry; winning marks them learned.
+- **Tips** show the first time a pattern is met and again on a retry; winning marks them learned. On a phone a
+  turn with a new tip opens its folded intent so the tip is seen. The first fight with a bench explains Tag and the bell.
+- **New commands** (Sweep, Kick, Tag, Signal Brine…) glow until the player has used each once.
+- **Damage numbers** say why a hit was bigger or smaller: strong, weak, halved, or shell/shield broken.
 - **Code:** every battle runs on one engine in `battle.js`. A fight is a definition in `FIGHTS` (party, foes and where they stand, what each foe telegraphs each round, tips, and hooks for its own rules); the Grain Road and East Gate definitions are in `battle.js`, the Vale's in `vale.js` and Saltmere's in `saltmere.js`. Cover, guard, cooldowns, dodges, statuses, previews, intent labels and the turn order work the same way in every fight. Balance is measured with `tests/sim.js`.
 - **Statuses:**
   - **Bleed:** 4 damage per round for 2 rounds.
@@ -230,15 +233,19 @@ has named is ever labelled, so the map shows how big the world is without giving
   and covers), Mara's Drop Hammer (strikes and cracks), Ilyan's Updraft (breaks a wind-up), Tessa's Hand-off (heals
   the hero she replaces), Brine's Harpoon Pull, Pell's Cart Block, Wenna's Rally Call.
 - **The bell:** every fourth round a bell restores the bench: a third of their HP back, statuses cleared and skills
-  recharged. The bench chip above the party cards counts down to it.
+  recharged. There is no bench display in battle, to keep the scene clear: the Tag screen lists the bench with
+  their HP and says how many rounds until the bell.
 - **Step-ins:** a fallen fighter is replaced from the bench.
 - With four fighters, Saltmere's foes have about a third more health.
 
 ## Saves and return
 
 - **Autosave:** saved on every scene change, every pause in walking, and when the page is hidden. The key is unchanged (`bronze-horizon-stage1-v1`), so old saves keep working.
+- **Talk markers:** a small speech marker over each person with something new to say; it goes once you've talked
+  and comes back if they have something else to say.
 - **Title screen:** the opening illustration (`assets/opening.webp`) with Begin adventure, or Continue and New
-  adventure for a returning player, and the chapter and place they left off in ("Prologue · Part III · The Grain Road").
+  adventure for a returning player, the chapter and place they left off in ("Prologue · Part III · The Grain Road")
+  and what to do next.
 - **Act I flags** live under `state.saltmere` (`arrived`, `recruit`, `mark2`, `mark3`, `quell`, `brine`, `cantor`,
   `done`, and the side quests `fevers`, `forgery`, `sign`).
 - **Lasting world changes:**

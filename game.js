@@ -42,6 +42,12 @@ function titleChapter(){
  if(state.ch2||state.bossWon||['sky','warden','sentinel','beacon'].includes(state.scene))return ['Prologue · Part II','The Eastern Gate'];
  return ['Prologue · Part I','Vale of Aster'];
 }
+// The title's reminder of what to do next, from the same goals the field note shows.
+function nextStep(){try{
+ if(SALTMERE.includes(state.scene))return saltGoal();
+ if(state.ch3||CH3.includes(state.scene))return grainGoal()[1];
+ if(state.ch2||state.bossWon||['sky','warden','sentinel','beacon'].includes(state.scene))return skyGoal();
+ return valeGoal()}catch{return ''}}
 function titleNow(){
  cancelAnimationFrame(raf);
  held.clear();
@@ -63,7 +69,7 @@ function titleNow(){
   save();
   newGame();
  };
- controls(returning?chapter:'','',returning?destination:'',[
+ controls(returning?chapter:'','',returning?destination+'<span class="opening-next">'+nextStep()+'</span>':'',[
   [returning?'Continue':'Begin adventure',()=>{sfx('ring');resume()}],
   ...(returning?[['New adventure',startOver]]:[])
  ]);
@@ -96,7 +102,7 @@ let dialogLock=null;
 // A typical long line: every conversation's window is at least this tall, so scenes share one size.
 const DIALOG_REFERENCE={who:'Mara',face:'maraFace',text:'Then we go after her. Every road east runs past the mill, and so does Ada’s missing flour. Two birds.',end:'Set off'};
 addEventListener('resize',()=>{if(mode==='dialog')dialogLock?.()});
-function backToField(msg=''){mode='field';view.querySelectorAll('.prop').forEach(e=>e._find&&e.classList.toggle('findable',!!e._find()));field.last=0;field.showGoal=true;field.goalStart=field.dist;fieldText(msg);controlsHint();raf=requestAnimationFrame(tick)}
+function backToField(msg=''){mode='field';talkMarks();view.querySelectorAll('.prop').forEach(e=>e._find&&e.classList.toggle('findable',!!e._find()));field.last=0;field.showGoal=true;field.goalStart=field.dist;fieldText(msg);controlsHint();raf=requestAnimationFrame(tick)}
 const MARA={who:'Mara',face:'maraFace'},ROWAN={who:'Rowan',face:'rowanFace'},ILYAN={who:'Ilyan',face:'ilyanFace'};
 const delivery=[
  {...MARA,text:'The last parcel of the festival, and it’s for me? …Rowan, that’s Wren’s handwriting. Your sister’s.'},
@@ -187,13 +193,22 @@ function place(el,x,y,face,step,heading=1){
  el.style.backgroundPosition=(step%4*100/3)+'% '+(heading*100/3)+'%';
  if(field?.area==='village'){el.style.setProperty('--walk-height',(13+(y-40)*.13)*(el.dataset.scale||1)+'%');if(el.isConnected)snapWalker(el)}
 }
+const skyGoal=()=>state.bossWon?'The gate is open. East lies the Grain Road; west is home. You can also practise with the sentinel.':state.mage?(state.warden?'Approach the eastern arch to face the sentinel.':'Approach the bronze warden by the sentinel’s hand.'):'Walk to Ilyan on the bridge.';
+// Using a spot remembers it, so the talk marker over that person goes until they have something new to say.
+function useSpot(f,s){(state.seen??={})[f.area+'|'+s.label]=1;save();s.act()}
+// A small speech marker over each person with something to say that the party hasn't heard yet.
+function talkMarks(f=field){
+ if(!f?.spots)return;const show=new Map();
+ for(const s of f.spots){const el=s.el?.classList?.contains('walker')?s.el:s.sprite?document.getElementById(s.sprite):null;if(!el)continue;
+  show.set(el,show.get(el)||((!s.when||s.when())&&!state.seen?.[f.area+'|'+s.label]))}
+ for(const [el,on] of show){let m=el.querySelector('.talk-mark');if(on&&!m){m=document.createElement('i');m.className='talk-mark';m.textContent='…';m.setAttribute('aria-hidden','true');el.append(m)}else if(!on&&m)m.remove()}}
 function fieldText(message=''){
- const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)current.act()}]]:[];
+ const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)useSpot(f,current)}]]:[];
  if(SALTMERE.includes(f.area))return saltFieldText(f,message,spot);
  if(VALE.includes(f.area))return valeFieldText(f,message,spot);
  if(f.area==='grain'){const [name,goal]=grainGoal();controls('Part III · The Grain Road',name,message||goal,spot);return}
  let name=state.bossWon?'The light beyond the sea':state.mage?(state.warden?'Hold the eastern gate':'The gate’s warden'):'The eastern crossing';
- let goal=state.bossWon?'The gate is open. East lies the Grain Road; west is home. You can also practise with the sentinel.':state.mage?(state.warden?'Approach the eastern arch to face the sentinel.':'Approach the bronze warden by the sentinel’s hand.'):'Walk to Ilyan on the bridge.';
+ let goal=skyGoal();
  controls('Part II · The sky road',name,message||goal,spot.length?spot:state.bossWon?[['Practise sentinel battle',()=>startEncounter(true)],['Title screen',()=>{persistField();title()}]]:[]);
 }
 const questToggle=document.querySelector('#quest-toggle');
@@ -239,7 +254,7 @@ function openFieldNow(area,edge=null,msg=''){
   // Walk in only as far as is safe: stop short of any foe so arriving never starts a fight.
   for(const o of f.foes||[]){if(o.band&&(y<o.band[0]||y>o.band[1]))continue;const lim=o.x-dir*(o.stop+4);if(dir*(tx-lim)>0)tx=lim}
   if(dir*(tx-x)>2){const fl2=floorOf(area,tx,y);f.arrive={x:tx,y:clamp(y,fl2.back,fl2.front)};f.target={...f.arrive,auto:1}}}
- setFieldSpot(f,spotAt(f,x,y));f.cam=null;camera(f);panelSide(f);updateRouteLabel(f);
+ setFieldSpot(f,spotAt(f,x,y));f.cam=null;camera(f);panelSide(f);updateRouteLabel(f);talkMarks(f);
  fieldText(msg||f.firstNote||'');controlsHint();persistField();
  function aim(e){const r=view.getBoundingClientRect(),x=clamp((e.clientX-r.left)*100/r.width,1,99),raw=(e.clientY-r.top)*100/r.height;if(area==='riverside')return riverAim(f,x,raw);const floor=floorOf(area,x,f.y);f.next=null;f.target={x,y:clamp(raw,floor.back,floor.front)}}
  view.onpointerdown=e=>{if(mode!=='field'||!e.isPrimary)return;view.querySelector('.walk-mark')?.remove();f.tapSpot=null;f.dragStart={x:e.clientX,y:e.clientY};f.steering=false;f.drag=e.pointerId;view.setPointerCapture(e.pointerId);aim(e)};
@@ -374,7 +389,7 @@ function tick(now){
  if(f.tapSpot && !f.target && !held.size){
   const chosen=f.tapSpot;f.tapSpot=null;
   if(Math.abs(nx-chosen.x)<=chosen.r && Math.abs(ny-chosen.y)<11 && (!chosen.when||chosen.when())){
-   persistField();chosen.act();return;
+   persistField();useSpot(f,chosen);return;
   }
  }
  if(spot!==f.spot){setFieldSpot(f,spot);fieldText();controlsHint()}
@@ -399,7 +414,7 @@ function tick(now){
 }
 const keys={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 document.addEventListener('keydown',e=>{if(mode==='field'&&keys[e.code]){e.preventDefault();held.add(keys[e.code])}
- else if(mode==='field'&&field?.spot&&(['KeyE','Enter','Space'].includes(e.code)||e.key==='e'||e.key==='E')&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();field.spot.act()}});
+ else if(mode==='field'&&field?.spot&&(['KeyE','Enter','Space'].includes(e.code)||e.key==='e'||e.key==='E')&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();useSpot(field,field.spot)}});
 document.addEventListener('keyup',e=>{if(keys[e.code])held.delete(keys[e.code])});window.addEventListener('blur',()=>held.clear());
 function upgrade(){
  gate(['forge'],()=>{

@@ -413,7 +413,9 @@ function aimAtVillager(f, event) {
   const rect = el.getBoundingClientRect();
   const dx = event.clientX - (rect.left + rect.width/2);
   const dy = event.clientY - (rect.top + rect.height*.52);
-  if (Math.abs(dx)>Math.max(17,rect.width*.38) || Math.abs(dy)>Math.max(20,rect.height*.48)) return null;
+  // Fingers are less exact than a mouse: on touch screens a tap counts from further away.
+  const touch = matchMedia('(pointer: coarse)').matches;
+  if (Math.abs(dx)>Math.max(touch?28:17,rect.width*(touch?.55:.38)) || Math.abs(dy)>Math.max(touch?30:20,rect.height*(touch?.6:.48))) return null;
   return {spot, distance:Math.hypot(dx,dy)};
  }).filter(Boolean).sort((a,b)=>a.distance-b.distance);
  const spot = hits[0]?.spot;
