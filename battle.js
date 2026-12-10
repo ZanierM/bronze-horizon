@@ -332,7 +332,8 @@ function partyPlate(c,h,i){
 function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;const H=view.clientHeight,step=H*(H>view.clientWidth?.06:.075)*(c.def?.depth??1);
  const rows=[c.heroes.map((h,i)=>document.getElementById('unit-'+i)),c.foes.map(f=>document.getElementById('unit-'+f.uid))];
  for(const row of rows){const els=row.filter(Boolean).sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)),n=els.length;
-  els.forEach((el,k)=>{const back=n>1?(n-1-k)/(n-1):0;el.style.setProperty('--depth-y',Math.round((back-.5)*step*(n-1))+'px');el.style.zIndex=20+k})}}
+  // The line's total rise stops growing past three: a fourth hero would lift the back one off the ground.
+  els.forEach((el,k)=>{const back=n>1?(n-1-k)/(n-1):0;el.style.setProperty('--depth-y',Math.round((back-.5)*step*Math.min(n-1,2))+'px');el.style.zIndex=20+k})}}
 function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stageDepth(combat);const frame=view.parentElement;frame.style.setProperty('--command-bottom',(stats.offsetHeight+9)+'px');frame.style.setProperty('--command-width',panel.offsetWidth+'px');frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
  // Fighters standing low in the scene step up the battlefield so the cards never hide them.
  const units=[...view.querySelectorAll('img.unit')],top=stats.getBoundingClientRect().top;if(!units.length||!stats.children.length)return;

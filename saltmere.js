@@ -595,7 +595,7 @@ FIGHTS.saltmere={
  label:o=>areas[saltBattles[o.kind].area].name,
  classes:()=>['salt-battle'],heroClass:'salt-hero',
  // Four heroes need more room than three: a wider line, all on one ground line (the engine adds the depth step).
- heroAt:i=>[[9,21,33,45][i],23,30],
+ heroAt:i=>[[12,23,34,45][i],23,30],
  chooseOrder:()=>true,
  plans:saltPlans,
  intent(c){return c.foes.filter(f=>f.hp>0).map(f=>f.plan.chip).join(' · ')},
