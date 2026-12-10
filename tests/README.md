@@ -25,6 +25,7 @@ Screenshots go to `tests/shots/` (not committed).
 | `visual-sweep.js` | Screenshots every area and battle on tablet and phone, for a contact sheet. |
 | `saltmere-route.js [desk\|ip13L\|ip13] [grain\|family]` | Plays Act I's Saltmere Coast from the end of the Prologue to Brine's boat leaving, with every side quest. The suite runs it on desktop and on a landscape iPhone. |
 | `saltmere-layout.js [device,...]` | Every Saltmere battle on desktop, iPhone 13 (both ways round) and iPhone SE landscape: heroes not crowded or off screen, feet above the cards and bench chip, labels off the health plates, every command fits its button. Checks the first turn, the Skill menu, the target screen and Quell's hook turn. |
+| `prologue-layout.js [device,...] [fight,...]` | The same layout checks for every Prologue fight, from the Milljaw to the mastery spar, at the first turn, the Skill menu and the target screen. |
 | `saltmere-unaided.js [device]` | Plays every Saltmere battle on a landscape iPhone with no cheats, clicking the real buttons and following the tips. Every fight should be won. |
 | `sim.js [runs]` | Balance simulator (below). |
 

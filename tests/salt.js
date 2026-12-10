@@ -1,4 +1,4 @@
-// Shared helpers for the Act I (Saltmere Coast) battle tests.
+// Shared helpers for the battle tests (Act I's Saltmere Coast, and layoutProblems for every battle).
 // - saltSetup: a save at the start of Saltmere, with the party each fight would really have.
 // - layoutProblems: checks that nothing on the battle screen overlaps or is cut off.
 // - playTurn: plays one turn the way the in-game tips suggest, by clicking the real buttons.
@@ -101,7 +101,7 @@ const layoutProblems=page=>page.evaluate(()=>{
  const inter=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
  const area=a=>a.width*a.height,hit=(a,b,pad=0)=>a.left<b.right-pad&&a.right>b.left+pad&&a.top<b.bottom-pad&&a.bottom>b.top+pad;
  const heroes=[...document.querySelectorAll('#view img.unit')].filter(e=>/^unit-\d$/.test(e.id)&&e.offsetParent);
- const foes=[...document.querySelectorAll('#view img.unit')].filter(e=>/^unit-sf\d$/.test(e.id)&&e.offsetParent&&getComputedStyle(e).display!=='none');
+ const foes=[...document.querySelectorAll('#view img.unit')].filter(e=>!/^unit-\d$/.test(e.id)&&e.offsetParent&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden');
  for(let i=0;i<heroes.length;i++)for(let j=i+1;j<heroes.length;j++){
   const a=R(heroes[i]),b=R(heroes[j]),share=inter(a,b)/Math.min(area(a),area(b));
   if(share>=.4)out.push(`heroes ${heroes[i].id} and ${heroes[j].id} overlap ${Math.round(share*100)}%`);
