@@ -1,0 +1,403 @@
+*{box-sizing:border-box}body{margin:0;color:#ffefd0;background:#101d26;font:16px Georgia,serif;min-height:100svh;display:grid;place-items:center;background-image:radial-gradient(ellipse at top,#304b52,transparent 70%)}main{width:min(980px,100%);padding:14px}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:0 2px 10px}header strong{letter-spacing:.13em;font-size:14px}small,.kicker,footer{color:#e9c98c;font: bold 11px/1.5 monospace;letter-spacing:.14em;text-transform:uppercase}.frame{border:2px solid #bd9554;box-shadow:0 10px 45px #061419;background:#172a35}.view{position:relative;aspect-ratio:2.05;background-position:center;background-size:cover;overflow:hidden}.view canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:manipulation}.title{position:absolute;inset:0;padding:6%;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(0deg,#092127ed,transparent 85%);text-shadow:2px 3px #193032}.title h1{font-size:clamp(38px,8vw,84px);line-height:.96;margin:8px 0}.title i{color:#ffe4a4;font-size:clamp(17px,3vw,30px)}section{padding:18px 24px;border-top:3px double #b99860;background:linear-gradient(125deg,#1c3440,#122331);min-height:162px}h2{font-size:25px;margin:4px 0}p{line-height:1.5;margin:7px 0 13px}.actions{display:flex;gap:8px;flex-wrap:wrap}button{cursor:pointer;background:#243e49;color:#fff1ce;border:1px solid #aa905c;box-shadow:inset 0 0 0 2px #172935;padding:10px 15px;font:bold 15px Georgia;border-radius:3px}button:hover,button:focus-visible{background:#47606a;outline:2px solid #ffcc68}button:first-child{border-color:#edc16a}footer{margin:10px 0;text-transform:none;letter-spacing:.02em}meter{width:76px;accent-color:#72bc7a}.stats{display:flex;gap:12px;flex-wrap:wrap;background:#0e202a;padding:9px 18px;font:bold 13px monospace}.badge{position:absolute;top:10px;left:10px;background:#172c36ed;border:1px solid #cda05c;padding:5px 10px;color:#fff2c6;font:bold 12px monospace}.pulse{animation:strike .32s}@keyframes strike{50%{filter:brightness(1.55);transform:translateX(3px)}}@media(max-width:600px){main{padding:6px}.view{aspect-ratio:1.65}section{padding:12px}.stats{gap:5px;padding:8px;font-size:11px}meter{width:43px}button{padding:10px}footer{font-size:10px}header strong{font-size:11px}}
+.effect{position:absolute;pointer-events:none;top:39%;font:bold clamp(19px,4vw,42px) Georgia;color:#ffeca2;text-shadow:2px 2px 0 #593121;animation:rise .8s both}.ward{left:18%}.impact{right:14%}.impact:before{content:"";position:absolute;left:32%;top:90%;width:55px;height:6px;background:#fff3c1;transform:rotate(-52deg);box-shadow:5px 6px 0 #eda944}@keyframes rise{0%{opacity:0;translate:0 12px}15%,65%{opacity:1}100%{opacity:0;translate:0 -26px}}.badge{pointer-events:none}.view:has(.unit){background-size:100% 100%}.unit{position:absolute;translate:-50% 0;width:auto;pointer-events:none;image-rendering:pixelated;transform-origin:bottom center;filter:drop-shadow(1px 3px 1px #45362366)}.lunge{animation:lunge .46s}.brace{animation:brace .5s}.hurt{animation:hurt .48s}.pounce{animation:pounce .48s}.intercept{animation:intercept .64s}@keyframes intercept{40%,60%{transform:translateX(65%) rotate(-6deg)}}@keyframes lunge{35%{transform:translate(26%,-5%) rotate(5deg)}}@keyframes pounce{40%{transform:translate(-25%,-9%) rotate(-4deg)}}@keyframes brace{45%{transform:scale(1.04,.9);filter:drop-shadow(0 0 7px #ffe39f)}}@keyframes hurt{25%,65%{transform:translateX(4%);filter:brightness(1.8)}45%{transform:translateX(-4%)}}@media(prefers-reduced-motion:reduce){.unit{animation-duration:.05s!important}} .field{background-size:100% 100%;touch-action:none;cursor:crosshair}.walker{position:absolute;background-repeat:no-repeat;pointer-events:none}.field .badge{z-index:1100}.field .unit{z-index:600}.streak,.spark,.ripple,.damage{position:absolute;z-index:1200;pointer-events:none}.spark,.streak{width:8px;height:3px;border-radius:50%;box-shadow:0 0 4px currentColor}.streak{width:42px;height:4px;transform-origin:left}.ripple{width:42px;height:26px;border:3px solid;border-radius:50%}.damage{font:bold 22px Georgia;color:#fff3bc;text-shadow:1px 2px #542913}.view:has(.unit),.field{isolation:isolate}.view img{user-select:none}.actions:empty{display:none}body{align-items:start}main{margin-block:clamp(4px,3vh,26px)}section{min-height:190px}@media(max-width:600px){main{margin-block:4px}section{min-height:202px}}html,body{margin:0;min-height:100svh;background:#10182c}body{display:grid;align-items:center;justify-items:center}main{width:min(1100px,100vw);padding:0;margin:0}header,footer{display:none}.frame{position:relative;overflow:hidden;border:0;box-shadow:0 12px 60px #0008;isolation:isolate}.view{aspect-ratio:1.81;background-size:100% 100%}.title{justify-content:flex-start;padding:7% 5%;background:linear-gradient(#18202e88,transparent 65%)}.title h1{font-size:clamp(30px,6vw,74px)}.badge{inset:clamp(6px,1vw,12px) auto auto clamp(6px,1vw,12px);background:#222546eb;border:2px ridge #e5bd71;letter-spacing:.05em;max-width:65%}#panel{box-sizing:border-box;position:absolute;z-index:1400;bottom:2.2%;left:2%;right:2%;min-height:0;margin:0;padding:clamp(6px,1vw,12px) clamp(10px,2vw,21px);border:3px double #edc88a;border-radius:5px;background:#202348f5;box-shadow:0 2px 0 #261722,inset 0 0 0 2px #80623e;pointer-events:none}#panel:before,#panel:after{content:'◆';position:absolute;color:#edc88a;font:10px Georgia;top:-6px}#panel:before{left:3px}#panel:after{right:3px}#panel h2{font-size:clamp(16px,2vw,24px);margin:0;color:#ffdc98}#panel .kicker{font:600 clamp(9px,1.1vw,12px) monospace;color:#d6b67e;margin-bottom:2px}#panel p{font-size:clamp(14px,1.65vw,20px);line-height:1.22;margin:3px 0}#panel .actions{gap:5px;margin-top:5px}#panel button{pointer-events:auto;padding:6px 11px;border:1px solid #d7b26e;background:#2c3158;color:#ffebbf;min-height:33px}#panel .face{position:absolute;left:3px;bottom:1px;height:108%;max-width:21%;object-fit:contain;object-position:left bottom;image-rendering:pixelated}#panel.has-face{padding-left:22%}#panel.has-face .kicker{display:none}.field+.stats{pointer-events:none}#stats.stats{position:absolute;z-index:1350;top:1.5%;right:1%;left:auto;display:flex;flex-wrap:wrap;justify-content:end;max-width:97%;gap:3px;padding:3px;background:transparent;pointer-events:none}#stats span{border:1px solid #c4a367;background:#202348e8;padding:3px 5px;border-radius:2px;font:600 clamp(9px,1.1vw,13px) monospace;color:#ffecbf}.frame:has(.stats) .badge{display:none}#stats meter{width:32px}#panel[data-kind=turn] .kicker{display:none}#panel[data-kind=turn] p{font-size:clamp(12px,1.45vw,17px)}#panel[data-kind=field] .kicker{display:none}.pose{image-rendering:pixelated;z-index:8;pointer-events:none;position:absolute;transform:translateX(-50%);background-repeat:no-repeat;background-size:400% 100%}
+@media(max-width:600px) and (orientation:portrait){.view{aspect-ratio:1.03}#panel{bottom:1.8%;left:1.5%;right:1.5%;padding-top:6px;padding-bottom:6px}#panel button{min-height:36px;font-size:14px}#panel .face{height:100%}.title{padding-top:13%}}
+@media(orientation:landscape) and (max-height:600px){main{width:min(100vw,181svh)}#panel{padding-top:3px;padding-bottom:3px}#panel button{min-height:28px;padding:4px 9px}}
+@media(max-width:600px) and (orientation:portrait){.frame:has(.stats) .unit{max-height:24vw}.frame:has(.stats) #unit-enemy{max-height:46vw}}#panel .face{width:20%;height:100%;object-fit:contain} .frame .view img.unit.wolf{max-width:39%;object-fit:contain;object-position:center bottom;height:auto!important;max-height:35%!important}.walker{max-height:24vw}.warning{animation:wolfReady .48s ease-out both;transform-origin:55% 100%}@keyframes wolfReady{36%{transform:translateX(-2px) scale(1.03,.90)}100%{transform:translateX(-3px) scale(1.02,.94)}}@media(prefers-reduced-motion:reduce){.warning{animation:none}} .frame .view .small-foe{max-width:18%;object-fit:contain;object-position:center bottom} .nearby{position:absolute;z-index:1180;top:3rem;left:50%;transform:translateX(-50%);padding:.35rem .65rem;border:2px ridge #ecc783;background:#432d2bf0;color:#ffe0a2;font:bold clamp(12px,1.4vw,16px) Georgia;white-space:nowrap;text-wrap:balance;text-align:center;pointer-events:none}.frame .battlefield .unit[id^="unit-"]:not(#unit-enemy){max-width:16%;height:auto!important;max-height:36%}.frame .battlefield img#unit-enemy:not(.wolf):not(.small-foe){max-width:43%;height:auto!important;max-height:62%}.battlefield .unit{object-fit:contain}
+@media(pointer:coarse),(max-width:950px){
+ html,body{height:100%;min-height:0;background:#141d2b}
+ body{display:grid;place-items:center;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ main{width:100%;max-width:1100px;margin:0;padding:0}
+ .frame{height:calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:950px;background:#212549;overflow:hidden}
+ .view,.field{width:100%;height:100%;aspect-ratio:auto}
+ .view{background-size:cover}
+ .field,.view:has(.unit){background-size:100% 100%}
+ .view.battlefield{height:calc(100% - var(--command-height));background-size:100% 100%}
+ .frame{--command-height:clamp(142px,21dvh,170px)}
+ #panel{bottom:7px;left:7px;right:7px;padding:8px 12px}
+ .battlefield~#panel,.field~#panel{min-height:calc(var(--command-height) - 12px);display:flex;flex-direction:column;justify-content:center}
+ #panel .actions{margin:5px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #panel .actions:empty{display:none}
+ #panel button{padding:4px 5px;min-height:44px;line-height:1.05;font-size:clamp(13px,2vw,17px)}
+ #panel.has-face{padding-left:clamp(65px,17%,116px)}
+ #panel .face{width:clamp(52px,15%,102px);max-height:100%}
+ #panel[data-kind=turn] p{font-size:clamp(13px,1.6vw,17px);line-height:1.16}
+ #stats.stats{top:6px;left:6px;right:6px;max-width:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+ #stats span{min-width:0;white-space:normal;font-size:clamp(10px,1.35vw,13px);padding:3px 4px;text-align:center}#stats meter{display:block;width:100%;height:6px}
+ .nearby{top:43px}.title{padding-top:12%}
+ .frame .view.field{position:absolute;left:0;top:var(--stage-top,0px);width:var(--stage-w,100%);height:var(--stage-h,100%);max-width:none;aspect-ratio:auto;transform:translateX(var(--cam,0px));will-change:transform}
+ .frame .view.field .walker{max-height:none}
+ .frame .view.field .badge{top:calc(6px - var(--stage-top,0px))}.frame .view.field .nearby{top:calc(43px - var(--stage-top,0px))}
+ #panel:not([data-kind=turn]) .actions{grid-template-columns:repeat(auto-fit,minmax(85px,1fr))}
+}
+@media(pointer:coarse) and (max-height:440px){.frame{--command-height:130px}#panel{padding:4px 9px}#panel h2{font-size:16px}#panel p{margin:1px 0;font-size:13px}}
+@media(pointer:coarse),(max-width:950px){.frame:has(.battlefield){background-image:linear-gradient(0deg,#131b3399,transparent 35%),var(--scene-art);background-size:100% 100%}.battlefield~#panel[data-kind=turn]{justify-content:flex-start;padding-bottom:56px}.battlefield~#panel[data-kind=turn] .actions{position:absolute;bottom:5px;right:8px;left:8px}.battlefield~#panel.has-face[data-kind=turn] .actions{left:clamp(65px,17%,116px)}}
+#stats .tag{display:inline-block;margin-left:4px;padding:0 4px;border-radius:2px;background:#2f5f7f;color:#e6f6ff;font-style:normal;font-weight:700}#stats .tag.foe{background:#7d3524;color:#ffe6d8}
+#stats span.dropped{animation:hpDrop .6s ease-out}@keyframes hpDrop{20%{background:#8a2a22;border-color:#ff9b7a}}
+#panel .skill-desc{display:block;margin-top:2px;color:#ffdc98}
+/* Phones: the battle text always has room for two lines (intent and tip or preview; or skill and preview), so opening Skill never grows the panel. */
+@media (pointer:coarse),(max-width:950px){#panel[data-kind=turn] p{min-height:calc(2.64em + 4px);min-height:calc(2lh + 4px)}}
+/* Portrait phones wrap the enemy's intent onto three lines, so three are kept. */
+@media ((pointer:coarse) or (max-width:950px)) and (orientation:portrait){#panel[data-kind=turn] p{min-height:calc(3.96em + 4px);min-height:calc(3lh + 4px)}}#panel .skill-desc.preview{color:#c9b48e;opacity:.85}
+.frame .view img.unit.guarding{filter:drop-shadow(2px 0 0 #8fe3ff) drop-shadow(-2px 0 0 #8fe3ff) drop-shadow(0 2px 0 #8fe3ff) drop-shadow(0 -2px 0 #8fe3ff)}.frame .view img.unit.covering{filter:drop-shadow(2px 0 0 #ffd25e) drop-shadow(-2px 0 0 #ffd25e) drop-shadow(0 2px 0 #ffd25e) drop-shadow(0 -2px 0 #ffd25e)}.frame .view img.unit.enraged{filter:drop-shadow(2px 0 0 #ff4b2b) drop-shadow(-2px 0 0 #ff4b2b) drop-shadow(0 2px 0 #ff4b2b) drop-shadow(0 -2px 0 #ff4b2b) saturate(1.25);animation:enragePulse 1.2s ease-in-out infinite}@keyframes enragePulse{50%{filter:drop-shadow(2px 0 0 #ff4b2b) drop-shadow(-2px 0 0 #ff4b2b) drop-shadow(0 2px 0 #ff4b2b) drop-shadow(0 -2px 0 #ff4b2b) drop-shadow(0 0 9px #ff7a3c) saturate(1.4)}}
+@media(prefers-reduced-motion:reduce){#stats span.dropped,.frame .view img.unit.enraged{animation:none}}
+#panel .controls-hint{display:block;margin-top:4px;font:600 clamp(10px,1.1vw,12px) monospace;letter-spacing:.04em;text-transform:none;color:#d6b67e}
+.unit.bronze-foe{filter:sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(.92) contrast(1.15) drop-shadow(1px 3px 1px #45362366)}
+#unit-watcher,#unit-enemy.sentinel{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 9%);mask-image:linear-gradient(to bottom,transparent,#000 9%)}
+.view #unit-watcher{z-index:300;width:46%;height:auto!important;max-height:53%;object-fit:contain;object-position:right bottom}
+@media(orientation:portrait){.view:not(.field) #unit-watcher{width:96%;max-height:none;left:auto!important;right:-30%;translate:0 0}.frame .view:not(.field) img#unit-watcher.dormant{translate:0 5%}}
+.frame .view img.unit.dormant{filter:grayscale(.6) brightness(.6) sepia(.25);translate:-50% 5%;animation:none;transition:filter 1.4s ease-out,translate 1.4s ease-out}
+#panel[data-kind=dialog] .kicker,#panel[data-kind=card] .kicker{display:none}#panel h2:empty{display:none}#panel[data-kind=dialog] p{font-style:normal}#panel[data-kind=dialog] .narration{font-style:italic;color:#f4e2bd}
+#panel[data-kind=dialog] .actions{display:flex;justify-content:flex-end}#panel[data-kind=dialog] .actions button{min-width:7.5em}
+.glow{position:absolute;z-index:250;width:max(3.4%,26px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#fff 0 16%,#fff1bf 30%,#ffd56e99 50%,#ffb54700 72%);box-shadow:0 0 22px 8px #ffe3907a;pointer-events:none;animation:glow 1.8s ease-in-out infinite}.glow.far{width:max(2.8%,22px);background:radial-gradient(#fff 0 16%,#fff7dc 30%,#ffe7a599 50%,#ffd76a00 72%);box-shadow:0 0 20px 7px #fff2c27a;animation-delay:.6s}.glow.new{animation:glowIn 1.4s ease-out,glow 1.8s ease-in-out 1.4s infinite}
+@keyframes glow{50%{scale:1.55;opacity:.7}}@keyframes glowIn{0%{scale:0;opacity:0}40%{scale:3.2;opacity:1}100%{scale:1}}
+@media(prefers-reduced-motion:reduce){.glow,.glow.new{animation:none}}
+.title.end{z-index:800;justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse at center,#12182cc4,#12182c33 75%)}
+/* Portrait phones: the field is a wide stage at the art's own shape that pans with Rowan; other scenes crop instead of stretching. */
+@media (orientation:portrait) and (pointer:coarse),(orientation:portrait) and (max-width:950px){
+ .frame .view:has(.unit):not(.field),.frame .view.battlefield,.frame:has(.battlefield){background-size:cover!important;background-position:center}
+ .frame .view:has(.title.end){background-position:right center}
+ .frame .battlefield .unit[id^="unit-"]:not(#unit-enemy){max-width:30%;max-height:36vw}
+ .frame .battlefield #unit-0{left:17%!important}.frame .battlefield #unit-1{left:42%!important}
+ .frame .battlefield:has(#unit-2) #unit-0{left:12%!important}.frame .battlefield:has(#unit-2) #unit-1{left:31%!important}.frame .battlefield:has(#unit-2) #unit-2{left:50%!important}
+ .frame .battlefield:has(#unit-2) .unit[id^="unit-"]:not(#unit-enemy){max-width:25%}
+ .frame .view.battlefield img.small-foe{max-width:32%;max-height:40vw}
+ .frame .view.battlefield img.unit.wolf{max-width:44%;left:80%!important}
+ .frame .view #unit-rowan,.frame .view #unit-mara{height:auto!important;width:40%;max-height:none}
+ .frame .view #unit-rowan{left:28%!important}.frame .view #unit-mara{left:68%!important}
+}
+/* Chapter III: the Grain Road */
+.chalk{position:absolute;z-index:530;width:4.2%;translate:-50% 0;pointer-events:none;opacity:.92;filter:drop-shadow(0 0 2px #fff8)}
+.notice{position:absolute;z-index:540;width:5%;height:17%;translate:-50% -100%;pointer-events:none;background:url("assets/prop-notice.webp") center bottom/contain no-repeat;image-rendering:pixelated}
+.fire{position:absolute;z-index:560;width:2.6%;aspect-ratio:.8;translate:-50% -100%;pointer-events:none;background:radial-gradient(ellipse at 50% 85%,#fff3b0 0 16%,#ffb340 34%,#e2541c 56%,transparent 70%);animation:fire .45s steps(2) infinite alternate;filter:drop-shadow(0 0 10px #ff9b3d)}
+.fire:after{content:'';position:absolute;left:-25%;right:-25%;bottom:-6%;height:20%;background:linear-gradient(12deg,#5b3519 45%,#3c2210 55%);border-radius:3px}
+@keyframes fire{to{transform:scale(.88,1.14)}}
+.walker.voss{filter:brightness(.16) drop-shadow(0 0 3px #ffcf6acc) drop-shadow(0 0 6px #ffcf6a66)}
+.bellring{position:absolute;z-index:1150;width:5%;aspect-ratio:1;translate:-50% -50%;border:3px solid #ffd36b;border-radius:50%;pointer-events:none;box-shadow:0 0 12px #ffb54a}
+.bellcap{position:absolute;z-index:1390;left:50%;top:22%;translate:-50% 0;padding:.15em .6em;background:#20234899;border:2px ridge #e5bd71;font:bold clamp(18px,4vw,38px) Georgia;color:#ffe4a0;letter-spacing:.12em;text-shadow:2px 2px 0 #5a1d16;pointer-events:none;white-space:nowrap}
+.unit.road-wolf{filter:sepia(.85) saturate(1.7) hue-rotate(-18deg) brightness(.78) contrast(1.1) drop-shadow(1px 3px 1px #45362366)}
+.frame .view.battlefield img.unit.wolf.road-wolf{max-height:27%!important;max-width:31%}
+.camp-dim{position:absolute;inset:0;z-index:1100;background:radial-gradient(ellipse at 46% 60%,#ff9b3d2e,#0c1022c4 55%);pointer-events:none}
+#stats .tag.prep{background:#2f6b3c}#stats .tag.bleed{background:#8a2a22}#stats .tag.ring{background:#5d3f8f}#stats .tag.shield{background:#4b5c80}
+#panel .pick{color:#ffdc98}
+.road-pose{background-size:300% 100%;z-index:900}
+.field img.road-wolf,.battlefield img.road-wolf{filter:contrast(1.12) saturate(.95) drop-shadow(1px 2px 0 #34213877)}
+/* The exploration plaque, dialogue window and technique card share the gate's enamel and brass trim. */
+.frame{--ink:#1c2044;--gold:#ecca86;--cream:#fff1ce}
+#panel,.field .badge,#quest-toggle{
+ background:linear-gradient(120deg,#28294e,#191c3c);
+ border:3px double var(--gold);color:var(--cream);
+ box-shadow:0 2px 0 #352437,inset 0 0 0 1px #7d603e;
+}
+.field .badge,#quest-toggle{font:bold clamp(12px,1.6vw,17px) Georgia;letter-spacing:.025em;text-transform:none}
+#quest-toggle{display:none;position:absolute;z-index:1310;right:10px;top:8px;padding:5px 12px;min-height:36px}
+.frame:has(.field):has(#panel[data-kind=field]) #quest-toggle{display:block}
+.frame .field~#panel[data-kind=field]{
+ width:max-content;max-width:calc(100% - 20px);left:auto;right:10px;bottom:10px;
+ min-height:0;padding:9px 15px;border-radius:3px;display:block;
+}
+.frame.panel-left .field~#panel[data-kind=field]{left:10px;right:auto}
+#panel[data-kind=field] p{max-width:52ch}
+#panel.compact-field :is(h2,p,.controls-hint){display:none}
+.frame .field~#panel.compact-field:has(.actions:empty){display:none}
+#panel.compact-field .actions{margin:0}
+.frame #panel:is([data-kind=dialog],[data-kind=turn]).has-face{
+ --portrait:clamp(90px,22%,184px);
+ padding-left:calc(var(--portrait) + 15px);
+}
+.frame #panel:is([data-kind=dialog],[data-kind=turn]).has-face .face{
+ left:4px;bottom:2px;width:var(--portrait);max-width:none;height:115%;max-height:160px;
+ object-fit:contain;object-position:left bottom;
+}
+#panel[data-kind=dialog]{min-height:clamp(108px,16vh,145px);padding-top:10px;padding-bottom:9px}
+#panel[data-kind=dialog] h2{color:#f6d48c;font-size:clamp(15px,1.7vw,20px)}
+#panel[data-kind=dialog] p{font-size:clamp(16px,2.1vw,24px);line-height:1.24}
+.frame .battlefield.road-battle{--body-h:clamp(32px,min(12vw,21dvh),150px)}
+.frame #view.battlefield.road-battle img.unit.road-hero:not(#unit-enemy),
+.frame .battlefield.road-battle img#unit-enemy.harrow.unit{
+ height:var(--body-h)!important;width:auto;max-width:none;max-height:none;bottom:28.5%!important;
+}
+/* the road wolf is about Rowan's height, as it is on the road */
+.frame #view.battlefield.road-battle img#unit-enemy.road-wolf.unit{height:calc(var(--body-h)*1.05)!important;width:auto;max-width:45%!important;max-height:none!important;bottom:27.5%!important;left:78%!important}
+.frame .battlefield.road-battle img#unit-enemy.harrow.unit{height:calc(var(--body-h)*1.13)!important;left:84%!important}
+.frame #view.battlefield.road-battle #unit-0{left:10%!important}
+.frame #view.battlefield.road-battle #unit-1{left:28%!important}
+.frame #view.battlefield.road-battle #unit-2{left:46%!important}
+.frame:has(.road-battle){background:#171c37}
+.frame .view.battlefield.road-battle{background-position:68% center}
+.frame .technique-scene{background-color:#1c1931;background-size:auto 112%;background-position:right center;background-repeat:no-repeat}
+.frame .technique-scene:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#211a2d 5%,#211a2da8 30%,transparent 61%)}
+.frame #panel[data-kind=upgrade]{left:4%;right:auto;bottom:12%;width:43%;padding:clamp(12px,2.4vw,28px)}
+#panel[data-kind=upgrade] h2{font-size:clamp(28px,4vw,45px)}
+#panel[data-kind=upgrade] .actions{display:grid;grid-template-columns:1fr;gap:9px}
+#panel[data-kind=upgrade] button{text-align:left;padding:8px 12px;font-size:18px}
+#panel[data-kind=upgrade] button small{display:block;font:normal 14px/1.25 Georgia;color:var(--cream);text-transform:none;letter-spacing:0;margin-top:3px}
+@media (pointer:coarse),(max-width:950px){
+ #quest-toggle{min-height:44px}
+ .frame #panel.has-face[data-kind=turn] .actions{left:calc(var(--portrait) + 10px)}
+ .frame #panel[data-kind=field] .actions{display:flex;flex-wrap:wrap}
+}
+@media (orientation:portrait) and (max-width:950px){
+ .frame .battlefield.road-battle{--body-h:clamp(50px,24vw,120px)}
+ .frame #view.battlefield.road-battle #unit-0{left:13%!important}.frame #view.battlefield.road-battle #unit-1{left:32%!important}.frame #view.battlefield.road-battle #unit-2{left:51%!important}
+ .frame #view.battlefield.road-battle img#unit-enemy.road-wolf.unit{left:75%!important}
+ .frame #view.battlefield.sentinel-stage img.unit[id^=unit-]:not(#unit-enemy){max-width:21%!important}
+ .frame #view.battlefield.sentinel-stage #unit-0{left:11%!important}.frame #view.battlefield.sentinel-stage #unit-1{left:30%!important}.frame #view.battlefield.sentinel-stage #unit-2{left:49%!important}
+ .frame #view.battlefield.sentinel-stage img#unit-enemy.sentinel{left:78%!important}
+ .frame #view.battlefield:has(#unit-2):not(.road-battle):not(.sentinel-stage) #unit-0{left:13.5%!important}
+ .frame .battlefield.road-battle img#unit-enemy.harrow.unit{height:calc(var(--body-h)*1.12)!important}
+ .frame #panel[data-kind=upgrade]{left:3%;width:94%;bottom:3%}
+ .frame .technique-scene{background-size:auto 65%;background-position:60% 0}
+ .frame .technique-scene:before{background:linear-gradient(0deg,#211a2d 21%,transparent 54%)}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .frame #panel[data-kind=dialog]{min-height:88px}
+ .frame #panel[data-kind=upgrade]{bottom:4%;padding:10px 14px;width:48%}
+ .frame #panel[data-kind=upgrade] .actions{gap:4px}
+ /* Short landscape screens: the field note stays narrow enough to sit to one side of the party. */
+ .frame .field~#panel[data-kind=field]{max-width:40%}
+ .frame .field~#panel[data-kind=field] p{font-size:13px}
+}
+/* The bridge encounter owns three non-overlapping rows, including during skill selection. */
+.frame:has(.sentinel-stage){display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ background:#191c39;aspect-ratio:1.81;isolation:isolate}
+.frame:has(.sentinel-stage) #stats{grid-row:1;position:static;max-width:none;display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));width:100%;padding:4px;gap:4px}
+.frame:has(.sentinel-stage) #stats span{font-size:clamp(11px,1.2vw,14px);white-space:normal}
+.frame:has(.sentinel-stage) #stats:empty{display:none}
+.frame .view.sentinel-stage{grid-row:2;position:relative;inset:auto;width:100%;height:100%;aspect-ratio:auto;
+ min-height:0;container-type:size;background-size:cover!important;background-position:center!important}
+.frame .view.sentinel-stage img.unit{object-fit:contain;object-position:center bottom}
+.frame #view.sentinel-stage img#unit-enemy.sentinel{
+ left:77%!important;bottom:43%!important;top:auto!important;translate:-50% 0;
+ width:auto!important;height:auto!important;max-width:41%!important;max-height:53%!important;mask-image:none}
+.frame #view.sentinel-stage img.unit[id^=unit-]:not(#unit-enemy){
+ bottom:43%!important;max-height:29%!important;max-width:15%!important;width:auto!important;height:auto!important}
+.frame #view.sentinel-stage #unit-0{left:9%!important}
+.frame #view.sentinel-stage #unit-1{left:26%!important}
+.frame #view.sentinel-stage #unit-2{left:43%!important}
+.frame .sentinel-stage~#panel{position:relative;inset:auto;grid-row:3;width:auto;margin:4px 7px 7px;
+ min-height:0;padding-top:8px;padding-bottom:8px}
+.frame .sentinel-stage~#panel .actions{position:static;display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.frame .sentinel-stage~#panel .actions button{min-height:42px;flex:1}
+.frame .sentinel-stage~#panel .actions:empty{display:none}
+.frame #panel.has-face[data-kind=dialog] .face,.frame #panel.has-face[data-kind=turn] .face{
+ height:calc(100% - 4px);max-height:none;object-fit:contain;object-position:center bottom;bottom:2px}
+.frame #view.battlefield img#unit-enemy.bronze-foe.sized{height:var(--fh)!important;width:auto!important;max-width:45%!important;max-height:none!important}
+.frame #view.field #unit-watcher,.frame #view:not(.field) #unit-watcher{
+ left:84%!important;right:auto!important;width:auto!important;max-width:30%!important;height:auto!important;
+ max-height:37%!important;translate:-50% 0;mask-image:none}
+@media(pointer:coarse),(max-width:950px){
+ .frame:has(.sentinel-stage){aspect-ratio:auto}
+ .frame .sentinel-stage~#panel[data-kind=turn]{justify-content:center}
+}
+/* Spectral SemiBold (assets/fonts/Spectral-SemiBold.woff2): SIL Open Font License 1.1, see assets/fonts/OFL.txt. */
+@font-face{font-family:Spectral;font-weight:600;font-style:normal;font-display:swap;src:url(assets/fonts/Spectral-SemiBold.woff2) format('woff2')}
+.frame{--dialog-trim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2248%22%20height%3D%2248%22%20viewBox%3D%220%200%2048%2048%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%23ffe4a6%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2240%22%20height%3D%2240%22%20fill%3D%22none%22%20stroke%3D%22%23a77845%22%2F%3E%3Cg%20transform%3D%22rotate%280%2024%2024%29%22%3E%3Cpath%20d%3D%22M1%2012V6h3V3h3V1h5v2H8v2H5v3H3v4z%22%20fill%3D%22%23ffe3a4%22%2F%3E%3Cpath%20d%3D%22M6%2012V9h3V6h3v2h-2v2H8v2z%22%20fill%3D%22%23b47c42%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate%2890%2024%2024%29%22%3E%3Cpath%20d%3D%22M1%2012V6h3V3h3V1h5v2H8v2H5v3H3v4z%22%20fill%3D%22%23ffe3a4%22%2F%3E%3Cpath%20d%3D%22M6%2012V9h3V6h3v2h-2v2H8v2z%22%20fill%3D%22%23b47c42%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate%28180%2024%2024%29%22%3E%3Cpath%20d%3D%22M1%2012V6h3V3h3V1h5v2H8v2H5v3H3v4z%22%20fill%3D%22%23ffe3a4%22%2F%3E%3Cpath%20d%3D%22M6%2012V9h3V6h3v2h-2v2H8v2z%22%20fill%3D%22%23b47c42%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate%28270%2024%2024%29%22%3E%3Cpath%20d%3D%22M1%2012V6h3V3h3V1h5v2H8v2H5v3H3v4z%22%20fill%3D%22%23ffe3a4%22%2F%3E%3Cpath%20d%3D%22M6%2012V9h3V6h3v2h-2v2H8v2z%22%20fill%3D%22%23b47c42%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+
+.frame #panel[data-kind=dialog]{
+ --portrait:clamp(86px,24%,208px);
+ left:2%;right:2%;bottom:2%;border:8px solid transparent;border-image:var(--dialog-trim) 13 stretch;
+ box-shadow:0 2px 0 #281b30,inset 0 0 0 1px #453655;border-radius:5px;
+ background:linear-gradient(122deg,#24244b 0%,#191837 78%);
+ min-height:clamp(114px,17vh,156px);padding:10px 21px;display:flex;flex-direction:column;justify-content:center}
+.frame #panel[data-kind=dialog]:before,.frame #panel[data-kind=dialog]:after{content:none}
+.frame #panel.has-face[data-kind=dialog]{padding-left:calc(var(--portrait) + 12px)}
+.frame #panel.has-face[data-kind=dialog] .face{left:0;bottom:0;height:calc(100% + 5px);width:var(--portrait);object-position:left bottom}
+.frame #panel[data-kind=dialog] h2{font:600 clamp(14px,1.5vw,18px)/1.2 'Spectral',Georgia,serif;color:#f3cb7e;margin:0 0 .2em}
+.frame #panel[data-kind=dialog] p{font:600 clamp(17px,2.05vw,25px)/1.3 'Spectral',Georgia,serif;color:#fff1d3;letter-spacing:.005em;margin:0;text-wrap:pretty}
+.frame #panel[data-kind=dialog].advance-line{padding-right:30px}
+.frame #panel.advance-line .actions{display:contents}
+.frame #panel.advance-line button.dialog-advance{position:absolute;inset:0;width:100%;height:100%;
+ background:transparent;border:0;box-shadow:none;min-width:0;padding:0;touch-action:manipulation}
+.frame #panel.advance-line button.dialog-advance::after{content:'';position:absolute;right:8px;bottom:8px;
+ width:12px;height:8px;background:#ffdf94;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px #805735)}
+.frame #panel.advance-line button.dialog-advance:focus-visible{outline:1px dashed #edc77c;outline-offset:-3px}
+@media(max-width:480px){.frame #panel[data-kind=dialog]{--portrait:clamp(74px,21vw,98px);padding:9px 12px;min-height:130px}
+.frame #panel[data-kind=dialog].advance-line{padding-right:21px}}
+@media(orientation:landscape) and (max-height:500px){.frame #panel[data-kind=dialog]{min-height:88px;padding-top:5px;padding-bottom:5px}
+.frame #panel[data-kind=dialog] p{font-size:17px}}
+/* Commands echo the lettering and brass corners of the dialogue window. */
+.frame #panel .actions button:not(.dialog-advance),
+.frame button#quest-toggle{
+  box-sizing:border-box;
+  min-inline-size:0;
+  max-inline-size:100%;
+  min-height:40px;
+  border:5px solid transparent;
+  border-image:var(--dialog-trim) 13 stretch;
+  border-radius:3px;
+  padding:4px clamp(7px,1.2vw,16px);
+  color:#fff1d3;
+  background:linear-gradient(180deg,#393555,#242341 57%,#1a1933);
+  box-shadow:0 2px 0 #171325,inset 0 0 0 1px #5d4b61;
+  font:600 clamp(15px,1.55vw,19px)/1.15 Spectral,Georgia,serif;
+  text-shadow:0 1px #19152a;
+  overflow-wrap:anywhere;
+  touch-action:manipulation;
+}
+.frame #panel .actions button:not(.dialog-advance):focus-visible,
+.frame button#quest-toggle:focus-visible{
+  outline:2px solid #ffdf82;outline-offset:2px;
+  color:#fff8de;background:linear-gradient(#584463,#343253);
+}
+@media(hover:hover){
+  .frame #panel .actions button:not(.dialog-advance):hover,
+  .frame button#quest-toggle:hover{background:linear-gradient(#524262,#302d4e);color:#fff8df}
+}
+.frame #panel .actions button:not(.dialog-advance):active,
+.frame button#quest-toggle:active{
+  background:#181932;box-shadow:inset 0 2px 4px #0e1023;color:#ffda93
+}
+.frame #panel[data-kind=upgrade] .actions button{padding:7px 12px;font-size:clamp(17px,1.75vw,21px)}
+.frame #panel[data-kind=upgrade] button small{font:600 14px/1.3 Spectral,Georgia,serif;color:#e9d7bc}
+.frame #panel[data-kind=dialog]:not(.advance-line) .actions{flex-wrap:wrap;gap:7px}
+@media(pointer:coarse),(max-width:950px){
+  .frame #panel .actions button:not(.dialog-advance),.frame button#quest-toggle{min-height:44px;padding:4px 6px}
+  .frame .battlefield~#panel[data-kind=turn]:not(.compact-field){padding-bottom:9px}
+  .frame .battlefield~#panel[data-kind=turn] .actions{position:static;margin-top:6px}
+}
+/* ───────── The Vale of Aster ───────── */
+.view.field .nearby{white-space:normal;width:max-content;max-width:min(88%,560px);text-align:center}
+/* keep the enemy warning clear of the Quest and Skills buttons on narrow screens */
+@media(max-width:820px){.frame .view.field .nearby{max-width:min(560px,calc(100vw - 200px))}}
+@media(orientation:portrait) and (max-width:600px){.frame .view.field .nearby{top:calc(112px - var(--stage-top,0px));max-width:calc(100vw - 24px)}}
+/* very narrow phones: the battle text and commands take the full width so no word breaks */
+@media(max-width:360px){.frame #panel[data-kind=turn].has-face{padding-left:12px}.frame #panel[data-kind=turn].has-face .face{display:none}
+.frame .battlefield~#panel.has-face[data-kind=turn] .actions{left:8px;display:flex;flex-wrap:wrap;gap:5px}.frame .battlefield~#panel[data-kind=turn] .actions button{flex:1 1 auto;white-space:nowrap}}
+/* battle commands: one row of equal buttons that never break a label onto two lines */
+.frame #panel[data-kind=turn] .actions{display:flex;flex-wrap:wrap;gap:5px}.frame #panel[data-kind=turn] .actions button{flex:1 1 0;min-width:max-content;white-space:nowrap}
+/* a lone enemy stands a little further in on portrait screens so its tail stays on screen */
+@media(orientation:portrait){.frame #view.battlefield.vale-battle:not(.vb-hounds):not(.vb-wolf) #unit-f0{left:72.5%!important}}
+@media(max-width:600px){.toast{font-size:13px;white-space:normal;width:max-content;max-width:80vw;text-align:center}}
+.prop{position:absolute;transform:translate(-50%,-100%);pointer-events:none;image-rendering:pixelated}
+.prop svg,.prop img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.prop.harness img,.prop.thorns img{display:block;width:100%;image-rendering:pixelated}.prop.ruts img{display:block;width:100%;height:100%;image-rendering:pixelated}.prop.highwater svg,.prop.stones svg,.prop.daylight img,.prop.spokes svg{height:100%}
+.prop.ruts{opacity:.9}.prop.stones{opacity:.95}
+.prop.spokes svg{animation:spin 7s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prop.highwater{animation:tide 3.5s ease-in-out infinite alternate}
+@keyframes tide{to{filter:brightness(1.08)}}
+.prop.signpost{width:clamp(19px,2.65%,32px)!important;white-space:nowrap}
+.prop.signpost b{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:3px 6px;background:#302b28;color:#fff3d3;border:1px solid #b39061;border-radius:2px;font:bold clamp(11px,1vw,14px)/1.2 Georgia}
+.prop.signpost.near{z-index:880!important}
+.prop.signpost.near b{display:block}
+.prop.signpost.edge-l b{left:0;transform:none}
+.prop.signpost.edge-r b{left:auto;right:0;transform:none}
+.prop.sacks::before{content:"";position:absolute;bottom:0;left:8%;width:84%;height:12%;background:#533b3180;border-radius:50%}
+.prop.sacks img{position:relative;filter:brightness(.93) saturate(.88)}
+.prop.smoke{height:14%;transform:translate(-50%,-100%)}
+.prop.smoke i{position:absolute;bottom:0;left:30%;width:40%;aspect-ratio:1;border-radius:50%;background:#efe7dacc;animation:smoke 3s linear infinite}
+.prop.smoke i:nth-child(2){animation-delay:1s}.prop.smoke i:nth-child(3){animation-delay:2s}
+@keyframes smoke{0%{translate:0 0;scale:.5;opacity:.9}100%{translate:40% -260%;scale:1.6;opacity:0}}
+.prop.horse.fright img{animation:fright .5s ease-in-out infinite alternate}
+@keyframes fright{to{translate:3% 0;rotate:-3deg}}
+.unit.field-foe{z-index:700}
+.unit.chewing{animation:chew .9s ease-in-out infinite alternate}
+@keyframes chew{to{rotate:-3deg;translate:-50% -2%}}
+.unit.prowl{animation:prowl 2.2s ease-in-out infinite alternate}
+@keyframes prowl{to{translate:-62% 0}}
+.unit.flip{scale:-1 1}
+.unit.critter{z-index:800}
+.toast{position:absolute;z-index:1450;left:50%;top:calc(96px + var(--n,0)*40px);transform:translateX(-50%);padding:6px 14px;background:linear-gradient(120deg,#28294e,#191c3c);border:3px double #ecca86;color:#fff1ce;font:bold clamp(13px,1.5vw,17px) 'Spectral',Georgia,serif;white-space:nowrap;pointer-events:none;animation:toastIn .35s ease-out both;transition:opacity .5s}
+.toast.out{opacity:0}
+@keyframes toastIn{from{opacity:0;translate:0 -10px}}
+.levelup{position:absolute;z-index:1460;left:50%;top:28%;transform:translate(-50%,-50%);min-width:min(80%,330px);padding:14px 22px 16px;text-align:center;background:linear-gradient(120deg,#28294e,#191c3c);border:5px solid transparent;border-image:var(--dialog-trim) 13 stretch;color:#fff1ce;font-family:'Spectral',Georgia,serif;animation:lvl .6s cubic-bezier(.2,1.4,.4,1) both;transition:opacity .6s;pointer-events:none}
+.levelup small{display:block;color:#ecca86;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.levelup b{display:block;font-size:clamp(40px,7vw,64px);line-height:1;color:#ffd25e;text-shadow:3px 3px 0 #5a3412}
+.levelup span{display:block;font-size:15px;margin-top:4px}
+.levelup.out{opacity:0}
+@keyframes lvl{from{opacity:0;scale:.6}}
+#skills-toggle{display:none;position:absolute;z-index:1310;right:10px;top:52px;min-height:36px;padding:4px 12px;background:linear-gradient(120deg,#28294e,#191c3c);color:#fff1ce;font:bold clamp(12px,1.6vw,17px) Georgia;border:5px solid transparent;border-image:var(--dialog-trim) 13 stretch;cursor:pointer}
+#skills-toggle i{font-style:normal;color:#ffd25e;animation:glint 1.4s infinite}
+.frame:has(.field):has(#panel[data-kind=field]) #skills-toggle.ready{display:block}
+@media(pointer:coarse),(max-width:950px){#skills-toggle{top:60px;min-height:44px}}
+.skills{position:absolute;z-index:1400;inset:clamp(6px,2vw,22px);overflow:auto;padding:10px clamp(10px,2vw,20px) 14px;background:linear-gradient(160deg,#28294ef7,#14162ff7);border:5px solid transparent;border-image:var(--dialog-trim) 13 stretch;color:#fff1ce;font:clamp(14px,1.5vw,17px)/1.35 'Spectral',Georgia,serif}
+.skills .sk-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #ecca8666;padding-bottom:6px}
+.skills .sk-head b{font-size:1.35em;color:#ecca86}
+.skills .sk-head span{flex:1;opacity:.85}
+.skills button{font:inherit;color:#fff1ce;background:#1d2046;border:2px solid #8a6d44;border-radius:3px;padding:6px 10px;min-height:44px;cursor:pointer}
+.skills button:focus-visible{outline:3px solid #ffd25e;outline-offset:1px}
+.skills nav{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.skills nav button.on{background:#ecca86;color:#1d2046;border-color:#fff1ce}
+.skills nav i{font-style:normal;background:#ffd25e;color:#1d2046;border-radius:9px;padding:0 6px;font-weight:bold}
+.skills .sk-base{padding:6px 8px;background:#ffffff10;border-left:3px solid #ecca86}
+.skills .sk-base small,.sk-path small{display:block;color:#ecca86;letter-spacing:.1em;text-transform:uppercase;font-size:.75em}
+.skills .sk-paths{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.skills .sk-path{display:flex;flex-direction:column;gap:6px}
+.skills .sk-node{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%}
+.skills .sk-node i{font-style:normal;font-size:.8em;opacity:.8}
+.skills .sk-node.learned{background:#3d5a2a;border-color:#a8e07a}
+.skills .sk-node.learned b:after{content:" ✓"}
+.skills .sk-node.open{border-color:#ffd25e;box-shadow:0 0 0 1px #ffd25e66}
+.skills .sk-node.locked{opacity:.62}
+.skills .sk-node.sel{outline:3px solid #ffd25e}
+.skills .sk-preview{padding:8px;background:#00000033;border:1px solid #ecca8655;min-height:3.5em}
+.skills .sk-preview em{color:#cfe8ff}
+.skills .sk-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.skills .sk-learn{background:#8a5a1e;border-color:#ffd25e;font-weight:bold}
+/* Vale battles: what each enemy prepares, who it threatens, and which enemy is targeted */
+.vale-battle .unit.foe{object-fit:contain;object-position:center bottom;pointer-events:auto;cursor:pointer;transition:filter .2s}
+.frame .view.field img#unit-millwolf{height:24.5%!important;max-height:none!important;max-width:none}
+.frame #view.battlefield.vale-battle img.unit.foe{height:var(--fh)!important;width:auto;max-width:42%!important;max-height:none!important}
+.frame #view.battlefield.vale-battle img.unit.horse-unit{height:var(--fh)!important;width:auto;max-width:20%!important;max-height:none!important}
+@media(orientation:portrait){.frame #view.battlefield.vale-battle img.unit.foe{max-width:46%!important}.frame #view.battlefield.vb-wolf #unit-f0{left:69%!important;max-width:52%!important}
+/* Rowan a step in front, Mara a step behind, so the pair reads as a formation on narrow screens */
+.frame #view.battlefield.vale-battle #unit-0{left:14%!important;bottom:23.5%!important;z-index:2}.frame #view.battlefield.vale-battle #unit-1{left:37%!important;bottom:24.5%!important}
+/* Each hound has its own target lane on phones. The horse stands on the far bank. */
+.frame #view.battlefield.vb-hounds img#unit-f0{left:54%!important;bottom:19%!important;max-width:19%!important}
+.frame #view.battlefield.vb-hounds img#unit-f1{left:77%!important;bottom:22%!important;max-width:19%!important}
+.frame #view.battlefield.vb-hounds img#unit-horse{left:87%!important;bottom:31%!important;max-width:21%!important;object-fit:contain;object-position:center bottom}
+.intent{font-size:12px;padding:1px 5px}}
+/* Wide screens: the command panel floats over the scene, so the battlers stand a little higher */
+@media(min-width:951px) and (pointer:fine){.frame #view.battlefield.vale-battle img.unit{--unit-base:28px}}
+.vale-battle .unit.foe.targeted{filter:drop-shadow(2px 0 0 #ffd25e) drop-shadow(-2px 0 0 #ffd25e) drop-shadow(0 2px 0 #ffd25e) drop-shadow(0 -2px 0 #ffd25e)}
+.vale-battle .unit.foe.dim{filter:brightness(.6) saturate(.7)}
+.vale-battle .unit.horse-unit{z-index:400}
+.intent{position:absolute;z-index:1150;transform:translate(-50%,calc(-100% - 6px));padding:2px 8px;background:#1d2046ee;border:2px solid #ecca86;color:#fff1ce;font:bold clamp(11px,1.3vw,15px) Georgia;white-space:nowrap;pointer-events:none}
+.intent.danger{background:#7d2a1ef2;border-color:#ffb07a;animation:pulse 1s ease-in-out infinite}
+.intent.open{background:#2f5f3ff2;border-color:#a8e07a}
+@keyframes pulse{50%{scale:1.06}}
+.threat{position:absolute;z-index:1150;transform:translate(-50%,-100%);width:26px;height:26px;line-height:22px;text-align:center;border-radius:50%;background:#c8321e;border:2px solid #ffe0a2;color:#fff;font:bold 17px Georgia;pointer-events:none;animation:bob .7s ease-in-out infinite alternate}
+.threat.light{background:#5a5f80;font-size:20px}
+.cursor{position:absolute;z-index:1160;transform:translate(-50%,-100%);color:#ffd25e;font:bold 26px Georgia;text-shadow:2px 2px 0 #3a2414;pointer-events:none;animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{to{translate:0 -6px}}
+.bang{position:absolute;z-index:1170;left:42%;top:22%;transform:translate(-50%,-50%) rotate(-8deg);color:#ffe27a;font:bold clamp(26px,5vw,52px) Georgia;text-shadow:3px 3px 0 #5a2a12,-2px -2px 0 #5a2a12;animation:bang 1.1s ease-out both;pointer-events:none}
+@keyframes bang{0%{scale:.4;opacity:0}20%{scale:1.15;opacity:1}100%{scale:1;opacity:0}}
+.unit.tell-plant{scale:1.06 .9;animation:tremble .18s linear infinite}
+.unit.tell-lower{rotate:7deg;scale:1.04 .94;animation:tremble .22s linear infinite}
+.unit.tell-crouch{scale:1.05 .84;animation:tremble .2s linear infinite}
+.unit.tell-brace{scale:1.08 .8;animation:tremble .14s linear infinite;filter:drop-shadow(0 0 4px #ff5a2a) drop-shadow(1px 3px 1px #45362366)}
+.unit.tell-gnaw{animation:chew .4s ease-in-out infinite alternate}
+.unit.tell-stalk{scale:1 .92;animation:prowl 1.4s ease-in-out infinite alternate}
+.unit.tell-circle{animation:prowl 1s ease-in-out infinite alternate}
+.unit.tell-exposed{rotate:-28deg;translate:-50% -8%}
+.unit.tell-shell{scale:.94;filter:brightness(.8) sepia(.4) hue-rotate(170deg) drop-shadow(1px 3px 1px #45362366)}
+.unit.tell-recover,.unit.tell-recoil{rotate:-9deg;filter:brightness(1.15) drop-shadow(0 0 4px #a8e07a)}
+.unit.tell-knocked{rotate:-14deg;opacity:.85}
+@keyframes tremble{50%{translate:calc(-50% + 1px) 0}}
+.vale-battle .unit.flip{scale:-1 1}
+@media(prefers-reduced-motion:reduce){.intent.danger,.threat,.cursor,.unit.tell-plant,.unit.tell-lower,.unit.tell-crouch,.unit.tell-brace,.unit.chewing,.unit.prowl,.prop.spokes svg{animation:none}}
+@media(orientation:portrait){.vb-hounds .intent::after{content:"";position:absolute;left:50%;top:100%;border:4px solid transparent;border-top-color:#edcc89;transform:translateX(-50%)}}
+.vale-battle .hound-foe:not(.dim):not(.targeted){filter:contrast(1.18) drop-shadow(1px 0 #33243b) drop-shadow(-1px 0 #33243b) drop-shadow(0 2px 1px #38291e)}
+#panel[data-kind=dialog] .dialog-advance{min-width:44px;min-height:44px}
+@media(pointer:coarse){#panel[data-kind=turn] p,#panel[data-kind=dialog] p{line-height:1.32}}
+@media(pointer:coarse),(max-width:950px){
+ .frame .battlefield~#panel[data-kind=turn]{display:flex;flex-direction:column;justify-content:flex-start}
+ .frame .battlefield~#panel[data-kind=turn] .actions{position:static;margin-top:auto;padding-top:5px}
+}
+.walk-mark,.target-ring{position:absolute;pointer-events:none;translate:-50% -50%;border:2px solid #ffdc7b;border-radius:50%;box-shadow:0 0 0 1px #422137,inset 0 0 0 1px #422137}
+.walk-mark{width:21px;height:9px;z-index:250;animation:ground-mark .85s ease-out forwards}
+.cursor.target-ring{height:8px;z-index:850;animation:none}.nearby::first-letter,.intent.danger::first-letter{color:#ffc45c}
+@keyframes ground-mark{70%{opacity:1}100%{opacity:0}}
+.view.field .nearby,.vale-battle .intent.danger{border-color:#f8c05d}
+@media(pointer:coarse),(max-width:950px){.frame #panel[data-kind=field] .actions:not(:empty){justify-content:flex-end}.frame #panel[data-kind=field] .actions:has(>button:only-child){display:flex}.frame #panel[data-kind=field] .actions>button:only-child{flex:0 1 auto;min-height:44px}}
+.stats .choose-hero{display:block;pointer-events:auto;cursor:pointer;margin:2px auto 0;font:bold 12px Georgia;color:#fff1ce;background:#353054;border:1px solid #d3ad69;border-radius:3px;padding:3px}
+.stats span:has(.choose-hero){position:relative}.choose-hero::after{content:"";position:absolute;inset:0}
+.frame #view.sentinel-stage img#unit-enemy.sentinel{max-width:50%!important;left:75%!important}
+.prop.wheel-face svg{width:100%;height:100%}.wheel-face.running svg{animation:spin 6s linear infinite}.wheel-face.caught svg{animation:wheel-catch 2.1s infinite}
+@keyframes wheel-catch{0%,65%,100%{transform:rotate(0)}42%,53%{transform:rotate(8deg)}}
+.mill-foam{border-radius:50%;background:#fff6df;box-shadow:5px -2px #c6edf4,-6px 1px #b6efff;animation:foam-burst .8s infinite alternate}
+@keyframes foam-burst{to{scale:.72 1.25;opacity:.55}}
+.forge-chimney i{position:absolute;left:47%;top:1%;width:2px;height:2px;background:#ffe4a3;box-shadow:3px -4px #ffad54,-3px 2px #ffb43c;animation:forge-embers 1.4s infinite}
+@keyframes forge-embers{to{transform:translate(6px,-13px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.wheel-face svg,.mill-foam,.forge-chimney i{animation:none!important}}
