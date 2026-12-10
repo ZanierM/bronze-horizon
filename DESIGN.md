@@ -253,6 +253,11 @@ has named is ever labelled, so the map shows how big the world is without giving
 
 ## Saves and return
 
+- **Where next:** one objective at a time, each in an area (`objective()` in `game.js`). The Quest panel and the
+  title's Continue line both read it: in the objective's area they give the local instruction; anywhere else the first
+  step of the shortest open route there, by its landmark ("Follow the cart road east to Mill Pond"), then the objective.
+  Routes open with the story (the tollhouse door, the footbridge, the Salt Flats back gate). Continue adds where the
+  party stands ("On East Cart Road. Next: …"). Guidance names places, never what's waiting there.
 - **Autosave:** saved on every scene change, every pause in walking, and when the page is hidden. The key is unchanged (`bronze-horizon-stage1-v1`), so old saves keep working.
 - **Talk markers:** a small speech marker over each person with something new to say; it goes once you've talked
   and comes back if they have something else to say.

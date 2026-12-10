@@ -336,8 +336,9 @@ function valeGoal() {
 function homeAgain() { if (!state.v.flour) vset('flour'); award('home', 20, 'Brought the flour home') }
 function valeFieldText(f, message, spot) {
  const titles = {village: state.joined ? 'Aster · Festival square' : 'The last delivery', cartroad: 'East Cart Road', riverside: 'Riverside Steps', tollhouse: 'The Old Tollhouse', pond: 'Mill Pond and Orchard', mill: 'The Old Mill'};
- let goal = valeGoal();
- if (f.area === 'village' && state.ch3) goal = state.ch3done ? 'Home. Talk to Bram and anyone the toll gate sent back, or take the eastern road back to the coast.' : 'Home for a moment. The eastern road leads back to the Grain Road.';
+ // Where to go next, from here (see guide() in game.js); home in Part III, a word for the people there first.
+ let goal = guide()?.text || valeGoal();
+ if (f.area === 'village' && state.ch3) goal = (state.ch3done ? 'Home. Talk to Bram and anyone the toll gate sent back. ' : 'Home for a moment. ') + goal;
  controls('Prologue · Part I', titles[f.area], message || goal, spot);
 }
 // A message that stays while the player walks a little, then folds away.

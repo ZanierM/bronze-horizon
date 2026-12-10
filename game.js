@@ -42,12 +42,85 @@ function titleChapter(){
  if(state.ch2||state.bossWon||['sky','warden','sentinel','beacon'].includes(state.scene))return ['Prologue · Part II','The Eastern Gate'];
  return ['Prologue · Part I','Vale of Aster'];
 }
-// The title's reminder of what to do next, from the same goals the field note shows.
-function nextStep(){try{
- if(SALTMERE.includes(state.scene))return saltGoal();
- if(state.ch3||CH3.includes(state.scene))return grainGoal()[1];
- if(state.ch2||state.bossWon||['sky','warden','sentinel','beacon'].includes(state.scene))return skyGoal();
- return valeGoal()}catch{return ''}}
+// ───────── Where next ─────────
+// One objective at a time, with the area it's in. The Quest panel and the title's Continue line both read it, and
+// both point the way from wherever the party stands: in the objective's own area, the local instruction; anywhere
+// else, the first step of the shortest open route there, by its landmark, then the objective itself.
+// Every link between areas, with the way it reads from the area it starts in. Each opens with the story.
+function routeLinks(){const v=state.v||{},s=state.saltmere||{};return [
+ ['village','cartroad','Leave Aster by the east gate onto the Cart Road',state.joined],
+ ['village','riverside','Take the riverside steps at the west of the square down to the Reedbank',state.joined],
+ ['village','mill','Cross the footbridge by the bakery to the mill',v.bridge],
+ ['cartroad','pond','Follow the cart road east to Mill Pond',1],
+ ['cartroad','village','Head west back into Aster',1],
+ ['cartroad','tollhouse','Slip through the hedge gap by the old toll gate',1],
+ ['riverside','pond','Follow the towpath east to Mill Pond',1],
+ ['riverside','village','Climb the steps west into Aster',1],
+ ['riverside','tollhouse','Go in by the tollhouse door',v.door],
+ ['tollhouse','cartroad','Leave by the west door to the Cart Road',1],
+ ['tollhouse','riverside','Leave by the side door to the Reedbank',v.door],
+ ['pond','mill','Head east to the mill',1],
+ ['pond','cartroad','Take the upper path west to the Cart Road',1],
+ ['pond','riverside','Take the lower path west to the Reedbank',1],
+ ['mill','pond','Head west to Mill Pond',1],
+ ['mill','village','Cross the footbridge to Aster',v.bridge],
+ ['mill','sky','Cross the mill bridge east onto the sky road',state.complete],
+ ['sky','mill','Head west down to the mill',1],
+ ['sky','grain','Go east through the gate onto the Grain Road',state.ended],
+ ['grain','sky','Head west back to the sky road',1],
+ ['grain','saltCliff','Cross the bridge east to the coast road',state.mark&&state.ch3done],
+ ['saltCliff','saltVillage','Follow the road east down into Saltmere Village',s.mark2&&s.gulls],
+ ['saltCliff','grain','Head west back to the Grain Road',1],
+ ['saltVillage','saltFlats','Head east out of the village to the Salt Flats',s.recruit],
+ ['saltVillage','saltCliff','Head west up to the Cliff Road',1],
+ ['saltFlats','saltHarbour','Go through the back gate east to the harbour',s.flats],
+ ['saltFlats','saltVillage','Head west back into the village',1],
+ ['saltHarbour','saltLight','Walk east out along the breakwater',s.quell],
+ ['saltHarbour','saltFlats','Head west to the Salt Flats',1],
+ ['saltLight','saltHarbour','Head west back to the harbour',1]].filter(l=>l[3])}
+// The first step of the shortest open route between two areas (the main road first when routes tie).
+function routeStep(from,to){if(from===to)return null;const links=routeLinks(),seen=new Set([from]);let q=[[from,null]];
+ while(q.length){const next=[];for(const [a,first] of q)for(const [x,y,text] of links)if(x===a&&!seen.has(y)){const step=first||text;if(y===to)return step;seen.add(y);next.push([y,step])}q=next}
+ return null}
+// The current objective: the area it's in, what to do there (here), and the same in a few words for elsewhere (goal).
+function objective(){const v=state.v||{},s=state.saltmere||{};
+ if(s.arrived){const here=saltGoal(),at=(area,goal,h=here)=>({area,goal,here:h});
+  if(s.done)return at('saltLight','The Drowned Station lies across the water');
+  if(!s.mark2)return at('saltCliff','Read Wren’s chalk on the milestone above the sea');
+  if(!s.gulls)return at('saltCliff','Drive the saltgulls away from the spilled fish');
+  if(!s.recruit)return at('saltVillage',state.choice==='family'?'Find Wenna and Pip':'Find Pell and his wagon');
+  if(!s.brineMet)return at('saltFlats','Speak with the harpooner by the pans','Follow the salt pans east and speak with the harpooner.');
+  if(!s.flats)return at('saltFlats','Help Brine drain the north pan');
+  if(!s.cutters)return at('saltHarbour','Clear the cutters from the quay','Clear the cutters from the quay.');
+  if(!s.quell)return at('saltHarbour','Stop Quell’s crane and free the fishing boats');
+  if(!s.cantor||!s.mark3)return at('saltLight','Speak with the scholar and check the bell tower door');
+  return at('saltLight','Brine is waiting at the far end')}
+ if(state.ch3){const here=grainGoal()[1];
+  if(state.ch3done)return {area:'saltCliff',goal:'Saltmere and the Drowned Station lie down the coast',here};
+  return {area:'grain',goal:grainGoal()[0]==='The Grain Road'?'Carts are backed up on the Grain Road':here.replace(/\.$/,''),here}}
+ if(state.ch2||state.bossWon||state.mage||['sky','warden','sentinel','beacon'].includes(state.scene)){const here=skyGoal();
+  return state.ended?{area:'grain',goal:'',here}:{area:'sky',goal:'The sky road climbs to the eastern gate',here}}
+ if(!state.joined)return {area:'village',goal:'Carry the parcel to Mara at the forge',here:valeGoal()};
+ if(v.end)return {area:'sky',goal:'Something answered from the eastern gate',here:valeGoal()};
+ if(v.tooth&&v.bridge&&v.flour)return {area:'village',goal:'Take the bronze tooth to Mara’s workbench at the forge',here:valeGoal()};
+ if(v.wolf&&!v.tooth&&v.flour)return {area:'mill',goal:'Pick up the glint the wolf left on the mill bridge',here:'Mara wants that glint the wolf left on the mill bridge.'};
+ if(v.bridge)return {area:'village',goal:'Walk home to Aster',here:valeGoal()};
+ if(v.wheel)return {area:'mill',goal:'Lower the miller’s footbridge at the winch by the mill house',here:valeGoal()};
+ if(v.wolf)return {area:'mill',goal:'Free the mill wheel at the sluice',here:valeGoal()};
+ if(v.gate)return {area:'mill',goal:'The Thorn Wolf holds the mill bridge',here:valeGoal()};
+ if(v.wagon)return {area:'mill',goal:'Find out what has stopped the mill',here:'Something is braced across the sluice walkway. The wheel is just beyond it.'};
+ return {area:'pond',goal:'Find Ada’s flour wagon on the way to the mill',here:valeGoal()}}
+// Where the party is: the field's area, or the saved position on the title screen.
+// A save made mid-battle counts as the area the battle is in.
+const AREAS_WALKED=['village','cartroad','riverside','tollhouse','pond','mill','sky','grain',...SALTMERE],SCENE_AREA={warden:'sky',sentinel:'sky',beacon:'sky',roadwolf:'grain',harrow:'grain',ch3end:'grain'};
+function partyArea(){if(mode==='field'&&field?.area)return field.area;const p=state.position?.area,s=SCENE_AREA[state.scene]||state.scene;return AREAS_WALKED.includes(p)?p:AREAS_WALKED.includes(s)?s:null}
+// The guidance itself: {text} for the Quest panel, plus the area and the step for the Continue line.
+function guide(area=partyArea()){try{const o=objective(),step=area&&area!==o.area?routeStep(area,o.area):null;
+ return {o,area,step,text:step?step+'.'+(o.goal?' '+o.goal+'.':''):o.here}}catch{return null}}
+// The title's Continue line: where the party stands, then the one thing to do next.
+const AT={village:'In Aster',cartroad:'On East Cart Road',riverside:'On the Reedbank',tollhouse:'In the old tollhouse',pond:'At Mill Pond',mill:'At the old mill',sky:'On the sky road',grain:'On the Grain Road',saltCliff:'On the Cliff Road',saltVillage:'In Saltmere Village',saltFlats:'On the Salt Flats',saltHarbour:'At the harbour',saltLight:'On the breakwater'};
+function nextStep(){const g=guide();if(!g?.text)return '';
+ return (AT[g.area]?AT[g.area]+'. ':'')+'Next: '+g.text.charAt(0).toLowerCase()+g.text.slice(1)}
 function titleNow(){
  cancelAnimationFrame(raf);
  held.clear();
@@ -206,9 +279,9 @@ function fieldText(message=''){
  const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)useSpot(f,current)}]]:[];
  if(SALTMERE.includes(f.area))return saltFieldText(f,message,spot);
  if(VALE.includes(f.area))return valeFieldText(f,message,spot);
- if(f.area==='grain'){const [name,goal]=grainGoal();controls('Part III · The Grain Road',name,message||goal,spot);return}
+ if(f.area==='grain'){const [name,goal]=grainGoal();controls('Part III · The Grain Road',name,message||guide()?.text||goal,spot);return}
  let name=state.bossWon?'The light beyond the sea':state.mage?(state.warden?'Hold the eastern gate':'The gate’s warden'):'The eastern crossing';
- let goal=skyGoal();
+ let goal=guide()?.text||skyGoal();
  controls('Part II · The sky road',name,message||goal,spot.length?spot:state.bossWon?[['Practise sentinel battle',()=>startEncounter(true)],['Title screen',()=>{persistField();title()}]]:[]);
 }
 const questToggle=document.querySelector('#quest-toggle');

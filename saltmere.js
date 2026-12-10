@@ -148,7 +148,7 @@ function saltGoal(){
  return 'Meet Brine at the end of the breakwater.';
 }
 function saltFieldText(f,message,spot){
- controls('Act I · Saltmere Coast',areas[f.area].name,message||f.spot?.hint||saltGoal(),spot);
+ controls('Act I · Saltmere Coast',areas[f.area].name,message||f.spot?.hint||guide()?.text||saltGoal(),spot);
  panel.classList.toggle('salt-route',!spot.length);
 }
 function saltExit(area,dir){
