@@ -142,21 +142,23 @@ Nobody levels up, so a reserve hero never falls behind.
 - The first sight of the sea, Voss's reach (the chained boats), Wren's second and third marks, and the Cantor.
 - Side quests: the salt-rakers' fevers (Tessa), a forged requisition order (Rowan spots the smudged seal), and the
   inn sign blown into the harbour.
-- Fights: Saltgulls (many weak foes), shore crabs (shells Mara breaks), a tide eel (dives on alternate rounds),
-  toll cutters, and the boss.
+- Fights: Saltgulls (many weak foes), shore crabs (shells Mara breaks; their claws punish hitting through the
+  shell), a tide eel (dives on alternate rounds and bites anyone who strikes the water), toll cutters, and the boss.
 - **Boss: Harbourmaster Quell and the Boom Crane**, a three-round cycle:
   1. **Chain sweep** hits the front row for 30. Guard halves it.
   2. **Hook** lifts one hero off the quay and drops them: 20 damage and a lost turn. Rowan's Cover cuts the line,
      or **Signal Brine** and her harpoon knocks the hook clear.
-  3. **Whistle** calls a fresh cutter. Ilyan's Gust drowns it out.
+  3. **Whistle** calls a fresh cutter. Ilyan's Gust drowns it out and throws Quell off balance, so he loses his
+     next move (the chain sweep).
 
   Below half HP the crane's gear is exposed, and Mara's skill breaks it so the hook can't rise again.
   Quell has 260 HP (200, plus the third more every Saltmere foe gets for facing four heroes). In `tests/sim.js`
-  only attacking barely wins (13% of the party's HP left, as against Harrow); answering his moves leaves about 40%,
-  and also tagging in the bench leaves more.
+  only attacking barely wins (13% of the party's HP left; Harrow: 6%), and answering his moves leaves about 70%
+  (Harrow: 81%).
 - Ends with Brine's boat leaving for the Drowned Station.
 
-**Region 2 · The Drowned Station (planned, next).**
+**Region 2 · The Drowned Station (planned, next).** The full brief is `docs/locations/02-drowned-station.md`; it
+proposes the region's choice, where Wren goes next and how the Part III choice pays off.
 - A tidal signal station, half underwater.
 - The field abilities open the way: Mara opens flood sluices, Ilyan carries voices through the pipes, Rowan reads the
   old route ledgers, and Tessa treats the station keepers.

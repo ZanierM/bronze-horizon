@@ -329,7 +329,7 @@ function saltTalk(){
 const saltBattles={
  gulls:{area:'saltCliff',x:86,flag:'gulls',xp:25,name:'Saltgulls',tip:'Sweep the flock for light damage to all three, or finish one gull with a focused attack.'},
  crabs:{area:'saltFlats',x:55,flag:'crabs',xp:40,name:'Shore crabs',tip:'Armour halves ordinary hits. Mara’s skill splits the shell.'},
- eel:{area:'saltFlats',x:76,flag:'eel',xp:50,name:'Tide eel',tip:'Guard while it dives. Strike when the eel surfaces.'},
+ eel:{area:'saltFlats',x:76,flag:'eel',xp:50,name:'Tide eel',tip:'Guard while it dives: strike the water and it bites back. Hit it when it surfaces.'},
  cutters:{area:'saltHarbour',x:45,flag:'cutters',xp:55,name:'Toll cutters',tip:'Each cutter telegraphs its own target. Concentrate on one before the pair can pin you.'},
  quell:{area:'saltHarbour',x:72,flag:'quell',xp:105,name:'Harbourmaster Quell',tip:''}
 };
@@ -370,7 +370,8 @@ function saltPlans(c){
    f.plan=f.submerged?saltWait('Submerged','Only a ripple moves over the deep pan.'):saltStrike(t,16,'Surface strike → '+name);
   }else if(f.k==='quell'){
    const phase=(c.round-1)%3;
-   if(phase===0){
+   if(c.staggered){c.staggered=false;f.plan=saltWait('Off balance','Quell is still finding his feet after the gust.')}
+   else if(phase===0){
     const targets=alive.filter(i=>i>0);
     f.plan={act:'sweep',targets:targets.length?targets:alive,dmg:30,chip:'Chain sweep → front row',noCover:true,danger:true};
    }else if(phase===1){
@@ -379,7 +380,7 @@ function saltPlans(c){
     f.plan=c.foes[2].hp>0?saltStrike(t,11,'Cutlass → '+name):{act:'whistle',t,chip:'Whistle → recruit cutter',danger:true,windup:true};
    }
   }else if(f.k==='gulls')f.plan=saltStrike(t,5,'Dive → '+name);
-  else if(f.k==='crab')f.plan=saltStrike(t,10,'Claw → '+name);
+  else if(f.k==='crab')f.plan=saltStrike(t,14,'Claw → '+name);
   else f.plan=saltStrike(t,8,'Cutlass → '+name);
  }
 }
@@ -418,9 +419,17 @@ function saltAfterHit(c,H,cmd,foe,lines){
    if(!crane.hp){c.craneBroken=true;if(quell.plan.act==='hook')quell.plan=saltWait('Hook jammed');lines.push('The gear cracks. The hook can’t rise again.')}
   }
   if(H.id==='ilyan'&&cmd==='skill'&&quell.plan.act==='whistle'){
+   // Answering the whistle pays twice: no cutter comes, and Quell loses his next move (the chain sweep).
    quell.plan=saltWait('Whistle silenced','A gust takes the note out over the water. No cutter comes.');
-   lines.push('Ilyan’s Gust drowns the whistle.');
+   c.staggered=true;
+   lines.push('Ilyan’s Gust drowns the whistle and throws Quell off balance. He’ll lose his next move.');
   }
+ }
+ // Striking the water while the eel is under does nothing, and it bites back.
+ if(foe.k==='eel'&&foe.submerged&&foe.hp>0&&H.hp>0){
+  const i=c.heroes.indexOf(H);H.hp=Math.max(0,H.hp-12);numberAt(i,'−12');
+  if(!H.hp){const el=document.getElementById('unit-'+i);if(el)el.style.opacity='.32'}
+  lines.push('The eel snaps up out of the churned water and bites '+H.name+' for 12.');
  }
 }
 function saltPull(foe,lines){
@@ -551,7 +560,7 @@ FIGHTS.saltmere={
  intent(c){return c.foes.filter(f=>f.hp>0).map(f=>f.plan.chip).join(' · ')},
  tip(c){
   if(c.kind!=='quell')return saltBattles[c.kind].tip;
-  return ['Guard halves the chain sweep. The front row is marked.','Rowan’s Cover cuts the line. Or call on Brine to deflect the hook.','Hit with Ilyan’s Gust before Quell can whistle.'][ (c.round-1)%3 ];
+  return ['Guard halves the chain sweep. The front row is marked.','Rowan’s Cover cuts the line. Or call on Brine to deflect the hook.','Hit with Ilyan’s Gust before Quell can whistle. It throws him off balance, too.'][ (c.round-1)%3 ];
  },
  afterHit:saltAfterHit,foeTurn:saltFoeTurn,foeStrike:saltEnemyStrike,
  extraButtons(c,H){
