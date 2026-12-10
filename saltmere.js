@@ -110,13 +110,6 @@ function saltReturn(flags,message,xp=0){
  openField(field.area,null,message);
  if(xp)saltReward(Object.keys(flags)[0],xp,message);
 }
-function saltTitle(){
- mode='title';
- const area=state.scene;
- screen(areas[area].art);
- view.innerHTML='<div class="title"><small>ACT I</small><h1>The Bronze Horizon</h1><i>The Answering Towers</i></div>';
- controls('Late summer · Saltmere Coast',salt().done?'The Drowned Station awaits':areas[area].name,saltGoal(),[['Continue',resume],['New adventure',()=>{if(confirm('Start again at the festival and replace this device’s saved game?')){state=fresh();migrateSave();save();newGame()}}],['Sound: '+(state.mute?'off':'on'),()=>{state.mute=!state.mute;save();titleNow()}]]);
-}
 function saltGoal(){
  const s=salt();
  if(s.done)return 'The first leg of Act I is complete. The Drowned Station lies across the water.';

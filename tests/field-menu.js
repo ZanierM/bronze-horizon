@@ -1,5 +1,5 @@
 // The field menu and battle speed. Usage: node tests/field-menu.js
-// - The Menu button (under Quest) offers Skills and Battle speed from the start, then Party and Techniques once the
+// - The Menu button (under Quest) offers Battle speed and Sound from the start, Skills once Mara joins, then Party and Techniques once the
 //   story has them, and the Map from the end of the Prologue. Each screen returns to the menu; Close returns to walking.
 // - Battle speed: Fast halves every wait during a battle, persists in the save, and leaves walking untouched.
 const {boot,talk}=require('./h.js');const {devices}=require('playwright');
@@ -14,7 +14,9 @@ const {saltSetup,startSalt,click}=require('./salt.js');
  // The Vale, with Mara: skills and battle speed only.
  await page.evaluate(()=>{Object.assign(state,{joined:true});openField('village',40)});await page.waitForTimeout(1200);
  let b=await openMenu();
- check(has(b,'Skills')&&has(b,'Battle speed')&&!has(b,'Party')&&!has(b,'Techniques')&&!has(b,'Map'),'Vale menu: '+b.join(', '));
+ check(has(b,'Skills')&&has(b,'Battle speed')&&has(b,'Sound')&&!has(b,'Party')&&!has(b,'Techniques')&&!has(b,'Map'),'Vale menu: '+b.join(', '));
+ await click(page,'Sound');check(await page.evaluate(()=>state.mute===true),'Sound turns off from the menu');
+ await click(page,'Sound');check(await page.evaluate(()=>state.mute===false),'and back on');
  await click(page,'Close');check(await page.evaluate(()=>mode==='field'),'Close returns to walking');
 
  // Part III with four heroes: party and techniques, no map yet.
