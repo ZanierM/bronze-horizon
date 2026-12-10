@@ -31,15 +31,13 @@ The references are:
 
 ## What's missing, most noticeable first
 
-1. **Pell's and Wenna's battle frames.** Each has one standing sprite (`assets/saltmere/pell.webp`, `wenna.webp`), so
-   they can't wind up, strike or guard like the other heroes. They need five frames each on Brine's canvas
-   (`assets/saltmere/brine-0.webp` to `brine-4.webp`: 240×170, feet at the same point): 0 battle stance, 1 wind-up,
-   2 strike, 3 follow-through, 4 guard.
-2. **Portraits** (about 230×230, framed like `rowanFace`) for characters who speak without one: **Linn** (the girl
-   at the Lantern & Gull, `assets/saltmere/child-steps.webp`), **the innkeeper** (`assets/saltmere/keeper-steps.webp`),
-   **Pip** (`assets/pipSteps.webp`) and, least important, **a garrison cutter** (`assets/saltmere/cutter-steps.webp`).
-3. *(Nice to have)* Battle frames for Saltmere's foes, which have one sprite each while the Prologue's foes have
-   frame sets: the shore crab (shell raised, shell cracked), the toll cutter (wind-up, slash) and Quell (whistle).
+Nothing known. Most recently added (December 2026):
+- Pell's and Wenna's battle frames, on Brine's 240×170 canvas: `assets/saltmere/pell-0.webp` to `pell-4.webp` and
+  `wenna-0.webp` to `wenna-4.webp` (0 stance, 1 wind-up, 2 strike, 3 follow-through, 4 guard).
+- Portraits for Linn, the innkeeper, Pip and a garrison cutter: `assets/saltmere/linn-face.webp`, `keeper-face.webp`,
+  `pip-face.webp`, `cutter-face.webp`.
+- Saltmere foe frames: the shore crab (`crab-1` shell raised, `crab-2` shell cracked), the toll cutter (`cutter-1`
+  wind-up, `cutter-2` slash) and Quell (`quell-1` whistle). The original single sprite is frame 0 of each.
 
 Earlier list, all done:
 - Ilyan's battle sprite: replaced by the frame sheet `assets/frames/ilyan-*.webp` (December 2026).
