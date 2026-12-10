@@ -208,7 +208,8 @@ has named is ever labelled, so the map shows how big the world is without giving
 - **Mastery:** a road wolf rematch at camp (130 HP, frenzy). Winning grants **Steady Hands**: every hero's skill recharges a turn faster.
 - **Defeat:** Retry (full health) or Step back to the field.
 - **Respec:** techniques and party are swapped freely at the camp fire, or from the field Menu (which doesn't heal).
-- **Battle speed:** Normal or Fast (double speed), from the field Menu. It changes only how long battles take to watch.
+- **Battle speed and sound:** from the field Menu, available from the first step of the game. Fast plays battles at
+  double speed and changes only how long they take to watch.
 
 ## Act I rotation
 
@@ -225,7 +226,8 @@ has named is ever labelled, so the map shows how big the world is without giving
 ## Saves and return
 
 - **Autosave:** saved on every scene change, every pause in walking, and when the page is hidden. The key is unchanged (`bronze-horizon-stage1-v1`), so old saves keep working.
-- **Resume note:** the title screen gives a specific note, for example "Pip is still behind the third cart, and its brake is seized."
+- **Title screen:** the opening illustration (`assets/opening.webp`) with Begin adventure, or Continue and New
+  adventure for a returning player, and the chapter and place they left off in ("Prologue · Part III · The Grain Road").
 - **Act I flags** live under `state.saltmere` (`arrived`, `recruit`, `mark2`, `mark3`, `quell`, `brine`, `cantor`,
   `done`, and the side quests `fevers`, `forgery`, `sign`).
 - **Lasting world changes:**

@@ -2,6 +2,7 @@ const art={"gateCourt":"assets/gateCourt.webp","townSteps": "assets/townSteps.we
 // First Warden Elian Voss: a tall bell-shaped mantle, a bell-crested helm and a bell staff, rim-lit in gold.
 const VOSS_SVG='<svg viewBox="0 0 60 150" xmlns="http://www.w3.org/2000/svg"><path d="M51 20v128" stroke="#e8b45a" stroke-width="4"/><path d="M51 20v128" stroke="#16121c" stroke-width="2"/><g fill="#16121c" stroke="#f0c063" stroke-width="2" stroke-linejoin="round"><path d="M46 21q5-11 10 0l1 6h-12z"/><path d="M17 44q11-10 22 0q5 42 15 98q-24 9-48 0q8-56 11-98z"/><path d="M19 32q0-14 9-14t9 14v9h-18z"/><path d="M24.5 18q3.5-10 7 0l1 3h-9z"/></g><path d="M22 31h12" stroke="#ffd47a" stroke-width="1.8"/><path d="M8 137q22 8 44 0" stroke="#e8b45a" stroke-width="2" fill="none"/><circle cx="51" cy="29" r="1.6" fill="#ffd47a"/></svg>';
 art.forge='assets/forge.webp';
+art.opening='assets/opening.webp';
 const speakerPortraits={
  'Rowan':'rowanFace','Mara':'maraFace','Ilyan':'ilyanFace','Tessa':'tessaFace',
  'Captain Harrow':'harrowFace','First Warden Voss':'vossFace','Pell':'pellFace',
@@ -34,28 +35,42 @@ const FRAME_OF={blade:'rowan',hammer:'mara',wind:'ilyan',tessa:'tessa',harrow:'h
 const FRAME_KEYS=Object.entries(FRAMESETS).flatMap(([k,{n}])=>Array.from({length:n},(_,i)=>k+'-'+i));
 const needs={village:['plaza','townSteps','maraSteps','maraFace','rowanFace','bramSteps'],get grain(){return [state.harrowWon?'grainOpen':'grain','vossSteps','guardSteps','harrowSteps','townSteps','maraSteps','ilyanSteps','tessaSteps','pellSteps','wennaSteps','pipSteps','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace','vossFace']},get road(){return [state.harrowWon?'grainOpen':'grain','blade','hammer','wind','tessa','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace']},mill:['mill','wolf','townSteps','maraSteps'],sky:['sky','bronze','beetle','townSteps','maraSteps','ilyanSteps','ilyanFace'],fight:['blade','hammer','rowanFace','maraFace'],bronze:['wind','ilyanFace','sky','bronze','beetle']};
 function gate(keys,fn){const miss=keys.filter(k=>!loaded[k]);if(!miss.length)return fn();cancelAnimationFrame(raf);held.clear();mode='loading';panel.className='';panel.innerHTML='<p>Loading…</p>';Promise.all(miss.map(load)).then(fn)}
-const inCh3=()=>state.ch3||CH3.includes(state.scene);
-function titleArt(){if(SALTMERE.includes(state.scene))return areas[state.scene].art;return inCh3()?(state.harrowWon?'grainOpen':'grain'):state.bossWon||state.scene==='beacon'||state.ch2||['sky','warden','sentinel'].includes(state.scene)?'sky':state.joined?'plaza':'village'}
-function title(){gate([titleArt()],titleNow)}
-// A specific note on where the player left off, so a returning player knows the next step.
-function resumeNote(){
- const sent=state.choice==='grain'?' You sent Pell’s grain through first.':state.choice==='family'?' You sent Wenna’s family through first.':'';
- if(state.ch3done)return 'Your sister’s chalk mark points down the coast to the Drowned Station.'+sent+' Act I begins on the Saltmere coast.';
- if(state.mark)return 'The toll gate is open and your sister’s trail runs east over the bridge.';
- if(state.harrowWon)return 'The toll gate is open. There is fresh chalk on the guard hut by the bridge.';
- if(state.choice)return 'Captain Harrow bars the toll gate.'+sent+' Rest at the camp fire to choose your party, then face him.';
- if(state.tessa)return 'Tessa has joined. The toll gate ahead opens for one wagon before the Warden’s bell.';
- if(state.wolfDown)return 'The road wolf is gone. Pip is still behind the third cart, and its brake is seized.';
- if(state.metTessa)return 'Tessa is waiting for you to drive the road wolf away from the third cart.';
- return 'Carts are backed up to a new toll gate. Someone is calling for help by the second cart.'
+function title(){gate(['opening'],titleNow)}
+function titleChapter(){
+ if(SALTMERE.includes(state.scene))return ['Act I · The Answering Towers',state.saltmere?.done?'The Drowned Station awaits':areas[state.scene].name];
+ if(state.ch3||CH3.includes(state.scene))return ['Prologue · Part III','The Grain Road'];
+ if(state.ch2||state.bossWon||['sky','warden','sentinel','beacon'].includes(state.scene))return ['Prologue · Part II','The Eastern Gate'];
+ return ['Prologue · Part I','Vale of Aster'];
 }
-function titleNow(){if(SALTMERE.includes(state.scene))return saltTitle();mode='title';const done=state.bossWon||state.scene==='beacon',ch2=state.ch2||['sky','warden','sentinel'].includes(state.scene),ch3=inCh3();
- const [bg,chapter,eyebrow,head,body]=ch3?[state.harrowWon?'grainOpen':'grain',state.ch3done?'PROLOGUE COMPLETE':'PROLOGUE · PART III','Late summer · The coast road','The Grain Road',resumeNote()]:done?['sky','PART II COMPLETE','Midsummer · The eastern gate','The bell has rung','The sentinel sleeps and the sky road is open. Far beyond the coast, a second light still burns.']
-  :ch2?['sky','PROLOGUE · PART II','Midsummer · The sky road','The eastern gate',state.mage?'A bronze sentinel holds the bridge. Rowan’s sister waits beyond it in the gate tower.':'The sky road climbs to the eastern gate, where Rowan’s sister went with the tower key.']
-  :state.joined?['plaza','PROLOGUE · PART I','Midsummer · Vale of Aster',state.v.end?'The wheel turns again':'The missing wagon',valeResume()]
-  :['village','PROLOGUE · PART I','Midsummer · Vale of Aster','The last delivery','The festival is in full swing, but Ada’s flour wagon never came down from the mill. Rowan has one parcel left, for the smith at the forge.'];
- screen(bg);view.innerHTML='<div class="title"><small>'+chapter+'</small><h1>The Bronze Horizon</h1><i>'+(ch3?'The Grain Road':'The First Bell')+'</i></div>';
- controls(eyebrow,head,body,[[ch3?(state.ch3done?'Continue':'Continue Part III'):done?'Return to the east gate':ch2?'Continue the crossing':state.complete?'Return to the eastern road':state.joined||state.scene!=='village'?'Continue chapter':'Begin adventure',resume],...(state.joined||state.complete?[['New adventure',()=>{if(confirm('Start again at the festival and replace this device’s saved game?')){state=fresh();migrateSave();save();newGame()}}]]:[]),['Sound: '+(state.mute?'off':'on'),()=>{state.mute=!state.mute;save();titleNow();sfx('ward')}]])}
+function titleNow(){
+ cancelAnimationFrame(raf);
+ held.clear();
+ mode='title';
+ screen('opening');
+ view.classList.add('opening-scene');
+ const returning = Boolean(state.v?.intro || state.scene !== 'village' || state.joined || state.complete);
+ view.innerHTML=`<div class="opening-lockup">
+  <h1><span>The Bronze</span> <span>Horizon</span></h1>
+  <div class="opening-rule" aria-hidden="true"><span>◆</span></div>
+ </div>`;
+ const [chapter, destination] = titleChapter();
+ const startOver = () => {
+  if(!confirm('Start again at the festival and replace this device’s saved game?'))return;
+  const mute = state.mute;
+  state=fresh();
+  state.mute=mute;
+  migrateSave();
+  save();
+  newGame();
+ };
+ controls(returning?chapter:'','',returning?destination:'',[
+  [returning?'Continue':'Begin adventure',()=>{sfx('ring');resume()}],
+  ...(returning?[['New adventure',startOver]]:[])
+ ]);
+ panel.classList.add('opening-menu');
+ panel.querySelector('.actions')?.setAttribute('aria-label','Title menu');
+ panel.querySelector('button')?.focus({preventScroll:true});
+}
 // Story scenes: one line at a time over the current screen. Movement waits until the scene ends.
 function say(lines,done){
  cancelAnimationFrame(raf);held.clear();if(field){field.target=null;field.vx=field.vy=0;field.drag=null;if(field.banner)field.banner.hidden=true}

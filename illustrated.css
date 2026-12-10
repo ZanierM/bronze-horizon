@@ -579,3 +579,35 @@ html body .frame:has(.battlefield) #stats.stats>span.bench-chip{position:absolut
 .frame .field .prop.findable img{animation:findable 1.8s ease-in-out infinite}
 @keyframes findable{0%,100%{filter:drop-shadow(0 0 0 #ffe7a000)}50%{filter:drop-shadow(0 0 2px #fff1bf) drop-shadow(0 0 7px #ffd76acc)}}
 @media(prefers-reduced-motion:reduce){.frame .field .prop.glint,.frame .field .prop.findable img{animation:none}.frame .field .prop.findable img{filter:drop-shadow(0 0 3px #ffd76acc)}}
+
+/* Keep the title and menu at opposite edges of the opening illustration. */
+.frame .opening-scene{background-color:#14182f;background-size:cover;background-position:center;isolation:isolate}
+.opening-scene::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#10152ed9 0%,#10152e57 28%,transparent 50%),linear-gradient(0deg,#10152eea 0%,#10152e8a 23%,transparent 48%)}
+.opening-lockup{position:absolute;top:10%;inset-inline:4%;text-align:center;color:#fff0cd;text-shadow:0 2px #553528,0 4px #2f1f2a,0 8px 18px #080b1cdb}
+.opening-lockup h1{margin:0;font:bold clamp(30px,6.4vw,84px)/.98 Georgia,serif;letter-spacing:-.038em}
+.opening-lockup h1 span{display:inline-block}
+.opening-rule{display:flex;align-items:center;gap:12px;width:min(260px,55%);margin:clamp(10px,1.65vw,22px) auto 0;color:#ffdc97;font-size:clamp(9px,1.1vw,14px)}
+.opening-rule::before,.opening-rule::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#e8c37b)}
+.opening-rule::after{background:linear-gradient(90deg,#e8c37b,transparent)}
+.frame #panel.opening-menu{left:50%;right:auto;bottom:8%;width:min(45%,370px);transform:translateX(-50%);min-height:0;padding:0;background:none;border:0;box-shadow:none;pointer-events:auto;text-align:center}
+#panel.opening-menu::before,#panel.opening-menu::after{content:none}
+#panel.opening-menu :is(h2,p,.kicker):empty{display:none}
+.frame #panel.opening-menu .kicker{color:#ffe2a2;text-shadow:0 1px 2px #110e21,0 0 6px #110e21,0 0 10px #110e21}
+.frame #panel.opening-menu p{color:#fff0cf;font-size:clamp(13px,1.6vw,18px);line-height:1.15;margin:0 0 10px;text-shadow:0 2px 4px #110e21}
+.frame #panel.opening-menu .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
+.frame #panel.opening-menu .actions button:not(.dialog-advance){min-height:44px;text-align:center;padding:7px 12px;line-height:1.1}
+.frame #panel.opening-menu .actions button:first-child{grid-column:1/-1;background-color:#453656;color:#ffe2a2}
+.frame #panel.opening-menu .actions button:nth-child(2):last-child{grid-column:1/-1;justify-self:center;min-width:124px}
+@media(max-width:600px) and (orientation:portrait){
+ .frame .opening-scene{background-position:91% center}
+ .opening-lockup{top:9%}
+ .opening-lockup h1{font-size:clamp(43px,12.5vw,72px)}
+ .opening-lockup h1 span{display:block}
+ .frame #panel.opening-menu{width:86%;bottom:6%}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .opening-lockup{top:8%}
+ .opening-lockup h1{font-size:min(7vw,15vh)}
+ .frame #panel.opening-menu{bottom:7%;width:min(55%,365px)}
+ .frame #panel.opening-menu .actions button:not(.dialog-advance){min-height:36px}
+}

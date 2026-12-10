@@ -169,16 +169,16 @@ function openSkills(h = null, camp = false, back = null) {
  };
  draw();
 }
-// The field menu (under the Quest button): skills, and once the story has them, the party, techniques and the
-// world map, plus the battle speed. Unlike the camp it doesn't heal anyone.
+// The field menu (under the Quest button): skills once Mara has joined, the party, techniques and the world map once
+// the story has them, and always the battle speed and the sound. Unlike the camp it doesn't heal anyone.
 const skillsToggle = document.createElement('button');
 skillsToggle.id = 'skills-toggle'; skillsToggle.type = 'button'; skillsToggle.textContent = 'Menu';
 document.querySelector('#quest-toggle').after(skillsToggle);
-skillsToggle.onclick = () => { if (mode === 'field' && state.joined) fieldMenu() };
+skillsToggle.onclick = () => { if (mode === 'field') fieldMenu() };
 const freePoints = () => partyIds().some(h => points(h) > 0);
 function updateSkillBadge() {
  const free = freePoints();
- skillsToggle.classList.toggle('has-points', free); skillsToggle.classList.toggle('ready', !!state.joined);
+ skillsToggle.classList.toggle('has-points', free); skillsToggle.classList.toggle('ready', true);
  skillsToggle.innerHTML = 'Menu' + (free ? ' <i>●</i>' : '');
 }
 function fieldMenu(msg = '') {
@@ -188,13 +188,14 @@ function fieldMenu(msg = '') {
  const canPick = ids.length > (coast ? 4 : 3), hasTech = !!(state.ch3 || coast), hasMap = !!(state.ended || coast);
  const close = () => { menuFrom = 'camp'; backToField() };
  if (canPick && !coast) state.party ??= ['rowan', 'mara', 'tessa'];
- const lineup = coast ? saltFighting() : canPick ? 'Fighting: ' + nameList(state.party) + '.' : 'Spend skill points, or change how fast battles play.';
+ const lineup = coast ? saltFighting() : canPick ? 'Fighting: ' + nameList(state.party) + '.' : state.joined ? 'Spend skill points, or change the battle speed and sound.' : 'Change the battle speed and sound.';
  controls('Menu', areas[field?.area]?.name || 'On the road', msg || lineup, [
-  ['Skills' + (freePoints() ? ' ●' : ''), () => openSkills(null, false, () => fieldMenu())],
+  ...(state.joined ? [['Skills' + (freePoints() ? ' ●' : ''), () => openSkills(null, false, () => fieldMenu())]] : []),
   ...(canPick ? [['Party', campParty]] : []),
   ...(hasTech ? [['Techniques', () => campTech()]] : []),
   ...(hasMap ? [['Map', () => showWorldMap(() => fieldMenu())]] : []),
   ['Battle speed: ' + (state.fast ? 'Fast' : 'Normal'), () => { state.fast = !state.fast; save(); fieldMenu(state.fast ? 'Battles now play at double speed.' : 'Battles now play at normal speed.') }],
+  ['Sound: ' + (state.mute ? 'off' : 'on'), () => { state.mute = !state.mute; save(); if (!state.mute) sfx('ward'); fieldMenu(state.mute ? 'Sound is off.' : 'Sound is on.') }],
   ['Close', close]]);
  panel.querySelector('button')?.focus({preventScroll: true});
 }
@@ -304,7 +305,6 @@ function valeGoal() {
  if (v.ledger) return 'Beyond the ledger shelves, a side door leads to the Reedbank. Unbolt it for a shortcut, or return to the Cart Road and head east.';
  return 'Find the flour wagon on the way to the mill: the east gate takes the Cart Road, the riverside steps take the Reedbank.';
 }
-function valeResume() { return valeGoal() }
 function homeAgain() { if (!state.v.flour) vset('flour'); award('home', 20, 'Brought the flour home') }
 function valeFieldText(f, message, spot) {
  const titles = {village: state.joined ? 'Aster · Festival square' : 'The last delivery', cartroad: 'East Cart Road', riverside: 'Riverside Steps', tollhouse: 'The Old Tollhouse', pond: 'Mill Pond and Orchard', mill: 'The Old Mill'};
@@ -987,7 +987,7 @@ title();
 {
  const queue = [...new Set([...needs.village, ...needs.cartroad, ...needs.vfight, ...needs.riverside, ...needs.pond, ...needs.mill, ...needs.tollhouse, 'road', ...needs.sky, ...needs.bronze, ...Object.keys(art).filter(k=>!art[k]?.startsWith?.('assets/saltmere/'))])];
  let next = 0; const worker = () => next < queue.length && load(queue[next++]).then(worker);
- load(titleArt()).then(() => { for (let i = 0; i < 3; i++) worker() });
+ load('opening').then(() => { for (let i = 0; i < 3; i++) worker() });
 }
 
 }
