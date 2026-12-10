@@ -30,7 +30,8 @@ const {saltSetup,startSalt,click,layoutProblems}=require('./salt.js');
  check(!glow2.includes('Sweep')&&glow2.includes('Tag'),'after using Sweep only Tag still glows: '+glow2);
 
  await page.evaluate(()=>{state.xp=480;state.party=['rowan','mara','tessa'];startRoadNow('harrow',false,false)});await page.waitForTimeout(1200);
- await click(page,'Attack');await click(page,'Confirm');let tag='';
+ // Harrow stands alone, so Attack strikes at once (no Confirm step).
+ await click(page,'Attack');if(await page.evaluate(()=>combat?.step==='target'))await click(page,'Confirm');let tag='';
  for(let i=0;i<40&&!tag;i++){await page.waitForTimeout(50);tag=await page.evaluate(()=>document.querySelector('.damage small')?.textContent||'')}
  check(/halved/i.test(tag),'a hit on Harrow’s shield wall says halved: '+tag);
 

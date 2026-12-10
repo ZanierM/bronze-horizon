@@ -133,7 +133,7 @@ function heroDamage(c,H,cmd,foe){
 // The word under a damage number: why it was bigger or smaller than usual.
 function hitTag(H,foe,hit){if(hit.breaks)return foe.shellName==='Shield wall'?'shield broken!':'shell cracked!';if(hit.halved)return 'halved';const m=affMul(AFF[H.id],foe.aff);return m>1?'strong ×'+m:m<1?'weak ×'+m:''}
 // The short form fits one line on a phone: "24 dmg ×1.25 · 144 → 120 HP".
-const preview=(c,H,cmd,foe,short)=>{const d=heroDamage(c,H,cmd,foe).dmg,n=affNote(AFF[H.id],foe.aff),m=affMul(AFF[H.id],foe.aff);return d+' dmg'+(short?(m!==1?' ×'+m:''):n?' ('+n+')':'')+' · '+(short?'':foe.short.replace(/^(Left|Right) /,'')+' ')+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
+const preview=(c,H,cmd,foe,short)=>{if(foe.submerged)return 'underwater: no damage, and it bites back';const d=heroDamage(c,H,cmd,foe).dmg,n=affNote(AFF[H.id],foe.aff),m=affMul(AFF[H.id],foe.aff);return d+' dmg'+(short?(m!==1?' ×'+m:''):n?' ('+n+')':'')+' · '+(short?'':foe.short.replace(/^(Left|Right) /,'')+' ')+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
 function renderBattle(){
  const c=combat,D=c.def,a=c.actor,H=c.heroes[a],face=HEROES[H.id].face;
  D.onRender?.(c);battleStats(c);battleMarks(c);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},120);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},600);
@@ -234,19 +234,23 @@ function placeIntentPop(){
  pop.dataset.at=best.at;pop.style.left=best.box.left-F.left+'px';pop.style.width=best.w+'px';
  if(best.at==='top'){pop.style.top=best.box.top-F.top+'px';pop.style.bottom=''}else{pop.style.bottom=F.bottom-floor+'px';pop.style.top=''}
 }
-function aimCommand(cmd){const c=combat,alive=c.foes.filter(f=>f.hp>0);
- if(alive.length===1 && cmd!=='attack')return act(cmd,alive[0].i);
- c.pending=cmd;c.step='target';if(c.foes[c.sel]?.hp<=0)c.sel=alive[0].i;renderTarget()}
+// With exactly one foe that can be targeted, Attack and damaging skills strike at once: one press, no Confirm.
+// The target screen stays for real choices (two hounds, the crane's gear beside Quell) and for a lone target that
+// would punish the hit (the eel under the water), so its preview can still be read and the attack called off.
+const legalTargets=c=>c.foes.filter(f=>f.hp>0&&!f.hidden);
+function aimCommand(cmd){const c=combat,alive=legalTargets(c);
+ if(alive.length===1&&!alive[0].submerged)return act(cmd,alive[0].i);
+ c.pending=cmd;c.step='target';if(!alive.includes(c.foes[c.sel]))c.sel=alive[0].i;renderTarget()}
 function renderTarget(){
  const c=combat,H=c.heroes[c.actor],f=c.foes[c.sel],name=c.pending==='skill'?skillName(c,H.id):'Attack';
  battleStats(c);battleMarks(c);
- const what=f.plan.act==='horse'?'circling the horse':f.plan.act==='lunge'?'about to lunge at '+c.heroes[f.plan.t].name:f.plan.chip.replace(/^./,ch=>ch.toLowerCase()),note=c.def.targetNote?.(c,f)||'',compact=compactCombat(),one=c.foes.filter(x=>x.hp>0).length===1;
+ const what=f.plan.act==='horse'?'circling the horse':f.plan.act==='lunge'?'about to lunge at '+c.heroes[f.plan.t].name:f.plan.chip.replace(/^./,ch=>ch.toLowerCase()),note=c.def.targetNote?.(c,f)||'',compact=compactCombat(),one=legalTargets(c).length===1;
  controls('Choose a target',H.name+' · '+name,'<b class="pick">▶\uFE0E '+f.short+'</b> · '+f.hp+' HP · '+what+'. '+note+' <span class="skill-desc">'+name+': '+preview(c,H,c.pending,f,compact)+'.'+(compact||one?'':' Tap an enemy, or use ◀\uFE0E ▶\uFE0E, then Confirm.')+'</span>',
   [...(one?[]:[[compact?'◀\uFE0E':'◀\uFE0E Prev',()=>cycleFoe(-1)]]),['Confirm',()=>act(c.pending,c.sel)],...(one?[]:[[compact?'▶\uFE0E':'Next ▶\uFE0E',()=>cycleFoe(1)]]),['Back',()=>{c.step=c.pending==='skill'?'skill':'cmd';renderBattle()}]],HEROES[H.id].face);
  // With one enemy there is nothing to cycle; the cursor and focus sit on Confirm either way.
  const confirm=[...panel.querySelectorAll('.actions button')].find(b=>b.textContent==='Confirm');confirm?.classList.add('default');confirm?.focus({preventScroll:true});fitCommandBar()}
-function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const i=(c.sel+d*k+n*2)%n;if(c.foes[i].hp>0){c.sel=i;break}}renderTarget()}
-function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0)return;if(c.sel===i)return act(c.pending,i);c.sel=i;renderTarget()}
+function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const i=(c.sel+d*k+n*2)%n;if(c.foes[i].hp>0&&!c.foes[i].hidden){c.sel=i;break}}renderTarget()}
+function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0||c.foes[i].hidden)return;if(c.sel===i)return act(c.pending,i);c.sel=i;renderTarget()}
 document.addEventListener('keydown',e=>{
  if(mode!=='encounter'||!combat?.def||busy||combat.step!=='target')return;
  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();cycleFoe(-1)}
@@ -298,7 +302,11 @@ async function act(cmd,ti=null){
   if(foe.hp<=0)foeDown(foe);
  }else{controls('Action',H.name,msg,[],face);await pause(300)}
  battleStats(c);battleMarks(c);skipHint();
- await hold(clamp(700+msg.length*15,1100,2600));
+ // A plain hit the player has seen before reads quickly; anything with more going on (a break, a knockout, a
+ // tip-worthy bonus, a support move) keeps the longer hold.
+ const routine=!!foe&&lines.length===1&&!hit.breaks&&!hit.halved&&hit.bonus.every(b=>/strong|weak/.test(b))&&state.seenPlainHit;
+ if(foe&&lines.length===1)state.seenPlainHit=true;
+ await hold(routine?clamp(450+msg.length*8,800,1400):clamp(700+msg.length*15,1100,2600));
  if(combat!==c)return;
  if(c.foes.every(f=>f.hp<=0))return battleVictory(c);
  if(free){busy=false;renderBattle();return}
@@ -358,7 +366,9 @@ async function enemies(c){
  const response=lines.filter(Boolean).join(' ')||'Nothing reaches the party this turn.';
  battleStats(c);const log=window.__log??=[];log.push('E'+c.round+': '+response);if(log.length>30)log.shift();
  controls('Enemy turn',D.enemyTitle?.(c)||c.foes[0].name,response,[]);skipHint();
- await hold(clamp(900+response.length*17,1600,3200));busy=false;
+ // One plain hit from one foe, after the first round, reads quickly; statuses, sweeps and set pieces keep their time.
+ const plain=c.round>1&&lines.filter(Boolean).length===1&&!/knocked|pinned|bleed|deaf|ring|bolt|falls|steps in|Cover|sweep/i.test(response);
+ await hold(plain?clamp(600+response.length*10,1100,1900):clamp(900+response.length*17,1600,3200));busy=false;
  if(combat!==c)return;
  if(c.foes.every(f=>f.hp<=0))return battleVictory(c);
  if(c.bench?.length)await stepInForFallen(c);

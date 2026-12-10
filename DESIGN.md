@@ -209,6 +209,11 @@ has named is ever labelled, so the map shows how big the world is without giving
   ("Charge → Mara · Rowan can Cover"), above a command bar that widens to fit its commands (labels wrap only on the
   smallest phones). Tapping the line opens the full intent and tip in a box placed where it hides the least, never
   over a foe, its warning or its health plate. A foe standing low on the right steps up clear of the bar.
+- **Targeting:** with one foe that can be targeted, Attack and damaging skills strike at once. The target screen
+  (with its damage preview, ◀ ▶ and Back) appears only for a real choice, or for a lone target that would punish the
+  hit (the eel under the water).
+- **Pace:** a plain hit the player has seen before, and an enemy turn with one plain hit, are held briefly; breaks,
+  knockouts, statuses and set pieces keep the longer hold. Any tap or Enter skips ahead, and Battle speed halves it all.
 - **New commands** (Sweep, Kick, Tag, Signal Brine…) glow until the player has used each once.
 - **Damage numbers** say why a hit was bigger or smaller: strong, weak, halved, or shell/shield broken.
 - **Code:** every battle runs on one engine in `battle.js`. A fight is a definition in `FIGHTS` (party, foes and where they stand, what each foe telegraphs each round, tips, and hooks for its own rules); the Grain Road and East Gate definitions are in `battle.js`, the Vale's in `vale.js` and Saltmere's in `saltmere.js`. Cover, guard, cooldowns, dodges, statuses, previews, intent labels and the turn order work the same way in every fight. Balance is measured with `tests/sim.js`.
