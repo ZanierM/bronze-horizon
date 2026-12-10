@@ -43,6 +43,7 @@ new files.
 - [`DESIGN.md`](DESIGN.md): the story, heroes, combat rules and what's planned.
 - [`docs/ART-STYLE.md`](docs/ART-STYLE.md): rules for new art so it matches.
 - [`docs/locations/01-saltmere.md`](docs/locations/01-saltmere.md): the Saltmere Coast region brief.
+- [`docs/locations/02-drowned-station.md`](docs/locations/02-drowned-station.md): the brief for the next region, the Drowned Station.
 - [`docs/PLAYTEST.md`](docs/PLAYTEST.md): how to run a playtest with real players.
 - [`PHONE-CHECKS.md`](PHONE-CHECKS.md): what to check on a real phone after a big change.
 - [`tests/README.md`](tests/README.md): the automated tests.
