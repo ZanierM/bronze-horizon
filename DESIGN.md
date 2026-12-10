@@ -145,12 +145,15 @@ Nobody levels up, so a reserve hero never falls behind.
 - Fights: Saltgulls (many weak foes), shore crabs (shells Mara breaks), a tide eel (dives on alternate rounds),
   toll cutters, and the boss.
 - **Boss: Harbourmaster Quell and the Boom Crane**, a three-round cycle:
-  1. **Chain sweep** hits the front row. Guard halves it.
-  2. **Hook** lifts one hero off the quay for a turn. Rowan's Cover cuts the line, or **Signal Brine** and her
-     harpoon knocks the hook clear.
+  1. **Chain sweep** hits the front row for 30. Guard halves it.
+  2. **Hook** lifts one hero off the quay and drops them: 20 damage and a lost turn. Rowan's Cover cuts the line,
+     or **Signal Brine** and her harpoon knocks the hook clear.
   3. **Whistle** calls a fresh cutter. Ilyan's Gust drowns it out.
 
   Below half HP the crane's gear is exposed, and Mara's skill breaks it so the hook can't rise again.
+  Quell has 260 HP (200, plus the third more every Saltmere foe gets for facing four heroes). In `tests/sim.js`
+  only attacking barely wins (13% of the party's HP left, as against Harrow); answering his moves leaves about 40%,
+  and also tagging in the bench leaves more.
 - Ends with Brine's boat leaving for the Drowned Station.
 
 **Region 2 · The Drowned Station (planned, next).**

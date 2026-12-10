@@ -351,7 +351,7 @@ function saltFoeList({kind}){
  if(kind==='eel')return [saltFoe('eel',0,{name:'Tide eel',aff:'wild',hp:55,x:79,bottom:24,h:44})];
  if(kind==='cutters')return [saltCutter(0,66,25,31),saltCutter(1,83,21,35)];
  return [
-  saltFoe('quell',0,{name:'Harbourmaster Quell',the:'Quell',aff:'steel',hp:122,x:87,bottom:47,h:29,cls:['salt-quell']}),
+  saltFoe('quell',0,{name:'Harbourmaster Quell',the:'Quell',aff:'steel',hp:200,x:87,bottom:47,h:29,cls:['salt-quell']}),
   saltFoe('crane',1,{name:'Boom crane',aff:'forge',hp:0,x:77,bottom:26,h:58,hidden:true,cls:['salt-crane']}),
   {...saltCutter(2,58,22,21),name:'Reserve cutter',hp:0,hidden:true}
  ];
@@ -372,7 +372,7 @@ function saltPlans(c){
    const phase=(c.round-1)%3;
    if(phase===0){
     const targets=alive.filter(i=>i>0);
-    f.plan={act:'sweep',targets:targets.length?targets:alive,dmg:17,chip:'Chain sweep → front row',noCover:true,danger:true};
+    f.plan={act:'sweep',targets:targets.length?targets:alive,dmg:30,chip:'Chain sweep → front row',noCover:true,danger:true};
    }else if(phase===1){
     f.plan=c.craneBroken?saltStrike(t,8,'Crane jammed · Cutlass → '+name):{act:'hook',t,chip:'Hook → '+name,danger:true,windup:true};
    }else{
@@ -480,16 +480,19 @@ async function saltFoeTurn(c,f,lines){
    lines.push('Brine’s harpoon knocks the hook clear. '+hero.name+' stays on the quay.');
    return true;
   }
+  // Lifted and dropped: the hero loses a turn and takes a hard fall, unless Cover or Brine stops the hook.
   hero.down=1;
   await saltChain(c,t,true,()=>spark(t,'#f7ce75','ward'));
   await motion(t,[{transform:'none'},{transform:'translateY(-30px)'},{transform:'none'}],470);
-  lines.push('The hook lifts '+hero.name+' off the quay for a turn.');
+  hero.hp=Math.max(0,hero.hp-20);numberAt(t,'−20');
+  if(!hero.hp){const el=document.getElementById('unit-'+t);if(el)el.style.opacity='.32'}
+  lines.push('The hook lifts '+hero.name+' off the quay and drops them hard: 20 damage, and they miss a turn.');
   return true;
  }
  if(p.act==='whistle'){
   spark(f.uid,'#f2ede1','wind');
   const cutter=c.foes[2],el=document.getElementById('unit-'+cutter.uid);
-  cutter.hp=cutter.show=cutter.max=saltHp(21);cutter.hidden=false;cutter.dazed=cutter.crack=0;cutter.exposed=false;
+  cutter.hp=cutter.show=cutter.max=saltHp(26);cutter.hidden=false;cutter.dazed=cutter.crack=0;cutter.exposed=false;
   cutter.plan=saltWait('Just arrived','');
   el.getAnimations().forEach(a=>a.cancel());
   el.hidden=false;
