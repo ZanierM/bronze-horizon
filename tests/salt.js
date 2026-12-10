@@ -108,9 +108,9 @@ const layoutProblems=page=>page.evaluate(()=>{
  }
  for(const e of [...heroes,...foes]){const r=R(e);
   if(r.left<view.left-r.width*.15||r.right>view.right+r.width*.15)out.push(`${e.id} is off the side of the screen`)}
- // Heroes' feet stay above the party cards and the bench chip.
+ // Heroes' feet stay above the party cards.
  const cards=[...document.querySelectorAll('#stats>span')].filter(e=>e.offsetParent).map(R);
- for(const e of heroes){const r=R(e);for(const k of cards)if(r.right>k.left+8&&r.left<k.right-8&&r.bottom>k.top+6)out.push(`${e.id}'s feet are under a party card or the bench chip (${Math.round(r.bottom-k.top)}px)`)}
+ for(const e of heroes){const r=R(e);for(const k of cards)if(r.right>k.left+8&&r.left<k.right-8&&r.bottom>k.top+6)out.push(`${e.id}'s feet are under a party card (${Math.round(r.bottom-k.top)}px)`)}
  // Intent labels never cover a foe's health plate or another label.
  const plates=[...document.querySelectorAll('.enemy-plate')].map(R),labels=[...document.querySelectorAll('#view .intent')].filter(e=>e.offsetParent).map(e=>[e.textContent,R(e)]);
  for(const [t,l] of labels){for(const p of plates)if(hit(l,p,1))out.push(`label "${t}" covers a health plate`)}

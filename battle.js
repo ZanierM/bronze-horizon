@@ -337,21 +337,17 @@ function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stage
  // Fighters standing low in the scene step up the battlefield so the cards never hide them.
  const units=[...view.querySelectorAll('img.unit')],top=stats.getBoundingClientRect().top;if(!units.length||!stats.children.length)return;
  const cards=[...stats.children].map(e=>e.getBoundingClientRect()),max=view.clientHeight*.16,px=v=>parseFloat(v)||0;
- const lift=px(view.style.getPropertyValue('--unit-lift')),heroes=units.filter(u=>/^unit-\d$/.test(u.id));
+ const lift=px(view.style.getPropertyValue('--unit-lift'));
  // Where each unit's feet would be with no lift, and the cards it stands over.
  const feet=u=>u.getBoundingClientRect().bottom+(px(u.style.getPropertyValue('--unit-lift'))||lift),under=u=>{const r=u.getBoundingClientRect();return cards.filter(k=>r.right>k.left+8&&r.left<k.right-8)};
  const need=Math.max(0,...units.filter(u=>under(u).length).map(u=>feet(u)-top+4));
- const want=Math.round(clamp(need,0,max));if(Math.abs(want-lift)>2)view.style.setProperty('--unit-lift',want+'px');
- // The bench chip sits above the cards: heroes standing over it step up a little more, on their own, so the
- // whole battle line (and the foes' intent labels) doesn't rise with them.
- const extra=Math.round(clamp(Math.max(0,...heroes.flatMap(u=>under(u).map(k=>feet(u)-Math.min(top,k.top)+4))),0,max));
- for(const u of heroes){if(extra>Math.max(want,lift)+2)u.style.setProperty('--unit-lift',extra+'px');else u.style.removeProperty('--unit-lift')}}
+ const want=Math.round(clamp(need,0,max));if(Math.abs(want-lift)>2)view.style.setProperty('--unit-lift',want+'px')}
 {const o=new ResizeObserver(alignPartyHUD);for(const el of [view.parentElement,panel,view])o.observe(el)}
 function battleStats(c){
  const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},firstFoe=c.foes.find(f=>f.hp>0);
  stats.className='stats';
  stats.innerHTML=c.heroes.map((h,i)=>'<span class="'+(h.hp<last.hp[i]?'dropped':'')+(i===c.actor&&!busy&&h.hp>0?' active':'')+'">'+partyPlate(c,h,i)+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+'</span>').join('')
-  +(D.extraStats?.(c)||'')+(c.bench?.length?benchChip(c):'');
+  +(D.extraStats?.(c)||'');
  let enemyHUD=view.querySelector('.enemy-health');
  if(!enemyHUD){enemyHUD=document.createElement('div');enemyHUD.setAttribute('role','group');enemyHUD.className='enemy-health';enemyHUD.setAttribute('aria-label','Enemy health');view.append(enemyHUD)}
  // Sit the health plates under the place label, however many lines it wraps to.
@@ -441,8 +437,11 @@ async function tagIn(c,a,k,lines){
  battleStats(c);await pause(360);await run(c,a,out,lines)}
 function renderTag(){
  const c=combat,a=c.actor,H=c.heroes[a];
- const body='Tagging costs '+H.name+'’s turn. The hero who comes in acts at once with a tag-in move. On the bench, heroes recover when the bell tolls'+(bellIn(c)?' (in '+bellIn(c)+(bellIn(c)>1?' rounds).':' round).'):'.');
- controls('Tag in',H.name+' tags out',body,[...c.bench.map((b,k)=>b.hp>0?[b.name+' · '+(TAG_MOVES[b.id]?.[0]||'Step In'),()=>act('tag:'+k)]:[b.name+' · fallen',null]),['Back',()=>{c.step='cmd';renderBattle()}]],HEROES[H.id].face);
+ // On a phone the buttons carry only name and HP, so they fit the command bar; the moves are named above them.
+ const small=compactCombat(),move=b=>TAG_MOVES[b.id]?.[0]||'Step In',bell=' the bell tolls'+(bellIn(c)?' (in '+bellIn(c)+(bellIn(c)>1?' rounds).':' round).'):'.');
+ const body=small?'Tagging costs '+H.name+'’s turn. '+c.bench.filter(b=>b.hp>0).map(b=>b.name+' tags in with '+move(b)+'.').join(' ')+' The bench recovers when'+bell
+  :'Tagging costs '+H.name+'’s turn. The hero who comes in acts at once with a tag-in move. On the bench, heroes recover when'+bell;
+ controls('Tag in',H.name+' tags out',body,[...c.bench.map((b,k)=>b.hp>0?[b.name+' '+b.hp+'/'+b.max+(small?'':' · '+move(b)),()=>act('tag:'+k)]:[b.name+' · fallen',null]),['Back',()=>{c.step='cmd';renderBattle()}]],HEROES[H.id].face);
  const list=panel.querySelector('p');if(list&&!compactCombat())list.innerHTML+=c.bench.filter(b=>b.hp>0).map(b=>'<span class="skill-desc">'+b.name+' ('+b.hp+'/'+b.max+' HP) · '+TAG_MOVES[b.id]?.[0]+': '+TAG_MOVES[b.id]?.[1]+'.</span>').join('')}
 const bellIn=c=>BELL_EVERY-((c.round-1)%BELL_EVERY);
 // After the enemy turn: a standing bench hero takes the place of each fallen fighter.
@@ -460,9 +459,6 @@ async function bellToll(c){
  const healed=up.filter(([b,was])=>b.hp>was).map(([b,was])=>b.name+(was?' +'+(b.hp-was)+' HP':' is back on their feet ('+b.hp+' HP)'));
  const text=!c.bench.length?'Nobody is on the bench to hear it.':(healed.length?healed.join(', ')+'. ':'The bench is rested. ')+'Bench skills are ready.';
  controls('The bell tolls','Round '+c.round,'A far bell rings across the water. '+text,[]);skipHint();await hold(2000)}
-function benchChip(c){
- if(!c.bench.length)return '<span class="bench-chip"><b>Bell</b> in '+bellIn(c)+'</span>';
- return '<span class="bench-chip"><b>Bench</b> '+c.bench.map(b=>'<i class="'+(b.hp>0?'':'fallen')+'"><img src="'+art[HEROES[b.id].face]+'" alt="">'+b.name+' '+b.hp+'/'+b.max+'</i>').join('')+'<b>Bell</b> in '+bellIn(c)+'</span>'}
 
 // ───────── Grain Road: the road wolf and Captain Harrow ─────────
 // The party keeps the health it earned in the Vale: +6 HP per level.

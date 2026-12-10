@@ -233,7 +233,8 @@ has named is ever labelled, so the map shows how big the world is without giving
   and covers), Mara's Drop Hammer (strikes and cracks), Ilyan's Updraft (breaks a wind-up), Tessa's Hand-off (heals
   the hero she replaces), Brine's Harpoon Pull, Pell's Cart Block, Wenna's Rally Call.
 - **The bell:** every fourth round a bell restores the bench: a third of their HP back, statuses cleared and skills
-  recharged. The bench chip above the party cards counts down to it.
+  recharged. There is no bench display in battle, to keep the scene clear: the Tag screen lists the bench with
+  their HP and says how many rounds until the bell.
 - **Step-ins:** a fallen fighter is replaced from the bench.
 - With four fighters, Saltmere's foes have about a third more health.
 
