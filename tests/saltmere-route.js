@@ -38,8 +38,9 @@ const dn=process.argv[2]||'desk',choice=process.argv[3]||'grain';
  const use=async(label,pref=[])=>{
   const sp=await page.evaluate(l=>{const s=field.spots.find(s=>(!s.when||s.when())&&s.label.includes(l));return s&&{x:s.x,y:s.y}},label);
   if(!sp){log(`  no spot "${label}" in ${(await st()).area}`);return}
-  await walkTo(page,sp.x,sp.y,15000);let r=await settle(pref);if(r)return r;
-  const now=await st();if(!now.spot.includes(label)){log(`  not at "${label}" (spot "${now.spot}")`);return}
+  // A slow machine can stop the walk short or carry it past the spot: try the walk again before giving up.
+  let now;for(let k=0;k<3;k++){await walkTo(page,sp.x,sp.y,15000);const r=await settle(pref);if(r)return r;now=await st();if(now.spot.includes(label))break}
+  if(!now.spot.includes(label)){log(`  not at "${label}" (spot "${now.spot}")`);return}
   await act(page);return settle(pref)};
  // Walk to x, fighting anything on the way, until there or the area changes.
  const go=async x=>{const a0=(await st()).area;for(let i=0;i<6;i++){const r=await walkTo(page,x,null,20000);await settle();const s=await st();if(s.area!==a0||Math.abs(s.x-x)<1.5||r==='timeout')return}};

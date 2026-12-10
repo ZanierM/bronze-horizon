@@ -25,6 +25,8 @@ The references are:
   - Walk sheets: 448×448, a 4×4 grid of 112 px frames (rows: front, side facing right, back, side).
   - Portraits: about 230×230, bust, three-quarter view.
   - Backgrounds: 1376×688 (2:1), with the walkable ground band at roughly 62–80% of the height.
+  - Maps: about 1600×990 (`assets/maps/`). Markers and routes are drawn over them in SVG, in the map's own
+    coordinates (1000×620 for the world, 840×510 for the coast): keep places where the art shows them.
   - Transparent background, no ground shadow (the game adds its own).
 - **Props on the ground** (ruts, thorns, harness): the same outline and banding rules, and no hard horizontal or
   vertical edges, which read as screen tearing.
