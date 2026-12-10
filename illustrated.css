@@ -654,3 +654,57 @@ html body .frame #panel.victory-card{left:50%!important;right:auto!important;top
 /* A first-time tip opens the turn's intent: give it room to be read in full instead of scrolling. */
 html body .frame .battlefield~#panel[data-kind=turn] .turn-intent[open] p:has(.tip){max-height:42vh}
 html body .frame .battlefield~#panel[data-kind=turn] .turn-intent p .tip{display:block;margin-top:4px}
+
+/* ── Landscape phones, battle panel ───────────────────────────────────────────────────────────────────────────
+   One short line (the threat and what this hero can do about it) over a command bar sized to its commands.
+   The full intent opens in a box over the heroes' side of the field, so the foes, their warnings and their health
+   plates stay in view. Large screens and upright phones keep the folded intent as before. */
+.turn-intent .sum-short,.intent-pop{display:none}
+/* The panel lets taps through to the field; the intent toggle and the box it opens take their own. */
+.frame .battlefield~#panel .turn-intent>summary,.frame .intent-pop{pointer-events:auto}
+@media(orientation:landscape) and (max-height:500px){
+ /* --bar-min is 36% with three cards or fewer (startBattleNow sets it), 32% with four. */
+ /* (Three ids outrank the older per-size rules, which fixed the bar at 32–43% and the cards at 35–45%.) */
+ html body .frame .battlefield~#panel#panel#panel[data-kind=turn]{width:max(var(--bar-min,32%),var(--bar-w,0px))!important;max-width:58%!important;padding:4px 6px 5px!important}
+ html body .frame:has(.battlefield) #stats#stats#stats.stats{right:calc(max(var(--bar-min,32%),var(--bar-w,0px)) + 2% + 8px)!important}
+ /* The short line: never sets the bar's width, wraps to two lines at most. */
+ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent{width:0;min-width:100%;margin:0 0 3px!important;align-self:stretch;text-align:left}
+ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-long{display:none}
+ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-short{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:600 12px/1.3 Georgia,serif;color:#fff2d3}
+ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary{display:flex;align-items:flex-start;gap:6px;background:#141a30eb;border:1px solid #9b7a48;border-radius:4px;padding:3px 8px;list-style:none;min-height:26px;box-shadow:0 2px 6px #0006}
+ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary::-webkit-details-marker{display:none}
+ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary:before{content:'ⓘ\FE0E';flex:none;color:#ffd25e;font:600 14px/1.1 Georgia,serif}
+ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent[open]>summary:before{content:'✕\FE0E'}
+ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>p{display:none!important}
+ /* Commands: each takes the width its label needs (at least a fingertip), and the ▶ cursor sits in the padding
+    instead of taking a label's width. */
+ html body .frame .battlefield~#panel[data-kind=turn] .actions{flex-wrap:nowrap!important;align-self:stretch;margin:0!important}
+ /* (#panel#panel#panel outranks the older five-command and small-phone rules, which squeezed buttons below a
+    fingertip.) */
+ html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions button{position:relative;flex:1 0 auto!important;min-width:44px!important;min-height:40px!important;padding:2px 6px 2px 10px!important;font-size:14px!important;letter-spacing:0!important;white-space:nowrap!important;line-height:1.1!important;overflow:visible!important;word-break:normal!important}
+ html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions button:before{position:absolute;left:1px;top:50%;translate:0 -52%;font-size:10px}
+ /* When even the widest bar can't hold every label on one line (Quell's hook turn on the smallest phones), a
+    two-word label such as "Signal Brine" takes two lines. */
+ html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions.tight button.words{flex:1 1 0!important;min-width:min-content!important;white-space:normal!important}
+ html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions.tight button{flex:1 0 auto!important;min-width:44px!important;font-size:13px!important;padding:1px 4px 1px 9px!important;line-height:1.05!important}
+ /* The expanded intent, placed by placeIntentPop() above the party cards. */
+ html body .frame .intent-pop:not([hidden]){display:block;position:absolute;z-index:40;box-sizing:border-box;overflow:auto;padding:7px 10px;background:#141a30f0;border:1px solid #b88a45;border-radius:6px;box-shadow:0 3px 10px #0008;color:#fff2d3;font:12.5px/1.35 Georgia,serif;text-align:left}
+ html body .frame .intent-pop .tip{display:block;margin-top:4px;color:#ffe3a0}
+ html body .frame .intent-pop .skill-desc{display:block;margin-top:3px}
+}
+/* A party card squeezed by a wide command bar (Quell's five commands on a small phone) keeps its bars and drops the
+   numbers, instead of clipping them. */
+@media(orientation:landscape) and (max-height:500px){html .frame:has(.battlefield) #stats.stats{container:cards/inline-size}}
+@container cards (max-width:470px){
+ html .frame #stats.stats:has(>span:nth-child(4) .hud-face)>span:has(.hud-face){padding-left:6px!important;padding-right:4px!important}
+ html .frame #stats.stats:has(>span:nth-child(4) .hud-face) .hud-diamond{display:none!important}
+ html .frame #stats.stats:has(>span:nth-child(4) .hud-face) .hud-gauge small{display:none}
+ html .frame #stats.stats:has(>span:nth-child(4) .hud-face) .hud-gauge{grid-template-columns:max-content minmax(12px,1fr)!important}
+}
+/* Two or three cards share three columns: below about 105px a card drops its numbers too. */
+@container cards (max-width:335px){
+ html .frame #stats.stats>span:has(.hud-face){padding-left:6px!important;padding-right:4px!important}
+ html .frame #stats.stats .hud-diamond{display:none!important}
+ html .frame #stats.stats .hud-gauge small{display:none}
+ html .frame #stats.stats .hud-gauge{grid-template-columns:max-content minmax(12px,1fr)!important}
+}

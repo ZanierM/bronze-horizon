@@ -478,6 +478,24 @@ function saltAfterHit(c,H,cmd,foe,lines){
   lines.push('The eel snaps up out of the churned water and bites '+H.name+' for 12.');
  }
 }
+// The short suggestion beside the threat on a phone: what this hero can do about it with the commands they have.
+function saltHint(c,H){
+ const live=c.foes.filter(f=>f.hp>0&&!f.hidden),f=live[0],mara=canSkill(c,H,'mara');
+ if(!f)return '';
+ if(c.kind==='gulls')return gullsFlocking(c)?'Sweep scatters them':'One gull left: finish it';
+ if(c.kind==='crabs'){const shut=live.find(x=>x.shell);if(shut&&mara)return 'Skill splits the shell';return live.some(x=>!x.shell)?'Hit the open crab':'Shells halve hits'}
+ if(c.kind==='eel')return f.submerged?'Guard: don’t strike water':'Hit it now';
+ if(c.kind==='cutters'){const pin=live.find(x=>x.plan?.attach==='pinned');return pin?'Drop one cutter first':'Focus one'}
+ if(c.kind==='quell'){
+  const q=c.foes[0],p=q.plan,crane=c.foes[1];
+  if(p.act==='hook')return canCover(c,H,p.t)?'Rowan can Cover':!c.brineCover?'Signal Brine':p.t===c.actor?'Guard won’t stop it':'';
+  if(p.act==='whistle')return canSkill(c,H,'ilyan')?'Gust drowns the whistle':standing(c,'ilyan')?'Ilyan’s Gust can stop it':'';
+  if(crane&&!crane.hidden&&!c.craneBroken&&mara)return 'Skill breaks the gear';
+  if(p.act==='sweep')return 'Guard halves it';
+  return answerHint(c,H,p);
+ }
+ return answerHint(c,H,f.plan);
+}
 function saltPull(foe,lines){
  const target=document.getElementById('unit-'+foe.uid);
  if(foe.x>63&&foe.k!=='crane'&&target){foe.x=63;foe.bottom=22;target.style.left='63%';target.style.bottom='22%';lines.push('Brine pulls '+foe.the+' into the front row.')}
@@ -622,6 +640,7 @@ FIGHTS.saltmere={
  },
  afterHit:saltAfterHit,foeTurn:saltFoeTurn,foeStrike:saltEnemyStrike,
  halves:(c,f)=>f.k==='gulls'&&gullsFlocking(c),
+ hint:saltHint,
  foeTags:(c,f)=>f.k==='gulls'&&gullsFlocking(c)?'<em class="tag shield">Flock</em>':'',
  extraButtons(c,H){
   if(c.kind==='gulls'&&c.foes.filter(f=>f.hp>0).length>1)return [['Sweep',()=>act('scatter')]];

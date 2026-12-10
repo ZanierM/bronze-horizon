@@ -845,6 +845,24 @@ function vPlans(c) {
   }
  }
 }
+// The short suggestion beside the threat on a phone. Fuller advice stays in vTip.
+function vHint(c, H) {
+ const f = c.foes.find(x => x.hp > 0), p = f?.plan, mara = H.id === 'mara';
+ if (!p) return '';
+ if (c.kind === 'hounds') {
+  if (c.horse && !c.horse.bolted && c.foes.some(x => x.hp > 0 && x.plan?.act === 'horse')) return mara ? 'Hammer the hound at the horse' : 'Mara can knock it away';
+  const lunge = c.foes.find(x => x.hp > 0 && x.plan?.act === 'lunge');
+  return lunge ? (mara ? 'Hammer stops the lunge' : answerHint(c, H, lunge.plan)) : '';
+ }
+ if (c.kind === 'wolf') {
+  if (strain(c)) return 'Kick the sluice';
+  if (p.tell === 'recover') return 'Open: hit hard (+6)';
+  if (p.tell === 'stalk') return 'Pounce next';
+ }
+ if (p.tell === 'exposed') return c.kind === 'gate' ? (mara ? 'Hammer the belly: +8' : 'Strike now: +4') : 'Flank open: +6';
+ if (p.tell === 'shell' && c.kind === 'gate') return mara ? 'Hammerfall cracks the shell' : 'Shell halves cuts';
+ return answerHint(c, H, p);
+}
 function vTip(c) {
  const a = c.actor, H = c.heroes[a], f = c.foes.find(x => x.hp > 0), p = f?.plan, other = c.heroes[1 - a];
  if (c.horse && !c.horse.bolted && c.foes.some(f => f.hp && f.plan.act === 'horse')) return 'One more snap and she bolts. Mara can knock the hound away.';
@@ -927,6 +945,7 @@ FIGHTS.vale = {vale: true,
  plans: vPlans,
  intent: c => c.foes.filter(f => f.hp > 0).map(f => c.kind === 'hounds' ? f.short + ': ' + f.plan.chip + '.' : f.plan.text).join(' '),
  tip: vTip,
+ hint: vHint,
  preButtons: c => c.practice ? [['End drill', () => endPractice(c)]] : [],
  extraButtons: c => c.kind === 'wolf' && strain(c) ? [[c.wheel.free ? 'Kick sluice · free' : 'Kick the sluice', () => act('sluice')]] : [],
  command: {async sluice(c, H, lines) {

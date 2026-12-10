@@ -205,6 +205,10 @@ has named is ever labelled, so the map shows how big the world is without giving
 - **Affinities:** Forge (Mara, Warden, Sentinel) beats Steel (Rowan, beetles, Harrow), Steel beats Wild (Ilyan, Tessa, hounds, wolves), Wild beats Forge. Heroes' hits are ×1.25 when strong and ×0.8 when weak; enemies' hits ignore affinity.
 - **Tips** show the first time a pattern is met and again on a retry; winning marks them learned. On a phone a
   turn with a new tip opens its folded intent so the tip is seen. The first fight with a bench explains Tag and the bell.
+- **Landscape phones:** the command panel holds one short line, the threat and what this hero can do about it
+  ("Charge → Mara · Rowan can Cover"), above a command bar that widens to fit its commands (labels wrap only on the
+  smallest phones). Tapping the line opens the full intent and tip in a box placed where it hides the least, never
+  over a foe, its warning or its health plate. A foe standing low on the right steps up clear of the bar.
 - **New commands** (Sweep, Kick, Tag, Signal Brine…) glow until the player has used each once.
 - **Damage numbers** say why a hit was bigger or smaller: strong, weak, halved, or shell/shield broken.
 - **Code:** every battle runs on one engine in `battle.js`. A fight is a definition in `FIGHTS` (party, foes and where they stand, what each foe telegraphs each round, tips, and hooks for its own rules); the Grain Road and East Gate definitions are in `battle.js`, the Vale's in `vale.js` and Saltmere's in `saltmere.js`. Cover, guard, cooldowns, dodges, statuses, previews, intent labels and the turn order work the same way in every fight. Balance is measured with `tests/sim.js`.

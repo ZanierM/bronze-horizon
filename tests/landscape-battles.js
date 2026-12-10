@@ -1,0 +1,55 @@
+// Battle readability on landscape phones (iPhone SE 568×320, iPhone 13 in Safari 750×342 and full screen 844×390).
+// Every fight from the Milljaw to Quell, in each state: the first turn (with its first-time tip), the intent
+// folded and unfolded, the Skill menu, choosing a target, the Tag screen, and Quell's hook and whistle turns.
+// Fails if the command bar or the expanded intent covers a foe (6%, or 15% for a giant like the Sentinel), a foe's
+// warning label or health plate, or the chosen target's plate; if a command label doesn't fit its button, a button is
+// smaller than a fingertip (40×36) or sticks out of the bar; if a party card is cut off; or if the short intent line
+// runs past two lines.
+// Usage: node tests/landscape-battles.js [fight,fight…]   (SIZES=568x320,750x342 to choose sizes; GAME_URL for another build)
+const {devices}=require('playwright');const {boot,SHOTS}=require('./h.js');
+const OUT=process.env.OUT||SHOTS+'landscape-';
+const salt=(k,brine)=>`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:'grain',party:['rowan','mara','tessa'],xp:800,lineup:null});state.saltmere={arrived:1,mark2:1,recruit:'${k==='gulls'?'':'pell'}',brineMet:1,deepWet:1,northDry:1,brine:${brine?1:0}};save();startBattle('saltmere',{kind:'${k}'})`;
+const FIGHTS={milljaw:'startValeNow("milljaw")',hounds:'state.joined=true;startValeNow("hounds")',gate:'state.joined=true;startValeNow("gate")',wolf:'state.joined=true;startValeNow("wolf")',
+ warden:'state.joined=true;state.mage=true;startEncounterNow(false,true)',sentinel:'state.joined=true;state.mage=true;startEncounterNow(true,false)',
+ harrow:'Object.assign(state,{joined:true,mage:true,tessa:true,party:["rowan","mara","tessa"]});startRoadNow("harrow")',
+ gulls:salt('gulls'),crabs:salt('crabs'),eel:salt('eel'),cutters:salt('cutters'),quell:salt('quell',1)};
+const measure=(label)=>{const R=e=>{const b=e.getBoundingClientRect();return {l:b.left,t:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}};
+ const over=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));
+ const panel=document.getElementById('panel'),P=R(panel),pop=document.querySelector('.intent-pop:not([hidden])'),PO=pop&&pop.offsetParent?R(pop):null;
+ const vis=e=>e.offsetParent&&!e.hidden&&getComputedStyle(e).visibility!=='hidden';
+ const foes=[...document.querySelectorAll('img.unit')].filter(u=>vis(u)&&!/^unit-\d$/.test(u.id)&&!u.classList.contains('down')&&parseFloat(getComputedStyle(u).opacity)>.5);
+ const issues=[];
+ for(const u of foes){const r=R(u),a=r.w*r.h;for(const [nm,box] of [['panel',P],['pop',PO]])if(box){const pc=over(r,box)/a;if(pc>(r.h>innerHeight*.4?.15:.06))issues.push(nm+' covers '+u.id+' '+Math.round(pc*100)+'%')}}
+ for(const e of [...document.querySelectorAll('.intent,.enemy-plate')].filter(vis))for(const [nm,box] of [['panel',P],['pop',PO]])if(box&&over(R(e),box)>4)issues.push(nm+' covers '+e.className+' "'+e.textContent.slice(0,20)+'"');
+ for(const b of [...panel.querySelectorAll('.actions button')].filter(vis)){const r=R(b);
+  // The label's width, plus the ▶ cursor when it sits inline (a hidden inline cursor still takes its width).
+  const range=document.createRange();range.selectNodeContents(b);const cs=getComputedStyle(b),inner=r.w-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),bf=getComputedStyle(b,'::before');
+  let tw=range.getBoundingClientRect().width;if(bf.content&&bf.content!=='none'&&bf.position!=='absolute'){const cx=document.createElement('canvas').getContext('2d');cx.font=bf.font||cs.font;tw+=cx.measureText(bf.content.replace(/^["']|["']$/g,'')).width}
+  if(tw>inner+1)issues.push('label "'+b.textContent+'" '+Math.round(tw)+'px > '+Math.round(inner)+'px');
+  if(r.w<40||r.h<36)issues.push('button "'+b.textContent+'" small '+Math.round(r.w)+'x'+Math.round(r.h));
+  if(r.r>innerWidth+1||r.l<-1)issues.push('button "'+b.textContent+'" off screen');
+  if(r.l<P.l-1||r.r>P.r+1)issues.push('button "'+b.textContent+'" outside the bar')}
+ for(const e of document.querySelectorAll('#stats>span'))if(e.offsetParent&&e.scrollWidth>e.clientWidth+1)issues.push((e.querySelector('strong')?.textContent||'card')+' card cut off ('+e.clientWidth+'px, bar '+getComputedStyle(view.parentElement).getPropertyValue('--bar-w')+')');
+ const sel=document.querySelector('.enemy-plate.selected');if(sel&&over(R(sel),P)>4)issues.push('selected plate covered');
+ const sum=panel.querySelector('.turn-intent .sum-short');if(sum&&sum.offsetParent&&sum.getClientRects().length&&sum.getBoundingClientRect().height>34)issues.push('short line over two lines: '+sum.textContent);
+ return {label,panelH:Math.round(P.h),btns:[...panel.querySelectorAll('.actions button')].filter(vis).map(b=>b.textContent).join('|'),issues}};
+(async()=>{const which=(process.argv[2]||Object.keys(FIGHTS).join(',')).split(','),sizes=(process.env.SIZES||'568x320,750x342,844x390').split(',');
+ let total=0;
+ for(const sz of sizes){const [w,h]=sz.split('x').map(Number);
+  for(const k of which){const {browser,page,errors}=await boot({save:null,device:{...devices['iPhone 13 landscape'],viewport:{width:w,height:h},deviceScaleFactor:1}});
+   const ready=()=>page.waitForFunction(()=>mode==='encounter'&&!busy&&combat?.step==='cmd',null,{timeout:20000});
+   const press=async t=>{const b=page.locator('#panel .actions button',{hasText:t}).first();if(!(await b.count())||await b.isDisabled())return false;await b.click();await page.waitForTimeout(350);return true};
+   const shot=async n=>{const m=await page.evaluate(measure,n);total+=m.issues.length;console.log(sz,k,n.padEnd(10),'h'+m.panelH,m.btns,m.issues.length?'FAIL '+m.issues.join('; '):'ok');await page.screenshot({path:OUT+k+'-'+n+'-'+w+'.png'})};
+   await page.evaluate(s=>eval(s),FIGHTS[k]);await ready();await page.waitForTimeout(700);
+   await shot('turn');
+   // Close the expanded intent if it opened for a tip, then measure again.
+   const toggle=async()=>{await page.locator('#panel .turn-intent summary').click({timeout:3000}).catch(()=>{total++;console.log(sz,k,'FAIL the intent toggle cannot be tapped')});await page.waitForTimeout(250)};
+   if(await page.evaluate(()=>!!document.querySelector('#panel .turn-intent[open]'))){await toggle();await shot('closed');await toggle()}
+   else{await toggle();await shot('opened');await toggle()}
+   if(await press('Skill')){await shot('skill');await press('Back')}
+   if(await press('Attack')){if(await page.evaluate(()=>combat.step==='target')){await shot('target');await press('Back')}else{await ready().catch(()=>{});}}
+   if(await press('Tag')){await shot('tag');await press('Back')}
+   if(k==='quell'){await page.evaluate(()=>{const c=combat;c.round=2;c.def.plans(c);renderBattle()});await page.waitForTimeout(500);await shot('hook');
+    await page.evaluate(()=>{const c=combat;c.round=3;c.foes[2].hp=0;c.def.plans(c);renderBattle()});await page.waitForTimeout(500);await shot('whistle')}
+   if(errors.length)console.log('ERRORS',errors);await browser.close()}}
+ console.log('problems',total);process.exit(total?1:0)})();

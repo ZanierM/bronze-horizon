@@ -30,6 +30,7 @@ Screenshots go to `tests/shots/` (not committed).
 | `field-menu.js` | The Menu button: what it offers at each point in the story (Skills, Party, Techniques, Map, Battle speed, Sound), that each screen returns to it, and that Fast battle speed halves waits in battle only. |
 | `progression.js` | Party levels 1–6, health holding at level 3, every hero's tree (all but one node learnable, tier gates), a skill changing battle damage, learning from the Menu, the victory card (XP, level bar, waits for Continue, no XP on a rematch) and XP for older saves. |
 | `guidance.js` | Help for new players: talk markers over people (and gone after talking), a wider tap area on touch, the bench tip visible on a landscape phone, new commands glowing until used, damage-number tags, and the title's next step. |
+| `landscape-battles.js [fights]` | Battle readability on landscape phones (568×320, 750×342, 844×390), for every fight from the Milljaw to Quell and in every state (first turn and its tip, intent folded and open, Skill, target, Tag, Quell's hook and whistle). Fails if the command bar or the open intent covers a foe, its warning or its health plate; if a label (with an inline ▶ cursor) doesn't fit its button, a button is under 40×36 or outside the bar; if a party card is cut off; or if the short intent line runs past two lines. `GAME_URL` runs it against another build. |
 | `sim.js [runs]` | Balance simulator (below). |
 
 Each test prints `errors [...]` at the end: anything in it is a page error and a failure.

@@ -19,7 +19,8 @@ const {saltSetup,startSalt,click,layoutProblems}=require('./salt.js');
  check(!(await marks()).includes('n-bram'),'Bram’s marker goes after talking: '+await marks());
 
  await saltSetup(page,{kind:'gulls',brine:true});await page.evaluate(()=>{state.saltmere.recruit='pell';state.usedCmds=[];state.tips=[]});await startSalt(page,'gulls');
- check(await page.evaluate(()=>{const t=document.querySelector('#panel .tip');return !!t&&/bench/i.test(t.textContent)&&t.getBoundingClientRect().height>0}),'the bench tip is visible on a landscape phone');
+ // On a landscape phone the tip opens in the box over the heroes; elsewhere it sits in the panel.
+ check(await page.evaluate(()=>[...document.querySelectorAll('#panel .tip,.intent-pop .tip')].some(t=>/bench/i.test(t.textContent)&&t.getBoundingClientRect().height>0)),'the bench tip is visible on a landscape phone');
  check((await layoutProblems(page)).length===0,'the opened tip leaves the layout clean');
  const glow=await page.evaluate(()=>[...document.querySelectorAll('#panel .actions button.new-cmd')].map(b=>b.textContent).join(','));
  check(glow==='Sweep,Tag','Sweep and Tag glow before first use: '+glow);
