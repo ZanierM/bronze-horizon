@@ -2,8 +2,7 @@
 
 Use this for every new or repainted sprite, so new art sits beside the existing art without standing out.
 The references are:
-- **Battle:** Rowan and Mara's frame sheets, `assets/frames/rowan-0.webp` and `assets/frames/mara-0.webp`. (The older
-  single sprites `assets/blade.webp` and `assets/hammer.webp` are no longer used by the game.)
+- **Battle:** Rowan and Mara's frame sheets, `assets/frames/rowan-0.webp` and `assets/frames/mara-0.webp`.
 - **Portraits:** `assets/rowanFace.webp` and `assets/maraFace.webp`.
 - **Walking:** the Saltmere walk sheets, for example `assets/saltmere/brine-steps.webp`. Every Prologue walk sheet
   was redrawn in this style in December 2026.
@@ -38,6 +37,10 @@ Nothing known. Everything on the earlier list has been redone:
 - Riverside Steps background: repainted (`assets/riverside.webp`).
 
 Add anything that stands out here, most noticeable first.
+
+The older single battle sprites these frame sheets replaced (`blade`, `hammer`, `wind`, `tessa`, `harrow`, `wolf`,
+`milljaw`) were deleted in December 2026. `tools/paint_ilyan_battle.py`, `tools/restyle_ilyan.py` and
+`tools/paint_milljaw.py` still write two of them (`wind.webp`, `milljaw.webp`); the game no longer loads those files.
 
 ## Files and compression
 - Backgrounds are lossy WebP at about quality 90. Don't re-save them at lower quality: the stone and cloth textures
