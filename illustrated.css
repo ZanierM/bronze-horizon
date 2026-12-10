@@ -354,6 +354,12 @@ html body .frame #view.battlefield.salt-battle img.unit.salt-hero:is(#unit-0,#un
 @media(pointer:coarse),(max-width:950px){.frame #panel.salt-route.compact-field{display:none!important}}
 @media(orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-width:950px){
  .frame .salt-scene~#panel[data-kind=field]{top:64px;bottom:auto;max-width:36%}
+ /* Saltmere's backgrounds keep their top-left corner calm, and the view each area is about is on the right
+    (the sea, the flats' windmill, the crane, the lighthouse), so the note sits top left. The village is the
+    exception: its inn sign is top left. */
+ html body .frame .salt-scene:not([data-area=saltVillage])~#panel[data-kind=field]{left:10px!important;right:auto!important}
+ /* With the note on the left, an "Enemy nearby" banner stands under the Quest button on the right. */
+ html body .frame .view.field.salt-scene:not([data-area=saltVillage]) .nearby{left:auto!important;right:10px!important;top:calc(62px - var(--stage-top,0px))!important;transform:none!important;width:auto!important;max-width:36%!important;white-space:normal!important;text-align:right}
 }
 /* Landscape phones: the scene is short, so the command bar joins the party cards in the bottom row
    instead of standing over the foes. Cards take the left two-thirds, the bar the right third. */
@@ -475,10 +481,29 @@ html body .frame:has(.battlefield) #stats.stats>span.bench-chip{position:absolut
  html body .frame .battlefield~#stats.stats:has(>span:nth-child(4) .hud-face)~#panel[data-kind=turn] .actions button{font-size:12px!important;padding:2px 1px!important;letter-spacing:0;flex:1 1 auto!important}
 }
 
+/* Landscape phones: the Skill, target and Tag screens stay where the command bar is, bottom right, instead of
+   moving to the middle of the field where they covered the heroes. */
+@media(orientation:landscape) and (max-height:500px){
+ html body .frame .battlefield~#panel[data-kind=turn]:not(:has(.turn-intent)){position:absolute!important;top:auto!important;bottom:1.5%!important;right:2%!important;left:auto!important;width:32%!important;max-width:none!important;transform:none!important;min-height:0!important;height:auto!important;padding-top:4px!important;padding-bottom:4px!important}
+ html body .frame .battlefield~#panel[data-kind=turn]:not(:has(.turn-intent)) p{font-size:11px!important;line-height:1.25!important;margin:0 0 3px!important}
+ html body .frame .battlefield~#panel[data-kind=turn]:not(:has(.turn-intent)) :is(.kicker,h2,.face){display:none!important}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:700px){
+ html body .frame .battlefield~#stats.stats:has(>span:nth-child(4) .hud-face)~#panel[data-kind=turn]:not(:has(.turn-intent)){width:43%!important}
+}
+
 /* Landscape phones: with five commands (Quell's "Signal Brine" turn, the gulls' Sweep), each button takes the width
    its label needs, and a two-word label may wrap onto a second line instead of running into its neighbours. */
 @media(orientation:landscape) and (max-height:500px){
+ html body .frame .battlefield~#panel[data-kind=turn]:not(:has(.turn-intent)) .actions button{flex:1 1 auto!important;min-width:min-content!important}
  html body .frame .battlefield~#panel[data-kind=turn] .actions:has(button:nth-child(5)) button{flex:1 1 auto!important;min-width:min-content!important;white-space:normal!important;overflow-wrap:normal!important;word-break:keep-all!important;line-height:1.05!important;font-size:12px!important;padding:2px 1px!important;letter-spacing:0!important}
+}
+
+/* Upright phones: five commands share one row too (a fifth used to drop Tag onto a second row, so the panel grew
+   and pushed the cards up into the heroes' feet). */
+@media(orientation:portrait) and (max-width:620px){
+ html body .frame .battlefield~#panel[data-kind=turn] .actions:has(button:nth-child(5)){flex-wrap:nowrap!important}
+ html body .frame .battlefield~#panel[data-kind=turn] .actions:has(button:nth-child(5)) button{flex:1 1 auto!important;min-width:min-content!important;white-space:normal!important;overflow-wrap:normal!important;word-break:keep-all!important;line-height:1.05!important;font-size:14px!important;padding-left:2px!important;padding-right:2px!important;letter-spacing:0!important}
 }
 
 /* World map: a parchment sheet over the scene; the panel below names what you tap. */

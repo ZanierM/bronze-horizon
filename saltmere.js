@@ -152,7 +152,7 @@ function aimAtSalt(f,e){
 function setupSalt(f){
  const s=salt(),y=areas[f.area].feet;
  document.querySelector('header small').textContent='ACT I';
- view.classList.add('salt-scene');
+ view.classList.add('salt-scene');view.dataset.area=f.area;
  f.foes=[];
  for(const id of saltRoster())f.followers.push(walker('walker-'+id,RECRUIT_SHEETS[id],f.x,y,18));
  const item=(id,x,w,feet=y)=>prop('salt-object',x,feet,w,'<img src="'+art['salt-'+id]+'" alt="">');
