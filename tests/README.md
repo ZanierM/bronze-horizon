@@ -29,6 +29,7 @@ Screenshots go to `tests/shots/` (not committed).
 | `saltmere-unaided.js [device]` | Plays every Saltmere battle on a landscape iPhone with no cheats, clicking the real buttons and following the tips. Every fight should be won. |
 | `field-menu.js` | The Menu button: what it offers at each point in the story (Skills, Party, Techniques, Map, Battle speed, Sound), that each screen returns to it, and that Fast battle speed halves waits in battle only. |
 | `progression.js` | Party levels 1–6, health holding at level 3, every hero's tree (all but one node learnable, tier gates), a skill changing battle damage, learning from the Menu, the victory card (XP, level bar, waits for Continue, no XP on a rematch) and XP for older saves. |
+| `guidance.js` | Help for new players: talk markers over people (and gone after talking), a wider tap area on touch, the bench tip visible on a landscape phone, new commands glowing until used, damage-number tags, and the title's next step. |
 | `sim.js [runs]` | Balance simulator (below). |
 
 Each test prints `errors [...]` at the end: anything in it is a page error and a failure.

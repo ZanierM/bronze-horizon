@@ -130,6 +130,8 @@ function heroDamage(c,H,cmd,foe){
  const halved=!!foe.shell&&!breaks;if(halved)dmg=Math.ceil(dmg/2);
  const note=affNote(AFF[H.id],foe.aff);if(note)bonus.push(note);
  return {dmg:affDmg(dmg,AFF[H.id],foe.aff),bonus,breaks,halved}}
+// The word under a damage number: why it was bigger or smaller than usual.
+function hitTag(H,foe,hit){if(hit.breaks)return foe.shellName==='Shield wall'?'shield broken!':'shell cracked!';if(hit.halved)return 'halved';const m=affMul(AFF[H.id],foe.aff);return m>1?'strong ×'+m:m<1?'weak ×'+m:''}
 // The short form fits one line on a phone: "24 dmg ×1.25 · 144 → 120 HP".
 const preview=(c,H,cmd,foe,short)=>{const d=heroDamage(c,H,cmd,foe).dmg,n=affNote(AFF[H.id],foe.aff),m=affMul(AFF[H.id],foe.aff);return d+' dmg'+(short?(m!==1?' ×'+m:''):n?' ('+n+')':'')+' · '+(short?'':foe.short.replace(/^(Left|Right) /,'')+' ')+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
 function renderBattle(){
@@ -158,10 +160,15 @@ function renderBattle(){
   buttons=[...(D.preButtons?.(c,H)||[]),['Attack',()=>aimCommand('attack')],...skill,['Guard',()=>act('guard')],...(D.extraButtons?.(c,H)||[]),...(c.bench?.some(b=>b.hp>0)?[['Tag',()=>{c.step='tag';renderBattle()}]]:[])];
  }
  controls('Round '+c.round,H.name+'’s turn',body,buttons);
+ // A command the player hasn't used yet (Sweep, Kick, Signal Brine, Tag…) glows until they've tried it once.
+ const plain=['Attack','Skill','Guard','Back','Confirm','Cover','Prepare','Mend'];
+ for(const b of panel.querySelectorAll('.actions button')){const k=b.textContent.replace(/ ⟳\d+$/,'');if(!b.disabled&&!plain.includes(k)&&skillName(c,H.id)!==k&&!(state.usedCmds||[]).includes(k)){b.classList.add('new-cmd');b.addEventListener('click',()=>{(state.usedCmds??=[]).push(k);save()},{once:true})}}
  if(!skillOn && body){
   const details=document.createElement('details'), summary=document.createElement('summary');
   summary.textContent=H.name+' · Intent';details.className='turn-intent';
   const description=panel.querySelector('p');description.before(details);details.append(summary,description);
+  // A first-time tip shouldn't hide behind the folded intent on a phone: open it for that turn.
+  if(tip)details.open=true;
  }
 }
 function aimCommand(cmd){const c=combat,alive=c.foes.filter(f=>f.hp>0);
@@ -222,7 +229,7 @@ async function act(cmd,ti=null){
   await heroStrike(c,a,foe,cmd,()=>{
    if(hit.bonus.some(b=>b.startsWith('flank')))spark(foe.uid,'#9ff5f4','slash');
    if(hit.bonus.some(b=>b.startsWith('covered')))spark(a,'#ffdc89','ward');
-   numberAt(foe.uid,'−'+dmg);foe.show=foe.hp;D.onContact?.(c);battleStats(c);
+   numberAt(foe.uid,'−'+dmg,hitTag(H,foe,hit));foe.show=foe.hp;D.onContact?.(c);battleStats(c);
    controls('Action',H.name,msg,[],face);
    if(hit.breaks){spark(foe.uid,'#8deaff','smash');D.onShellBreak?.(c,foe);battleMarks(c)}});
   if(foe.hp<=0)foeDown(foe);
@@ -614,7 +621,8 @@ function spark(id,colour,kind='hit'){
 }
 async function strike(from,to,type,onContact){
  const a=centre(from),b=centre(to),dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1;
- const ranged=type==='wind'||type==='sweep'||(from==='enemy'&&combat.boss),reach=ranged?0:Math.max(0,dist-view.clientWidth*.105)/dist;
+ // Heroes step in about half the way and strike from there; foes still close the distance.
+ const hero=typeof from==='number',ranged=type==='wind'||type==='sweep'||(from==='enemy'&&combat.boss),reach=ranged?0:Math.min(hero?.5:1,Math.max(0,dist-view.clientWidth*.105)/dist);
  // a lunge never carries the attacker past the edge of the screen
  const ar=document.getElementById('unit-'+from).getBoundingClientRect(),vr=view.getBoundingClientRect(),tx=clamp(dx*reach,vr.left-ar.left+ar.width*.08,vr.right-ar.right-ar.width*.08);
  const travel=motion(from,[{transform:'none'},{offset:.22,transform:'translate('+(-Math.sign(dx)*5)+'px,2px) rotate(-3deg)'},{offset:.51,transform:'translate('+tx+'px,'+(dy*reach-5)+'px) rotate(5deg)'},{offset:.64,transform:'translate('+tx+'px,'+dy*reach+'px)'},{transform:'none'}],530);
@@ -627,7 +635,7 @@ async function strike(from,to,type,onContact){
 }
 // Harrow lifts his bell arm and the toll bell rings out over the party.
 async function harrowBell(from,to){pose(from,1);animateUnit(from,'brace');setTimeout(()=>pose(from,0),900);await pause(300);spark(to,'#ffe6a8','ward');await pause(260)}
-function numberAt(id,text){const p=centre(id),el=document.createElement('b');el.className='damage';el.textContent=text;el.style.left=p.x+'px';el.style.top=p.y+'px';view.append(el);const a=el.animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(-50%,-32px)',opacity:0}],{duration:800});a.onfinish=()=>el.remove()}
+function numberAt(id,text,tag=''){const p=centre(id),el=document.createElement('b');el.className='damage';el.textContent=text;if(tag){const t=document.createElement('small');t.textContent=tag;el.append(t)}el.style.left=p.x+'px';el.style.top=p.y+'px';view.append(el);const a=el.animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(-50%,-32px)',opacity:0}],{duration:800});a.onfinish=()=>el.remove()}
 // Vale foes leap, charge and snap with their whole body.
 async function valeEnemyStrike(id, target, action, onContact, miss = false) {
  const el = document.getElementById('unit-' + id), a = centre(id), b = centre(target);

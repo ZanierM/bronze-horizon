@@ -639,3 +639,25 @@ html body .frame #panel.victory-card{left:50%!important;right:auto!important;top
 /* One hero size in every battle on landscape screens and desktop: Rowan stands at 38% of the battle view, whether
    in the Vale, at the East Gate, on the Grain Road or in Saltmere. The Grain Road scales its foes with its heroes. */
 @media(orientation:landscape){html .frame .battlefield.road-battle{--body-h:30%}}
+
+/* People with something new to say: a small speech marker over their head, bobbing gently. */
+.walker .talk-mark{position:absolute;left:50%;top:4%;width:max(13px,24%);aspect-ratio:1.35;display:grid;place-items:center;font:bold max(9px,.6em)/1 Georgia,serif;color:#3b2716;font-style:normal;transform:translate(-50%,-100%);background:#fff1ce;border:2px solid #3b2716;border-radius:45%;box-shadow:0 1px 0 #1e1410;animation:talk-bob 1.6s ease-in-out infinite;pointer-events:none}
+.walker .talk-mark::after{content:'';position:absolute;left:30%;bottom:-5px;border:3px solid transparent;border-top-color:#3b2716;border-bottom:0}
+@keyframes talk-bob{50%{transform:translate(-50%,-125%)}}
+@media(prefers-reduced-motion:reduce){.walker .talk-mark{animation:none}}
+
+/* A command the player hasn't used yet glows softly until they try it. */
+#panel .actions button.new-cmd{box-shadow:0 0 0 2px #ffd25e,0 0 12px #ffd25eaa!important;animation:new-cmd 1.4s ease-in-out infinite}
+@keyframes new-cmd{50%{box-shadow:0 0 0 2px #ffd25e,0 0 3px #ffd25e55}}
+@media(prefers-reduced-motion:reduce){#panel .actions button.new-cmd{animation:none}}
+
+/* Damage numbers: larger, outlined, with a word underneath when the hit was strong, weak, halved or broke armour. */
+.frame .damage{font:bold clamp(22px,3vw,32px)/1 Georgia,serif!important;color:#fff3bc;text-align:center;white-space:nowrap;text-shadow:-2px 0 #3a1c0d,2px 0 #3a1c0d,0 -2px #3a1c0d,0 2px #3a1c0d,-1px -1px #3a1c0d,1px 1px #3a1c0d,2px 3px #3a1c0d!important}
+.frame .damage small{display:block;margin-top:2px;font:bold clamp(10px,1.2vw,13px)/1 monospace;letter-spacing:.06em;text-transform:uppercase;color:#ffd25e}
+
+/* The title's next-step line, under the place name. */
+#panel.opening-menu .opening-next{display:block;margin-top:4px;font-style:italic;font-size:.86em;color:#f3e2bd;text-shadow:0 1px 3px #110e21,0 0 8px #110e21}
+
+/* A first-time tip opens the turn's intent: give it room to be read in full instead of scrolling. */
+html body .frame .battlefield~#panel[data-kind=turn] .turn-intent[open] p:has(.tip){max-height:42vh}
+html body .frame .battlefield~#panel[data-kind=turn] .turn-intent p .tip{display:block;margin-top:4px}

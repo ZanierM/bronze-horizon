@@ -175,7 +175,7 @@ function saltTick(f,foe){
 }
 function aimAtSalt(f,e){
  const targets=f.spots.filter(s=>(!s.when||s.when())&&s.el).filter(s=>{
-  const r=s.el.getBoundingClientRect();return e.clientX>=r.left-7&&e.clientX<=r.right+7&&e.clientY>=r.top-7&&e.clientY<=r.bottom+2;
+  const r=s.el.getBoundingClientRect(),m=matchMedia('(pointer: coarse)').matches?16:7;return e.clientX>=r.left-m&&e.clientX<=r.right+m&&e.clientY>=r.top-m&&e.clientY<=r.bottom+m/2;
  });
  const s=targets.sort((a,b)=>Math.abs(f.x-a.x)-Math.abs(f.x-b.x))[0];
  if(s){f.target={x:clamp(s.x+(f.x<s.x?-2.4:2.4),3,97),y:s.y};f.tapSpot=s}
@@ -356,6 +356,7 @@ function saltTalk(){
  ],()=>{saltCommit({[id]:true});campMenu()});
 }
 
+const SALT_BENCH_TIP='Your bench: Tag swaps a rested hero in, with a move of their own. The bell every fourth round restores the bench.';
 // Coastal encounters use the shared formation, turn order and battle presentation.
 const saltBattles={
  gulls:{area:'saltCliff',x:86,flag:'gulls',xp:25,name:'Saltgulls',tip:'Sweep the flock for light damage to all three, or finish one gull with a focused attack.'},
@@ -599,6 +600,8 @@ FIGHTS.saltmere={
  plans:saltPlans,
  intent(c){return c.foes.filter(f=>f.hp>0).map(f=>f.plan.chip).join(' · ')},
  tip(c){
+  // The first fight with a bench explains it once, before the fight's own tip.
+  if(c.bench?.length&&c.round===1&&!(state.tips||[]).includes(SALT_BENCH_TIP.slice(0,48)))return SALT_BENCH_TIP;
   if(c.kind!=='quell')return saltBattles[c.kind].tip;
   return ['Guard halves the chain sweep. The front row is marked.','Rowan’s Cover cuts the line. Or call on Brine to deflect the hook.','Hit with Ilyan’s Gust before Quell can whistle. It throws him off balance, too.'][ (c.round-1)%3 ];
  },
