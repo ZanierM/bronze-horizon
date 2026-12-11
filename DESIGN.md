@@ -226,9 +226,9 @@ say where the build differs. The code is `drowned.js`, the art `assets/drowned/`
   Dace swings a valve key (13) and works the lever: knock him out and every Discharge is halved. Below half the
   engine's casing buckles and the **governor wheel** is exposed (marked from the start if Rowan copied the valve
   order): Mara's skill breaks it at once, ending the Intakes and opening the works (+6 on every hit). Family first:
-  the fed garrison sends two divers below half; grain first: nobody comes. The engine has 390 HP. In `tests/sim.js`
-  (1200 XP) only attacking wins against the hungry garrison with about a third of the party's HP and loses against
-  the fed one; answering its moves leaves about half.
+  the fed garrison sends two divers below half; grain first: nobody comes. The engine has 351 HP (270, plus the third
+  more for four heroes). In `tests/sim.js` (1200 XP) only attacking barely wins against the fed garrison (8% of the
+  party's HP left) and wins with about half against the hungry one; answering its moves always wins.
 - **The bell choice** at sunset: **Silence** it (Mara drives out the striker; at dusk a garrison officer burns the
   keepers' ledgers in reply: Voss is dangerous) or let it **Answer** (Saltmere's lighthouse answers; at dusk an
   engineer charts the station "repaired, awaiting crew": Voss is capable). Either way Brine's boat follows the
