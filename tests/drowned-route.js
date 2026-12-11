@@ -17,6 +17,8 @@ const dn=process.argv[2]||'desk',choice=process.argv[3]||'grain',bell=process.ar
   for(let i=0;i<2500;i++){
    const c=await page.evaluate(()=>({mode,busy,b:[...document.querySelectorAll('#panel .actions button')].map(b=>b.textContent)}));
    if(c.mode!=='encounter'){
+    // Three losses in a row is a fight too hard for a plain party: step back and let the checks fail.
+    if(c.b.some(t=>/Retry/.test(t))&&losses.filter(k=>k===kind).length>=2){losses.push(kind);log(`LOST ${kind} three times; giving up`);await page.locator('#panel button',{hasText:'Step back'}).first().click();await page.waitForTimeout(1200);return}
     if(c.b.some(t=>/Retry/.test(t))){losses.push(kind);log(`LOST ${kind}; retrying`);await page.locator('#panel button',{hasText:'Retry'}).first().click();await page.waitForTimeout(1500);continue}
     log(`battle ${kind} -> ${c.mode}`);return}
    if(c.busy||!c.b.length){await page.waitForTimeout(150);continue}
