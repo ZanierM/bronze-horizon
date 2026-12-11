@@ -220,9 +220,9 @@ function setupDrowned(f){
   // The divers wait for low water: at high tide they're out in the flooded channel and the desk is out of bounds.
   if(!d.divers){if(low)spawn('divers',40,'diver','Garrison divers','Two of them, at the foot of the stair.',true)}
   else{
-   spot(20,d.ledger?'Read the route ledgers again':'Read the route ledgers',ledgerScene,findable(item('drown-ledger',20,3.4,y-9),()=>!stn().ledger));
+   spot(21,d.ledger?'Read the route ledgers again':'Read the route ledgers',ledgerScene,findable(item('drown-ledger',21,3.4,y-9),()=>!stn().ledger));
    if(d.ledger){
-    spot(15.5,'Read the chalk on the desk',mark4Scene,findable(item('drown-mark4',15.5,2.6,y-9),()=>!stn().mark4));
+    spot(12.5,'Read the chalk on the desk',mark4Scene,findable(item('drown-mark4',12.5,2.6,y-9),()=>!stn().mark4));
     const cantor=actor('cantor',31,'salt-cantor-steps');
     spot(31,'Talk to the Cantor',cantorTalk,cantor);
     spot(40,d.valveOrder?'The engine’s valve order':'Rowan · Copy the valve order',valveScene,findable(item('drown-ledger',40,3,y-4),()=>!stn().valveOrder));
