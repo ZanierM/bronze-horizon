@@ -674,6 +674,9 @@ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent p .tip{display
  /* (Three ids outrank the older per-size rules, which fixed the bar at 32–43% and the cards at 35–45%.) */
  html body .frame .battlefield~#panel#panel#panel[data-kind=turn]{width:max(var(--bar-min,32%),var(--bar-w,0px))!important;max-width:58%!important;padding:4px 6px 5px!important}
  html body .frame:has(.battlefield) #stats#stats#stats.stats{right:calc(max(var(--bar-min,32%),var(--bar-w,0px)) + 2% + 8px)!important}
+ /* One place for every state, set without depending on what the panel holds (Safari can be slow to re-check :has()
+    when the panel's contents change, which would drop the bar back to the centred default for a moment). */
+ html body .frame .battlefield~#panel#panel#panel[data-kind=turn]{position:absolute!important;top:auto!important;left:auto!important;right:2%!important;bottom:1.5%!important;transform:none!important}
  /* The short line: never sets the bar's width, wraps to two lines at most. */
  html body .frame .battlefield~#panel[data-kind=turn] .turn-intent{width:0;min-width:100%;margin:0 0 3px!important;align-self:stretch;text-align:left}
  html body .frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-long{display:none}
@@ -722,4 +725,15 @@ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent p .tip{display
  /* the ▶ cursor sits in the padding instead of taking a label's width */
  html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions:has(button:nth-child(5)) button:before{position:absolute;left:1px;top:50%;translate:0 -52%;font-size:10px}
  html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions:has(button:nth-child(5)) button.words{min-width:min-content!important;flex:1 1 0!important;white-space:normal!important;line-height:1.05!important}
+}
+
+/* Larger screens (desktop, tablets): the battle panel keeps one place and one width in every state (commands,
+   Skill, choosing a target, the action, the enemy's turn), so a tap changes the menu without moving it. It used to
+   sit at the right for commands and jump to the centre, at another width, for everything else. The Mill Pond fight
+   keeps its own centred place (below), for every state too. */
+@media(min-width:621px) and (min-height:501px){
+ html body .frame .battlefield:not(.vb-hounds)~#panel#panel#panel[data-kind=turn]{left:auto!important;right:2%!important;transform:none!important;bottom:calc(var(--command-bottom,54px) + 12px)!important;width:min(46%,600px)!important;max-width:none!important}
+ html body .frame .vb-hounds~#panel#panel#panel[data-kind=turn]{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:46%!important;max-width:none!important}
+ html body .frame .vb-hounds.show-info~#panel#panel#panel[data-kind=turn]{bottom:calc(1.5% + clamp(48px,6vw,68px) + 12px)!important}
+ html body .frame .vb-hounds:not(.show-info)~#panel#panel#panel[data-kind=turn]{bottom:4%!important}
 }

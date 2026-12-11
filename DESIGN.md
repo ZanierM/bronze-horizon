@@ -212,6 +212,10 @@ has named is ever labelled, so the map shows how big the world is without giving
   ("Charge → Mara · Rowan can Cover"), above a command bar that widens to fit its commands (labels wrap only on the
   smallest phones). Tapping the line opens the full intent and tip in a box placed where it hides the least, never
   over a foe, its warning or its health plate. A foe standing low on the right steps up clear of the bar.
+- **The command panel stays put:** in every battle state (commands, Skill, target, Tag, the action, the enemy's
+  turn) the panel keeps its place and width, so a tap changes the menu without moving it; only its top edge moves
+  as the text grows or shrinks. Bottom right on phones in landscape and on larger screens, full width on upright
+  phones, centred in the Mill Pond fight.
 - **Targeting:** with one foe that can be targeted, Attack and damaging skills strike at once. The target screen
   (with its damage preview, ◀ ▶ and Back) appears only for a real choice, or for a lone target that would punish the
   hit (the eel under the water).
