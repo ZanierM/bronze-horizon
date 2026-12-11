@@ -206,9 +206,12 @@ function answerHint(c,H,p){if(!p||p.act==='none'||p.act==='horse')return '';
  return ''}
 // Landscape phones: the command bar takes the width its commands need, from 32% of the screen up, and keeps it for
 // the rest of the fight so the party cards beside it don't jump between turns.
+// Where the command bar shares the party cards' row, at the bottom right: landscape phones, and since December 2026
+// desktop and tablet screens in landscape too, so the bar never stands over the foes' side of the field.
+const barBeside=()=>matchMedia('(orientation:landscape) and (max-height:500px), (orientation:landscape) and (min-width:621px) and (min-height:501px)').matches;
 function fitCommandBar(){const c=combat,frame=view.parentElement,row=panel.querySelector('.actions');
  if(!c||!row)return;for(const b of row.children)b.classList.toggle('words',/\s/.test(b.textContent.trim()));
- if(!matchMedia('(orientation:landscape) and (max-height:500px)').matches)return;
+ if(!barBeside())return;
  // A centred row that overflows spills both ways, which scrollWidth doesn't see: add up the buttons instead.
  const need=()=>{const cs=getComputedStyle(row),bs=[...row.children],used=bs.reduce((n,b)=>n+b.getBoundingClientRect().width,0)+(parseFloat(cs.columnGap)||0)*Math.max(0,bs.length-1)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
   return {over:used>row.clientWidth+1,w:Math.ceil(panel.offsetWidth+used-row.clientWidth+2)}};
@@ -445,7 +448,14 @@ function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;con
  for(const row of rows){const els=row.filter(Boolean).sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)),n=els.length;
   // The line's total rise stops growing past three: a fourth hero would lift the back one off the ground.
   els.forEach((el,k)=>{const back=n>1?(n-1-k)/(n-1):0;el.style.setProperty('--depth-y',Math.round((back-.5)*step*Math.min(n-1,2))+'px');el.style.zIndex=20+k})}}
-function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stageDepth(combat);const frame=view.parentElement;frame.style.setProperty('--command-bottom',(stats.offsetHeight+9)+'px');frame.style.setProperty('--command-width',panel.offsetWidth+'px');frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
+// A fighter drawn past the left or right edge of the field (big sprites on squarer screens) is nudged back in. It uses
+// the layout box, so a lunge in progress doesn't count.
+function keepInField(){const W=view.clientWidth;
+ for(const u of view.querySelectorAll('img.unit')){if(!u.offsetParent||u.classList.contains('drown-governor')||u.id==='unit-watcher')continue;
+  const w=u.offsetWidth,left=u.offsetLeft-w/2,right=u.offsetLeft+w/2;
+  const s=left<0?-left:right>W?W-right:0,now=parseFloat(u.style.getPropertyValue('--edge-shift'))||0;
+  if(Math.abs(s-now)>1)u.style.setProperty('--edge-shift',Math.round(s)+'px')}}
+function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stageDepth(combat);keepInField();const frame=view.parentElement;frame.style.setProperty('--command-bottom',(stats.offsetHeight+9)+'px');frame.style.setProperty('--command-width',panel.offsetWidth+'px');frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
  // Fighters standing low in the scene step up the battlefield so the cards never hide them.
  const units=[...view.querySelectorAll('img.unit')],top=stats.getBoundingClientRect().top;if(!units.length||!stats.children.length)return;
  const cards=[...stats.children].map(e=>e.getBoundingClientRect()),max=view.clientHeight*.16,px=v=>parseFloat(v)||0;
@@ -456,7 +466,7 @@ function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stage
  const want=Math.round(clamp(need,0,max));if(Math.abs(want-lift)>2)view.style.setProperty('--unit-lift',want+'px');
  // Landscape phones: a foe standing low on the right steps up clear of the command bar. It keeps the height it
  // reached for the rest of the fight (measured on the command turn only), so it doesn't bob between turns.
- const c=combat;if(!c||!panel.querySelector('.turn-intent')||!matchMedia('(orientation:landscape) and (max-height:500px)').matches)return;
+ const c=combat;if(!c||!panel.querySelector('.turn-intent')||!barBeside())return;
  const P=panel.getBoundingClientRect();c.foeLift??={};
  for(const u of units.filter(u=>!/^unit-\d$/.test(u.id)&&u.offsetParent)){const r=u.getBoundingClientRect(),now=px(u.style.getPropertyValue('--unit-lift'))||0;
   if(r.right<P.left+12||r.left>P.right-12)continue;

@@ -512,7 +512,7 @@ function drownFoeList({kind}){
  if(kind==='divers')return [0,1].map(i=>drownFoe('diver',i,{name:i?'Hook diver':'Flare diver',aff:'steel',hp:i?60:55,x:[67,85][i],bottom:[25,21][i],h:30,flarer:!i}));
  const v=!!stn().valveOrder;
  return [
-  drownFoe('tide-engine',0,{k:'engine',name:'The Tide Engine',short:'Tide Engine',the:'the engine',aff:'forge',hp:270,x:80,bottom:22,h:62,cls:['drown-engine'],anchored:true}),
+  drownFoe('tide-engine',0,{k:'engine',name:'The Tide Engine',short:'Tide Engine',the:'the engine',aff:'forge',hp:270,x:78,bottom:22,h:62,cls:['drown-engine'],anchored:true}),
   drownFoe('dace',1,{name:'Sluicemaster Dace',short:'Dace',the:'Dace',aff:'steel',hp:90,x:60,bottom:24,h:29,cls:['drown-dace'],anchored:true}),
   {k:'governor',uid:'df2',art:'drown-governor',name:'Governor wheel',short:'Governor',the:'the governor',aff:'forge',hp:v?30:0,hidden:!v,openTag:'Weak point',x:74,bottom:56,h:12,cls:['drown-governor'],anchored:true},
   ...[3,4].map(i=>drownFoe('diver',i,{name:i===3?'Intake diver':'Channel diver',aff:'steel',hp:0,hidden:true,x:[53,69][i-3],bottom:[20,21][i-3],h:27}))];
