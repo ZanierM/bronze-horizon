@@ -85,8 +85,14 @@ function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();view.pa
  foes.forEach((f,i)=>{const el=unit(f.uid,f.art,f.x,f.bottom,f.h);el.classList.add(...(f.cls||[]));el.dataset.k=f.k;if(f.fh)el.style.setProperty('--fh',f.fh+'%');el.onclick=()=>pickFoe(i)});
  heroes.forEach((h,i)=>{const [x,b,ht]=D.heroAt(i,o);const el=unit(i,HEROES[h.id].art,x,b,ht);if(D.heroClass)el.classList.add(D.heroClass)});
  D.layout?.(c);
- newRound(c)}
-function newRound(c=combat){c.def.plans(c);c.acted=c.def.chooseOrder?.(c)?new Set():null;c.actor=-1;busy=true;advance(c)}
+ // A fight can open with a story beat (a recruit's first move) before round 1.
+ const opening=D.opening?.(c);
+ if(opening)opening.then(()=>{if(combat===c)newRound(c)});else newRound(c)}
+// Each round: the foes choose their plans, then a fight may play a beat (Brine's harpoon) before the heroes act.
+function newRound(c=combat){c.def.plans(c);c.acted=c.def.chooseOrder?.(c)?new Set():null;c.actor=-1;busy=true;
+ const beat=c.def.roundStart?.(c);if(beat)beat.then(()=>{if(combat===c)advance(c)});else advance(c)}
+// A story beat inside a fight: one message with the speaker's portrait, held long enough to read (a tap skips it).
+async function battleBeat(c,face,title,text){busy=true;battleStats(c);battleMarks(c);controls('Battle',title,text,[],face);skipHint();await hold(clamp(1400+text.length*16,2400,4400))}
 // Next hero to act: in party order, or any hero who hasn't acted when the fight lets you choose.
 async function advance(c){
  let n=c.acted?0:c.actor+1;

@@ -268,17 +268,28 @@ function setupSalt(f){
   f.banner=document.createElement('div');f.banner.className='nearby';f.banner.setAttribute('role','status');f.banner.hidden=true;view.append(f.banner)
  }
 }
+// Each recruit joins in a short scene that shows who they are, and the join message names what they do in battle
+// (their first fight then opens with it: see FIGHTS.saltmere.opening).
 function saltRecruit(id){
  const lines=id==='wenna'?[
   {who:'Pip',text:'Tessa! I kept the cool cloth on my forehead, just like you said.'},
   {...WENNA,text:'We made it home. By dawn they’d chained my husband’s boat to the boom. They left a bag of flour on the step as if that settled it.'},
+  {text:'Down on the quay, a netter loses his grip on a wet coil of rope. Wenna whistles once, sharp, and three people drop what they’re holding to catch it before it reaches the water.'},
+  {...MARA,text:'They all moved at once.'},
+  {...WENNA,text:'Twenty years of calling over gulls. When I shout, the whole quay pulls together.'},
   {...WENNA,text:'I know which doors still open here. Take me with you. I want our boat back.'}
  ]:[
-  {...PELL,text:'The grain reached Hollin. I got some sleep on the empty wagon, and now a cutter wants the wagon too.'},
-  {...PELL,text:'They wrote it down before they asked. That’s the last time I’m standing still when a man comes round with a ledger.'},
-  {...PELL,text:'Room for a carter? If a crate’s in your way, I’ll move it.'}
+  {text:'Pell’s wagon stands by the well. Someone has chalked a crimson bell and a number on its tailboard.'},
+  {...PELL,text:'The grain reached Hollin. I slept on the empty wagon, and this morning a cutter chalked it for the garrison.'},
+  {...PELL,text:'They wrote it down before they asked. That’s the last time I stand still when a man comes round with a ledger.'},
+  {...MARA,text:'Your near wheel’s cracked through. They’d have dragged it to the quay and blamed you for the noise.'},
+  {text:'Pell sets his shoulder under the axle and lifts the corner of the wagon clear of the ground while Mara knocks a wedge in under the hub.'},
+  {...ROWAN,text:'On the Grain Road you held a whole cart back with one arm.'},
+  {...PELL,text:'Somebody has to stand at the downhill end. I’m wide, and I don’t mind.'},
+  {...PELL,text:'Room for a carter? When something comes at you, I’ll put the cart in the way.'}
  ];
- say(lines,()=>saltReturn({recruit:id},HEROES[id].name+' joined. Choose your battle party at the inn.',30));
+ const role=id==='wenna'?'In battle she rallies the party: her call adds +4 to everyone’s next hit.':'In battle he shields the party: his cart halves the hits that come next.';
+ say(lines,()=>saltReturn({recruit:id},HEROES[id].name+' joined. '+role+' Choose your battle party at the inn.',30));
 }
 function checkForgery(){
  if(salt().forgery)return heard('glasswind')?say([{...NESSA,text:'My son has his boat because you read the small print. He’ll name his next net after you, which is as close to thanks as you’ll get.'}],()=>backToField()):say([{...NESSA,text:'My son has his boat because you read the small print. You’re going east after the convoy? Then you’ll pass the steppe road.'}],()=>tellRumour('glasswind'));
@@ -401,8 +412,13 @@ function saltPlans(c){
   if(f.hp<=0)continue;
   const t=alive[(c.round+f.i-1)%alive.length],name=c.heroes[t].name;
   if(f.k==='eel'){
-   f.submerged=c.round%2===0;
-   f.plan=f.submerged?saltWait('Submerged','Only a ripple moves over the deep pan.'):saltStrike(t,16,'Surface strike → '+name);
+   f.submerged=c.round%2===0;if(f.hauledOpen){f.exposed=false;f.hauledOpen=false}
+   // After its first dive (which teaches the party to Guard while it's under), as it resurfaces, Brine, still a guest
+   // on the bank, hooks it with her harpoon line and drags it into the shallows: open for that round. Pulling foes
+   // into reach is what she does in battle once she joins.
+   if(f.submerged)c.dives=(c.dives||0)+1;
+   else if(c.dives===1&&!c.hauled&&salt().brineMet&&!salt().brine){c.hauled='now';f.exposed=f.hauledOpen=true}
+   f.plan=f.submerged?saltWait('Submerged','Only a ripple moves over the deep pan.'):saltStrike(t,16,(f.exposed?'Hauled up · ':'')+'Surface strike → '+name);
   }else if(f.k==='quell'){
    const phase=(c.round-1)%3;
    if(c.staggered){c.staggered=false;f.plan=saltWait('Off balance','Quell is still finding his feet after the gust.')}
@@ -486,7 +502,7 @@ function saltHint(c,H){
  if(!f)return '';
  if(c.kind==='gulls')return gullsFlocking(c)?'Sweep scatters them':'One gull left: finish it';
  if(c.kind==='crabs'){const shut=live.find(x=>x.shell);if(shut&&mara)return 'Skill splits the shell';return live.some(x=>!x.shell)?'Hit the open crab':'Shells halve hits'}
- if(c.kind==='eel')return f.submerged?'Guard: don’t strike water':'Hit it now';
+ if(c.kind==='eel')return f.submerged?'Guard: don’t strike water':f.hauledOpen?'Hauled up: hit it now, +6':'Hit it now';
  if(c.kind==='cutters'){const pin=live.find(x=>x.plan?.attach==='pinned');return pin?'Drop one cutter first':'Focus one'}
  if(c.kind==='quell'){
   const q=c.foes[0],p=q.plan,crane=c.foes[1];
@@ -625,9 +641,20 @@ FIGHTS.saltmere={
  assets(o){
   const heroes=saltLineup();
   const frames=a=>{const set=FRAME_OF[a];return set?Array.from({length:FRAMESETS[set].n},(_,i)=>set+'-'+i):[]};
-  return [this.bg(o),...heroes.flatMap(id=>[HEROES[id].face,HEROES[id].art,...frames(HEROES[id].art)]),...saltFoes(o).flatMap(f=>[f.art,...frames(f.art)])];
+  return [this.bg(o),...heroes.flatMap(id=>[HEROES[id].face,HEROES[id].art,...frames(HEROES[id].art)]),...saltFoes(o).flatMap(f=>[f.art,...frames(f.art)]),...(o.kind==='eel'?['brineFace']:[])];
  },
  party:saltParty,bench:saltBench,techs:true,foes:saltFoes,
+ // The first fight after Pell or Wenna joins opens with their signature move, from the line or from the bench, and
+ // says how to use it again. Once only.
+ opening(c){const s=salt(),id=s.recruit;if(!['pell','wenna'].includes(id)||s[id+'Shown']||c.practice)return null;
+  const onBench=!c.heroes.some(h=>h.id===id);if(onBench&&!c.bench?.some(b=>b.id===id))return null;
+  s[id+'Shown']=true;save();
+  const pell=id==='pell',how=onBench?(pell?' Pell is on the bench: Tag brings him in with Cart Block, the same shield.':' Wenna is on the bench: Tag brings her in with Rally Call, the same +4.'):(pell?' His Skill, Cart Shield, does it again.':' Her Skill, Rally, does it again.');
+  for(const i of aliveHeroes(c)){if(pell)c.heroes[i].cartShield=true;else c.heroes[i].rally=4;spark(i,pell?'#adcef0':'#f7ce75','ward')}sfx('ward');
+  return battleBeat(c,HEROES[id].face,pell?'Pell sets the cart':'Wenna calls the line',(pell?'Pell drags his cart across the front of the line: the party’s next hits are halved.':'Wenna cups her hands and calls the line together: everyone’s next hit gains +4.')+how)},
+ // Brine's haul on the eel, announced before the heroes act.
+ roundStart(c){if(c.hauled!=='now')return null;c.hauled='done';
+  return battleBeat(c,'brineFace','Brine’s harpoon','As the eel surfaces, Brine’s line hisses out from the bank and hooks it. She drags it up into the shallows, thrashing in the open: every hit on it this round lands +6. Pulling foes into reach is what Brine does.')},
  pullForward:(c,f,lines)=>saltPull(f,lines),
  setup(c){c.boss=c.kind==='quell'},
  bg:o=>o.kind==='quell'?'salt-arena':areas[saltBattles[o.kind].area].art,
@@ -702,8 +729,9 @@ FIGHTS.saltmere={
    {...QUELL,text:'I was told to return every empty hold full. I have nothing in the ledger for this.'},
    {...BRINE,text:'Write that the boats went fishing. That’s what you found them doing.'},
    {text:'Mara lifts the last chain off the bollard. One by one the boats slip their moorings.'},
+   {...BRINE,text:'That eel on the flats wanted to hide too. Anything that dives or hangs back, my line will pull it to you.'},
    {...BRINE,text:'I’ll take you to the bell tower, and across after that if you ask. I’d like to see where their convoy went too.',end:'Welcome Brine'}
-  ],()=>backToField('Brine joined the party. The harbour stair and lighthouse route are open.')));
+  ],()=>backToField('Brine joined the party. In battle her harpoon pulls foes into reach and breaks their wind-ups. The harbour stair and lighthouse route are open.')));
  },
  endPractice:endSaltSpar,
  retry:c=>startBattle('saltmere',{kind:c.kind,retry:true}),
