@@ -157,8 +157,14 @@ The party levels up together, so a reserve hero never falls behind.
 - Five areas in walking order: Cliff Road, Saltmere Village (the hub, with the Lantern & Gull inn as camp), the Salt
   Flats, the Seized Harbour and Lighthouse Point.
 - The first sight of the sea, Voss's reach (the chained boats), Wren's second and third marks, and the Cantor.
-- Side quests: the salt-rakers' fevers (Tessa), a forged requisition order (Rowan spots the smudged seal), and the
-  inn sign blown into the harbour.
+- Side quests: the salt-rakers' fevers (Tessa), a forged requisition order (Rowan spots the smudged seal), the
+  inn sign blown into the harbour, and the store (Wenna's key, or the crate Pell moves). Each ends with a **keepsake**,
+  a small lasting battle effect listed in Menu › Keepsakes (with hints for the ones not found yet):
+  - Nessa's spare net (the forged order): once a fight, the first hero a foe would knock out stays up with 1 HP.
+  - Willow bark (the fevers): Tessa's Mend heals 6 more.
+  - Linn's painted gull (the inn sign): each hero's first hit in a fight gains +3.
+  - Coil of dry rope (Pell) or the store's spare cloth (Wenna): the bell restores half the bench's health, not a third.
+  Owning one is read from the quest's flag, so saves that finished a quest earlier have its keepsake.
 - Fights: Saltgulls (a flock: while two or more fly together, single hits are halved and they all mob one hero; Sweep
   hits every gull and scatters them for the round), shore crabs (shells Mara breaks; their claws punish hitting through
   the shell), a tide eel (dives on alternate rounds and bites anyone who strikes the water), toll cutters (every

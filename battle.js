@@ -76,7 +76,8 @@ function startBattle(key,o={}){
 }
 function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();view.parentElement.style.removeProperty('--bar-w');view.parentElement.style.setProperty('--bar-min',FIGHTS[key].party(o).length>3?'32%':'36%');
  const D=FIGHTS[key],ids=D.party(o),L=growth();
- const make=id=>{const H=HEROES[id],hp=H.hp+6*L;return {id,name:H.name,hp,max:hp,atk:H.atk+(D.vale?L:0),down:0,bleed:0,ring:0,prep:0}};
+ const charm=typeof keepsake==='function'&&keepsake('gull')?3:0;
+ const make=id=>{const H=HEROES[id],hp=H.hp+6*L;return {id,name:H.name,hp,max:hp,atk:H.atk+(D.vale?L:0),down:0,bleed:0,ring:0,prep:0,charm}};
  const heroes=ids.map(make),bench=D.bench?D.bench(o).map(make):null;
  const foes=D.foes(o).map((f,i)=>({i,short:f.name,the:'the '+f.name.toLowerCase(),...f,max:f.hp,show:f.hp,plan:null,dazed:0,crack:0,exposed:false,shell:!!f.shell}));
  combat={key,def:D,vale:!!D.vale,kind:o.kind,retry:!!o.retry,practice:!!o.practice,party:ids,heroes,foes,cd:ids.map(()=>0),bench,benchCd:bench?.map(()=>0),fast:null,round:1,actor:-1,step:'cmd',sel:0,cover:-1,guards:[],weak:0};
@@ -122,6 +123,7 @@ function skillDesc(c,H){
 function heroDamage(c,H,cmd,foe){
  const skill=cmd==='skill',hammer=H.id==='mara',bonus=[];let dmg=skill?(saltSkillPower(H.id)??skillBase(c,H.id)):H.atk;
  if(H.rally){dmg+=H.rally;bonus.push('rallied +'+H.rally)}
+ if(H.charm){dmg+=H.charm;bonus.push('Linn’s gull +'+H.charm)}
  {const k=skill?'skill':'attack',add=perk(H.id,k);if(add){dmg+=add;bonus.push(perkNames(H.id,k).join(', ')+' +'+add)}}
  if(foe.submerged)return {dmg:0,bonus:['underwater'],breaks:false,halved:false};
  if(c.vale){
@@ -283,7 +285,7 @@ async function act(cmd,ti=null){
  if(cmd==='guard'){c.guards[a]=true;animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('ward');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
  else if(cmd==='cover'){c.cover=a;c.guards[a]=true;animateUnit(a,'brace');spark(a,'#ffd25e','ward');sfx('ward');lines.push(c.heroes.length===2?'Rowan steps up beside '+c.heroes.find(h=>h!==H).name+', sword raised. He will take the next hit meant for her.':'Rowan moves to shield an ally. He will take the next single hit meant for one of them.')}
  else if(cmd==='prepare'){aliveHeroes(c).forEach(i=>{c.heroes[i].prep=1;spark(i,'#a8f0b0','ward')});sfx('heal');lines.push('Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.')}
- else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');setTimeout(()=>{pose(a,3);setTimeout(()=>pose(a,0),220)},520);const heal=(i,n)=>{n+=perk('tessa','heal');const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
+ else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');setTimeout(()=>{pose(a,3);setTimeout(()=>pose(a,0),220)},520);const heal=(i,n)=>{n+=perk('tessa','heal')+(typeof keepsake==='function'&&keepsake('bark')?6:0);const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
   if(techOf('tessa')==='Poultice'){const i=c.heroes.map((_,k)=>k).sort((x,y)=>c.heroes[x].hp/c.heroes[x].max-c.heroes[y].hp/c.heroes[y].max)[0],[h,was]=heal(i,24);lines.push('Tessa’s poultice restores '+(h.hp-was)+' HP to '+h.name+(was?'':' and gets them back on their feet')+'.')}
   else{aliveHeroes(c).forEach(i=>heal(i,12));lines.push('Tessa’s field kit restores up to 12 HP to everyone standing and cures them.')}}
  else if(cmd.startsWith('tag:'))await tagIn(c,a,+cmd.slice(4),lines);
@@ -293,7 +295,7 @@ async function act(cmd,ti=null){
   foe=c.foes[ti??c.foes.findIndex(f=>f.hp>0)];
   const skill=cmd==='skill';hit=heroDamage(c,H,cmd,foe);dmg=hit.dmg;
   if(H.id!=='mara'&&foe.flankRound===c.round)foe.flankRound=0;
-  if(dmg)H.rally=0;
+  if(dmg){H.rally=0;H.charm=0}
   c.weak=Math.max(0,c.weak-1);
   if(hit.breaks)foe.shell=false;
   foe.hp=Math.max(0,foe.hp-dmg);
@@ -334,6 +336,9 @@ async function foeStrike(c,f,who,p,apply,miss=false){
  if(miss){await motion(who,[{transform:'none'},{transform:'translateY(-12px)'},{transform:'none'}],350);numberAt(who,'Miss');return}
  if(f.k==='harrow')return p.act==='bell'?harrowBell(f.uid,who):framed(f.uid,(hit,recover)=>strike(f.uid,who,'smash',()=>{hit();apply?.()},recover));
  await strike(f.uid,who,p.targets?.length>1?'sweep':'claw',apply)}
+// Damage to a hero. Nessa's net (a Saltmere keepsake) catches the first hero a foe would knock out in a fight: they stay
+// up with 1 HP. Returns true when it caught them.
+function takeHit(c,H,d){H.hp=Math.max(0,H.hp-d);if(!H.hp&&d>0&&!c.netUsed&&typeof keepsake==='function'&&keepsake('net')){H.hp=1;c.netUsed=true;return true}return false}
 // One foe carries out its plan: cover, dodges, guard, statuses and Rowan's counter all work the same in every fight.
 async function foeAttack(c,f,lines){
  const p=f.plan,D=c.def,up=i=>c.heroes[i]?.hp>0;
@@ -348,10 +353,10 @@ async function foeAttack(c,f,lines){
  const hits=targets.map(i=>{const H=c.heroes[i];let d=Math.max(0,base-dazed);const ready=H.prep;if(ready)d=Math.max(0,d-4);
   const guarded=!intercept&&(!!c.guards[i]||!!H.cartShield);if(intercept)d=Math.ceil(d/(hasSkill('rowan','Bulwark')?4:2));else if(guarded)d=Math.ceil(d/2);
   const tough=perk(H.id,'tough');if(tough&&d>0)d=Math.max(1,d-tough);return {i,H,d,ready,guarded}});
- let applied=false;const apply=()=>{if(applied)return;applied=true;for(const h of hits){h.H.hp=Math.max(0,h.H.hp-h.d);numberAt(h.i,'−'+h.d);if(sweep&&h.i!==targets[0])spark(h.i,'#ffce78')}battleStats(c)};
+ let applied=false;const apply=()=>{if(applied)return;applied=true;for(const h of hits){h.caught=takeHit(c,h.H,h.d);numberAt(h.i,'−'+h.d);if(sweep&&h.i!==targets[0])spark(h.i,'#ffce78')}battleStats(c)};
  await foeStrike(c,f,targets[0],p,apply);apply();
  const braced=intercept&&hasSkill('rowan','Brace'),verb=p.verb||VERB[p.act]||'strikes',after=[];let ringing=false;
- const parts=hits.map(({i,H,d,ready,guarded})=>{let note=(dazed?' (dazed, −6)':'')+(guarded?' (guarded)':'');H.prep=0;H.cartShield=false;
+ const parts=hits.map(({i,H,d,ready,guarded,caught})=>{let note=(dazed?' (dazed, −6)':'')+(guarded?' (guarded)':'')+(caught?' (Nessa’s net catches them at 1 HP)':'');H.prep=0;H.cartShield=false;
   if(H.hp>0){
    if(p.bleed||p.ring){if(ready||braced)note+=p.bleed?' (no bleeding)':' (ears plugged)';else{if(p.bleed)H.bleed=2;if(p.ring){H.ring=2;ringing=true}}}
    if(p.attach){if(braced)after.push('Brace: he keeps his feet.');else{H.down=1;after.push(H.name+' is '+(p.attach==='pinned'?'pinned':'knocked flat')+' and loses the next turn.')}}
@@ -564,9 +569,11 @@ async function stepInForFallen(c){
  c.heroes.forEach((h,a)=>{if(h.hp>0)return;const k=c.bench.findIndex(b=>b.hp>0);if(k<0)return;const inn=c.bench[k];swapBench(c,a,k);moves.push(inn.name+' steps in for '+c.bench[k].name+'.')});
  if(!moves.length)return;battleStats(c);battleMarks(c);
  controls('Bench',moves.length>1?'Fresh legs':moves[0].split(' ')[0]+' steps in',moves.join(' '),[]);skipHint();await hold(1600)}
-// Every fourth round: the bell tolls and the bench recovers a third of its health and its skill; the fallen get up.
+// Every fourth round: the bell tolls and the bench recovers a third of its health (half with the Saltmere store keepsake)
+// and its skill; the fallen get up.
 async function bellToll(c){
- const up=c.bench.map(b=>{const was=b.hp;b.hp=Math.min(b.max,b.hp+Math.ceil(b.max/3));b.bleed=b.ring=b.down=0;return [b,was]});
+ const share=typeof keepsake==='function'&&keepsake('stores')?2:3;
+ const up=c.bench.map(b=>{const was=b.hp;b.hp=Math.min(b.max,b.hp+Math.ceil(b.max/share));b.bleed=b.ring=b.down=0;return [b,was]});
  c.benchCd=c.benchCd.map(()=>0);sfx('bell');
  const r=document.createElement('i');r.className='bellring';r.style.left='50%';r.style.top='14%';view.append(r);r.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(7)',opacity:0}],{duration:1100}).onfinish=()=>r.remove();
  battleStats(c);
