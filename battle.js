@@ -18,7 +18,7 @@ function paintTurnOrder(c){
    return {name:f.short+(f.plan?.chip?' · '+f.plan.chip:''),key:face||f.art,portrait:!!face};
   })];
  rail.setAttribute('aria-label','Turn order: '+icons.map(({name})=>name).join(', '));
- rail.title='Turn order · Forge beats Steel, Steel beats Wild, Wild beats Forge';
+ rail.title='Turn order: '+icons.map(({name})=>name).join(', ');
  rail.replaceChildren(...icons.map(({name,key,portrait,active})=>{
   const tile=document.createElement('span'),img=document.createElement('img');
   tile.classList.toggle('portrait',!!portrait);
@@ -266,7 +266,15 @@ function renderTarget(){
  controls('Choose a target',H.name+' · '+name,'<b class="pick">▶\uFE0E '+f.short+'</b> · '+f.hp+' HP · '+what+'. '+note+' <span class="skill-desc">'+name+': '+preview(c,H,c.pending,f,compact)+'.'+(compact||one?'':' Tap an enemy, or use ◀\uFE0E ▶\uFE0E, then Confirm.')+'</span>',
   [...(one?[]:[[compact?'◀\uFE0E':'◀\uFE0E Prev',()=>cycleFoe(-1)]]),['Confirm',()=>act(c.pending,c.sel)],...(one?[]:[[compact?'▶\uFE0E':'Next ▶\uFE0E',()=>cycleFoe(1)]]),['Back',()=>{c.step=c.pending==='skill'?'skill':'cmd';renderBattle()}]],HEROES[H.id].face);
  // With one enemy there is nothing to cycle; the cursor and focus sit on Confirm either way.
- const confirm=[...panel.querySelectorAll('.actions button')].find(b=>b.textContent==='Confirm');confirm?.classList.add('default');confirm?.focus({preventScroll:true});fitCommandBar()}
+ const buttons=[...panel.querySelectorAll('.actions button')],confirm=buttons.find(b=>b.textContent==='Confirm');
+ for(const b of buttons){
+  const direction=b.textContent.includes('◀')?'previous':b.textContent.includes('▶')?'next':null;
+  if(!direction)continue;
+  const glyph=document.createElement('span');glyph.className='target-arrow-glyph';glyph.setAttribute('aria-hidden','true');glyph.textContent=direction==='previous'?'◀':'▶';
+  b.classList.add('target-arrow',direction);b.setAttribute('aria-label',direction==='previous'?'Previous target':'Next target');
+  b.replaceChildren(glyph,...(compact?[]:[direction==='previous'?'Prev':'Next']));
+ }
+ confirm?.classList.add('default');confirm?.focus({preventScroll:true});fitCommandBar()}
 function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const i=(c.sel+d*k+n*2)%n;if(c.foes[i].hp>0&&!c.foes[i].hidden){c.sel=i;break}}renderTarget()}
 function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0||c.foes[i].hidden)return;if(c.sel===i)return act(c.pending,i);c.sel=i;renderTarget()}
 document.addEventListener('keydown',e=>{
@@ -467,12 +475,14 @@ function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stage
 function battleStats(c){
  const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},firstFoe=c.foes.find(f=>f.hp>0);
  stats.className='stats';
- stats.innerHTML=c.heroes.map((h,i)=>'<span class="'+(h.hp<last.hp[i]?'dropped':'')+(i===c.actor&&!busy&&h.hp>0?' active':'')+'">'+partyPlate(c,h,i)+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+(D.heroTags?.(c,h,i)||'')+'</span>').join('')
+ stats.innerHTML=c.heroes.map((h,i)=>{
+  const classes=(h.hp<last.hp[i]?'dropped':'')+(i===c.actor&&!busy&&h.hp>0?' active':'');
+  const statuses=(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard','shield'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+(D.heroTags?.(c,h,i)||'');
+  return '<span class="'+classes+'">'+partyPlate(c,h,i)+(statuses?'<span class="battle-statuses">'+statuses+'</span>':'')+'</span>';
+ }).join('')
   +(D.extraStats?.(c)||'');
  let enemyHUD=view.querySelector('.enemy-health');
  if(!enemyHUD){enemyHUD=document.createElement('div');enemyHUD.setAttribute('role','group');enemyHUD.className='enemy-health';enemyHUD.setAttribute('aria-label','Enemy health');view.append(enemyHUD)}
- // Sit the health plates under the place label, however many lines it wraps to.
- const badge=view.querySelector('.badge');if(badge&&badge.offsetHeight)enemyHUD.style.top=badge.offsetTop+badge.offsetHeight+4+'px';
  enemyHUD.innerHTML=c.foes.filter(f=>!f.hidden).map(f=>'<div class="enemy-plate'+(c.step==='target'&&c.sel===f.i?' selected':'')+'"><strong>'+f.short+'</strong><small>HP '+f.show+'/'+f.max+'</small><meter aria-label="'+f.short+' health" min="0" max="'+f.max+'" value="'+f.show+'"></meter><div>'+(f.hp>0?(f.shell?tag(f.shellName||'Shell','shield'):'')+(f.exposed?tag(f.openTag||'Open','foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(D.foeTags?.(c,f)||''):tag('Beaten'))+'</div></div>').join('');
  if(c.acted&&!busy&&c.step==='cmd')c.heroes.forEach((hero,i)=>{
   if(hero.hp<=0||c.acted.has(i)||i===c.actor)return;
@@ -480,7 +490,19 @@ function battleStats(c){
   button.onclick=()=>{if(combat!==c||busy||mode!=='encounter'||c.acted.has(i))return;c.actor=i;renderBattle()};tile.append(button)});
  c.lastShown={hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)};
  c.heroes.forEach((h,i)=>{const el=document.getElementById('unit-'+i);if(el){el.classList.toggle('guarding',!!c.guards[i]&&h.hp>0&&c.cover!==i);el.classList.toggle('covering',c.cover===i&&h.hp>0);el.classList.toggle('downed',!!h.down)}});
- paintTurnOrder(c);alignPartyHUD();D.onStats?.(c)}
+ paintTurnOrder(c);placeEnemyHealth();alignPartyHUD();D.onStats?.(c)}
+// Keep the enemy plates clear of the turn rail when the two share a row on a phone.
+function placeEnemyHealth(){
+ const hud=view.querySelector('.enemy-health'),badge=view.querySelector('.badge'),rail=view.querySelector('.turn-diamonds');
+ if(!hud||!badge?.offsetHeight)return;
+ const top=badge.offsetTop+badge.offsetHeight+4;
+ hud.style.top=top+'px';
+ if(!rail)return;
+ const h=hud.getBoundingClientRect(),r=rail.getBoundingClientRect();
+ if(h.right>r.left-5&&h.top<r.bottom+5&&h.bottom>r.top){
+  hud.style.top=Math.ceil(top+r.bottom+5-h.top)+'px';
+ }
+}
 // Intent labels above enemies, a mark over each threatened hero, and the target cursor.
 // Which frame each animated enemy holds while it winds up (frame 0 otherwise).
 const FOE_POSE={milljaw:p=>p.tell==='plant'?1:0,gate:p=>p.tell==='exposed'?2:['lower','shell'].includes(p.tell)?1:0,
@@ -489,34 +511,56 @@ const FOE_POSE={milljaw:p=>p.tell==='plant'?1:0,gate:p=>p.tell==='exposed'?2:['l
 function battleMarks(c){if(mode!=='encounter')return;
  if(!c?.def)return;
  clearMarks();
- const box=view.getBoundingClientRect(),stack={},placed=[];
+ placeEnemyHealth();
+ const box=view.getBoundingClientRect(),placed=[],threats=new Map();
+ const protectedBands=[...view.querySelectorAll('.badge,.turn-diamonds,.enemy-plate')].map(e=>e.getBoundingClientRect());
  const above=(el,cls,text)=>{
-  const r=el.getBoundingClientRect(),d=document.createElement('div');d.className=cls;d.textContent=text;const k=el.id;stack[k]=(stack[k]||0)+1;
-  d.style.left=(r.left+r.width/2-box.left)+'px';const inset=(c.def.markInset?.(c,el)||0)+(+el.dataset.top||0)*r.height;let top=r.top+inset-box.top-(stack[k]-1)*26;d.style.top=top+'px';view.append(d);
-  // Labels that would overlap another label step up above it.
-  for(let n=0;n<4;n++){const q=d.getBoundingClientRect(),hit=placed.find(p=>q.left<p.right&&q.right>p.left&&q.top<p.bottom&&q.bottom>p.top);if(!hit)break;top-=q.bottom-hit.top+3;d.style.top=top+'px'}
-  // Tall foes: keep the label inside the view, below the turn-order strip.
-  const q=d.getBoundingClientRect(),floor=Math.max(box.top,view.querySelector('.turn-diamonds')?.getBoundingClientRect().bottom||0)+4;
-  if(q.top<floor){top+=floor-q.top;d.style.top=top+'px'}
-  const shift=q.right>box.right-4?box.right-4-q.right:q.left<box.left+4?box.left+4-q.left:0;if(shift)d.style.left=(r.left+r.width/2-box.left+shift)+'px';
-  // On short screens the foes' health plates share the top row: a label never covers one, it drops below it.
-  for(const p of [...view.querySelectorAll('.enemy-plate')].map(e=>e.getBoundingClientRect())){const q=d.getBoundingClientRect();if(q.left<p.right&&q.right>p.left&&q.top<p.bottom&&q.bottom>p.top){top+=p.bottom-q.top+3;d.style.top=top+'px'}}
-  placed.push(d.getBoundingClientRect());return d};
+  const r=el.getBoundingClientRect(),d=document.createElement('div');d.className=cls;d.textContent=text;
+  const x=r.left+r.width/2-box.left;
+  let top=r.top+(c.def.markInset?.(c,el)||0)+(+el.dataset.top||0)*r.height-box.top;
+  d.style.left=x+'px';d.style.top=top+'px';view.append(d);
+  const rect=d.getBoundingClientRect(),shift=clamp(rect.left,box.left+4,Math.max(box.left+4,box.right-4-rect.width))-rect.left;
+  d.style.left=(x+shift)+'px';
+  const q=d.getBoundingClientRect(),bands=[...protectedBands,...placed].filter(b=>q.left<b.right+3&&q.right>b.left-3);
+  const collides=(y,b)=>y<b.bottom+3&&y+q.height>b.top-3;
+  let y=q.top;
+  for(const b of bands.slice().sort((a,b)=>b.top-a.top))if(collides(y,b))y=b.top-3-q.height;
+  if(y<box.top+4){
+   y=Math.max(q.top,box.top+4);
+   for(const b of bands.sort((a,b)=>a.top-b.top))if(collides(y,b))y=b.bottom+3;
+  }
+  d.style.top=(top+y-q.top)+'px';placed.push(d.getBoundingClientRect());return d;
+ };
  // The horse's own label: one more snap and she bolts, in red while a hound is going for her.
  if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse'),hunted=c.foes.some(f=>f.hp>0&&f.plan?.act==='horse');if(horse)above(horse,'intent horse-status'+(c.horse.fear&&hunted?' danger':''),c.horse.fear?'Next snap: she bolts':'Calm')}
  c.foes.forEach(f=>{
   const el=document.getElementById('unit-'+f.uid);if(!el)return;el.classList.remove(...[...el.classList].filter(k=>k.startsWith('tell-')));
   el.classList.toggle('targeted',c.step==='target'&&c.sel===f.i&&!busy);el.classList.toggle('dim',c.step==='target'&&c.sel!==f.i&&!busy);
-  if(f.hp<=0||!f.plan)return;
+  if(f.hp<=0||f.hidden||!f.plan)return;
   const p=f.plan,danger=p.danger??['charge','pounce','lunge','thrust','bell','sweep'].includes(p.act);
   if(p.tell)el.classList.add('tell-'+p.tell);
   pose(el,FOE_POSE[el.dataset.set]?.(p)||0);
   c.def.onMark?.(c,f,el);
   const label=c.def.markText?.(c,f)||p.chip;
-  above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':''),(p.act==='none'?'◇ ':'')+label).title=p.chip;
+  const intent=above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':'')+(el.classList.contains('targeted')?' selected':''),label);
+  intent.title=p.chip;
   if(c.step==='target'&&c.sel===f.i&&!busy){const r=el.getBoundingClientRect(),ring=document.createElement('i');ring.className='cursor target-ring';ring.setAttribute('aria-hidden','true');ring.style.cssText='transform:none;left:'+(r.left+r.width/2-box.left)+'px;top:'+(r.bottom-box.top-2)+'px;width:'+r.width*.74+'px';view.append(ring)}
   if(p.act==='none'||c.def.noThreat?.(c,f))return;
-  for(const t of p.targets||[p.t]){const tgt=t!=null&&document.getElementById('unit-'+t);if(tgt)above(tgt,'threat'+(danger?'':' light'),danger?'!':'·')}})}
+  for(const t of new Set(p.targets||[p.t])){
+   if(t==null||!c.heroes[t]?.hp)continue;
+   const warnings=threats.get(t)||[];warnings.push({danger,label});threats.set(t,warnings);
+  }
+ });
+ for(const [t,warnings] of threats){
+  const tgt=document.getElementById('unit-'+t);if(!tgt)continue;
+  const heavy=warnings.some(w=>w.danger),count=warnings.length;
+  const marker=above(tgt,'threat'+(heavy?'':' light')+(count>1?' multiple':''),'');
+  const desc=c.heroes[t].name+' targeted by '+warnings.map(w=>w.label).join('; ');
+  marker.title=desc;marker.setAttribute('role','img');marker.setAttribute('aria-label',desc);
+  if(count>1){const tally=document.createElement('span');tally.textContent=count;marker.append(tally)}
+ }
+ if(matchMedia('(orientation:landscape) and (max-height:500px)').matches)placeIntentPop();
+}
 addEventListener('resize',()=>{const c=combat;if(mode==='encounter'&&c?.def){c.def.layout?.(c,true);battleMarks(c)}});
 // Wait so a message can be read; a click, Enter or Space moves on sooner.
 function hold(ms){return new Promise(res=>{let t;const end=()=>{clearTimeout(t);document.removeEventListener('click',end,true);document.removeEventListener('keydown',key,true);res()};const key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();end()}};t=setTimeout(end,ms);document.addEventListener('click',end,true);document.addEventListener('keydown',key,true)})}

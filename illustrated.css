@@ -35,8 +35,8 @@
  .frame:has(.camp-dim) #panel[data-kind=camp] button{min-width:0;white-space:normal}
 }
 .turn-diamonds{position:absolute;top:12px;right:3%;display:flex;align-items:center;gap:10px;z-index:1120;pointer-events:none}
-.turn-diamonds span{width:clamp(17px,2.4vw,32px);aspect-ratio:1;background:#20243e;border:2px solid #dba757;box-shadow:0 0 0 1px #322434;transform:rotate(45deg);overflow:hidden}
-.turn-diamonds span.current{border-color:#fff0b0;box-shadow:0 0 0 1px #322434,0 0 0 2px #dba757}
+.turn-diamonds span{width:clamp(17px,2.4vw,32px);aspect-ratio:1;background:#20243e;border:1px solid #c99c59;box-shadow:0 0 0 1px #282038;transform:rotate(45deg);overflow:hidden}
+.turn-diamonds span.current{border:2px solid #ffe7a5;box-shadow:0 0 0 1px #6e452a,0 0 0 2px #f5c675}
 .turn-diamonds img{width:132%;height:132%;margin:-16%;object-fit:contain;transform:rotate(-45deg)}
 .turn-diamonds .portrait img{
  width:156%;height:156%;margin:-20% -28% -36%;
@@ -68,7 +68,7 @@
 .frame:has(.skills) #panel{visibility:hidden}
 @media(orientation:landscape) and (min-width:620px){.frame .skills{inset:3% 2% 3% auto;width:clamp(320px,39%,540px);overscroll-behavior:contain}}
 @media(max-width:620px){.frame:has(.battlefield) #stats.stats{gap:2px}.frame #stats.stats>span:has(.hud-face){min-width:94px}.turn-diamonds{right:4%;top:12px}}
-.turn-diamonds:before{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:2px;background:#e9bc6e}
+.turn-diamonds:before{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:1px;background:#e9bc6e}
 /* Fighters standing low in a scene are lifted clear of the party cards (set by alignPartyHUD). */
 .frame #view.battlefield img.unit{margin-bottom:calc(var(--unit-base,0px) + var(--unit-lift,0px) + var(--depth-y,0px))!important}
 /* A slim turn panel: the active party card shows whose turn it is, so no big portrait here. */
@@ -223,7 +223,10 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
 .frame #stats.stats .hud-diamond{width:clamp(23px,2.8vw,32px);left:4px}
 .frame #stats.stats .choose-hero{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .frame #stats.stats span:has(.choose-hero:focus-visible){outline:3px solid #ffe789}
-.frame #stats.stats>span:has(.hud-face)>.tag{position:relative;bottom:66px;background:#252138}
+.frame #stats.stats .battle-statuses{
+ position:absolute;left:0;bottom:calc(100% + 3px);width:100%;display:flex;flex-wrap:wrap;
+ gap:2px;padding:0;border:0;background:none;pointer-events:none;
+}
 @media(orientation:portrait) and (max-width:420px){.frame #stats.stats>span:has(.hud-face){--plate-width:clamp(101px,30vw,120px);padding-left:29px;padding-right:3px}.frame #stats.stats .hud-gauge{grid-template-columns:11px minmax(0,1fr) 28px}}
 /* Place the feet on three distinct ground planes of the East Gate artwork. */
 @media(orientation:landscape){
@@ -243,21 +246,20 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
  .frame:has(.sentinel-stage) #stats .hud-diamond{width:clamp(28px,4vw,48px);left:8px}
  .frame:has(.sentinel-stage) #stats.stats>span:not(:has(.hud-face)){position:absolute;bottom:calc(100% + 2px);right:1%;background:#1a2038df}
  html body .frame .sentinel-stage~#panel[data-kind=turn]:has(.turn-intent){bottom:calc(var(--command-bottom) + 12px);right:2%}
- .frame .sentinel-stage .turn-diamonds{right:2%;top:3%;opacity:0;transition:opacity .15s}
- .frame .sentinel-stage:hover .turn-diamonds{opacity:1}
+ .frame .sentinel-stage .turn-diamonds{right:2%;top:3%}
 }
 /* Warm reflected daylight along hero silhouettes. Combat status colours take precedence. */
 .frame .battlefield img.unit:is([id="unit-0"],[id="unit-1"],[id="unit-2"],[id="unit-3"]):not(.guarding,.covering,.downed,.hurt){
  filter:drop-shadow(-.65px -.8px .55px rgb(255 229 170 / 65%)) drop-shadow(0 0 1.4px rgb(255 212 142 / 32%));
 }
 .battlefield .enemy-health{position:absolute;top:clamp(36px,6vh,55px);left:1.5%;z-index:820;display:grid;gap:3px;pointer-events:none}
-.enemy-plate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;min-width:clamp(134px,17vw,190px);padding:3px 7px 4px;border:1px solid #cda766;border-radius:3px 8px 3px 3px;background:#191c32f0;color:#fff1cd;font:600 clamp(11px,1.25vw,16px)/1.1 Georgia}
-.enemy-plate.selected{outline:2px solid #ffe198}
-.enemy-plate small{font:inherit;font-variant-numeric:tabular-nums}
+.enemy-plate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;min-width:clamp(134px,17vw,190px);padding:3px 7px 4px;border:1px solid #b99a65;border-radius:2px 6px 2px 2px;background:#191f36;color:#fff1cd;font:600 clamp(11px,1.25vw,16px)/1.1 Spectral,Georgia,serif}
+.enemy-plate.selected{border-color:#ffe198;box-shadow:0 0 0 1px #e1ac62,inset 3px 0 #ffe198;background:#242d49}
+.enemy-plate small{font:inherit;font-variant-numeric:tabular-nums;letter-spacing:0;color:#f3cca0}
 .enemy-plate meter{grid-column:1/-1;width:100%;height:5px;appearance:none;background:#523833;border:0;border-radius:3px}
 .enemy-plate meter::-webkit-meter-bar{height:5px;background:#523833;border:0}
-.enemy-plate meter::-webkit-meter-optimum-value{background:#ef9370}
-.enemy-plate meter::-moz-meter-bar{background:#ef9370}
+.enemy-plate meter::-webkit-meter-optimum-value{background:#e5a578}
+.enemy-plate meter::-moz-meter-bar{background:#e5a578}
 .enemy-plate>div{grid-column:1/-1}.enemy-plate>div:empty{display:none}
 /* The battle view is absolutely positioned in landscape, so the frame keeps the stage's shape itself. */
 /* Touch layouts already give the frame a fixed height, so only mouse-driven desktops need it. */
@@ -798,4 +800,74 @@ html body .frame #view.battlefield.drown-battle img.unit.drown-governor{translat
  .frame .battlefield~#panel[data-kind=turn] .turn-intent[open] p{
   max-height:min(26vh,9em);border-top:0;
  }
+}
+
+/* Battle callouts use stable, brass-edged shapes so severity and selection read at a glance. */
+.battlefield .threat{
+ --threat-edge:#efbf78;--threat-ink:#8b392a;
+ display:grid;place-items:center;width:22px;height:23px;padding-bottom:3px;border:0;border-radius:0;
+ background:none;animation:none;transform:translate(-50%,-100%);filter:drop-shadow(0 1px #281c22);
+}
+.battlefield .threat::before,.battlefield .threat::after{
+ content:'';position:absolute;inset:0 1px 2px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+ background:var(--threat-edge);
+}
+.battlefield .threat::after{
+ inset:2px 3px 4px;background:var(--threat-ink);
+}
+.battlefield .threat:not(.light)::after{
+ background:linear-gradient(#ffe8b3,#ffe8b3) center 29%/2px 5px no-repeat,
+            linear-gradient(#ffe8b3,#ffe8b3) center 74%/2px 2px no-repeat,var(--threat-ink);
+}
+.battlefield .threat.light{--threat-edge:#b8cfda;--threat-ink:#344968}
+.battlefield .threat.light::after{
+ background:linear-gradient(#dfedf2,#dfedf2) center/4px 4px no-repeat,var(--threat-ink);
+}
+.battlefield .threat.multiple{width:33px;justify-items:start}
+.battlefield .threat.multiple::before{right:12px}
+.battlefield .threat.multiple::after{right:14px}
+.battlefield .threat span{
+ position:absolute;z-index:1;right:0;bottom:1px;min-width:13px;padding:0 2px;text-align:center;
+ border:1px solid var(--threat-edge);border-radius:2px;background:#191f36;color:#fff0cf;
+ font:700 10px/12px Georgia,serif;
+}
+.battlefield .intent{
+ --label-tone:#dfb675;display:flex;align-items:center;gap:5px;width:max-content;max-width:calc(100% - 8px);
+ border:1px solid var(--label-tone);border-radius:2px;padding:2px 6px;
+ background:#191f36;color:#fff0cf;font:600 clamp(11px,1.2vw,15px)/1.15 Spectral,Georgia,serif;
+ box-shadow:0 1px 0 #2a1d22;white-space:normal;text-align:center;animation:none;
+}
+.battlefield .intent::before{
+ content:'';flex:0 0 5px;height:5px;transform:rotate(45deg);background:var(--label-tone);
+}
+.frame .battlefield .intent.danger{--label-tone:#f0a974;background:#392733;border-color:var(--label-tone)}
+.battlefield .intent.open{--label-tone:#a5d1b5;background:#203633}
+.battlefield .intent.open::before{background:transparent;border:1px solid var(--label-tone)}
+.battlefield .intent.selected{outline:1px solid #ffdfa2;outline-offset:1px}
+.battlefield .cursor.target-ring{
+ height:10px;border:0;border-radius:0;box-shadow:none;
+}
+.battlefield .target-ring::before,.battlefield .target-ring::after{
+ content:'';position:absolute;inset:0 auto 0 0;width:9px;
+ border:2px solid #ffe09d;border-right:0;filter:drop-shadow(0 1px #513523);
+}
+.battlefield .target-ring::after{left:auto;right:0;transform:scaleX(-1)}
+.frame #stats.stats .battle-statuses .tag,.battlefield .enemy-plate .tag{
+ --status-ink:#e1d9b8;display:inline-block;margin:0 2px 0 0;padding:0 3px;max-width:100%;
+ border:1px solid #72654f;border-radius:2px;background:#252840;color:var(--status-ink);
+ font:600 10px/1.15 Spectral,Georgia,serif;font-style:normal;overflow-wrap:anywhere;
+}
+.frame #stats.stats .battle-statuses .tag:where(.bleed),.battlefield .enemy-plate .tag:where(.bleed){--status-ink:#ffc4a8}
+.frame #stats.stats .battle-statuses .tag:where(.shield,.ring),.battlefield .enemy-plate .tag:where(.shield,.ring){--status-ink:#c6dbe9}
+.frame #stats.stats .battle-statuses .tag:where(.prep,.foe),.battlefield .enemy-plate .tag:where(.prep,.foe){--status-ink:#c4e4b9}
+
+.frame .battlefield~#panel[data-kind=turn] .actions button.target-arrow:not(.dialog-advance)::before{
+ display:inline-block;position:static;width:8px;height:9px;margin:0;translate:0;visibility:visible;
+}
+.frame .battlefield~#panel[data-kind=turn] .actions button.target-arrow.previous:not(.dialog-advance)::before{transform:scaleX(-1)}
+.frame .battlefield~#panel[data-kind=turn] .target-arrow-glyph{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+@media(min-width:951px) and (pointer:fine){
+ .frame .battlefield~#panel[data-kind=turn] .actions button.target-arrow:not(.dialog-advance)::before{margin-right:5px}
 }
