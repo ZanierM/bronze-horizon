@@ -215,11 +215,17 @@ function fitCommandBar(){const c=combat,frame=view.parentElement,row=panel.query
  // A centred row that overflows spills both ways, which scrollWidth doesn't see: add up the buttons instead.
  const need=()=>{const cs=getComputedStyle(row),bs=[...row.children],used=bs.reduce((n,b)=>n+b.getBoundingClientRect().width,0)+(parseFloat(cs.columnGap)||0)*Math.max(0,bs.length-1)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
   return {over:used>row.clientWidth+1,w:Math.ceil(panel.offsetWidth+used-row.clientWidth+2)}};
- const cap=frame.clientWidth*.58;row.classList.remove('tight');let n=need();
- // Past the widest bar, two-word labels wrap onto two lines rather than spill out of their buttons; the bar then
- // takes only what the wrapped row needs.
- if(n.w>cap+1){row.classList.add('tight');n=need()}
- if(n.over&&n.w>(c.barW||0)){c.barW=Math.min(n.w,cap);frame.style.setProperty('--bar-w',c.barW+'px')}}
+ // The bar shares its row with the party cards: it never takes so much that a card is cut off. c.barRoom remembers,
+ // for this battle, the widest bar that left every card whole.
+ const cards=()=>[...stats.children].filter(e=>e.offsetParent&&e.querySelector('.hud-face')),
+  short=()=>Math.max(0,...cards().map(e=>e.scrollWidth-e.clientWidth));
+ const fit=()=>{const cap=Math.min(frame.clientWidth*.58,c.barRoom||Infinity);row.classList.remove('tight');let n=need();
+  // Past the widest bar, two-word labels wrap onto two lines rather than spill out of their buttons; the bar then
+  // takes only what the wrapped row needs.
+  if(n.w>cap+1){row.classList.add('tight');n=need()}
+  if(n.over&&n.w>(c.barW||0)||c.barW>cap){c.barW=Math.min(Math.max(n.w,c.barW||0),cap);frame.style.setProperty('--bar-w',c.barW+'px')}};
+ fit();const s=short();
+ if(s>1){c.barRoom=Math.floor(panel.offsetWidth-s*cards().length-4);fit()}}
 // The short line: each foe's threat once, then what the hero whose turn it is can do about it.
 function threatLine(c,H){
  const groups=new Map();
@@ -243,11 +249,13 @@ function placeIntentPop(){
  let best=null;
  for(const at of ['top','bottom']){
   // Width: up to the first foe-side thing in the band the box would use, and never past the command bar.
-  let h=90,right=0;
-  for(let k=0;k<2;k++){
-   const top=at==='top'?hudTop:floor-h,bottom=at==='top'?hudTop+h:floor;
-   right=Math.min(P.left-8,F.left+Math.min(F.width*.62,460),...things.filter(t=>t.foe&&t.r.bottom>top&&t.r.top<bottom&&t.r.right>left+150).map(t=>t.r.left-6));
-   pop.style.width=Math.max(170,right-left)+'px';pop.style.maxHeight=Math.max(60,floor-hudTop)+'px';h=pop.offsetHeight||h}
+  // A narrower box is taller and can reach something new, so this repeats, only ever narrowing, until it settles.
+  let h=90,right=Infinity;
+  for(let k=0;k<4;k++){
+   const top=at==='top'?hudTop:floor-h,bottom=at==='top'?hudTop+h:floor,was=right;
+   right=Math.min(right,P.left-8,F.left+Math.min(F.width*.62,460),...things.filter(t=>t.foe&&t.r.bottom>top&&t.r.top<bottom&&t.r.right>left+150).map(t=>t.r.left-6));
+   pop.style.width=Math.max(170,right-left)+'px';pop.style.maxHeight=Math.max(60,floor-hudTop)+'px';h=pop.offsetHeight||h;
+   if(k&&right===was)break}
   const box={left,right:left+Math.max(170,right-left),top:at==='top'?hudTop:floor-h,bottom:at==='top'?hudTop+h:floor};
   const cost=things.reduce((n,t)=>n+t.w*over(box,t.r),0)+(box.bottom>floor+1||box.top<hudTop-1?1e6:0);
   if(!best||cost<best.cost)best={at,box,cost,w:box.right-box.left}}

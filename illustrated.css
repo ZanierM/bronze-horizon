@@ -778,7 +778,7 @@ html body .frame #view.battlefield.drown-battle img.unit.drown-governor{translat
    the cards over the foes' side of the field, where it hid the lower foes. The turn's full text opens in the intent
    box over the heroes' side. (.frame.frame and .battlefield.battlefield outrank the older large-screen rules.) */
 @media(orientation:landscape) and (min-width:621px) and (min-height:501px){
- html body .frame.frame .battlefield.battlefield~#panel#panel#panel[data-kind=turn]{position:absolute!important;top:auto!important;left:auto!important;right:2%!important;bottom:1.5%!important;transform:none!important;width:max(var(--bar-min,32%),var(--bar-w,0px))!important;max-width:58%!important;height:auto!important;padding:6px 8px 7px!important}
+ html body .frame.frame .battlefield.battlefield~#panel#panel#panel[data-kind=turn]{position:absolute!important;top:auto!important;left:auto!important;right:2%!important;bottom:1.5%!important;transform:none!important;width:max(var(--bar-min,32%),var(--bar-w,0px))!important;max-width:58%!important;height:auto!important;min-height:0!important;justify-content:flex-end!important;padding:6px 8px 7px!important}
  html body .frame.frame:has(.battlefield) #stats#stats#stats.stats{right:calc(max(var(--bar-min,32%),var(--bar-w,0px)) + 2% + 10px)!important}
  html body .frame .battlefield~#panel[data-kind=turn] .turn-intent{width:0;min-width:100%;margin:0 0 4px!important;align-self:stretch;text-align:left}
  html body .frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-long{display:none}
@@ -791,7 +791,7 @@ html body .frame #view.battlefield.drown-battle img.unit.drown-governor{translat
  html body .frame .battlefield~#panel[data-kind=turn] .actions{flex-wrap:nowrap!important;align-self:stretch;margin:0!important}
  html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions button{position:relative;flex:1 0 auto!important;min-width:48px!important;min-height:42px!important;padding:3px 8px 3px 12px!important;white-space:nowrap!important;line-height:1.1!important}
  html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions button:before{position:absolute;left:2px;top:50%;translate:0 -52%;font-size:11px}
- html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions.tight button.words{flex:1 1 0!important;min-width:min-content!important;white-space:normal!important}
+ html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions.tight button.words{flex:1 1 0!important;min-width:min-content!important;white-space:normal!important;overflow-wrap:normal!important;word-break:keep-all!important;line-height:1.05!important}
  html body .frame .intent-pop:not([hidden]){display:block;position:absolute;z-index:40;box-sizing:border-box;overflow:auto;padding:9px 12px;background:#141a30f0;border:1px solid #b88a45;border-radius:6px;box-shadow:0 3px 10px #0008;color:#fff2d3;font:clamp(13px,1.15vw,15px)/1.4 Georgia,serif;text-align:left}
  html body .frame .intent-pop .tip{display:block;margin-top:5px;color:#ffe3a0}
  html body .frame .intent-pop .skill-desc{display:block;margin-top:4px}
