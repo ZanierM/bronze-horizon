@@ -46,7 +46,7 @@ for (const [i,area] of SALTMERE.entries()) {
  fronts[area] = (saltFeet[i]+9)/100;
  needs[area] = ['townSteps','maraSteps'];
 }
-for (const name of [...Object.values(saltBackdrop),'freed','arena','boat','brine','gulls','gull0','gull1','gull2','crab','eel','cutter','quell','crane','brine-steps','cantor-steps','netter-steps','raker-steps','keeper-steps','child-steps','cutter-steps','quell-steps']) art['salt-'+name] = SALT+name+'.webp';
+for (const name of [...Object.values(saltBackdrop),'freed','arena','boat','brine','gulls','gull0','gull1','gull2','crab','eel','cutter','quell','crane','brine-steps','flats-pan-wet','flats-pan-dry','cantor-steps','netter-steps','raker-steps','keeper-steps','child-steps','cutter-steps','quell-steps']) art['salt-'+name] = SALT+name+'.webp';
 for (const [who,id] of [['Brine','brine'],['The Cantor','cantor'],['Harbourmaster Quell','quell'],['Nessa','netter'],['Ossin','raker'],['Linn','linn'],['The innkeeper','keeper'],['Pip','pip'],['Garrison cutter','cutter']]) {
  art[id+'Face'] = SALT+id+'-face.webp';
  speakerPortraits[who] = id+'Face';
@@ -118,7 +118,7 @@ const RECRUIT_SHEETS={brine:'salt-brine-steps',pell:'pellSteps',wenna:'wennaStep
 const saltArtNeeds={
  saltCliff:['salt-mark2','salt-gulls'],
  saltVillage:['salt-keeper-steps','salt-netter-steps','salt-child-steps','salt-raker-steps','salt-cutter-steps','salt-notice','salt-inn-sign','pellSteps','wennaSteps','pipSteps','wagon','netterFace','rakerFace','pellFace','wennaFace'],
- saltFlats:['salt-brine-steps','salt-raker-steps','salt-jammed','salt-wheel','salt-crab','salt-eel','salt-chain','brineFace','rakerFace'],
+ saltFlats:['salt-flats-pan-wet','salt-flats-pan-dry','salt-brine-steps','salt-raker-steps','salt-jammed','salt-wheel','salt-crab','salt-eel','salt-chain','brineFace','rakerFace'],
  saltHarbour:['salt-cutter-steps','salt-quell-steps','salt-brine-steps','salt-chain','salt-inn-sign','quellFace','brineFace'],
  saltLight:['salt-boat','salt-cantor-steps','salt-brine-steps','salt-mark3','salt-kit','cantorFace','brineFace']
 };
@@ -230,7 +230,9 @@ function setupSalt(f){
   },s.quell?null:actor('cutter',87));
  }
  if(f.area==='saltFlats'){
-  if(!s.northDry){const water=document.createElement('div');water.className='salt-pan-cover';view.append(water)}
+  // The channel in front of the pan wall, painted over from the art itself: deep water while the north pan is flooded,
+  // a dry salt-crusted bed once it's drained. Cut to the channel's own edges, so it sits in the painting.
+  {const pan=document.createElement('img');pan.className='salt-pan-water';pan.alt='';pan.src=art['salt-flats-pan-'+(s.northDry?'dry':'wet')];view.prepend(pan)}
   const wheel=item(s.wheelFixed?'wheel':'jammed',35,4.3);
   spot(35,s.wheelFixed?'Set the sluices':'Inspect the jammed wheel',sluiceMenu,wheel);
   if(!s.brine){
