@@ -46,7 +46,7 @@ for (const [i,area] of SALTMERE.entries()) {
  fronts[area] = (saltFeet[i]+9)/100;
  needs[area] = ['townSteps','maraSteps'];
 }
-for (const name of [...Object.values(saltBackdrop),'freed','arena','boat','brine','gulls','gull0','gull1','gull2','crab','eel','cutter','quell','crane','brine-steps','flats-pan-wet','flats-pan-dry','cantor-steps','netter-steps','raker-steps','keeper-steps','child-steps','cutter-steps','quell-steps']) art['salt-'+name] = SALT+name+'.webp';
+for (const name of [...Object.values(saltBackdrop),'freed','arena','boat','gulls','gull0','gull1','gull2','crab','eel','cutter','quell','crane','brine-steps','flats-pan-wet','flats-pan-dry','cantor-steps','netter-steps','raker-steps','keeper-steps','child-steps','cutter-steps','quell-steps']) art['salt-'+name] = SALT+name+'.webp';
 for (const [who,id] of [['Brine','brine'],['The Cantor','cantor'],['Harbourmaster Quell','quell'],['Nessa','netter'],['Ossin','raker'],['Linn','linn'],['The innkeeper','keeper'],['Pip','pip'],['Garrison cutter','cutter']]) {
  art[id+'Face'] = SALT+id+'-face.webp';
  speakerPortraits[who] = id+'Face';
@@ -54,11 +54,12 @@ for (const [who,id] of [['Brine','brine'],['The Cantor','cantor'],['Harbourmaste
 const saltProps = ['mark2','mark3','notice','jammed','wheel','chain','kit','inn-sign'];
 for (const id of saltProps) art['salt-'+id] = SALT+id+'.png';
 // Battle frames. Heroes: 0 stance, 1 wind-up, 2 strike, 3 follow-through, 4 guard. Foes: see saltPose below.
-FRAMESETS.brine={n:5,top:0};
-FRAME_OF['salt-brine']='brine';
+// Brine's, Pell's and Wenna's frames share Rowan's scale: a 351 px canvas with the head at about the same height.
+FRAMESETS.brine={n:5,top:.236};
+FRAME_OF['salt-brine']='brine';art['salt-brine']=SALT+'brine-0.webp';
 for(let i=0;i<5;i++) art['brine-'+i]=SALT+'brine-'+i+'.webp';
 for(const id of ['pell','wenna']){
- FRAMESETS[id]={n:5,top:.04};FRAME_OF['salt-'+id]=id;art['salt-'+id]=SALT+id+'-0.webp';
+ FRAMESETS[id]={n:5,top:.236};FRAME_OF['salt-'+id]=id;art['salt-'+id]=SALT+id+'-0.webp';
  for(let i=0;i<5;i++) art[id+'-'+i]=SALT+id+'-'+i+'.webp';
 }
 // Crab: 0 claws out, 1 tucked behind its raised shell, 2 shell cracked. Cutter: 0 ready, 1 wind-up, 2 slash.
@@ -224,7 +225,7 @@ function setupSalt(f){
  if(f.area==='saltVillage'){
   const inn=s.sign==='done'?item('inn-sign',20.4,4.1,61):null;
   spot(27,'Rest at the Lantern & Gull',()=>{cancelAnimationFrame(raf);held.clear();f.target=null;f.vx=f.vy=0;sfx('heal');campMenu()},inn,'Change the active three, swap techniques or talk.');
-  actor('keeper',22);
+  actor('keeper',24);
   spot(12,'Read the requisition notice',()=>say([{text:'BOATS REQUISITIONED BY ORDER OF THE FIRST WARDEN.'},{...TESSA,text:'There’s a ration stamp underneath. They’re feeding people while the boats sit under lock.'}],()=>backToField()),item('notice',12,3,y-5));
   const netter=actor('netter',38);
   spot(38,s.forgery?'Talk to Nessa':'Check Nessa’s order',checkForgery,netter);
@@ -233,10 +234,10 @@ function setupSalt(f){
   if(s.fevers==='asked')spot(69,'Fill a pot at the well',()=>say([
    {...TESSA,text:'Fill it from the bucket, not the trough. We’ll boil it at the pans before anyone drinks.'}
   ],()=>saltReturn({fevers:'water'},'Take the water to the sick salt-rakers.')));
-  const child=actor('child',18,undefined,14);
-  spot(18,s.sign==='done'?'Talk to Linn':s.sign==='found'?'Return the inn sign':'Ask Linn about the inn sign',signQuest,child);
+  const child=actor('child',30,undefined,14);
+  spot(30,s.sign==='done'?'Talk to Linn':s.sign==='found'?'Return the inn sign':'Ask Linn about the inn sign',signQuest,child);
   const family=state.choice==='family';
-  if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'},{...WENNA,text:'Take the spare bundle too. Whoever’s waiting their turn at the back can patch up properly.'}],()=>saltReturn({stores:true},'Wenna opened the village store.'+keepsakeNote('stores'),15)),findable(item('notice',63,2.6,y-5),()=>!salt().stores));
+  if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'},{...WENNA,text:'Take the spare bundle too. Whoever’s waiting their turn at the back can patch up properly.'}],()=>saltReturn({stores:true},'Wenna opened the village store.'+keepsakeNote('stores'),15)),findable(prop('salt-milestone',63,y,10,'<small>↳</small>'),()=>!salt().stores));
   const recruit=family?'wenna':'pell';
   if(!family)prop('wagon',79,y-1,12.6,'<img src="'+art.wagon+'" alt="Pell’s wagon">');
   if(!s.recruit){

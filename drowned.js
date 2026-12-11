@@ -9,7 +9,7 @@ const TIDAL=['dPipes','dVaults'];
 const drownNames=['The Channel','The Roof Gallery','The Pipe Hall','The Ledger Vaults','The Engine Deep'];
 // Where the party walks in each area: the feet line and the band around it. The Pipe Hall and the vaults have one for
 // each tide: at high water the hall is walked along its upper catwalk, and the vaults along a plank walkway.
-const DROWN_FLOOR={dChannel:{feet:70,top:68.5,bottom:72},dGallery:{feet:66,top:63,bottom:70},
+const DROWN_FLOOR={dChannel:{feet:71.5,top:70,bottom:73},dGallery:{feet:66,top:63,bottom:70},
  dPipes:{low:{feet:74,top:72,bottom:76.5},high:{feet:55.6,top:55,bottom:56.5}},
  dVaults:{low:{feet:69,top:67,bottom:71.5},high:{feet:67.6,top:67,bottom:68.6}},
  dEngine:{feet:73,top:70,bottom:76.5}};
@@ -186,9 +186,9 @@ function setupDrowned(f){
  };
  if(f.area==='dChannel'){
   if(!d.lampreys)spawn('lampreys',58,'lamprey','Silt lampreys','A grey knot is writhing on the plates.',false,13);
-  const brine=actor('brine',86,'salt-brine-steps');
-  spot(86,'Talk to Brine',brineAtBoat,brine);
-  if(d.ione&&!d.stores&&drownRecruit()==='pell')spot(78,'Pell · Haul the boat’s stores up',pellStores,findable(item('drown-sacks',78,4.2),()=>!stn().stores));
+  const brine=actor('brine',82.5,'salt-brine-steps');
+  spot(82.5,'Talk to Brine',brineAtBoat,brine);
+  if(d.ione&&!d.stores&&drownRecruit()==='pell')spot(76,'Pell · Haul the boat’s stores up',pellStores,findable(item('drown-sacks',76,4.2),()=>!stn().stores));
   if(d.engine&&!d.bell)spot(72,'Climb to the bell cage',bellScene,findable(prop('salt-milestone',72,y,10,'<small>↑ Bell</small>'),()=>!stn().bell));
   if(d.done)spot(72,'Look east along the causeway',showDrownEnding,prop('salt-milestone',72,y,10,'<small>↑ Bell</small>'));
  }
@@ -200,15 +200,16 @@ function setupDrowned(f){
   spot(38,'Talk to Tam',tamTalk,tam);
   const abel=actor('abel',66);
   spot(66,d.lung==='done'?'Talk to Abel':d.lung==='herbs'?'Tessa · Treat Abel':'Talk to the coughing keeper',lungQuest,abel);
-  spot(12,'Read the notice',()=>say([{text:'STATION REQUISITIONED BY ORDER OF THE FIRST WARDEN. KEEPERS TO THE UPPER FLOOR.'},{...ROWAN,text:'Same seal as Saltmere’s notices. Same clerk, by the hand.'}],()=>backToField()),item('salt-notice',12,2.6,y-6));
+  spot(12,'Read the notice',()=>say([{text:'STATION REQUISITIONED BY ORDER OF THE FIRST WARDEN. KEEPERS TO THE UPPER FLOOR.'},{...ROWAN,text:'Same seal as Saltmere’s notices. Same clerk, by the hand.'}],()=>backToField()),item('salt-notice',12,2.6,y-15));
   actor('guard',86,undefined,18,-1);
   if(d.ione&&!d.stores&&drownRecruit()==='wenna')spot(79,'Wenna · Read the names on the sacks',wennaStores,findable(item('drown-sacks',79,4.2),()=>!stn().stores));
   spot(86,'Talk to the guard',guardTalk,document.getElementById('drown-n-guard'));
  }
  if(f.area==='dPipes'){
-  const mouth=item('drown-pipe-mouth',41,3,low?y-14:y-2);
+  const catwalk=DROWN_FLOOR.dPipes.high.feet;
+  const mouth=item('drown-pipe-mouth',41,3,catwalk-2);
   spot(41,!d.pipes?'Ilyan · Listen at the pipes':d.trapped==='heard'?'Ilyan · Find the trapped keeper':d.trapped==='found'?'Ilyan · Guide the keeper out':'Ilyan · Listen at the pipes',pipesTalk,findable(mouth,()=>!stn().pipes||['heard','found'].includes(stn().trapped)));
-  const wheel=item(d.wheel?'drown-wheel-fixed':'drown-wheel-seized',62,4.4,low?y-15:y-1);
+  const wheel=item(d.wheel?'drown-wheel-fixed':'drown-wheel-seized',62,4.4,catwalk-1);
   spot(62,d.wheel?'Turn the sluice wheel':'Mara · Free the sluice wheel',wheelTalk,findable(wheel,()=>!stn().wheel));
   if(low){
    if(!d.sentry)spawn('sentry',74,'sentry','Drowned sentries','Their eye-lamps flicker.',false,14);
@@ -219,9 +220,9 @@ function setupDrowned(f){
   // The divers wait for low water: at high tide they're out in the flooded channel and the desk is out of bounds.
   if(!d.divers){if(low)spawn('divers',40,'diver','Garrison divers','Two of them, at the foot of the stair.',true)}
   else{
-   spot(20,d.ledger?'Read the route ledgers again':'Read the route ledgers',ledgerScene,findable(item('drown-ledger',20,3.4,y-9),()=>!stn().ledger));
+   spot(21,d.ledger?'Read the route ledgers again':'Read the route ledgers',ledgerScene,findable(item('drown-ledger',21,3.4,y-9),()=>!stn().ledger));
    if(d.ledger){
-    spot(12,'Read the chalk on the desk',mark4Scene,findable(item('drown-mark4',12,3,y-9),()=>!stn().mark4));
+    spot(12.5,'Read the chalk on the desk',mark4Scene,findable(item('drown-mark4',12.5,2.6,y-9),()=>!stn().mark4));
     const cantor=actor('cantor',31,'salt-cantor-steps');
     spot(31,'Talk to the Cantor',cantorTalk,cantor);
     spot(40,d.valveOrder?'The engine’s valve order':'Rowan · Copy the valve order',valveScene,findable(item('drown-ledger',40,3,y-4),()=>!stn().valveOrder));
