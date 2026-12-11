@@ -34,6 +34,7 @@ Screenshots go to `tests/shots/` (not committed).
 | `quick-attacks.js` | One press for a routine attack: Attack strikes the lone Milljaw at once (touch, keyboard, fast speed); the Briar Hounds keep the target screen with its preview, ◀ ▶ and Back; the submerged eel still asks first and warns that it bites back. |
 | `local-guidance.js` | The Quest panel and the title's Continue line point the way from where the party stands: after the Milljaw (East Cart Road, and back in Aster), around the mill sluice, after the Salt Flats back gate opens, at the harbour, after Quell, and on saves from older builds. |
 | `counters.js` | Counters and outcomes: the horse's label and the hound going for her warn that she bolts on the next snap, and the victory card says whether she was saved or lost; at Quell's hook the short line names the counter the party still has, his label shows it once set ("Brine ready", "Rowan covering"), and his turn says whether it worked. |
+| `levelup-shortcut.js` | The level-up card after the Briar Hounds offers Spend skill points with a skill to learn now and the next one; Skills returns to the card; Continue without spending keeps the points; a reload while the card is up pays nothing twice. |
 | `sim.js [runs]` | Balance simulator (below). |
 
 Each test prints `errors [...]` at the end: anything in it is a page error and a failure.

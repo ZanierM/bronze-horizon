@@ -243,7 +243,10 @@ has named is ever labelled, so the map shows how big the world is without giving
   Below half HP, his hits grow stronger. Any three heroes can win, but each team wins a different way.
 - **Mastery:** a road wolf rematch at camp (130 HP, frenzy). Winning grants **Steady Hands**: every hero's skill recharges a turn faster.
 - **Victory card:** after every win, the XP earned, a bar to the next level, and any level gained with who has a
-  skill point to spend. It waits for Continue.
+  skill point to spend. A level-up with points names one skill to learn now (what it does, and what it changes in
+  battle) and the next one coming, and offers **Spend skill points** beside Continue: Skills opens over the card and
+  returns to it, which then says what was learned. Rewards are paid once, when the card first shows. It waits for
+  Continue.
 - **Defeat:** Retry (full health) or Step back to the field.
 - **Respec:** techniques and party are swapped freely at the camp fire, or from the field Menu (which doesn't heal).
 - **Battle speed and sound:** from the field Menu, available from the first step of the game. Fast plays battles at
