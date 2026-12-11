@@ -1,12 +1,13 @@
 // The battle panel stays put: through a whole round (commands, target, the action, the enemy's turn, the next
 // commands) its left, right and bottom edges don't move, so a tap changes the menu without moving it. Only the top
 // edge may move, as the text grows or shrinks. Desktop, iPad, and iPhone 13 in landscape and portrait; the Milljaw,
-// the Briar Hounds (their own centred place) and the toll cutters (two targets, four heroes).
+// the Briar Hounds (their own centred place), the toll cutters (two targets, four heroes) and the Tide Engine.
 // Usage: node tests/panel-anchor.js
 const {devices}=require('playwright');const {boot}=require('./h.js');
 const salt=k=>`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:'grain',party:['rowan','mara','tessa'],xp:800,lineup:null});state.saltmere={arrived:1,mark2:1,recruit:'pell',brineMet:1,deepWet:1,northDry:1};save();startBattle('saltmere',{kind:'${k}'})`;
 const DEV={desktop:{viewport:{width:1280,height:800}},ipad:{...devices['iPad Pro 11 landscape'],deviceScaleFactor:1},'iphone landscape':{...devices['iPhone 13 landscape'],viewport:{width:844,height:390},deviceScaleFactor:1},'iphone portrait':{...devices['iPhone 13'],deviceScaleFactor:1}};
-const FIGHTS={milljaw:'startValeNow("milljaw")',hounds:'state.joined=true;startValeNow("hounds")',cutters:salt('cutters')};
+const engine=`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:'family',party:['rowan','mara','tessa'],xp:1200,lineup:null});state.saltmere={arrived:1,mark2:1,recruit:'wenna',wennaShown:1,brineMet:1,brine:1,quell:1,done:1};state.drowned={arrived:1,tide:'low',daceShown:1};save();startBattle('drowned',{kind:'engine'})`;
+const FIGHTS={milljaw:'startValeNow("milljaw")',hounds:'state.joined=true;startValeNow("hounds")',cutters:salt('cutters'),engine};
 (async()=>{const fail=[];const check=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)fail.push(m)};
  for(const [dn,dev] of Object.entries(DEV))for(const [fn,start] of Object.entries(FIGHTS)){
   const {browser,page,errors}=await boot({save:null,device:dev});

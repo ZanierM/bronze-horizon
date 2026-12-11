@@ -17,7 +17,7 @@ const PLACES = {
  mirewood:  {name: 'The Mirewood',      x: 118, y: 490, note: ''}
 };
 // The old bronze roads that join the regions. Drawn faint everywhere: the network is older than any map.
-const ROADS = [['vale','gate'],['gate','grain'],['grain','saltmere'],['grain','concord'],['gate','frostbell'],['gate','glasswind'],['glasswind','cinder'],['concord','cinder'],['vale','mirewood'],['saltmere','concord']];
+const ROADS = [['vale','gate'],['gate','grain'],['grain','saltmere'],['grain','concord'],['gate','frostbell'],['gate','glasswind'],['glasswind','cinder'],['concord','cinder'],['vale','mirewood'],['saltmere','concord'],['drowned','concord']];
 // Who told you about each place, and what they said. Heard once, kept for good.
 const RUMOURS = {
  glasswind: {from: 'Nessa', text: 'Kite-traders from the Glasswind Steppe came down for salt every autumn. Last spring their kites hung dead still, and they walked home.'},
@@ -29,12 +29,13 @@ const RUMOURS = {
 const heard = id => !!state.heard?.[id];
 function visited(id) {
  const s = state.saltmere;
- return {vale: true, gate: !!state.ch2, grain: !!state.ch3, saltmere: !!s?.arrived, drowned: false}[id] ?? false;
+ return {vale: true, gate: !!state.ch2, grain: !!state.ch3, saltmere: !!s?.arrived, drowned: !!state.drowned?.arrived}[id] ?? false;
 }
 // Known without a rumour: Wren's chalk mark names the Drowned Station at the end of the Prologue.
 const known = id => visited(id) || heard(id) || (['saltmere', 'drowned'].includes(id) && !!(state.ended || state.saltmere?.arrived));
 function placeHere() {
  const a = field?.area || state.position?.area || state.scene || '';
+ if (typeof DROWNED !== 'undefined' && DROWNED.includes(a)) return 'drowned';
  if (a.startsWith('salt')) return 'saltmere';
  if (['grain', 'ch3end', 'roadwolf', 'harrow'].includes(a)) return 'grain';
  if (['sky', 'gate'].includes(a)) return 'gate';
@@ -138,7 +139,9 @@ function coastPlaceText(id) {
 
 function mapBody() {
  const here = PLACES[placeHere()].name;
- const next = state.saltmere?.done ? 'Brine’s crossing is charted.' :
+ const next = state.drowned?.done ? 'The causeway runs east from the station to Concord.' :
+  state.drowned?.arrived ? 'Wren’s trail runs through the Drowned Station.' :
+  state.saltmere?.done ? 'Brine’s crossing is charted.' :
   state.saltmere?.mark3 ? 'Wren’s trail leads across the bay.' :
   state.saltmere?.arrived ? 'Follow Wren’s trail along the coast.' :
   state.ended ? 'The Grain Road now leads to Saltmere.' : 'Ask around to learn more of the roads.';

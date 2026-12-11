@@ -10,6 +10,25 @@ Copy everything below the line into the tool or session you're building with. At
 3. How the Part III choice pays off here: a fed garrison or a hungry one.
 4. The boss's operator: **Sluicemaster Dace**, a garrison engineer who works the Tide Engine.
 
+**Built (December 2026)** in `drowned.js` with the art in `assets/drowned/`. `DESIGN.md` describes the region as it
+plays. Where the build differs from the brief below:
+- The seized sluice wheel, and the tide control, are in the **Pipe Hall**. The big wheel on the Roof Gallery's wall is
+  scenery.
+- The vaults can be reached at both tides: through the floor door at low tide, or in the keepers' punt that Brine
+  rows at high tide (her field role). The Pipe Hall's catwalk is walked at high tide, its floor at low tide.
+- *The damp lung*: the dry herbs are on the vaults' **top shelf**, above every tide mark, so the party floods the
+  station and Brine rows up to it (rather than draining a flooded store).
+- *A voice in the pipes*: Ilyan picks the pump-room pipe out of three; the keeper, Sella, walks out once the hall is
+  drained.
+- The engine hatch is bolted from below. The vault divers carry its key, and Rowan won't go down until he has read
+  the ledger and Wren's mark.
+- The boss's Intake soaks the two heroes nearest the engine. Dace works the lever: while he stands, every Discharge
+  hits at full strength (20), and with him down it is halved.
+- The bell choice happens in the bell cage, reached from the Channel ("Climb to the bell cage") once the engine is
+  stopped. The end card offers the map, a return to the station and the title screen.
+- Named people: Head Keeper **Ione**, her granddaughter **Tam**, the sick young keeper **Abel**, and **Sella**,
+  trapped in the pump room.
+
 ---
 
 You are building one region of **The Bronze Horizon**, a warm 16-bit pixel-art JRPG. Walking scenes are side-on

@@ -144,10 +144,10 @@ const KEEPSAKES=[
 const keepsake=id=>{const s=typeof salt==='function'&&salt();return !!s&&!!KEEPSAKES.find(k=>k.id===id)?.got(s)};
 // The line that hands a keepsake over, after the quest's own message.
 const keepsakeNote=id=>{const k=KEEPSAKES.find(k=>k.id===id),s=salt()||{};return ' Keepsake: '+k.name(s)+'. '+k.text+' (Menu › Keepsakes)'};
-function keepsakeMenu(back){const s=salt()||{},got=KEEPSAKES.filter(k=>k.got(s)).length;
- controls('Menu','Keepsakes',got+' of '+KEEPSAKES.length+' from Saltmere’s favours.'+KEEPSAKES.map(k=>k.got(s)
+function keepsakeMenu(back){const s=salt()||{},list=KEEPSAKES.filter(k=>k.region!=='drowned'||state.drowned?.arrived),got=list.filter(k=>k.got(s)).length;
+ controls('Menu','Keepsakes',got+' of '+list.length+' from favours along the way.'+list.map((k,i)=>(list.some(x=>x.region==='drowned')&&(!i||k.region!==list[i-1].region)?'<strong class="keepsake-region">'+(k.region==='drowned'?'The Drowned Station':'Saltmere')+'</strong>':'')+(k.got(s)
   ?'<span class="skill-desc keepsake"><b>'+k.name(s)+'</b> · '+k.text+' <small>From '+(typeof k.from==='function'?k.from(s):k.from)+'.</small></span>'
-  :'<span class="skill-desc keepsake missing"><b>Not yet found</b> · '+k.hint+'</span>').join(''),[['Back',back]]);
+  :'<span class="skill-desc keepsake missing"><b>Not yet found</b> · '+k.hint+'</span>')).join(''),[['Back',back]]);
  panel.querySelector('button')?.focus({preventScroll:true})}
 function saltReturn(flags,message,xp=0){
  saltCommit(flags);
@@ -376,7 +376,7 @@ function departure(){
 function showSaltEnding(){
  cancelAnimationFrame(raf);held.clear();mode='card';screen('salt-lighthouse');
  view.innerHTML='<div class="title end"><small>ACT I · SALTMERE COAST</small><h1>Into the channel</h1></div><img class="salt-ended-boat" src="'+art['salt-boat']+'" alt="Brine’s boat sailing out">';
- controls('The Answering Towers','Brine’s boat clears the breakwater','The lighthouse falls behind. Out past the shoal, a breath of air breaks the water under the black roof.',[['Map',()=>showWorldMap(showSaltEnding,['saltmere','drowned'])],['Return to Saltmere',()=>openField('saltLight',85)],['Title screen',title]]);
+ controls('The Answering Towers','Brine’s boat clears the breakwater','The lighthouse falls behind. Out past the shoal, a breath of air breaks the water under the black roof.',[['Sail to the station',()=>showWorldMap(enterDrowned,['saltmere','drowned'])],['Map',()=>showWorldMap(showSaltEnding,['saltmere','drowned'])],['Return to Saltmere',()=>openField('saltLight',85)],['Title screen',title]]);
 }
 function saltTalk(){
  // Pair talks first (the Prologue's and the inn's), then a word at the table.
@@ -541,7 +541,7 @@ function saltHint(c,H){
 }
 function saltPull(foe,lines){
  const target=document.getElementById('unit-'+foe.uid);
- if(foe.x>63&&foe.k!=='crane'&&target){foe.x=63;foe.bottom=22;target.style.left='63%';target.style.bottom='22%';lines.push('Brine pulls '+foe.the+' into the front row.')}
+ if(foe.x>63&&foe.k!=='crane'&&!foe.anchored&&target){foe.x=63;foe.bottom=22;target.style.left='63%';target.style.bottom='22%';lines.push('Brine pulls '+foe.the+' into the front row.')}
 }
 function saltHeroAfterHit(H,foe,lines){
  if(H.id==='brine'){
@@ -758,4 +758,3 @@ FIGHTS.saltmere={
  stepBack(c){const {area,x}=saltBattles[c.kind];openField(area,x-11,'The party regroups out of reach.')}
 };
 
-bootGame();
