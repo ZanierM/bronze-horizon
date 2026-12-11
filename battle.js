@@ -43,10 +43,7 @@ const skillCd=()=>state.steady?1:2;
 function tipOnce(c,t){if(!t)return '';const k=t.trim().slice(0,48);if(c.retry||!(state.tips||[]).includes(k)){(c.tipsShown??=new Set).add(k);return t}return ''}
 function tipsLearned(c){if(!c?.tipsShown)return;state.tips??=[];for(const k of c.tipsShown)if(!state.tips.includes(k))state.tips.push(k);save()}
 function turnDone(c,i,cmd){if(cmd==='skill'||cmd==='cover')c.cd[i]=Math.max(1,skillCd()-(c.fast?.[i]||0)-perk(c.heroes[i].id,'cd'));else c.cd[i]=Math.max(0,c.cd[i]-(cmd==='guard'||cmd==='prepare'?2:1))}
-// The skill line is shown on every turn (dimmed) so choosing Skill doesn't add a line.
-// On phones and small screens the dimmed skill line is left out until Skill is chosen.
 const compactCombat=()=>matchMedia('(pointer:coarse), (max-width:950px)').matches;
-const skillLine=(name,text,on)=>!on && compactCombat() ? '' : '<span class="skill-desc'+(on?'':' preview')+'">'+(on?'':'Skill · ')+(name?name+': ':'')+text+'</span>';
 
 // ───────── The battle engine ─────────
 // Every battle in the game runs through this one engine. A fight is a definition in FIGHTS: who
@@ -150,16 +147,17 @@ function renderBattle(){
  if(c.step==='target')return renderTarget();
  if(c.step==='tag')return renderTag();
  const deaf=H.ring>0,skillOn=c.step==='skill',name=skillName(c,H.id),cd=c.cd[a];selectSkill=skillOn;
- // On phones the panel holds two lines in every step, so it never grows: a turn shows the enemy's intent
- // and then a first-time tip or the Attack preview; Skill shows the skill and its preview instead (the
- // intent stays on the label above the enemy). Larger screens show everything.
- const compact=compactCombat(),alive=c.foes.filter(f=>f.hp>0),one=alive.length===1?alive[0]:null,cmd=skillOn?'skill':'attack';
- let body=compact&&skillOn?'':D.intent(c,H);
- const tip=deaf||compact&&skillOn?'':tipOnce(c,D.tip?.(c,H));
+ // The folded intent belongs to the main commands. The Skill view uses that space for the move and its preview.
+ const compact=compactCombat(),alive=c.foes.filter(f=>f.hp>0),one=alive.length===1?alive[0]:null;
+ let body=skillOn?'':D.intent(c,H);
+ const tip=deaf||skillOn?'':tipOnce(c,D.tip?.(c,H));
  if(tip)body+=' <b class="tip">'+tip+'</b>';
  if(deaf)body+=' <b>'+H.name+' is deafened: no skills this round.</b>';
- else if(skillOn)body+=skillLine(H.id==='tessa'?(compact?'Mend':'Mend ('+techOf('tessa')+')'):name,skillDesc(c,H)+(cd?' Ready in '+cd+'.':''),skillOn);
- if(one&&skillOn&&dealsDamage(H.id,cmd)&&!(compact&&tip))body+='<span class="skill-desc preview">'+(skillOn?name:'Attack')+' · '+preview(c,H,cmd,one,compact)+'</span>';
+ else if(skillOn){
+  const heading=H.id==='tessa'?'Mend · '+techOf('tessa'):name;
+  body+='<strong class="battle-skill-name">'+heading+'</strong>'+skillDesc(c,H)+(cd?' Ready in '+cd+'.':'');
+  if(one&&dealsDamage(H.id,'skill'))body+='<span class="skill-desc preview">'+preview(c,H,'skill',one,compact)+'</span>';
+ }
  const back=['Back',()=>{c.step='cmd';renderBattle()}];let buttons;
  if(skillOn){
   if(H.id==='tessa')buttons=[[cd?'Mend ⟳'+cd:'Mend',cd?null:()=>act('skill')],['Prepare',()=>act('prepare')],back];
@@ -170,7 +168,10 @@ function renderBattle(){
   buttons=[...(D.preButtons?.(c,H)||[]),['Attack',()=>aimCommand('attack')],...skill,['Guard',()=>act('guard')],...(D.extraButtons?.(c,H)||[]),...(c.bench?.some(b=>b.hp>0)?[['Tag',()=>{c.step='tag';renderBattle()}]]:[])];
  }
  controls('Round '+c.round,H.name+'’s turn',body,buttons);
- // A command the player hasn't used yet (Sweep, Kick, Signal Brine, Tag…) glows until they've tried it once.
+ if(skillOn)panel.classList.add('battle-skill');
+ const enabled=[...panel.querySelectorAll('.actions button:enabled')];
+ (skillOn?enabled[0]:enabled.find(b=>b.textContent==='Attack'))?.classList.add('default');
+ // Mark a command the player has not used yet, such as Sweep, Kick, Signal Brine or Tag.
  const plain=['Attack','Skill','Guard','Back','Confirm','Cover','Prepare','Mend'];
  for(const b of panel.querySelectorAll('.actions button')){const k=b.textContent.replace(/ ⟳\d+$/,'');if(!b.disabled&&!plain.includes(k)&&skillName(c,H.id)!==k&&!(state.usedCmds||[]).includes(k)){b.classList.add('new-cmd');b.addEventListener('click',()=>{(state.usedCmds??=[]).push(k);save()},{once:true})}}
  if(!skillOn && body){
