@@ -108,6 +108,13 @@ The party levels up together, so a reserve hero never falls behind.
 - **Brine** (Steel), harpooner. Met on the Salt Flats; she joins after Harbourmaster Quell.
   Harpoon (damage, pulls a foe out of the back row and interrupts its wind-up) or Barbed Line (stronger, exposes
   the target). Tag-in: Harpoon Pull.
+- **How each one shows their role.** Pell joins in a short scene (he lifts his wagon while Mara wedges the cracked
+  wheel; "somebody has to stand at the downhill end"), Wenna in one where a single whistle sets the whole quay moving.
+  The join message names what they do in battle. Their first fight then opens with their move on the whole line
+  (Pell's cart halves the next hits; Wenna's call adds +4), from the bench if they're benched, and says how to use it
+  again; once only. Brine, still a guest, helps in the eel fight: after its first dive (the fight's lesson), as it
+  resurfaces her line drags it into the shallows, open (+6) for that round. She joins after Quell saying what her line
+  does.
 
 **Pair moments:**
 - **Rowan & Mara:** the tower key (camp), and the mastery spar.

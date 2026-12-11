@@ -17,9 +17,10 @@ const FIGHTS=[
  ['Harrow',480,'state.party=["rowan","mara","tessa"];startRoadNow("harrow",false,false)'],
  ['Mastery wolf',480,'state.party=["rowan","mara","tessa"];startRoadNow("wolf",false,true)'],
  // Act I, Saltmere Coast: four fighters, with the party each fight really has (the gulls come before Pell joins).
- // 800 XP is about what a player has on arrival after Parts II and III.
+ // 800 XP is about what a player has on arrival after Parts II and III. Brine has been met by the crabs (so she hauls
+ // the eel up once, as in play), and Pell's once-only opening move is taken as already seen.
  ...[['Saltgulls (Act I)','gulls',false],['Shore crabs','crabs',true],['Tide eel','eel',true],['Toll cutters','cutters',true],['Quell + crane','quell',true]].map(([name,kind,pell])=>
-  [name,800,`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:"grain",party:["rowan","mara","tessa"]});Object.assign(state.saltmere,{arrived:true${pell?',recruit:"pell"':''}});startBattleNow("saltmere",{kind:"${kind}",practice:true})`])];
+  [name,800,`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:"grain",party:["rowan","mara","tessa"]});Object.assign(state.saltmere,{arrived:true,pellShown:true${pell?',recruit:"pell",brineMet:true':''}});startBattleNow("saltmere",{kind:"${kind}",practice:true})`])];
 // spread: only Attack, but each hit on the next foe in turn instead of focusing one.
 // gimmick: uses the fight's special action when offered (kick the sluice), otherwise skill-first. In Saltmere it
 // follows the tips: Sweep the gulls, Mara's skill on the crabs' shells, Guard while the eel is under, and against
