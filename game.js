@@ -561,7 +561,7 @@ function setupGrain(f){
  // Two toll guards keep the gate, one on each side of it.
  const stand=(id,sheet,x,y,size,face=1,heading=0)=>{const el=npc(id,sheet,x,y,face,size);el.classList.add('toll-guard');place(el,x,y,face,1,heading);return el};
  stand('n-guard1','guardSteps',58.5,66,19);stand('n-guard2','guardSteps',86,63,17,-1,1);
- if(state.harrowWon){stand('n-harrow','harrowSteps',64,63,21);view.insertAdjacentHTML('beforeend','<svg class="chalk" viewBox="0 0 60 22" style="left:83.6%;top:46.5%" aria-hidden="true"><g fill="none" stroke="#f4f1e6" stroke-width="2.2" stroke-linecap="round"><path d="M2 12q3-5 6 0t6 0"/><path d="M22 17h10M24 17q0-11 3-11t3 11M21 4l12 15"/><path d="M40 11h17M52 6l5 5-5 5"/></g></svg>')}
+ if(state.harrowWon){stand('n-harrow','harrowSteps',64,63,21);view.insertAdjacentHTML('beforeend','<img class="chalk mark-img" src="assets/mark1.png" alt="" style="left:82.8%;top:41%">')}
  else{const h=stand('n-harrow','harrowSteps',69,70,21,-1,1);if(state.choice)f.wolf=h}
  f.spots=[
   {x:16,r:3,label:'Ilyan · Hear the signal',when:()=>state.mage,act:()=>say([{...ILYAN,text:'Two low notes before the high one. He has to lift his bell arm. That is when I can catch it.'}],()=>{vset('heardSignal');backToField()})},

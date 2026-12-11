@@ -46,7 +46,7 @@ for (const [i,area] of SALTMERE.entries()) {
  fronts[area] = (saltFeet[i]+9)/100;
  needs[area] = ['townSteps','maraSteps'];
 }
-for (const name of [...Object.values(saltBackdrop),'freed','arena','boat','brine','gulls','gull0','gull1','gull2','crab','eel','cutter','quell','crane','brine-steps','flats-pan-wet','flats-pan-dry','cantor-steps','netter-steps','raker-steps','keeper-steps','child-steps','cutter-steps','quell-steps']) art['salt-'+name] = SALT+name+'.webp';
+for (const name of [...Object.values(saltBackdrop),'freed','arena','boat','gulls','gull0','gull1','gull2','crab','eel','cutter','quell','crane','brine-steps','flats-pan-wet','flats-pan-dry','cantor-steps','netter-steps','raker-steps','keeper-steps','child-steps','cutter-steps','quell-steps']) art['salt-'+name] = SALT+name+'.webp';
 for (const [who,id] of [['Brine','brine'],['The Cantor','cantor'],['Harbourmaster Quell','quell'],['Nessa','netter'],['Ossin','raker'],['Linn','linn'],['The innkeeper','keeper'],['Pip','pip'],['Garrison cutter','cutter']]) {
  art[id+'Face'] = SALT+id+'-face.webp';
  speakerPortraits[who] = id+'Face';
@@ -54,11 +54,12 @@ for (const [who,id] of [['Brine','brine'],['The Cantor','cantor'],['Harbourmaste
 const saltProps = ['mark2','mark3','notice','jammed','wheel','chain','kit','inn-sign'];
 for (const id of saltProps) art['salt-'+id] = SALT+id+'.png';
 // Battle frames. Heroes: 0 stance, 1 wind-up, 2 strike, 3 follow-through, 4 guard. Foes: see saltPose below.
-FRAMESETS.brine={n:5,top:0};
-FRAME_OF['salt-brine']='brine';
+// Brine's, Pell's and Wenna's frames share Rowan's scale: a 351 px canvas with the head at about the same height.
+FRAMESETS.brine={n:5,top:.236};
+FRAME_OF['salt-brine']='brine';art['salt-brine']=SALT+'brine-0.webp';
 for(let i=0;i<5;i++) art['brine-'+i]=SALT+'brine-'+i+'.webp';
 for(const id of ['pell','wenna']){
- FRAMESETS[id]={n:5,top:.04};FRAME_OF['salt-'+id]=id;art['salt-'+id]=SALT+id+'-0.webp';
+ FRAMESETS[id]={n:5,top:.236};FRAME_OF['salt-'+id]=id;art['salt-'+id]=SALT+id+'-0.webp';
  for(let i=0;i<5;i++) art[id+'-'+i]=SALT+id+'-'+i+'.webp';
 }
 // Crab: 0 claws out, 1 tucked behind its raised shell, 2 shell cracked. Cutter: 0 ready, 1 wind-up, 2 slash.

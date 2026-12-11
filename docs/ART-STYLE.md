@@ -34,7 +34,24 @@ The references are:
 ## What's missing, most noticeable first
 
 Known: the Mill Pond horse's battle frames still wear a blanket where her field sprite has a strap harness (the
-colours now match; the shapes need a redraw). Pell's head stays a touch large for his body next to Rowan.
+colours now match; the shapes need a redraw). A few older Prologue backgrounds are lower resolution than 1376×688 and
+look slightly softer (Mill Pond, the gate and sentinel courtyards, the cart road).
+
+Replaced in December 2026 (art pack 3, made from the hand-off brief):
+- Brine's, Pell's and Wenna's battle frames, redrawn at Rowan's scale (a 351 px canvas, `FRAMESETS` top .236) and
+  matching their walk sheets and portraits: Pell young in his straw cap, Wenna in her purple starred headscarf.
+- Twelve Act I portraits re-framed like the Prologue's (Brine, the Cantor, Quell, Nessa, Ossin, the innkeeper, Linn,
+  Pip, the cutter, Ione, Abel, Dace).
+- Captain Harrow (walk sheet, portrait, battle frames) and the Grain Road toll guards in the First Warden's livery:
+  crimson tabards and a gold bell, instead of blue with sun and tower crests.
+- The toll cutter's battle frames with the closed, barred great helm he wears walking.
+- Wren's first chalk mark as pixel art (`assets/mark1.png`, was drawn in code) and her fourth as chalk rather than a
+  painted board; the requisition notice and the impound seal with the crimson bell.
+- The Reedbank at high water (`assets/riverside-highwater.webp`) and the low-water stepping stones (`assets/stones.png`),
+  both drawn in code before.
+
+**The First Warden's livery:** everyone who serves Voss wears crimson (`#9b2335`) tabards over grey mail with gold
+trim and a round shield with a gold bell; his seals and banners are a crimson bell. Never blue.
 
 Most recently adjusted (December 2026), with the scripts in `tools/art/` so they can be re-run or reversed:
 - The Mill Pond horse's battle frames (`assets/frames/horse-0..2.webp`) recoloured to her field sprite: dark brown

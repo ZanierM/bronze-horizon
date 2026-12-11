@@ -280,8 +280,6 @@ function scatter(n, w, h, colours, seed) {
 }
 const SVG = {
  grain: px('0 0 60 14', scatter(70, 58, 12, ['#f2c95c', '#d9a640', '#ffe08a'], 3)),
- stones: px('0 0 400 20', [18, 52, 86, 122, 158, 196, 232, 270, 306, 342, 378].map((x, i) => '<ellipse cx="' + x + '" cy="' + (10 + (i % 2) * 3) + '" rx="13" ry="5" fill="#9c9483" stroke="#4f4a40"/><path d="M' + (x - 8) + ' ' + (8 + (i % 2) * 3) + ' h12" stroke="#c9c2b0"/>').join(''), 'preserveAspectRatio="none"'),
- highwater: px('0 0 100 30', '<defs><linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb0e4"/><stop offset="1" stop-color="#2a63ad"/></linearGradient></defs><rect width="100" height="30" fill="url(#hw)" opacity=".94"/><g stroke="#d6eefb" stroke-width=".5" opacity=".8"><path d="M4 3h7M30 5h9M62 2h6M84 6h8M14 11h6M47 13h9M75 10h7M22 20h8M55 23h6M88 18h7"/></g><rect width="100" height="1" fill="#e9f6ff" opacity=".9"/>', 'preserveAspectRatio="none"'),
  spokes: px('0 0 40 40', '<g stroke="#2c1a0c" stroke-width=".9" opacity=".35"><path d="M20 3V37M3 20H37M8 8L32 32M32 8L8 32"/></g><circle cx="20" cy="20" r="18.4" fill="none" stroke="#e9f4ff" stroke-width=".9" stroke-dasharray="2 4" opacity=".75"/><circle cx="20" cy="20" r="14" fill="none" stroke="#bfe6ff" stroke-width=".6" stroke-dasharray="1 5" opacity=".55"/>'),
 };
 
@@ -491,8 +489,8 @@ function mouseDash() {
 function setupRiverside(f) {
  const v = state.v;
  signpost(6.5, 66, '↑ Aster', 'aster'); signpost(95, 66, 'Mill pond →', 'pond');
- if (v.wheel) prop('highwater', 50, 100, 100, SVG.highwater, 860, 25.5);
- else { prop('stones', 59, 96, 78, SVG.stones, 870, 5); if (v.nell || v.waterline) prop('glint steps', 25, 79, 2.4, '') }
+ if (v.wheel) prop('highwater', 50, 100, 100, '<img src="assets/riverside-highwater.webp" alt="" draggable="false">', 860);
+ else { prop('stones', 59, 97, 62, '<img src="assets/stones.png" alt="" draggable="false">', 870); if (v.nell || v.waterline) prop('glint steps', 25, 79, 2.4, '') }
  prop('sidedoor', 46, 68.3, 4.6, '<img src="' + (v.door ? art.riverDoorOpen : art.riverDoorShut) + '" alt="">', 690);
  const washX = v.wheel ? 13 : 17;
  prop('wash-station',washX,72,8,'<img src="'+art.nellWashing+'" alt="Nell washing linen">');

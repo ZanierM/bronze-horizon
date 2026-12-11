@@ -401,3 +401,5 @@
 .forge-chimney i{position:absolute;left:47%;top:1%;width:2px;height:2px;background:#ffe4a3;box-shadow:3px -4px #ffad54,-3px 2px #ffb43c;animation:forge-embers 1.4s infinite}
 @keyframes forge-embers{to{transform:translate(6px,-13px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.wheel-face svg,.mill-foam,.forge-chimney i{animation:none!important}}
+.chalk.mark-img{width:3%;filter:drop-shadow(1px 1px 0 #1e1410a0);opacity:.95;image-rendering:pixelated}
+.prop.highwater img,.prop.stones img{display:block;width:100%;height:auto;image-rendering:pixelated}
