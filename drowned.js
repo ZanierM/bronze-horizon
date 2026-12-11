@@ -110,7 +110,7 @@ function drownObjective(){
  if(!d.wheel)return at('dPipes','Free the seized sluice wheel','Mara can free the seized sluice wheel.');
  if(!d.engine){
   if(!d.sentry)return low?at('dPipes','Get past the drowned sentry','A drowned sentry stands between the party and the vault door.'):at('dPipes','Drain the hall at the sluice wheel','Turn the sluice wheel to drain the hall.');
-  if(!d.divers)return at('dVaults','Clear the divers from the vaults','Garrison divers are guarding the reading desk.');
+  if(!d.divers)return low?at('dVaults','Clear the divers from the vaults','Garrison divers are guarding the reading desk.'):at('dPipes','Drain the hall at the sluice wheel','Turn the sluice wheel to drain the hall. The divers in the vaults are waiting for low water.');
   if(!d.ledger)return at('dVaults','Read the route ledgers at the reading desk','Read the route ledgers at the reading desk.');
   if(!d.mark4)return at('dVaults','Read Wren’s chalk on the reading desk','Read Wren’s chalk mark beside the Sinking record.');
   if(!low)return at('dPipes','Drain the hall at the sluice wheel','Turn the sluice wheel to drain the hall. The engine hatch is on the floor.');
@@ -216,7 +216,8 @@ function setupDrowned(f){
   }
  }
  if(f.area==='dVaults'){
-  if(!d.divers)spawn('divers',40,'diver','Garrison divers','Two of them, at the foot of the stair.',true);
+  // The divers wait for low water: at high tide they're out in the flooded channel and the desk is out of bounds.
+  if(!d.divers){if(low)spawn('divers',40,'diver','Garrison divers','Two of them, at the foot of the stair.',true)}
   else{
    spot(20,d.ledger?'Read the route ledgers again':'Read the route ledgers',ledgerScene,findable(item('drown-ledger',20,3.4,y-9),()=>!stn().ledger));
    if(d.ledger){
@@ -505,15 +506,15 @@ const drownBattles={
 };
 function drownFoe(k,i,d){return {k,uid:'df'+i,art:'drown-'+k,...d}}
 function drownFoeList({kind}){
- if(kind==='lampreys')return [0,1,2].map(i=>drownFoe('lamprey',i,{name:['Grey lamprey','Silt lamprey','Pale lamprey'][i],aff:'wild',hp:42,x:[63,76,89][i],bottom:[25,31,22][i],h:15}));
+ if(kind==='lampreys')return [0,1,2].map(i=>drownFoe('lamprey',i,{name:['Grey lamprey','Silt lamprey','Pale lamprey'][i],aff:'wild',hp:42,x:[63,76,89][i],bottom:[20.5,24,27.5][i],h:15}));
  if(kind==='sentry')return [0,1].map(i=>drownFoe('sentry',i,{name:i?'Weeded sentry':'Barnacled sentry',aff:'forge',hp:76,x:[68,86][i],bottom:[25,21][i],h:31}));
  if(kind==='divers')return [0,1].map(i=>drownFoe('diver',i,{name:i?'Hook diver':'Flare diver',aff:'steel',hp:i?60:55,x:[67,85][i],bottom:[25,21][i],h:30,flarer:!i}));
  const v=!!stn().valveOrder;
  return [
   drownFoe('tide-engine',0,{k:'engine',name:'The Tide Engine',short:'Tide Engine',the:'the engine',aff:'forge',hp:300,x:80,bottom:22,h:62,cls:['drown-engine'],anchored:true}),
-  drownFoe('dace',1,{name:'Sluicemaster Dace',short:'Dace',the:'Dace',aff:'steel',hp:90,x:59,bottom:31,h:29,cls:['drown-dace'],anchored:true}),
+  drownFoe('dace',1,{name:'Sluicemaster Dace',short:'Dace',the:'Dace',aff:'steel',hp:90,x:60,bottom:24,h:29,cls:['drown-dace'],anchored:true}),
   {k:'governor',uid:'df2',art:'drown-governor',name:'Governor wheel',short:'Governor',the:'the governor',aff:'forge',hp:v?30:0,hidden:!v,openTag:'Weak point',x:74,bottom:56,h:12,cls:['drown-governor'],anchored:true},
-  ...[3,4].map(i=>drownFoe('diver',i,{name:i===3?'Intake diver':'Channel diver',aff:'steel',hp:0,hidden:true,x:[52,63][i-3],bottom:[17,15][i-3],h:27}))];
+  ...[3,4].map(i=>drownFoe('diver',i,{name:i===3?'Intake diver':'Channel diver',aff:'steel',hp:0,hidden:true,x:[52,69][i-3],bottom:[22,21][i-3],h:27}))];
 }
 function drownFoes(o){return drownFoeList(o).map(f=>f.hp?{...f,hp:saltHp(f.hp)}:f)}
 const drownSoakTag=c=>c.heroes.some(h=>h.soaked&&h.hp>0);
@@ -771,7 +772,7 @@ FIGHTS.drowned={
   c.boss=c.kind==='engine';c.flare=null;
   if(c.kind==='engine'){const g=c.foes[2];g.exposed=!g.hidden;g.openTag='Weak point'}
  },
- bg:o=>({lampreys:'drown-channel',sentry:'drown-pipes-low',divers:'drown-vaults-'+tide(),engine:'drown-arena'})[o.kind],
+ bg:o=>({lampreys:'drown-channel',sentry:'drown-pipes-low',divers:'drown-vaults-low',engine:'drown-arena'})[o.kind],
  label:o=>o.kind==='engine'?'The Engine Deep':areas[drownBattles[o.kind].area].name,
  classes:o=>['salt-battle','drown-battle','drown-'+o.kind],heroClass:'salt-hero',
  heroAt:i=>[[12,23,34,45][i],23,30],

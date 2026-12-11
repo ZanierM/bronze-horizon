@@ -198,7 +198,8 @@ say where the build differs. The code is `drowned.js`, the art `assets/drowned/`
   ledgers' record of **the Sinking** (three kingdoms gave the roads to the sea so no one bell could rule them), the
   Cantor arriving soaked to read the oldest hand, **Wren's fourth mark** (a struck-out bell and an arrow east, to
   Concord), and Rowan copying the engine's valve order (optional: it marks the governor from the start).
-- The engine hatch opens once the divers (who carry its key) are beaten and the ledger and the mark are read.
+- The vault divers wait for low water, so they (and the reading desk they guard) are there only at low tide. The
+  engine hatch opens once the divers (who carry its key) are beaten and the ledger and the mark are read.
 - Side quests, each with a keepsake:
   - The damp lung (Tessa): the dry herbs are on the vaults' top shelf, reachable only at high tide by Brine's punt.
     **Dried sea-lavender:** Tessa's Prepare also restores 6 HP to everyone it readies.

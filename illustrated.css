@@ -766,3 +766,9 @@ html body .frame #view.battlefield.drown-battle img.unit.drown-governor{translat
 .drown-flare{position:absolute;width:auto;transform:translate(-50%,-100%);z-index:45;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 0 4px #ff6a3dcc);animation:drown-flicker .5s steps(2) infinite}
 @keyframes drown-flicker{50%{filter:drop-shadow(0 0 7px #ffb070)}}
 @media(prefers-reduced-motion:reduce){.drown-flare{animation:none}}
+/* Upright phones, the Channel: the roof walkway is narrow, so both ranks stand a little lower to keep the back rank
+   on the plates rather than against the sea. */
+@media(orientation:portrait){
+ html body .frame.frame #view.battlefield.drown-lampreys.salt-battle:has(#unit-3) img.unit:is(#unit-0,#unit-2){bottom:30%!important}
+ html body .frame.frame #view.battlefield.drown-lampreys.salt-battle:has(#unit-3) img.unit:is(#unit-1,#unit-3){bottom:20%!important}
+}
