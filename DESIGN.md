@@ -3,8 +3,9 @@
 A turn-based adventure in warm pixel art with a navy-and-gold interface. It runs as one static page on GitHub Pages.
 
 The story is told in a **Prologue** (three parts, in the Vale of Aster) and then **Acts**, each made of regions on a
-world map. The Prologue and Act I's first region, **Saltmere Coast**, are playable end to end. Everything after
-that is planned.
+world map. The Prologue and Act I's first two regions, **Saltmere Coast** and **the Drowned Station**, are playable
+end to end. Act I's finale, **Concord**, is proposed in `docs/locations/03-concord.md`; everything after that is
+planned.
 
 ## Pillars
 
@@ -58,6 +59,10 @@ The party levels up together, so a reserve hero never falls behind.
 - **Party levels 1–6** at 0 / 100 / 260 / 520 / 760 / 1150 XP: about level 3 by the end of Part I, 4 in Part II, 5 at
   Harrow and 6 at Quell. Health grows to level 3 and then holds, so the fights tuned there keep their balance;
   later levels add skills instead.
+- **Planned (agreed in outline, December 2026):** the party reaches level 6 during the Drowned Station, so the cap
+  rises to **8** (1600 and 2150 XP) with a **capstone at level 7 in every branch**, and from Act II rewards are
+  techniques and keepsakes rather than XP. The proposed capstones and techniques are in
+  `docs/locations/03-concord.md`.
 - **Skill trees for every hero:** two branches each. Each level after the first gives a skill point, but every hero
   can learn all but one node, so each build leaves something out. Rowan's and Mara's trees have a third tier at
   level 5; Ilyan, Tessa, Brine, Pell and Wenna have tiers at levels 3 and 5. Their techniques are separate and still
@@ -235,6 +240,11 @@ say where the build differs. The code is `drowned.js`, the art `assets/drowned/`
   causeway posts east towards Concord.
 - Pair talks at the Mess: Mara and Brine on the sluice, Ilyan and Tessa on Abel, Brine and Pell or Wenna on the coast.
   Rowan and the Cantor talk over Wren's handwriting in the vaults.
+
+**Region 3 · Concord (proposed, Act I's finale).** The brief is `docs/locations/03-concord.md`, with six decisions to
+confirm. In short: the city where Voss's master bell was cast, where everyone is fed and nobody can leave; a day
+and curfew bell shift instead of a tide; Rowan finds Wren, who stays; the master bell has gone west to Aster; the
+boss is Provost Hale and the Gate Bell, whose low-low-high signal changes the turn order.
 
 ### Later (planned, not designed in detail)
 - The world map already names the regions still to come once rumours reach them: Glasswind Steppe, Frostbell Peaks,
