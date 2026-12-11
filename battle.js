@@ -59,7 +59,7 @@ const skillLine=(name,text,on)=>!on && compactCombat() ? '' : '<span class="skil
 // foes(o), heroAt(i), heroClass, layout(c), chooseOrder(c), plans(c), intent(c,H), tip(c,H),
 // skillNote(c,H), preButtons(c,H), extraButtons(c,H), command{name:fn}, afterHit(c,H,cmd,foe,lines),
 // onShellBreak(c,foe), onContact(c), foeTurn(c,f,lines), onIntercept(c), afterFoes(c,lines),
-// endRound(c), foeTags(c,f), extraStats(c), onStats(c), onRender(c), onMark(c,f,el), markInset(c,el),
+// endRound(c), halves(c,f) (true: hits on f are halved), foeTags(c,f), extraStats(c), onStats(c), onRender(c), onMark(c,f,el), markInset(c,el),
 // targetNote(c,f), enemyTitle(c), victory(c), retry(c), stepBack(c), defeatText, endPractice(c).
 const FIGHTS={};
 const VERB={charge:'charges',snap:'snaps',lunge:'lunges',claw:'rakes',pounce:'pounces',bite:'bites',rake:'rakes',bash:'bashes',thrust:'thrusts',bell:'rings the bell',sweep:'sweeps',strike:'strikes'};
@@ -74,7 +74,7 @@ function startBattle(key,o={}){
  });
  gate([...D.assets(o),...FRAME_KEYS,...assets],()=>startBattleNow(key,o));
 }
-function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();
+function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();view.parentElement.style.removeProperty('--bar-w');view.parentElement.style.setProperty('--bar-min',FIGHTS[key].party(o).length>3?'32%':'36%');
  const D=FIGHTS[key],ids=D.party(o),L=growth();
  const make=id=>{const H=HEROES[id],hp=H.hp+6*L;return {id,name:H.name,hp,max:hp,atk:H.atk+(D.vale?L:0),down:0,bleed:0,ring:0,prep:0}};
  const heroes=ids.map(make),bench=D.bench?D.bench(o).map(make):null;
@@ -127,13 +127,13 @@ function heroDamage(c,H,cmd,foe){
  if(foe.crack){dmg+=3;bonus.push('cracked +3')}
  if(foe.exposed){const e=foe.openBonus?foe.openBonus(H):6;dmg+=e;bonus.push((foe.openLabel||'open')+' +'+e)}
  const breaks=!!foe.shell&&!foe.unbreakable&&hammer&&(skill||(c.vale&&hasSkill('mara','Split Shell')));
- const halved=!!foe.shell&&!breaks;if(halved)dmg=Math.ceil(dmg/2);
+ const halved=!!foe.shell&&!breaks||!!c.def.halves?.(c,foe);if(halved)dmg=Math.ceil(dmg/2);
  const note=affNote(AFF[H.id],foe.aff);if(note)bonus.push(note);
  return {dmg:affDmg(dmg,AFF[H.id],foe.aff),bonus,breaks,halved}}
 // The word under a damage number: why it was bigger or smaller than usual.
 function hitTag(H,foe,hit){if(hit.breaks)return foe.shellName==='Shield wall'?'shield broken!':'shell cracked!';if(hit.halved)return 'halved';const m=affMul(AFF[H.id],foe.aff);return m>1?'strong ×'+m:m<1?'weak ×'+m:''}
 // The short form fits one line on a phone: "24 dmg ×1.25 · 144 → 120 HP".
-const preview=(c,H,cmd,foe,short)=>{const d=heroDamage(c,H,cmd,foe).dmg,n=affNote(AFF[H.id],foe.aff),m=affMul(AFF[H.id],foe.aff);return d+' dmg'+(short?(m!==1?' ×'+m:''):n?' ('+n+')':'')+' · '+(short?'':foe.short.replace(/^(Left|Right) /,'')+' ')+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
+const preview=(c,H,cmd,foe,short)=>{if(foe.submerged)return 'underwater: no damage, and it bites back';const d=heroDamage(c,H,cmd,foe).dmg,n=affNote(AFF[H.id],foe.aff),m=affMul(AFF[H.id],foe.aff);return d+' dmg'+(short?(m!==1?' ×'+m:''):n?' ('+n+')':'')+' · '+(short?'':foe.short.replace(/^(Left|Right) /,'')+' ')+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
 function renderBattle(){
  const c=combat,D=c.def,a=c.actor,H=c.heroes[a],face=HEROES[H.id].face;
  D.onRender?.(c);battleStats(c);battleMarks(c);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},120);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},600);
@@ -165,34 +165,110 @@ function renderBattle(){
  for(const b of panel.querySelectorAll('.actions button')){const k=b.textContent.replace(/ ⟳\d+$/,'');if(!b.disabled&&!plain.includes(k)&&skillName(c,H.id)!==k&&!(state.usedCmds||[]).includes(k)){b.classList.add('new-cmd');b.addEventListener('click',()=>{(state.usedCmds??=[]).push(k);save()},{once:true})}}
  if(!skillOn && body){
   const details=document.createElement('details'), summary=document.createElement('summary');
-  summary.textContent=H.name+' · Intent';details.className='turn-intent';
+  // The summary names the turn on large screens. On a landscape phone it is the short line instead: the threat
+  // and what this hero can do about it ("Charge → Mara · Rowan can Cover"), and opening it shows the full text in
+  // a box over the heroes' side of the field, so the foe, its warning and its health stay in view.
+  const short=threatLine(c,H);
+  summary.innerHTML='<span class="sum-long">'+H.name+' · Intent</span><span class="sum-short">'+short+'</span>';details.className='turn-intent';
   const description=panel.querySelector('p');description.before(details);details.append(summary,description);
+  const pop=document.createElement('div');pop.className='intent-pop';pop.innerHTML=description.innerHTML;view.parentElement.append(pop);
+  details.addEventListener('toggle',placeIntentPop);
   // A first-time tip shouldn't hide behind the folded intent on a phone: open it for that turn.
   if(tip)details.open=true;
+  placeIntentPop();
  }
+ fitCommandBar();
 }
-function aimCommand(cmd){const c=combat,alive=c.foes.filter(f=>f.hp>0);
- if(alive.length===1 && cmd!=='attack')return act(cmd,alive[0].i);
- c.pending=cmd;c.step='target';if(c.foes[c.sel]?.hp<=0)c.sel=alive[0].i;renderTarget()}
+// Short suggestions for the threat line, using the party and commands this hero actually has.
+const canSkill=(c,H,id)=>H.id===id&&!c.cd[c.actor]&&!H.ring;
+// A hero's skill is still on offer this round: standing, not yet acted (any order where the player chooses it),
+// recharged and not deafened.
+function skillOpen(c,id){const i=c.heroes.findIndex(h=>h.id===id),h=c.heroes[i];if(!h||h.hp<=0||h.ring||c.cd[i])return false;
+ return i===c.actor||(c.acted?!c.acted.has(i):i>c.actor)}
+// Rowan's Cover can still take a single hit aimed at someone else this round.
+const coverOpen=(c,t)=>t!=null&&c.heroes[t]?.id!=='rowan'&&c.heroes[t]?.hp>0&&c.cover<0&&skillOpen(c,'rowan');
+// The usual answer to one foe's plan: Guard what's coming at you, Cover what's coming at someone else.
+function answerHint(c,H,p){if(!p||p.act==='none'||p.act==='horse')return '';
+ if(p.targets?.length>1)return 'Guard halves it';
+ if(c.cover>=0&&c.cover!==p.t&&!p.noCover)return 'Rowan is covering';
+ if(p.t===c.actor)return coverOpen(c,p.t)&&!p.noCover?(p.dodge?'Guard to sidestep, or Rowan can Cover':'Guard, or Rowan can Cover'):p.dodge?'Guard to sidestep':'Guard halves it';
+ if(coverOpen(c,p.t)&&!p.noCover)return 'Rowan can Cover';
+ return ''}
+// Landscape phones: the command bar takes the width its commands need, from 32% of the screen up, and keeps it for
+// the rest of the fight so the party cards beside it don't jump between turns.
+function fitCommandBar(){const c=combat,frame=view.parentElement,row=panel.querySelector('.actions');
+ if(!c||!row)return;for(const b of row.children)b.classList.toggle('words',/\s/.test(b.textContent.trim()));
+ if(!matchMedia('(orientation:landscape) and (max-height:500px)').matches)return;
+ // A centred row that overflows spills both ways, which scrollWidth doesn't see: add up the buttons instead.
+ const need=()=>{const cs=getComputedStyle(row),bs=[...row.children],used=bs.reduce((n,b)=>n+b.getBoundingClientRect().width,0)+(parseFloat(cs.columnGap)||0)*Math.max(0,bs.length-1)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
+  return {over:used>row.clientWidth+1,w:Math.ceil(panel.offsetWidth+used-row.clientWidth+2)}};
+ const cap=frame.clientWidth*.58;row.classList.remove('tight');let n=need();
+ // Past the widest bar, two-word labels wrap onto two lines rather than spill out of their buttons; the bar then
+ // takes only what the wrapped row needs.
+ if(n.w>cap+1){row.classList.add('tight');n=need()}
+ if(n.over&&n.w>(c.barW||0)){c.barW=Math.min(n.w,cap);frame.style.setProperty('--bar-w',c.barW+'px')}}
+// The short line: each foe's threat once, then what the hero whose turn it is can do about it.
+function threatLine(c,H){
+ const groups=new Map();
+ for(const f of c.foes.filter(f=>f.hp>0&&!f.hidden&&f.plan?.chip)){const [verb,who]=(c.def.markText?.(c,f)||f.plan.chip).split(' → ');const g=groups.get(verb)||[];if(who&&!g.includes(who))g.push(who);groups.set(verb,g)}
+ const chips=[...groups].map(([verb,who])=>who.length?verb+' → '+who.join(', '):verb);
+ const hint=c.def.hint?.(c,H)||'';
+ return [chips.join(' · '),hint].filter(Boolean).join(' · ')||'No threat this turn';
+}
+// The expanded intent goes where it hides the least: under the health plates at the top, or above the party cards.
+// Foes, their warnings and their plates weigh most, then the markers over the heroes, then the heroes themselves.
+function placeIntentPop(){
+ const pop=document.querySelector('.intent-pop'),frame=view.parentElement;if(!pop)return;
+ const open=!!panel.querySelector('.turn-intent[open]');pop.hidden=!open;if(!open)return;
+ const F=frame.getBoundingClientRect(),S=stats.getBoundingClientRect(),P=panel.getBoundingClientRect(),vis=e=>e.offsetParent&&!e.hidden;
+ const rects=(sel,w)=>[...view.querySelectorAll(sel)].filter(vis).map(e=>({r:e.getBoundingClientRect(),w,foe:w>=10}));
+ const things=[...[...view.querySelectorAll('img.unit')].filter(e=>vis(e)&&!/^unit-\d$/.test(e.id)).map(e=>({r:e.getBoundingClientRect(),w:10,foe:true})),
+  ...rects('.intent',10),...rects('.enemy-plate',10),...rects('.threat',6),...rects('.turn-diamonds',3),
+  ...[...view.querySelectorAll('img.unit')].filter(e=>vis(e)&&/^unit-\d$/.test(e.id)).map(e=>({r:e.getBoundingClientRect(),w:1}))].filter(t=>t.w);
+ const hudTop=Math.max(F.top+8,...[...view.querySelectorAll('.enemy-health,.badge')].filter(vis).map(e=>e.getBoundingClientRect().bottom+6));
+ const left=Math.max(F.left+6,S.left),floor=Math.min(S.top,P.top)-6,over=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+ let best=null;
+ for(const at of ['top','bottom']){
+  // Width: up to the first foe-side thing in the band the box would use, and never past the command bar.
+  let h=90,right=0;
+  for(let k=0;k<2;k++){
+   const top=at==='top'?hudTop:floor-h,bottom=at==='top'?hudTop+h:floor;
+   right=Math.min(P.left-8,F.left+Math.min(F.width*.62,460),...things.filter(t=>t.foe&&t.r.bottom>top&&t.r.top<bottom&&t.r.right>left+150).map(t=>t.r.left-6));
+   pop.style.width=Math.max(170,right-left)+'px';pop.style.maxHeight=Math.max(60,floor-hudTop)+'px';h=pop.offsetHeight||h}
+  const box={left,right:left+Math.max(170,right-left),top:at==='top'?hudTop:floor-h,bottom:at==='top'?hudTop+h:floor};
+  const cost=things.reduce((n,t)=>n+t.w*over(box,t.r),0)+(box.bottom>floor+1||box.top<hudTop-1?1e6:0);
+  if(!best||cost<best.cost)best={at,box,cost,w:box.right-box.left}}
+ pop.dataset.at=best.at;pop.style.left=best.box.left-F.left+'px';pop.style.width=best.w+'px';
+ if(best.at==='top'){pop.style.top=best.box.top-F.top+'px';pop.style.bottom=''}else{pop.style.bottom=F.bottom-floor+'px';pop.style.top=''}
+}
+// With exactly one foe that can be targeted, Attack and damaging skills strike at once: one press, no Confirm.
+// The target screen stays for real choices (two hounds, the crane's gear beside Quell) and for a lone target that
+// would punish the hit (the eel under the water), so its preview can still be read and the attack called off.
+const legalTargets=c=>c.foes.filter(f=>f.hp>0&&!f.hidden);
+function aimCommand(cmd){const c=combat,alive=legalTargets(c);
+ if(alive.length===1&&!alive[0].submerged)return act(cmd,alive[0].i);
+ c.pending=cmd;c.step='target';if(!alive.includes(c.foes[c.sel]))c.sel=alive[0].i;renderTarget()}
 function renderTarget(){
  const c=combat,H=c.heroes[c.actor],f=c.foes[c.sel],name=c.pending==='skill'?skillName(c,H.id):'Attack';
  battleStats(c);battleMarks(c);
- const what=f.plan.act==='horse'?'circling the horse':f.plan.act==='lunge'?'about to lunge at '+c.heroes[f.plan.t].name:f.plan.chip.replace(/^./,ch=>ch.toLowerCase()),note=c.def.targetNote?.(c,f)||'',compact=compactCombat(),one=c.foes.filter(x=>x.hp>0).length===1;
+ const what=f.plan.act==='horse'?'circling the horse':f.plan.act==='lunge'?'about to lunge at '+c.heroes[f.plan.t].name:f.plan.chip.replace(/^./,ch=>ch.toLowerCase()),note=c.def.targetNote?.(c,f)||'',compact=compactCombat(),one=legalTargets(c).length===1;
  controls('Choose a target',H.name+' · '+name,'<b class="pick">▶\uFE0E '+f.short+'</b> · '+f.hp+' HP · '+what+'. '+note+' <span class="skill-desc">'+name+': '+preview(c,H,c.pending,f,compact)+'.'+(compact||one?'':' Tap an enemy, or use ◀\uFE0E ▶\uFE0E, then Confirm.')+'</span>',
   [...(one?[]:[[compact?'◀\uFE0E':'◀\uFE0E Prev',()=>cycleFoe(-1)]]),['Confirm',()=>act(c.pending,c.sel)],...(one?[]:[[compact?'▶\uFE0E':'Next ▶\uFE0E',()=>cycleFoe(1)]]),['Back',()=>{c.step=c.pending==='skill'?'skill':'cmd';renderBattle()}]],HEROES[H.id].face);
  // With one enemy there is nothing to cycle; the cursor and focus sit on Confirm either way.
- const confirm=[...panel.querySelectorAll('.actions button')].find(b=>b.textContent==='Confirm');confirm?.classList.add('default');confirm?.focus({preventScroll:true})}
-function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const i=(c.sel+d*k+n*2)%n;if(c.foes[i].hp>0){c.sel=i;break}}renderTarget()}
-function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0)return;if(c.sel===i)return act(c.pending,i);c.sel=i;renderTarget()}
+ const confirm=[...panel.querySelectorAll('.actions button')].find(b=>b.textContent==='Confirm');confirm?.classList.add('default');confirm?.focus({preventScroll:true});fitCommandBar()}
+function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const i=(c.sel+d*k+n*2)%n;if(c.foes[i].hp>0&&!c.foes[i].hidden){c.sel=i;break}}renderTarget()}
+function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0||c.foes[i].hidden)return;if(c.sel===i)return act(c.pending,i);c.sel=i;renderTarget()}
 document.addEventListener('keydown',e=>{
  if(mode!=='encounter'||!combat?.def||busy||combat.step!=='target')return;
  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();cycleFoe(-1)}
  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();cycleFoe(1)}
  if(e.key==='Escape'){e.preventDefault();combat.step='cmd';renderBattle()}});
+// Each hero attacks in their own weight: Rowan's sword is quick footwork, Mara's and Pell's blows are planted and
+// heavy, Ilyan's wind and Brine's harpoon stay in their stance and let the gust or the line fly.
+const HERO_STYLE={ilyan:'wind',brine:'throw',mara:'smash',pell:'smash'};
 async function heroStrike(c,a,foe,cmd,onContact){const H=c.heroes[a];
- // The three-quarter battle sprites lunge in on their own; the old side-on swing strips no longer match them.
- const type=H.id==='ilyan'?'wind':H.id==='mara'||H.id==='pell'?'smash':'slash',heavy=cmd==='skill'&&H.id==='mara';
- return framed(a,hit=>strike(a,foe.uid,type,()=>{hit();onContact?.();if(heavy)spark(foe.uid,'#ffdf91','impact')}))}
+ const type=HERO_STYLE[H.id]||'slash',heavy=cmd==='skill'&&H.id==='mara';
+ return framed(a,(hit,recover)=>strike(a,foe.uid,type,()=>{hit();onContact?.();if(heavy)spark(foe.uid,'#ffdf91','impact')},recover))}
 async function act(cmd,ti=null){
  const c=combat;if(busy||mode!=='encounter')return;busy=true;selectSkill=false;
  const D=c.def,a=c.actor,H=c.heroes[a],face=HEROES[H.id].face,lines=[];c.step='cmd';
@@ -235,7 +311,11 @@ async function act(cmd,ti=null){
   if(foe.hp<=0)foeDown(foe);
  }else{controls('Action',H.name,msg,[],face);await pause(300)}
  battleStats(c);battleMarks(c);skipHint();
- await hold(clamp(700+msg.length*15,1100,2600));
+ // A plain hit the player has seen before reads quickly; anything with more going on (a break, a knockout, a
+ // tip-worthy bonus, a support move) keeps the longer hold.
+ const routine=!!foe&&lines.length===1&&!hit.breaks&&!hit.halved&&hit.bonus.every(b=>/strong|weak/.test(b))&&state.seenPlainHit;
+ if(foe&&lines.length===1)state.seenPlainHit=true;
+ await hold(routine?clamp(450+msg.length*8,800,1400):clamp(700+msg.length*15,1100,2600));
  if(combat!==c)return;
  if(c.foes.every(f=>f.hp<=0))return battleVictory(c);
  if(free){busy=false;renderBattle();return}
@@ -246,7 +326,7 @@ async function foeStrike(c,f,who,p,apply,miss=false){
  if(c.def.foeStrike)return c.def.foeStrike(c,f,who,p,apply,miss);
  if(f.style==='vale')return valeEnemyStrike(f.uid,who,p.act,apply,miss);
  if(miss){await motion(who,[{transform:'none'},{transform:'translateY(-12px)'},{transform:'none'}],350);numberAt(who,'Miss');return}
- if(f.k==='harrow')return p.act==='bell'?harrowBell(f.uid,who):framed(f.uid,hit=>strike(f.uid,who,'smash',()=>{hit();apply?.()}));
+ if(f.k==='harrow')return p.act==='bell'?harrowBell(f.uid,who):framed(f.uid,(hit,recover)=>strike(f.uid,who,'smash',()=>{hit();apply?.()},recover));
  await strike(f.uid,who,p.targets?.length>1?'sweep':'claw',apply)}
 // One foe carries out its plan: cover, dodges, guard, statuses and Rowan's counter all work the same in every fight.
 async function foeAttack(c,f,lines){
@@ -277,7 +357,7 @@ async function foeAttack(c,f,lines){
  if(intercept&&R.hp>0&&R.down)lines.push('Knocked down, Rowan can’t strike back.');
  if(intercept&&R.hp>0&&!R.down){
   await pause(220);const r=hasSkill('rowan','Riposte')?14:8;
-  await framed(targets[0],hit=>strike(targets[0],f.uid,'slash',()=>{hit();f.hp=Math.max(0,f.hp-r);f.show=f.hp;numberAt(f.uid,'−'+r);battleStats(c)}));
+  await framed(targets[0],(hit,recover)=>strike(targets[0],f.uid,'slash',()=>{hit();f.hp=Math.max(0,f.hp-r);f.show=f.hp;numberAt(f.uid,'−'+r);battleStats(c)},recover));
   lines.push((r>8?'Riposte! ':'')+'Rowan strikes back for '+r+'.');
   if(hasSkill('rowan','Rebuke')&&f.hp>0){c.weak=Math.max(c.weak,1);lines.push('Rebuke: it is off balance, so the next hit deals +5.')}
   if(f.hp<=0)foeDown(f)}}
@@ -295,7 +375,9 @@ async function enemies(c){
  const response=lines.filter(Boolean).join(' ')||'Nothing reaches the party this turn.';
  battleStats(c);const log=window.__log??=[];log.push('E'+c.round+': '+response);if(log.length>30)log.shift();
  controls('Enemy turn',D.enemyTitle?.(c)||c.foes[0].name,response,[]);skipHint();
- await hold(clamp(900+response.length*17,1600,3200));busy=false;
+ // One plain hit from one foe, after the first round, reads quickly; statuses, sweeps and set pieces keep their time.
+ const plain=c.round>1&&lines.filter(Boolean).length===1&&!/knocked|pinned|bleed|deaf|ring|bolt|falls|steps in|Cover|sweep/i.test(response);
+ await hold(plain?clamp(600+response.length*10,1100,1900):clamp(900+response.length*17,1600,3200));busy=false;
  if(combat!==c)return;
  if(c.foes.every(f=>f.hp<=0))return battleVictory(c);
  if(c.bench?.length)await stepInForFallen(c);
@@ -309,17 +391,32 @@ function clearMarks(){view.querySelectorAll('.intent,.threat,.cursor').forEach(e
 function battleVictory(c){busy=false;clearMarks();if(!c.practice)tipsLearned(c);return c.def.victory(c)}
 // The victory card: what the fight earned, how far it is to the next level, and any level gained. Every fight's
 // victory shows it and waits for Continue. rewards: [id, xp, label]; each pays once, so a rematch shows no XP.
-function victoryCard(title,rewards=[]){
+function victoryCard(title,rewards=[],outcome=null){
  mode='victory';busy=false;clearMarks();stats.replaceChildren();sfx('win');
  view.parentElement.querySelectorAll('.toast,.levelup').forEach(e=>e.remove());
  const xp0=state.xp,L0=level(),paid=rewards.filter(([id,xp,label])=>award(id,xp,label,false)).map(r=>r[2]);
  const earned=state.xp-xp0,L=level(),lo=LEVELS[L-1],hi=LEVELS[L];
  const pct=hi?Math.round(100*(state.xp-lo)/(hi-lo)):100;
- let body=earned?'<b class="vc-xp">+'+earned+' XP</b> · '+paid.join(' · '):'';
+ let body=(outcome?'<span class="vc-outcome '+outcome[0]+'">'+outcome[1]+'</span>':'')+(earned?'<b class="vc-xp">+'+earned+' XP</b> · '+paid.join(' · '):'');
  body+='<span class="vc-level"><span>Level '+L+'</span><i aria-hidden="true"><u style="width:'+pct+'%"></u></i><span>'+(hi?state.xp+' / '+hi+' XP':'Highest level')+'</span></span>';
- if(L>L0){const who=partyIds().filter(h=>points(h)>0);
-  body+='<span class="vc-up"><b>Level '+L+'!</b> '+(who.length?nameList(who)+(who.length>1?' each have':' has')+' a skill point to spend. Open Skills from the Menu.':'Every hero grows stronger.')+'</span>'}
- return new Promise(done=>{controls('Victory',title,body,[['Continue',done]]);panel.classList.add('victory-card');panel.querySelector('button')?.focus({preventScroll:true})})}
+ // A level-up with points to spend offers Skills right here, with one upgrade to learn now and the next to come.
+ // Skills returns to this same card (the rewards above are already paid, once), and Continue carries on as before.
+ const levelled=L>L0,up=()=>{const who=partyIds().filter(h=>points(h)>0);
+  if(!levelled)return {html:'',who};
+  if(!who.length)return {html:'<span class="vc-up"><b>Level '+L+'!</b> '+(spent.length?'Learned: '+spent.join(', ')+'.':'Every hero grows stronger.')+'</span>',who};
+  return {html:'<span class="vc-up"><b>Level '+L+'!</b> '+nameList(who)+(who.length>1?' each have':' has')+' a skill point to spend.'+skillSuggestion(who[0])+'</span>',who}};
+ const before=Object.fromEntries(partyIds().map(h=>[h,[...(state.skills?.[h]||[])]])),spent=[];
+ const learnedSince=()=>{spent.length=0;for(const h of partyIds())for(const s of state.skills?.[h]||[])if(!before[h].includes(s))spent.push(HEROES[h].name+': '+s)};
+ return new Promise(done=>{
+  const render=()=>{const u=up();
+   controls('Victory',title,body+u.html,[...(u.who.length?[['Spend skill points',()=>openSkills(u.who[0],false,()=>{mode='victory';learnedSince();render()})]]:[]),['Continue',done]]);
+   panel.classList.add('victory-card');panel.querySelector('.actions button')?.focus({preventScroll:true})};
+  render()})}
+// One skill to learn now, in plain words with what it changes in battle, and the next one on the way.
+function skillSuggestion(h){const T=TREE[h];if(!T?.paths)return '';
+ const all=T.paths.flatMap(p=>p.tiers.map((t,ti)=>({t,ti,p}))),now=all.find(x=>nodeState(h,x.ti,x.t,x.p)[0]==='open'),next=all.filter(x=>!hasSkill(h,x.t.name)&&x.t.lv>level()).sort((a,b)=>a.t.lv-b.t.lv)[0];
+ return (now?'<span class="vc-skill"><b>'+HEROES[h].name+' can learn '+now.t.name+'.</b> '+now.t.text+' <em>In battle: '+now.t.ex+'</em></span>':'')+
+  (next?'<span class="vc-next">Next, at level '+next.t.lv+': '+next.t.name+'. '+next.t.text+'</span>':'')}
 function battleDefeat(c){const D=c.def;if(c.practice)return D.endPractice(c);mode='defeat';clearMarks();
  controls('Party defeated','Regroup',D.defeatText||'The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>D.retry(c)],['Step back',()=>D.stepBack(c)]])}
 // A party card: portrait, name, HP, and the skill gauge, full when the skill is ready and filling as it recharges.
@@ -342,8 +439,16 @@ function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stage
  // Where each unit's feet would be with no lift, and the cards it stands over.
  const feet=u=>u.getBoundingClientRect().bottom+(px(u.style.getPropertyValue('--unit-lift'))||lift),under=u=>{const r=u.getBoundingClientRect();return cards.filter(k=>r.right>k.left+8&&r.left<k.right-8)};
  const need=Math.max(0,...units.filter(u=>under(u).length).map(u=>feet(u)-top+4));
- const want=Math.round(clamp(need,0,max));if(Math.abs(want-lift)>2)view.style.setProperty('--unit-lift',want+'px')}
-{const o=new ResizeObserver(alignPartyHUD);for(const el of [view.parentElement,panel,view])o.observe(el)}
+ const want=Math.round(clamp(need,0,max));if(Math.abs(want-lift)>2)view.style.setProperty('--unit-lift',want+'px');
+ // Landscape phones: a foe standing low on the right steps up clear of the command bar. It keeps the height it
+ // reached for the rest of the fight (measured on the command turn only), so it doesn't bob between turns.
+ const c=combat;if(!c||!panel.querySelector('.turn-intent')||!matchMedia('(orientation:landscape) and (max-height:500px)').matches)return;
+ const P=panel.getBoundingClientRect();c.foeLift??={};
+ for(const u of units.filter(u=>!/^unit-\d$/.test(u.id)&&u.offsetParent)){const r=u.getBoundingClientRect(),now=px(u.style.getPropertyValue('--unit-lift'))||0;
+  if(r.right<P.left+12||r.left>P.right-12)continue;
+  const base=now?r.bottom+now-want:r.bottom,need=Math.round(clamp(base-Math.min(P.top,P.bottom-104)+4,0,max));
+  if(need>(c.foeLift[u.id]||0)+2){c.foeLift[u.id]=need;u.style.setProperty('--unit-lift',(want+need)+'px')}}}
+{const o=new ResizeObserver(()=>{alignPartyHUD();placeIntentPop()});for(const el of [view.parentElement,panel,view])o.observe(el)}
 function battleStats(c){
  const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},firstFoe=c.foes.find(f=>f.hp>0);
  stats.className='stats';
@@ -365,7 +470,8 @@ function battleStats(c){
 // Which frame each animated enemy holds while it winds up (frame 0 otherwise).
 const FOE_POSE={milljaw:p=>p.tell==='plant'?1:0,gate:p=>p.tell==='exposed'?2:['lower','shell'].includes(p.tell)?1:0,
  wolf:p=>p.tell==='brace'?1:['recover','recoil','knocked'].includes(p.tell)?3:0,harrow:p=>['bash','bell'].includes(p.act)?1:0};
-function battleMarks(c){
+// Labels belong to a fight in progress: a late redraw after the victory card or a defeat draws nothing.
+function battleMarks(c){if(mode!=='encounter')return;
  if(!c?.def)return;
  clearMarks();
  const box=view.getBoundingClientRect(),stack={},placed=[];
@@ -381,7 +487,8 @@ function battleMarks(c){
   // On short screens the foes' health plates share the top row: a label never covers one, it drops below it.
   for(const p of [...view.querySelectorAll('.enemy-plate')].map(e=>e.getBoundingClientRect())){const q=d.getBoundingClientRect();if(q.left<p.right&&q.right>p.left&&q.top<p.bottom&&q.bottom>p.top){top+=p.bottom-q.top+3;d.style.top=top+'px'}}
   placed.push(d.getBoundingClientRect());return d};
- if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse');if(horse)above(horse,'intent horse-status',c.horse.fear?'Frightened':'Calm')}
+ // The horse's own label: one more snap and she bolts, in red while a hound is going for her.
+ if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse'),hunted=c.foes.some(f=>f.hp>0&&f.plan?.act==='horse');if(horse)above(horse,'intent horse-status'+(c.horse.fear&&hunted?' danger':''),c.horse.fear?'Next snap: she bolts':'Calm')}
  c.foes.forEach(f=>{
   const el=document.getElementById('unit-'+f.uid);if(!el)return;el.classList.remove(...[...el.classList].filter(k=>k.startsWith('tell-')));
   el.classList.toggle('targeted',c.step==='target'&&c.sel===f.i&&!busy);el.classList.toggle('dim',c.step==='target'&&c.sel!==f.i&&!busy);
@@ -440,10 +547,10 @@ function renderTag(){
  const c=combat,a=c.actor,H=c.heroes[a];
  // On a phone the buttons carry only name and HP, so they fit the command bar; the moves are named above them.
  const small=compactCombat(),move=b=>TAG_MOVES[b.id]?.[0]||'Step In',bell=' the bell tolls'+(bellIn(c)?' (in '+bellIn(c)+(bellIn(c)>1?' rounds).':' round).'):'.');
- const body=small?'Tagging costs '+H.name+'’s turn. '+c.bench.filter(b=>b.hp>0).map(b=>b.name+' tags in with '+move(b)+'.').join(' ')+' The bench recovers when'+bell
+ const body=small?'Costs '+H.name+'’s turn · '+c.bench.filter(b=>b.hp>0).map(b=>b.name+': '+move(b)).join(' · ')+' · Bell in '+bellIn(c)
   :'Tagging costs '+H.name+'’s turn. The hero who comes in acts at once with a tag-in move. On the bench, heroes recover when'+bell;
  controls('Tag in',H.name+' tags out',body,[...c.bench.map((b,k)=>b.hp>0?[b.name+' '+b.hp+'/'+b.max+(small?'':' · '+move(b)),()=>act('tag:'+k)]:[b.name+' · fallen',null]),['Back',()=>{c.step='cmd';renderBattle()}]],HEROES[H.id].face);
- const list=panel.querySelector('p');if(list&&!compactCombat())list.innerHTML+=c.bench.filter(b=>b.hp>0).map(b=>'<span class="skill-desc">'+b.name+' ('+b.hp+'/'+b.max+' HP) · '+TAG_MOVES[b.id]?.[0]+': '+TAG_MOVES[b.id]?.[1]+'.</span>').join('')}
+ const list=panel.querySelector('p');if(list&&!compactCombat())list.innerHTML+=c.bench.filter(b=>b.hp>0).map(b=>'<span class="skill-desc">'+b.name+' ('+b.hp+'/'+b.max+' HP) · '+TAG_MOVES[b.id]?.[0]+': '+TAG_MOVES[b.id]?.[1]+'.</span>').join('');fitCommandBar()}
 const bellIn=c=>BELL_EVERY-((c.round-1)%BELL_EVERY);
 // After the enemy turn: a standing bench hero takes the place of each fallen fighter.
 async function stepInForFallen(c){
@@ -488,6 +595,12 @@ FIGHTS.road={techs:true,
   else f.plan={act:'bell',targets:alive,dmg:()=>fury()?12:9,ring:true,windup:true,chip:'Bell → everyone',text:state.v.heardSignal?'Ilyan recognises the high note. Harrow is about to deafen the party.':'Harrow reaches for his signal bell. It will deafen everyone this round.',tip:[standing(c,'ilyan')?'Ilyan’s Gust can knock it away and drop his guard.':'',standing(c,'tessa')?'Tessa’s Prepare plugs ears.':''].filter(Boolean).join(' ')||'Guard softens it.'}},
  intent:c=>c.foes[0].plan.text,
  tip:c=>c.foes[0].plan.tip,
+ hint(c,H){const p=c.foes[0].plan;
+  if(p.act==='bell')return canSkill(c,H,'ilyan')?'Gust knocks the bell away':canSkill(c,H,'tessa')?'Prepare plugs ears':'Guard halves it';
+  if(p.act==='bite'&&canSkill(c,H,'tessa'))return 'Prepare stops the bleed';
+  if(p.act==='rake'&&canSkill(c,H,'tessa'))return 'Prepare protects everyone';
+  if(p.act==='bash'&&c.foes[0].shell&&canSkill(c,H,'mara'))return 'Mara’s skill breaks the wall';
+  return answerHint(c,H,p)},
  afterHit(c,H,cmd,foe,lines){
   if(cmd!=='skill'||H.id!=='ilyan')return;
   if(foe.plan.windup&&!c.interrupted){c.interrupted=true;lines.push('The gust tears the bell from Harrow’s hand'+(foe.shell?' and his shield wall drops!':'!'));foe.shell=false;
@@ -554,6 +667,13 @@ FIGHTS.gate={
   if(c.boss&&odd&&c.loose)t+=' Its fingers are slipping.';
   if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';
   return t},
+ hint(c,H){const odd=c.round%2,p=c.foes[0].plan;
+  if(c.delayed)return '';
+  if(odd&&c.loose&&canSkill(c,H,'ilyan'))return 'Gust flips it now';
+  if(odd&&!c.loose&&canSkill(c,H,'mara'))return 'Mara’s skill loosens it';
+  if(odd)return 'Guard halves it';
+  if(c.staggered)return 'Staggered: hit hard';
+  return answerHint(c,H,p)},
  tip(c){const odd=c.round%2;if(selectSkill)return '';
   if(c.warden&&odd&&c.round<4)return 'Mara’s skill pries it loose, then Ilyan’s Gust flips it before the sweep lands.';
   if(!odd&&!c.staggered&&(c.warden||c.round===2))return 'Guard to recharge skills for the next sweep.';
@@ -594,16 +714,17 @@ function animateUnit(id,name){
  if(el){el.classList.remove('brace','lunge','hurt','pounce','intercept');void el.offsetWidth;el.classList.add(name)}
 }
 function skipHint(){const t=document.createElement('small');t.className='controls-hint';t.textContent=matchMedia('(pointer:coarse)').matches?'Tap to continue':'Click or press Enter to continue';panel.append(t)}
-async function motion(id,frames,ms){
+async function motion(id,frames,ms,easing='cubic-bezier(.28,.02,.22,1)'){
  const el=document.getElementById('unit-'+id);if(!el)return;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const a=el.animate(frames,{duration:reduced?45:ms,easing:'cubic-bezier(.28,.02,.22,1)'});await a.finished.catch(()=>{})
+ const a=el.animate(frames,{duration:reduced?45:ms,easing});await a.finished.catch(()=>{})
 }
 function centre(id){const el=document.getElementById('unit-'+id),r=el.getBoundingClientRect(),v=view.getBoundingClientRect(),t=+el.dataset.top||0;return {x:r.left+r.width*.5-v.left,y:r.top+r.height*(t+(1-t)*.53)-v.top}}
 // Show frame i of a unit's animation set (0 is its resting pose).
 function pose(id,i){const el=typeof id==='object'?id:document.getElementById('unit-'+id),k=el?.dataset.set&&el.dataset.set+'-'+i;if(k&&art[k]&&el.getAttribute('src')!==art[k])el.src=art[k]}
 // Ready → anticipation → action (on contact) → recovery → ready.
-async function framed(id,run){pose(id,1);await pause(110);await run(()=>pose(id,2));pose(id,3);await pause(170);pose(id,0)}
+// Ready → anticipation (frame 1) → strike on contact (2) → recovery as the attacker steps back (3) → ready (0).
+async function framed(id,run){pose(id,1);await run(()=>pose(id,2),()=>pose(id,3));pose(id,0)}
 function spark(id,colour,kind='hit'){
  const p=centre(id),quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
  for(let i=0;i<(quiet?1:9);i++){
@@ -616,20 +737,44 @@ function spark(id,colour,kind='hit'){
  const a=r.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(1.8)',opacity:0}],{duration:quiet?70:480});a.onfinish=()=>r.remove()
  }
 }
-async function strike(from,to,type,onContact){
- const a=centre(from),b=centre(to),dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1;
- // Heroes step in about half the way and strike from there; foes still close the distance.
- const hero=typeof from==='number',ranged=type==='wind'||type==='sweep'||(from==='enemy'&&combat.boss),reach=ranged?0:Math.min(hero?.5:1,Math.max(0,dist-view.clientWidth*.105)/dist);
- // a lunge never carries the attacker past the edge of the screen
- const ar=document.getElementById('unit-'+from).getBoundingClientRect(),vr=view.getBoundingClientRect(),tx=clamp(dx*reach,vr.left-ar.left+ar.width*.08,vr.right-ar.right-ar.width*.08);
- const travel=motion(from,[{transform:'none'},{offset:.22,transform:'translate('+(-Math.sign(dx)*5)+'px,2px) rotate(-3deg)'},{offset:.51,transform:'translate('+tx+'px,'+(dy*reach-5)+'px) rotate(5deg)'},{offset:.64,transform:'translate('+tx+'px,'+dy*reach+'px)'},{transform:'none'}],530);
- await pause(165);const colour={slash:'#fff0a8',smash:'#ffa548',wind:'#91ffe8',claw:'#ffc4aa',sweep:'#ffce78'}[type];
+// An attack in four beats: anticipation (a lean back), the strike (a short grounded step, a planted slam, or a
+// release that sends the gust or line flying), contact with a brief hit-stop, and an eased step back to the ready
+// stance. The damage number, the HP change, the spark and the target's flinch all land on contact.
+//   ant/go/hold/back: the beats in ms · step: share of the gap closed · cap: furthest step, as a share of the screen
+//   lean: px leaned back · lift: px risen during the wind-up · plant: px dropped on impact · shake: px of screen shake
+//   fly: ms the projectile travels (ranged attacks don't step in at all)
+const ATTACK_BEATS={
+ slash:{ant:120,go:110,hold:110,back:240,step:.22,cap:.065,lean:6},
+ smash:{ant:210,go:95,hold:160,back:270,step:.15,cap:.045,lean:5,lift:5,plant:3,shake:3},
+ wind:{ant:150,go:0,hold:60,back:200,step:0,cap:0,lean:4,fly:190},
+ throw:{ant:160,go:0,hold:70,back:210,step:0,cap:0,lean:5,fly:170},
+ sweep:{ant:150,go:110,hold:100,back:240,step:.2,cap:.06,lean:6},
+ claw:{ant:150,go:190,hold:90,back:280,step:.78,cap:1,lean:6},
+ foesmash:{ant:200,go:200,hold:140,back:300,step:.72,cap:1,lean:6,lift:4,plant:3,shake:3}};
+async function strike(from,to,type,onContact,onRecover){
+ const hero=typeof from==='number',B=ATTACK_BEATS[!hero&&type==='smash'?'foesmash':type]||ATTACK_BEATS.slash,ranged=B.fly>0||(from==='enemy'&&combat.boss),fly=B.fly||(ranged?180:0);
+ const a=centre(from),b=centre(to),dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1,dir=Math.sign(dx)||1;
+ const gap=Math.max(0,dist-view.clientWidth*.105),reach=ranged?0:Math.min(gap*B.step,view.clientWidth*B.cap);
+ // a step never carries the attacker past the edge of the screen
+ const ar=document.getElementById('unit-'+from).getBoundingClientRect(),vr=view.getBoundingClientRect();
+ const tx=clamp(dir*reach,vr.left-ar.left+ar.width*.08,vr.right-ar.right-ar.width*.08),ty=dy*(reach/dist);
+ const lean='translate('+(-dir*B.lean)+'px,'+(-(B.lift||0))+'px)',hitAt='translate('+tx+'px,'+(ty+(B.plant||0))+'px)';
+ const total=B.ant+B.go+B.hold+B.back,o=t=>t/total;
+ const travel=motion(from,[{transform:'none',easing:'ease-out'},{offset:o(B.ant),transform:lean,easing:'cubic-bezier(.5,0,.9,.6)'},{offset:o(B.ant+B.go),transform:hitAt},{offset:o(B.ant+B.go+B.hold),transform:hitAt,easing:'cubic-bezier(.2,.6,.3,1)'},{transform:'none'}],total,'linear');
+ const colour={slash:'#fff0a8',smash:'#ffa548',wind:'#91ffe8',throw:'#e7d6b0',claw:'#ffc4aa',sweep:'#ffce78'}[type]||'#fff0a8';
+ await pause(B.ant+B.go-(ranged?0:60));
+ // The cut, the blow or the projectile: a streak across the target, or one flying from the attacker to it.
  const trail=document.createElement('i');trail.className='streak';trail.style.left=(ranged?a.x:b.x-23)+'px';trail.style.top=(ranged?a.y:b.y)+'px';trail.style.background=colour;view.append(trail);
- const ang=ranged?Math.atan2(dy,dx):-.75;
- const end=ranged?'translate('+dx+'px,'+dy+'px) ':'translate(12px,-7px) ';
- const t=trail.animate([{transform:'rotate('+ang+'rad) scaleX(.25)',opacity:0},{offset:.22,opacity:1},{transform:end+'rotate('+ang+'rad) scaleX(1.4)',opacity:.1}],{duration:200});t.onfinish=()=>trail.remove();
- await pause(ranged?155:72);onContact?.();spark(to,colour,type);sfx(type);motion(to,[{filter:'brightness(1.55)'},{transform:'translateX('+Math.sign(dx)*5+'px)'},{transform:'none'}],230);await travel
-}
+ if(ranged)pose(from,2);
+ const ang=ranged?Math.atan2(dy,dx):-.75,end=ranged?'translate('+dx+'px,'+dy+'px) ':'translate(12px,-7px) ',dur=ranged?fly:200;
+ const t=trail.animate([{transform:'rotate('+ang+'rad) scaleX(.25)',opacity:0},{offset:.22,opacity:1},{transform:end+'rotate('+ang+'rad) scaleX(1.4)',opacity:ranged?.6:.1}],{duration:dur});t.onfinish=()=>trail.remove();
+ await pause(ranged?fly:60);
+ onContact?.();spark(to,colour,type==='throw'?'slash':type);sfx(type==='throw'?'slash':type);
+ // The target flinches away from the blow; a heavy one shakes the ground.
+ motion(to,[{filter:'brightness(1.55)'},{offset:.35,transform:'translateX('+dir*6+'px)'},{transform:'none'}],260);
+ if(B.shake&&!matchMedia('(prefers-reduced-motion: reduce)').matches)view.animate([{translate:'0 0'},{translate:'0 '+B.shake+'px'},{translate:'0 -'+Math.round(B.shake/2)+'px'},{translate:'0 0'}],{duration:170});
+ await pause(B.hold+(ranged?B.go:0));onRecover?.();
+ await travel}
 // Harrow lifts his bell arm and the toll bell rings out over the party.
 async function harrowBell(from,to){pose(from,1);animateUnit(from,'brace');setTimeout(()=>pose(from,0),900);await pause(300);spark(to,'#ffe6a8','ward');await pause(260)}
 function numberAt(id,text,tag=''){const p=centre(id),el=document.createElement('b');el.className='damage';el.textContent=text;if(tag){const t=document.createElement('small');t.textContent=tag;el.append(t)}el.style.left=p.x+'px';el.style.top=p.y+'px';view.append(el);const a=el.animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(-50%,-32px)',opacity:0}],{duration:800});a.onfinish=()=>el.remove()}

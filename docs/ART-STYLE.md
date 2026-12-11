@@ -33,7 +33,20 @@ The references are:
 
 ## What's missing, most noticeable first
 
-Nothing known. Most recently added (December 2026):
+Known: the Mill Pond horse's battle frames still wear a blanket where her field sprite has a strap harness (the
+colours now match; the shapes need a redraw). Pell's head stays a touch large for his body next to Rowan.
+
+Most recently adjusted (December 2026), with the scripts in `tools/art/` so they can be re-run or reversed:
+- The Mill Pond horse's battle frames (`assets/frames/horse-0..2.webp`) recoloured to her field sprite: dark brown
+  mane and tail instead of magenta, brown leather instead of the crimson festival blanket, brass instead of bright gold
+  (`horse-recolor.py <src> <dst>`).
+- Pell's walk sheet (`assets/pellSteps.webp`): crisp edges, the shared 2 px warm near-black outline, and a figure 14%
+  narrower, feet on the same baseline (`pell-fix.py <src> <dst> .86`).
+- The Salt Flats channel: two overlays cut from the art (`assets/saltmere/flats-pan-wet.webp`, deep water while the
+  north pan is flooded; `flats-pan-dry.webp`, a salt-crusted bed once drained), replacing a translucent CSS band
+  (`flats-overlays.py`, run from the repo root).
+
+Added earlier in December 2026:
 - Pell's and Wenna's battle frames, on Brine's 240×170 canvas: `assets/saltmere/pell-0.webp` to `pell-4.webp` and
   `wenna-0.webp` to `wenna-4.webp` (0 stance, 1 wind-up, 2 strike, 3 follow-through, 4 guard).
 - Portraits for Linn, the innkeeper, Pip and a garrison cutter: `assets/saltmere/linn-face.webp`, `keeper-face.webp`,

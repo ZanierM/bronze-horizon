@@ -336,8 +336,9 @@ function valeGoal() {
 function homeAgain() { if (!state.v.flour) vset('flour'); award('home', 20, 'Brought the flour home') }
 function valeFieldText(f, message, spot) {
  const titles = {village: state.joined ? 'Aster · Festival square' : 'The last delivery', cartroad: 'East Cart Road', riverside: 'Riverside Steps', tollhouse: 'The Old Tollhouse', pond: 'Mill Pond and Orchard', mill: 'The Old Mill'};
- let goal = valeGoal();
- if (f.area === 'village' && state.ch3) goal = state.ch3done ? 'Home. Talk to Bram and anyone the toll gate sent back, or take the eastern road back to the coast.' : 'Home for a moment. The eastern road leads back to the Grain Road.';
+ // Where to go next, from here (see guide() in game.js); home in Part III, a word for the people there first.
+ let goal = guide()?.text || valeGoal();
+ if (f.area === 'village' && state.ch3) goal = (state.ch3done ? 'Home. Talk to Bram and anyone the toll gate sent back. ' : 'Home for a moment. ') + goal;
  controls('Prologue · Part I', titles[f.area], message || goal, spot);
 }
 // A message that stays while the player walks a little, then folds away.
@@ -821,13 +822,14 @@ function vPlans(c) {
  }
  if (c.kind === 'gate') {
   const f = alive[0], step = c.gseq % 3;
-  if (step === 0) { const t = up(Math.floor(c.gseq / 3) % 2 ? 0 : 1); f.shell = false; f.exposed = false; f.plan = {act: 'charge', t, dmg: 18, attach: 'down', tell: 'lower', chip: 'Horn charge → ' + H[t].name, text: 'The Gate Beetle lowers its horn towards ' + H[t].name + '. The charge will knock its target flat.'} }
+  if (step === 0) { const t = up(Math.floor(c.gseq / 3) % 2 ? 0 : 1); f.shell = false; f.exposed = false; f.plan = {act: 'charge', t, dmg: 32, attach: 'down', tell: 'lower', chip: 'Horn charge → ' + H[t].name, text: 'The Gate Beetle lowers its horn towards ' + H[t].name + '. The charge will knock its target flat.'} }
   else if (step === 1) { f.shell = false; f.exposed = true; f.plan = {act: 'none', tell: 'exposed', chip: 'Belly exposed', text: 'The charge carried the beetle over its own feet. Its pale underside is open: hammer blows land +8, sword cuts +4.'} }
-  else { f.exposed = false; f.shell = true; const t = up(c.round % 2); f.plan = {act: 'snap', t, dmg: 8, tell: 'shell', chip: 'Shell up · snap → ' + H[t].name, text: 'The Gate Beetle tucks into its shell: hits are halved unless they crack it. It snaps at ' + H[t].name + '.'} }
+  else { f.exposed = false; f.shell = true; const t = up(c.round % 2); f.plan = {act: 'snap', t, dmg: 10, tell: 'shell', chip: 'Shell up · snap → ' + H[t].name, text: 'The Gate Beetle tucks into its shell: hits are halved unless they crack it. It snaps at ' + H[t].name + '.'} }
  }
  if (c.kind === 'hounds') {
   const lunge = (f, t) => f.plan = {act: 'lunge', t, dmg: 13, tell: 'crouch', chip: 'Lunge → ' + H[t].name};
-  const circle = f => f.plan = c.horse.bolted ? {act: 'snap', t: up(0), dmg: 6, tell: 'gnaw', chip: 'Snap → ' + H[up(0)].name} : {act: 'horse', tell: 'circle', chip: 'After horse'};
+  // The hound going for the horse says what happens if it gets there: one more snap and she bolts.
+  const circle = f => f.plan = c.horse.bolted ? {act: 'snap', t: up(0), dmg: 6, tell: 'gnaw', chip: 'Snap → ' + H[up(0)].name} : {act: 'horse', tell: 'circle', danger: !!c.horse.fear, chip: c.horse.fear ? 'Snap → horse · she bolts' : 'Snap → horse'};
   if (alive.length === 2) { lunge(alive[(c.round + 1) % 2], up(c.round % 2 ? 1 : 0)); circle(alive[c.round % 2]) }
   else if (c.round % 2) lunge(alive[0], up(1)); else circle(alive[0]);
  }
@@ -844,6 +846,24 @@ function vPlans(c) {
    else f.plan = {act: 'none', tell: 'recover', chip: 'Recovering · open', text: 'The wolf lands heavily and shakes itself, flank open: every hit deals +6.'};
   }
  }
+}
+// The short suggestion beside the threat on a phone. Fuller advice stays in vTip.
+function vHint(c, H) {
+ const f = c.foes.find(x => x.hp > 0), p = f?.plan, mara = H.id === 'mara';
+ if (!p) return '';
+ if (c.kind === 'hounds') {
+  if (c.horse && !c.horse.bolted && c.foes.some(x => x.hp > 0 && x.plan?.act === 'horse')) return mara ? 'Hammer the hound at the horse' : 'Mara can knock it away';
+  const lunge = c.foes.find(x => x.hp > 0 && x.plan?.act === 'lunge');
+  return lunge ? (mara ? 'Hammer stops the lunge' : answerHint(c, H, lunge.plan)) : '';
+ }
+ if (c.kind === 'wolf') {
+  if (strain(c)) return 'Kick the sluice';
+  if (p.tell === 'recover') return 'Open: hit hard (+6)';
+  if (p.tell === 'stalk') return 'Pounce next';
+ }
+ if (p.tell === 'exposed') return c.kind === 'gate' ? (mara ? 'Hammer the belly: +8' : 'Strike now: +4') : 'Flank open: +6';
+ if (p.tell === 'shell' && c.kind === 'gate') return mara ? 'Hammerfall cracks the shell' : 'Shell halves cuts';
+ return answerHint(c, H, p);
 }
 function vTip(c) {
  const a = c.actor, H = c.heroes[a], f = c.foes.find(x => x.hp > 0), p = f?.plan, other = c.heroes[1 - a];
@@ -927,6 +947,7 @@ FIGHTS.vale = {vale: true,
  plans: vPlans,
  intent: c => c.foes.filter(f => f.hp > 0).map(f => c.kind === 'hounds' ? f.short + ': ' + f.plan.chip + '.' : f.plan.text).join(' '),
  tip: vTip,
+ hint: vHint,
  preButtons: c => c.practice ? [['End drill', () => endPractice(c)]] : [],
  extraButtons: c => c.kind === 'wolf' && strain(c) ? [[c.wheel.free ? 'Kick sluice · free' : 'Kick the sluice', () => act('sluice')]] : [],
  command: {async sluice(c, H, lines) {
@@ -996,7 +1017,9 @@ async function valeVictory(c) {
  const K = VKINDS[c.kind]; state.v[K.flag] = 1; if (c.kind === 'hounds' && !c.horse.bolted) pose('horse', 2); if (c.kind === 'hounds') state.v.horse = c.horse.bolted ? 'bolted' : 'saved';
  const [area, x, y] = K.back; state.position = {area, x, y}; state.scene = area; save();
  await victoryCard({milljaw: 'The road is clear', patrol: 'The towpath is clear', gate: 'The walkway is open', hounds: 'The hounds scatter', wolf: 'The wolf retreats'}[c.kind],
-  [[c.kind, K.xp[0], K.xp[1]], ...(c.kind === 'hounds' && !c.horse.bolted ? [['horse', 30, 'Saved the cart horse']] : [])]);
+  [[c.kind, K.xp[0], K.xp[1]], ...(c.kind === 'hounds' && !c.horse.bolted ? [['horse', 30, 'Saved the cart horse']] : [])],
+  // Winning the fight and saving the horse are two outcomes: the card says which happened to her.
+  c.kind === 'hounds' ? (c.horse.bolted ? ['bad', 'Horse lost: she bolted for the road. The hounds are gone, but so is she.'] : ['good', 'Horse saved: she stayed by the cart.']) : null);
  openField(area, null, '', () => say(AFTER[c.kind](c), () => backToField()));
 }
 

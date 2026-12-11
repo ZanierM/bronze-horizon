@@ -19,7 +19,8 @@ const {saltSetup,startSalt,click,layoutProblems}=require('./salt.js');
  check(!(await marks()).includes('n-bram'),'Bram’s marker goes after talking: '+await marks());
 
  await saltSetup(page,{kind:'gulls',brine:true});await page.evaluate(()=>{state.saltmere.recruit='pell';state.usedCmds=[];state.tips=[]});await startSalt(page,'gulls');
- check(await page.evaluate(()=>{const t=document.querySelector('#panel .tip');return !!t&&/bench/i.test(t.textContent)&&t.getBoundingClientRect().height>0}),'the bench tip is visible on a landscape phone');
+ // On a landscape phone the tip opens in the box over the heroes; elsewhere it sits in the panel.
+ check(await page.evaluate(()=>[...document.querySelectorAll('#panel .tip,.intent-pop .tip')].some(t=>/bench/i.test(t.textContent)&&t.getBoundingClientRect().height>0)),'the bench tip is visible on a landscape phone');
  check((await layoutProblems(page)).length===0,'the opened tip leaves the layout clean');
  const glow=await page.evaluate(()=>[...document.querySelectorAll('#panel .actions button.new-cmd')].map(b=>b.textContent).join(','));
  check(glow==='Sweep,Tag','Sweep and Tag glow before first use: '+glow);
@@ -29,7 +30,8 @@ const {saltSetup,startSalt,click,layoutProblems}=require('./salt.js');
  check(!glow2.includes('Sweep')&&glow2.includes('Tag'),'after using Sweep only Tag still glows: '+glow2);
 
  await page.evaluate(()=>{state.xp=480;state.party=['rowan','mara','tessa'];startRoadNow('harrow',false,false)});await page.waitForTimeout(1200);
- await click(page,'Attack');await click(page,'Confirm');let tag='';
+ // Harrow stands alone, so Attack strikes at once (no Confirm step).
+ await click(page,'Attack');if(await page.evaluate(()=>combat?.step==='target'))await click(page,'Confirm');let tag='';
  for(let i=0;i<40&&!tag;i++){await page.waitForTimeout(50);tag=await page.evaluate(()=>document.querySelector('.damage small')?.textContent||'')}
  check(/halved/i.test(tag),'a hit on Harrow’s shield wall says halved: '+tag);
 

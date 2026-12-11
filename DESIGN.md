@@ -8,7 +8,8 @@ that is planned.
 
 ## Pillars
 
-- **Walk, then decide.** You move freely through each scene with small walking sprites. Every battle is turn-based and uses the large battle sprites. Dialogue, portraits, HP and commands all stay inside the game screen. There are no forced cutscenes, and every story beat advances on a button press.
+- **Walk, then decide.** You move freely through each scene with small walking sprites. Only Rowan and Mara walk
+  the field; everyone else in the party appears in battle and in conversation, so the screen stays clear on a phone. Every battle is turn-based and uses the large battle sprites. Dialogue, portraits, HP and commands all stay inside the game screen. There are no forced cutscenes, and every story beat advances on a button press.
 - **Every fight teaches one thing.**
   - Enemies are visible in the world before you reach them.
   - An "Enemy nearby" banner warns you, and you can always walk away.
@@ -151,8 +152,11 @@ The party levels up together, so a reserve hero never falls behind.
 - The first sight of the sea, Voss's reach (the chained boats), Wren's second and third marks, and the Cantor.
 - Side quests: the salt-rakers' fevers (Tessa), a forged requisition order (Rowan spots the smudged seal), and the
   inn sign blown into the harbour.
-- Fights: Saltgulls (many weak foes), shore crabs (shells Mara breaks; their claws punish hitting through the
-  shell), a tide eel (dives on alternate rounds and bites anyone who strikes the water), toll cutters, and the boss.
+- Fights: Saltgulls (a flock: while two or more fly together, single hits are halved and they all mob one hero; Sweep
+  hits every gull and scatters them for the round), shore crabs (shells Mara breaks; their claws punish hitting through
+  the shell), a tide eel (dives on alternate rounds and bites anyone who strikes the water), toll cutters (every
+  second round both close on one hero and the second blade pins them; dropping either cutter first breaks the
+  pincer), and the boss.
 - **Boss: Harbourmaster Quell and the Boom Crane**, a three-round cycle:
   1. **Chain sweep** hits the front row for 30. Guard halves it.
   2. **Hook** lifts one hero off the quay and drops them: 20 damage and a lost turn. Rowan's Cover cuts the line,
@@ -161,6 +165,9 @@ The party levels up together, so a reserve hero never falls behind.
      next move (the chain sweep).
 
   Below half HP the crane's gear is exposed, and Mara's skill breaks it so the hook can't rise again.
+  The short intent line names the answer the party can still give this round (Rowan's Cover while he hasn't acted,
+  else Signal Brine; Ilyan's Gust while it's ready), Quell's label shows a counter once it's set ("Brine ready",
+  "Rowan covering"), and his turn says whether it worked.
   Quell has 260 HP (200, plus the third more every Saltmere foe gets for facing four heroes). In `tests/sim.js`
   only attacking barely wins (13% of the party's HP left; Harrow: 6%), and answering his moves leaves about 70%
   (Harrow: 81%).
@@ -201,6 +208,27 @@ has named is ever labelled, so the map shows how big the world is without giving
 - **Affinities:** Forge (Mara, Warden, Sentinel) beats Steel (Rowan, beetles, Harrow), Steel beats Wild (Ilyan, Tessa, hounds, wolves), Wild beats Forge. Heroes' hits are ×1.25 when strong and ×0.8 when weak; enemies' hits ignore affinity.
 - **Tips** show the first time a pattern is met and again on a retry; winning marks them learned. On a phone a
   turn with a new tip opens its folded intent so the tip is seen. The first fight with a bench explains Tag and the bell.
+- **Landscape phones:** the command panel holds one short line, the threat and what this hero can do about it
+  ("Charge → Mara · Rowan can Cover"), above a command bar that widens to fit its commands (labels wrap only on the
+  smallest phones). Tapping the line opens the full intent and tip in a box placed where it hides the least, never
+  over a foe, its warning or its health plate. A foe standing low on the right steps up clear of the bar.
+- **The command panel stays put:** in every battle state (commands, Skill, target, Tag, the action, the enemy's
+  turn) the panel keeps its place and width, so a tap changes the menu without moving it; only its top edge moves
+  as the text grows or shrinks. Bottom right on phones in landscape and on larger screens, full width on upright
+  phones, centred in the Mill Pond fight.
+- **Targeting:** with one foe that can be targeted, Attack and damaging skills strike at once. The target screen
+  (with its damage preview, ◀ ▶ and Back) appears only for a real choice, or for a lone target that would punish the
+  hit (the eel under the water).
+- **Pace:** a plain hit the player has seen before, and an enemy turn with one plain hit, are held briefly; breaks,
+  knockouts, statuses and set pieces keep the longer hold. Any tap or Enter skips ahead, and Battle speed halves it all.
+- **Second outcomes:** the Briar Hounds can be beaten while the cart horse bolts. Her label and the hound going for
+  her warn that the next snap makes her bolt, and the victory card says "Horse saved" or "Horse lost" apart from the win.
+- **Attack motion:** every attack has four beats: a lean back with the wind-up frame, the strike, contact with a
+  short hit-stop, and an eased step back in the recovery frame. Rowan, Tessa and Wenna take a short, grounded step
+  (about a fifth of the gap); Mara and Pell rise, plant and slam, and the ground shakes; Ilyan's wind and Brine's
+  harpoon stay in their stance and the gust or line flies. Foes still close most of the gap, with the same beats.
+  The damage number, the HP change, the spark and the target's flinch all land on contact (`ATTACK_BEATS` in
+  `battle.js`).
 - **New commands** (Sweep, Kick, Tag, Signal Brine…) glow until the player has used each once.
 - **Damage numbers** say why a hit was bigger or smaller: strong, weak, halved, or shell/shield broken.
 - **Code:** every battle runs on one engine in `battle.js`. A fight is a definition in `FIGHTS` (party, foes and where they stand, what each foe telegraphs each round, tips, and hooks for its own rules); the Grain Road and East Gate definitions are in `battle.js`, the Vale's in `vale.js` and Saltmere's in `saltmere.js`. Cover, guard, cooldowns, dodges, statuses, previews, intent labels and the turn order work the same way in every fight. Balance is measured with `tests/sim.js`.
@@ -219,7 +247,10 @@ has named is ever labelled, so the map shows how big the world is without giving
   Below half HP, his hits grow stronger. Any three heroes can win, but each team wins a different way.
 - **Mastery:** a road wolf rematch at camp (130 HP, frenzy). Winning grants **Steady Hands**: every hero's skill recharges a turn faster.
 - **Victory card:** after every win, the XP earned, a bar to the next level, and any level gained with who has a
-  skill point to spend. It waits for Continue.
+  skill point to spend. A level-up with points names one skill to learn now (what it does, and what it changes in
+  battle) and the next one coming, and offers **Spend skill points** beside Continue: Skills opens over the card and
+  returns to it, which then says what was learned. Rewards are paid once, when the card first shows. It waits for
+  Continue.
 - **Defeat:** Retry (full health) or Step back to the field.
 - **Respec:** techniques and party are swapped freely at the camp fire, or from the field Menu (which doesn't heal).
 - **Battle speed and sound:** from the field Menu, available from the first step of the game. Fast plays battles at
@@ -240,6 +271,11 @@ has named is ever labelled, so the map shows how big the world is without giving
 
 ## Saves and return
 
+- **Where next:** one objective at a time, each in an area (`objective()` in `game.js`). The Quest panel and the
+  title's Continue line both read it: in the objective's area they give the local instruction; anywhere else the first
+  step of the shortest open route there, by its landmark ("Follow the cart road east to Mill Pond"), then the objective.
+  Routes open with the story (the tollhouse door, the footbridge, the Salt Flats back gate). Continue adds where the
+  party stands ("On East Cart Road. Next: …"). Guidance names places, never what's waiting there.
 - **Autosave:** saved on every scene change, every pause in walking, and when the page is hidden. The key is unchanged (`bronze-horizon-stage1-v1`), so old saves keep working.
 - **Talk markers:** a small speech marker over each person with something new to say; it goes once you've talked
   and comes back if they have something else to say.

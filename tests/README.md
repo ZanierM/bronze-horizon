@@ -15,7 +15,7 @@ Screenshots go to `tests/shots/` (not committed).
 | Test | Checks |
 |---|---|
 | `chapter1-route.js A` | Plays all of Chapter I from a new game: talk, walk, every battle, the ending card. |
-| `chapters2-3-route.js` | Plays Chapters II and III to the end card on desktop, and reports unit sizes and off-screen units. |
+| `chapters2-3-route.js` | Plays Chapters II and III to the end card on desktop, pressing Continue on each victory card, and reports unit sizes and off-screen units. Fails unless it reaches every checkpoint (the warden, the Sentinel, the Grain Road choice, Harrow, the end of Part III), and fails if it stops making story progress (`SKIP_VICTORY=1` shows a run stuck on the warden's victory card failing). |
 | `chapter3-end.js` | The Chapter III ending. |
 | `old-saves.js` | Saves from older versions still load and continue. |
 | `defeat-retry.js` | Losing offers Retry and Step back, and both work. |
@@ -30,6 +30,12 @@ Screenshots go to `tests/shots/` (not committed).
 | `field-menu.js` | The Menu button: what it offers at each point in the story (Skills, Party, Techniques, Map, Battle speed, Sound), that each screen returns to it, and that Fast battle speed halves waits in battle only. |
 | `progression.js` | Party levels 1–6, health holding at level 3, every hero's tree (all but one node learnable, tier gates), a skill changing battle damage, learning from the Menu, the victory card (XP, level bar, waits for Continue, no XP on a rematch) and XP for older saves. |
 | `guidance.js` | Help for new players: talk markers over people (and gone after talking), a wider tap area on touch, the bench tip visible on a landscape phone, new commands glowing until used, damage-number tags, and the title's next step. |
+| `battle-readability.js [fights]` | Battle readability on phones, landscape (568×320, 750×342, 844×390) and portrait (320×568, 390×664), for every fight from the Milljaw to Quell and in every state (first turn and its tip, intent folded and open, Skill, target, Tag, Quell's hook and whistle). Fails if the command bar or the open intent covers a foe, its warning or its health plate; if a label (with an inline ▶ cursor) doesn't fit its button, a button is under 40×36 or outside the bar; if a party card is cut off; or if the short intent line runs past two lines. `GAME_URL` runs it against another build. |
+| `quick-attacks.js` | One press for a routine attack: Attack strikes the lone Milljaw at once (touch, keyboard, fast speed); the Briar Hounds keep the target screen with its preview, ◀ ▶ and Back; the submerged eel still asks first and warns that it bites back. |
+| `local-guidance.js` | The Quest panel and the title's Continue line point the way from where the party stands: after the Milljaw (East Cart Road, and back in Aster), around the mill sluice, after the Salt Flats back gate opens, at the harbour, after Quell, and on saves from older builds. |
+| `counters.js` | Counters and outcomes: the horse's label and the hound going for her warn that she bolts on the next snap, and the victory card says whether she was saved or lost; at Quell's hook the short line names the counter the party still has, his label shows it once set ("Brine ready", "Rowan covering"), and his turn says whether it worked. |
+| `levelup-shortcut.js` | The level-up card after the Briar Hounds offers Spend skill points with a skill to learn now and the next one; Skills returns to the card; Continue without spending keeps the points; a reload while the card is up pays nothing twice. |
+| `panel-anchor.js` | The battle panel holds its place through a whole round (commands, target, action, enemy turn, next commands): its left, right and bottom edges don't move, on desktop, iPad and iPhone 13 in landscape and portrait, in the Milljaw, the Briar Hounds and the toll cutters. |
 | `sim.js [runs]` | Balance simulator (below). |
 
 Each test prints `errors [...]` at the end: anything in it is a page error and a failure.
@@ -39,7 +45,7 @@ Each test prints `errors [...]` at the end: anything in it is a page error and a
 and waits sped up. For each it prints the win rate, average rounds and HP left (as a share of the party's maximum),
 and writes `tests/sim-results.json`. `SKILLS='{"ilyan":["Cutting Wind"]}'` gives heroes learned skills and `XP=800` sets the party's XP, to check a build against a fight. Use `ONLY=Wolf` to run only the fights whose name contains "Wolf" (it's a pattern, so `ONLY='crab|Quell'` works too).
 
-Strategies: `attack` (only Attack), `skill-first` (Skill whenever ready), `skill-guard` (Skill when ready,
+Strategies: `attack` (only Attack, always at the first foe), `spread` (only Attack, each hit at the next foe in turn), `skill-first` (Skill whenever ready), `skill-guard` (Skill when ready,
 otherwise Guard), `gimmick` (uses the fight's special action at the right moment, Cover when Mara is
 threatened, otherwise skill-first), `random`.
 In Saltmere's fights `gimmick` follows the tips: Sweep the gulls, Mara's skill on the crabs' shells, Guard while the
@@ -50,3 +56,5 @@ Targets to aim for when tuning:
 - Early fights (Milljaw, hounds): `attack` wins.
 - Set-piece fights (Thorn Wolf, Sentinel, Harrow, Quell): `attack` loses or barely wins, and `gimmick` wins comfortably.
 - No single strategy wins every fight with most HP left.
+- Fights with a trick (Gate Beetle, gulls, crabs, eel, cutters): using the trick leaves clearly more HP (10 points or
+  more) than plain attacking. For the cutters the trick is focusing one, so compare `attack` (focused) with `spread`.
