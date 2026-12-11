@@ -18,7 +18,7 @@ function paintTurnOrder(c){
    return {name:f.short+(f.plan?.chip?' · '+f.plan.chip:''),key:face||f.art,portrait:!!face};
   })];
  rail.setAttribute('aria-label','Turn order: '+icons.map(({name})=>name).join(', '));
- rail.title='Turn order · Forge beats Steel, Steel beats Wild, Wild beats Forge';
+ rail.title='Turn order: '+icons.map(({name})=>name).join(', ');
  rail.replaceChildren(...icons.map(({name,key,portrait,active})=>{
   const tile=document.createElement('span'),img=document.createElement('img');
   tile.classList.toggle('portrait',!!portrait);
@@ -43,10 +43,7 @@ const skillCd=()=>state.steady?1:2;
 function tipOnce(c,t){if(!t)return '';const k=t.trim().slice(0,48);if(c.retry||!(state.tips||[]).includes(k)){(c.tipsShown??=new Set).add(k);return t}return ''}
 function tipsLearned(c){if(!c?.tipsShown)return;state.tips??=[];for(const k of c.tipsShown)if(!state.tips.includes(k))state.tips.push(k);save()}
 function turnDone(c,i,cmd){if(cmd==='skill'||cmd==='cover')c.cd[i]=Math.max(1,skillCd()-(c.fast?.[i]||0)-perk(c.heroes[i].id,'cd'));else c.cd[i]=Math.max(0,c.cd[i]-(cmd==='guard'||cmd==='prepare'?2:1))}
-// The skill line is shown on every turn (dimmed) so choosing Skill doesn't add a line.
-// On phones and small screens the dimmed skill line is left out until Skill is chosen.
 const compactCombat=()=>matchMedia('(pointer:coarse), (max-width:950px)').matches;
-const skillLine=(name,text,on)=>!on && compactCombat() ? '' : '<span class="skill-desc'+(on?'':' preview')+'">'+(on?'':'Skill · ')+(name?name+': ':'')+text+'</span>';
 
 // ───────── The battle engine ─────────
 // Every battle in the game runs through this one engine. A fight is a definition in FIGHTS: who
@@ -150,16 +147,17 @@ function renderBattle(){
  if(c.step==='target')return renderTarget();
  if(c.step==='tag')return renderTag();
  const deaf=H.ring>0,skillOn=c.step==='skill',name=skillName(c,H.id),cd=c.cd[a];selectSkill=skillOn;
- // On phones the panel holds two lines in every step, so it never grows: a turn shows the enemy's intent
- // and then a first-time tip or the Attack preview; Skill shows the skill and its preview instead (the
- // intent stays on the label above the enemy). Larger screens show everything.
- const compact=compactCombat(),alive=c.foes.filter(f=>f.hp>0),one=alive.length===1?alive[0]:null,cmd=skillOn?'skill':'attack';
- let body=compact&&skillOn?'':D.intent(c,H);
- const tip=deaf||compact&&skillOn?'':tipOnce(c,D.tip?.(c,H));
+ // The folded intent belongs to the main commands. The Skill view uses that space for the move and its preview.
+ const compact=compactCombat(),alive=c.foes.filter(f=>f.hp>0),one=alive.length===1?alive[0]:null;
+ let body=skillOn?'':D.intent(c,H);
+ const tip=deaf||skillOn?'':tipOnce(c,D.tip?.(c,H));
  if(tip)body+=' <b class="tip">'+tip+'</b>';
  if(deaf)body+=' <b>'+H.name+' is deafened: no skills this round.</b>';
- else if(skillOn)body+=skillLine(H.id==='tessa'?(compact?'Mend':'Mend ('+techOf('tessa')+')'):name,skillDesc(c,H)+(cd?' Ready in '+cd+'.':''),skillOn);
- if(one&&skillOn&&dealsDamage(H.id,cmd)&&!(compact&&tip))body+='<span class="skill-desc preview">'+(skillOn?name:'Attack')+' · '+preview(c,H,cmd,one,compact)+'</span>';
+ else if(skillOn){
+  const heading=H.id==='tessa'?'Mend · '+techOf('tessa'):name;
+  body+='<strong class="battle-skill-name">'+heading+'</strong>'+skillDesc(c,H)+(cd?' Ready in '+cd+'.':'');
+  if(one&&dealsDamage(H.id,'skill'))body+='<span class="skill-desc preview">'+preview(c,H,'skill',one,compact)+'</span>';
+ }
  const back=['Back',()=>{c.step='cmd';renderBattle()}];let buttons;
  if(skillOn){
   if(H.id==='tessa')buttons=[[cd?'Mend ⟳'+cd:'Mend',cd?null:()=>act('skill')],['Prepare',()=>act('prepare')],back];
@@ -170,7 +168,10 @@ function renderBattle(){
   buttons=[...(D.preButtons?.(c,H)||[]),['Attack',()=>aimCommand('attack')],...skill,['Guard',()=>act('guard')],...(D.extraButtons?.(c,H)||[]),...(c.bench?.some(b=>b.hp>0)?[['Tag',()=>{c.step='tag';renderBattle()}]]:[])];
  }
  controls('Round '+c.round,H.name+'’s turn',body,buttons);
- // A command the player hasn't used yet (Sweep, Kick, Signal Brine, Tag…) glows until they've tried it once.
+ if(skillOn)panel.classList.add('battle-skill');
+ const enabled=[...panel.querySelectorAll('.actions button:enabled')];
+ (skillOn?enabled[0]:enabled.find(b=>b.textContent==='Attack'))?.classList.add('default');
+ // Mark a command the player has not used yet, such as Sweep, Kick, Signal Brine or Tag.
  const plain=['Attack','Skill','Guard','Back','Confirm','Cover','Prepare','Mend'];
  for(const b of panel.querySelectorAll('.actions button')){const k=b.textContent.replace(/ ⟳\d+$/,'');if(!b.disabled&&!plain.includes(k)&&skillName(c,H.id)!==k&&!(state.usedCmds||[]).includes(k)){b.classList.add('new-cmd');b.addEventListener('click',()=>{(state.usedCmds??=[]).push(k);save()},{once:true})}}
  if(!skillOn && body){
@@ -206,17 +207,26 @@ function answerHint(c,H,p){if(!p||p.act==='none'||p.act==='horse')return '';
  return ''}
 // Landscape phones: the command bar takes the width its commands need, from 32% of the screen up, and keeps it for
 // the rest of the fight so the party cards beside it don't jump between turns.
+// Where the command bar shares the party cards' row, at the bottom right: landscape phones, and since December 2026
+// desktop and tablet screens in landscape too, so the bar never stands over the foes' side of the field.
+const barBeside=()=>matchMedia('(orientation:landscape) and (max-height:500px), (orientation:landscape) and (min-width:621px) and (min-height:501px)').matches;
 function fitCommandBar(){const c=combat,frame=view.parentElement,row=panel.querySelector('.actions');
  if(!c||!row)return;for(const b of row.children)b.classList.toggle('words',/\s/.test(b.textContent.trim()));
- if(!matchMedia('(orientation:landscape) and (max-height:500px)').matches)return;
+ if(!barBeside())return;
  // A centred row that overflows spills both ways, which scrollWidth doesn't see: add up the buttons instead.
  const need=()=>{const cs=getComputedStyle(row),bs=[...row.children],used=bs.reduce((n,b)=>n+b.getBoundingClientRect().width,0)+(parseFloat(cs.columnGap)||0)*Math.max(0,bs.length-1)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
   return {over:used>row.clientWidth+1,w:Math.ceil(panel.offsetWidth+used-row.clientWidth+2)}};
- const cap=frame.clientWidth*.58;row.classList.remove('tight');let n=need();
- // Past the widest bar, two-word labels wrap onto two lines rather than spill out of their buttons; the bar then
- // takes only what the wrapped row needs.
- if(n.w>cap+1){row.classList.add('tight');n=need()}
- if(n.over&&n.w>(c.barW||0)){c.barW=Math.min(n.w,cap);frame.style.setProperty('--bar-w',c.barW+'px')}}
+ // The bar shares its row with the party cards: it never takes so much that a card is cut off. c.barRoom remembers,
+ // for this battle, the widest bar that left every card whole.
+ const cards=()=>[...stats.children].filter(e=>e.offsetParent&&e.querySelector('.hud-face')),
+  short=()=>Math.max(0,...cards().map(e=>e.scrollWidth-e.clientWidth));
+ const fit=()=>{const cap=Math.min(frame.clientWidth*.58,c.barRoom||Infinity);row.classList.remove('tight');let n=need();
+  // Past the widest bar, two-word labels wrap onto two lines rather than spill out of their buttons; the bar then
+  // takes only what the wrapped row needs.
+  if(n.w>cap+1){row.classList.add('tight');n=need()}
+  if(n.over&&n.w>(c.barW||0)||c.barW>cap){c.barW=Math.min(Math.max(n.w,c.barW||0),cap);frame.style.setProperty('--bar-w',c.barW+'px')}};
+ fit();const s=short();
+ if(s>1){c.barRoom=Math.floor(panel.offsetWidth-s*cards().length-4);fit()}}
 // The short line: each foe's threat once, then what the hero whose turn it is can do about it.
 function threatLine(c,H){
  const groups=new Map();
@@ -240,11 +250,13 @@ function placeIntentPop(){
  let best=null;
  for(const at of ['top','bottom']){
   // Width: up to the first foe-side thing in the band the box would use, and never past the command bar.
-  let h=90,right=0;
-  for(let k=0;k<2;k++){
-   const top=at==='top'?hudTop:floor-h,bottom=at==='top'?hudTop+h:floor;
-   right=Math.min(P.left-8,F.left+Math.min(F.width*.62,460),...things.filter(t=>t.foe&&t.r.bottom>top&&t.r.top<bottom&&t.r.right>left+150).map(t=>t.r.left-6));
-   pop.style.width=Math.max(170,right-left)+'px';pop.style.maxHeight=Math.max(60,floor-hudTop)+'px';h=pop.offsetHeight||h}
+  // A narrower box is taller and can reach something new, so this repeats, only ever narrowing, until it settles.
+  let h=90,right=Infinity;
+  for(let k=0;k<4;k++){
+   const top=at==='top'?hudTop:floor-h,bottom=at==='top'?hudTop+h:floor,was=right;
+   right=Math.min(right,P.left-8,F.left+Math.min(F.width*.62,460),...things.filter(t=>t.foe&&t.r.bottom>top&&t.r.top<bottom&&t.r.right>left+150).map(t=>t.r.left-6));
+   pop.style.width=Math.max(170,right-left)+'px';pop.style.maxHeight=Math.max(60,floor-hudTop)+'px';h=pop.offsetHeight||h;
+   if(k&&right===was)break}
   const box={left,right:left+Math.max(170,right-left),top:at==='top'?hudTop:floor-h,bottom:at==='top'?hudTop+h:floor};
   const cost=things.reduce((n,t)=>n+t.w*over(box,t.r),0)+(box.bottom>floor+1||box.top<hudTop-1?1e6:0);
   if(!best||cost<best.cost)best={at,box,cost,w:box.right-box.left}}
@@ -265,7 +277,15 @@ function renderTarget(){
  controls('Choose a target',H.name+' · '+name,'<b class="pick">▶\uFE0E '+f.short+'</b> · '+f.hp+' HP · '+what+'. '+note+' <span class="skill-desc">'+name+': '+preview(c,H,c.pending,f,compact)+'.'+(compact||one?'':' Tap an enemy, or use ◀\uFE0E ▶\uFE0E, then Confirm.')+'</span>',
   [...(one?[]:[[compact?'◀\uFE0E':'◀\uFE0E Prev',()=>cycleFoe(-1)]]),['Confirm',()=>act(c.pending,c.sel)],...(one?[]:[[compact?'▶\uFE0E':'Next ▶\uFE0E',()=>cycleFoe(1)]]),['Back',()=>{c.step=c.pending==='skill'?'skill':'cmd';renderBattle()}]],HEROES[H.id].face);
  // With one enemy there is nothing to cycle; the cursor and focus sit on Confirm either way.
- const confirm=[...panel.querySelectorAll('.actions button')].find(b=>b.textContent==='Confirm');confirm?.classList.add('default');confirm?.focus({preventScroll:true});fitCommandBar()}
+ const buttons=[...panel.querySelectorAll('.actions button')],confirm=buttons.find(b=>b.textContent==='Confirm');
+ for(const b of buttons){
+  const direction=b.textContent.includes('◀')?'previous':b.textContent.includes('▶')?'next':null;
+  if(!direction)continue;
+  const glyph=document.createElement('span');glyph.className='target-arrow-glyph';glyph.setAttribute('aria-hidden','true');glyph.textContent=direction==='previous'?'◀':'▶';
+  b.classList.add('target-arrow',direction);b.setAttribute('aria-label',direction==='previous'?'Previous target':'Next target');
+  b.replaceChildren(glyph,...(compact?[]:[direction==='previous'?'Prev':'Next']));
+ }
+ confirm?.classList.add('default');confirm?.focus({preventScroll:true});fitCommandBar()}
 function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const i=(c.sel+d*k+n*2)%n;if(c.foes[i].hp>0&&!c.foes[i].hidden){c.sel=i;break}}renderTarget()}
 function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0||c.foes[i].hidden)return;if(c.sel===i)return act(c.pending,i);c.sel=i;renderTarget()}
 document.addEventListener('keydown',e=>{
@@ -445,7 +465,14 @@ function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;con
  for(const row of rows){const els=row.filter(Boolean).sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)),n=els.length;
   // The line's total rise stops growing past three: a fourth hero would lift the back one off the ground.
   els.forEach((el,k)=>{const back=n>1?(n-1-k)/(n-1):0;el.style.setProperty('--depth-y',Math.round((back-.5)*step*Math.min(n-1,2))+'px');el.style.zIndex=20+k})}}
-function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stageDepth(combat);const frame=view.parentElement;frame.style.setProperty('--command-bottom',(stats.offsetHeight+9)+'px');frame.style.setProperty('--command-width',panel.offsetWidth+'px');frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
+// A fighter drawn past the left or right edge of the field (big sprites on squarer screens) is nudged back in. It uses
+// the layout box, so a lunge in progress doesn't count.
+function keepInField(){const W=view.clientWidth;
+ for(const u of view.querySelectorAll('img.unit')){if(!u.offsetParent||u.classList.contains('drown-governor')||u.id==='unit-watcher')continue;
+  const w=u.offsetWidth,left=u.offsetLeft-w/2,right=u.offsetLeft+w/2;
+  const s=left<0?-left:right>W?W-right:0,now=parseFloat(u.style.getPropertyValue('--edge-shift'))||0;
+  if(Math.abs(s-now)>1)u.style.setProperty('--edge-shift',Math.round(s)+'px')}}
+function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stageDepth(combat);keepInField();const frame=view.parentElement;frame.style.setProperty('--command-bottom',(stats.offsetHeight+9)+'px');frame.style.setProperty('--command-width',panel.offsetWidth+'px');frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
  // Fighters standing low in the scene step up the battlefield so the cards never hide them.
  const units=[...view.querySelectorAll('img.unit')],top=stats.getBoundingClientRect().top;if(!units.length||!stats.children.length)return;
  const cards=[...stats.children].map(e=>e.getBoundingClientRect()),max=view.clientHeight*.16,px=v=>parseFloat(v)||0;
@@ -456,7 +483,7 @@ function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stage
  const want=Math.round(clamp(need,0,max));if(Math.abs(want-lift)>2)view.style.setProperty('--unit-lift',want+'px');
  // Landscape phones: a foe standing low on the right steps up clear of the command bar. It keeps the height it
  // reached for the rest of the fight (measured on the command turn only), so it doesn't bob between turns.
- const c=combat;if(!c||!panel.querySelector('.turn-intent')||!matchMedia('(orientation:landscape) and (max-height:500px)').matches)return;
+ const c=combat;if(!c||!panel.querySelector('.turn-intent')||!barBeside())return;
  const P=panel.getBoundingClientRect();c.foeLift??={};
  for(const u of units.filter(u=>!/^unit-\d$/.test(u.id)&&u.offsetParent)){const r=u.getBoundingClientRect(),now=px(u.style.getPropertyValue('--unit-lift'))||0;
   if(r.right<P.left+12||r.left>P.right-12)continue;
@@ -466,12 +493,14 @@ function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stage
 function battleStats(c){
  const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},firstFoe=c.foes.find(f=>f.hp>0);
  stats.className='stats';
- stats.innerHTML=c.heroes.map((h,i)=>'<span class="'+(h.hp<last.hp[i]?'dropped':'')+(i===c.actor&&!busy&&h.hp>0?' active':'')+'">'+partyPlate(c,h,i)+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+(D.heroTags?.(c,h,i)||'')+'</span>').join('')
+ stats.innerHTML=c.heroes.map((h,i)=>{
+  const classes=(h.hp<last.hp[i]?'dropped':'')+(i===c.actor&&!busy&&h.hp>0?' active':'');
+  const statuses=(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard','shield'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+(D.heroTags?.(c,h,i)||'');
+  return '<span class="'+classes+'">'+partyPlate(c,h,i)+(statuses?'<span class="battle-statuses">'+statuses+'</span>':'')+'</span>';
+ }).join('')
   +(D.extraStats?.(c)||'');
  let enemyHUD=view.querySelector('.enemy-health');
  if(!enemyHUD){enemyHUD=document.createElement('div');enemyHUD.setAttribute('role','group');enemyHUD.className='enemy-health';enemyHUD.setAttribute('aria-label','Enemy health');view.append(enemyHUD)}
- // Sit the health plates under the place label, however many lines it wraps to.
- const badge=view.querySelector('.badge');if(badge&&badge.offsetHeight)enemyHUD.style.top=badge.offsetTop+badge.offsetHeight+4+'px';
  enemyHUD.innerHTML=c.foes.filter(f=>!f.hidden).map(f=>'<div class="enemy-plate'+(c.step==='target'&&c.sel===f.i?' selected':'')+'"><strong>'+f.short+'</strong><small>HP '+f.show+'/'+f.max+'</small><meter aria-label="'+f.short+' health" min="0" max="'+f.max+'" value="'+f.show+'"></meter><div>'+(f.hp>0?(f.shell?tag(f.shellName||'Shell','shield'):'')+(f.exposed?tag(f.openTag||'Open','foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(D.foeTags?.(c,f)||''):tag('Beaten'))+'</div></div>').join('');
  if(c.acted&&!busy&&c.step==='cmd')c.heroes.forEach((hero,i)=>{
   if(hero.hp<=0||c.acted.has(i)||i===c.actor)return;
@@ -479,7 +508,19 @@ function battleStats(c){
   button.onclick=()=>{if(combat!==c||busy||mode!=='encounter'||c.acted.has(i))return;c.actor=i;renderBattle()};tile.append(button)});
  c.lastShown={hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)};
  c.heroes.forEach((h,i)=>{const el=document.getElementById('unit-'+i);if(el){el.classList.toggle('guarding',!!c.guards[i]&&h.hp>0&&c.cover!==i);el.classList.toggle('covering',c.cover===i&&h.hp>0);el.classList.toggle('downed',!!h.down)}});
- paintTurnOrder(c);alignPartyHUD();D.onStats?.(c)}
+ paintTurnOrder(c);placeEnemyHealth();alignPartyHUD();D.onStats?.(c)}
+// Keep the enemy plates clear of the turn rail when the two share a row on a phone.
+function placeEnemyHealth(){
+ const hud=view.querySelector('.enemy-health'),badge=view.querySelector('.badge'),rail=view.querySelector('.turn-diamonds');
+ if(!hud||!badge?.offsetHeight)return;
+ const top=badge.offsetTop+badge.offsetHeight+4;
+ hud.style.top=top+'px';
+ if(!rail)return;
+ const h=hud.getBoundingClientRect(),r=rail.getBoundingClientRect();
+ if(h.right>r.left-5&&h.top<r.bottom+5&&h.bottom>r.top){
+  hud.style.top=Math.ceil(top+r.bottom+5-h.top)+'px';
+ }
+}
 // Intent labels above enemies, a mark over each threatened hero, and the target cursor.
 // Which frame each animated enemy holds while it winds up (frame 0 otherwise).
 const FOE_POSE={milljaw:p=>p.tell==='plant'?1:0,gate:p=>p.tell==='exposed'?2:['lower','shell'].includes(p.tell)?1:0,
@@ -488,34 +529,56 @@ const FOE_POSE={milljaw:p=>p.tell==='plant'?1:0,gate:p=>p.tell==='exposed'?2:['l
 function battleMarks(c){if(mode!=='encounter')return;
  if(!c?.def)return;
  clearMarks();
- const box=view.getBoundingClientRect(),stack={},placed=[];
+ placeEnemyHealth();
+ const box=view.getBoundingClientRect(),placed=[],threats=new Map();
+ const protectedBands=[...view.querySelectorAll('.badge,.turn-diamonds,.enemy-plate')].map(e=>e.getBoundingClientRect());
  const above=(el,cls,text)=>{
-  const r=el.getBoundingClientRect(),d=document.createElement('div');d.className=cls;d.textContent=text;const k=el.id;stack[k]=(stack[k]||0)+1;
-  d.style.left=(r.left+r.width/2-box.left)+'px';const inset=(c.def.markInset?.(c,el)||0)+(+el.dataset.top||0)*r.height;let top=r.top+inset-box.top-(stack[k]-1)*26;d.style.top=top+'px';view.append(d);
-  // Labels that would overlap another label step up above it.
-  for(let n=0;n<4;n++){const q=d.getBoundingClientRect(),hit=placed.find(p=>q.left<p.right&&q.right>p.left&&q.top<p.bottom&&q.bottom>p.top);if(!hit)break;top-=q.bottom-hit.top+3;d.style.top=top+'px'}
-  // Tall foes: keep the label inside the view, below the turn-order strip.
-  const q=d.getBoundingClientRect(),floor=Math.max(box.top,view.querySelector('.turn-diamonds')?.getBoundingClientRect().bottom||0)+4;
-  if(q.top<floor){top+=floor-q.top;d.style.top=top+'px'}
-  const shift=q.right>box.right-4?box.right-4-q.right:q.left<box.left+4?box.left+4-q.left:0;if(shift)d.style.left=(r.left+r.width/2-box.left+shift)+'px';
-  // On short screens the foes' health plates share the top row: a label never covers one, it drops below it.
-  for(const p of [...view.querySelectorAll('.enemy-plate')].map(e=>e.getBoundingClientRect())){const q=d.getBoundingClientRect();if(q.left<p.right&&q.right>p.left&&q.top<p.bottom&&q.bottom>p.top){top+=p.bottom-q.top+3;d.style.top=top+'px'}}
-  placed.push(d.getBoundingClientRect());return d};
+  const r=el.getBoundingClientRect(),d=document.createElement('div');d.className=cls;d.textContent=text;
+  const x=r.left+r.width/2-box.left;
+  let top=r.top+(c.def.markInset?.(c,el)||0)+(+el.dataset.top||0)*r.height-box.top;
+  d.style.left=x+'px';d.style.top=top+'px';view.append(d);
+  const rect=d.getBoundingClientRect(),shift=clamp(rect.left,box.left+4,Math.max(box.left+4,box.right-4-rect.width))-rect.left;
+  d.style.left=(x+shift)+'px';
+  const q=d.getBoundingClientRect(),bands=[...protectedBands,...placed].filter(b=>q.left<b.right+3&&q.right>b.left-3);
+  const collides=(y,b)=>y<b.bottom+3&&y+q.height>b.top-3;
+  let y=q.top;
+  for(const b of bands.slice().sort((a,b)=>b.top-a.top))if(collides(y,b))y=b.top-3-q.height;
+  if(y<box.top+4){
+   y=Math.max(q.top,box.top+4);
+   for(const b of bands.sort((a,b)=>a.top-b.top))if(collides(y,b))y=b.bottom+3;
+  }
+  d.style.top=(top+y-q.top)+'px';placed.push(d.getBoundingClientRect());return d;
+ };
  // The horse's own label: one more snap and she bolts, in red while a hound is going for her.
  if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse'),hunted=c.foes.some(f=>f.hp>0&&f.plan?.act==='horse');if(horse)above(horse,'intent horse-status'+(c.horse.fear&&hunted?' danger':''),c.horse.fear?'Next snap: she bolts':'Calm')}
  c.foes.forEach(f=>{
   const el=document.getElementById('unit-'+f.uid);if(!el)return;el.classList.remove(...[...el.classList].filter(k=>k.startsWith('tell-')));
   el.classList.toggle('targeted',c.step==='target'&&c.sel===f.i&&!busy);el.classList.toggle('dim',c.step==='target'&&c.sel!==f.i&&!busy);
-  if(f.hp<=0||!f.plan)return;
+  if(f.hp<=0||f.hidden||!f.plan)return;
   const p=f.plan,danger=p.danger??['charge','pounce','lunge','thrust','bell','sweep'].includes(p.act);
   if(p.tell)el.classList.add('tell-'+p.tell);
   pose(el,FOE_POSE[el.dataset.set]?.(p)||0);
   c.def.onMark?.(c,f,el);
   const label=c.def.markText?.(c,f)||p.chip;
-  above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':''),(p.act==='none'?'◇ ':'')+label).title=p.chip;
+  const intent=above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':'')+(el.classList.contains('targeted')?' selected':''),label);
+  intent.title=p.chip;
   if(c.step==='target'&&c.sel===f.i&&!busy){const r=el.getBoundingClientRect(),ring=document.createElement('i');ring.className='cursor target-ring';ring.setAttribute('aria-hidden','true');ring.style.cssText='transform:none;left:'+(r.left+r.width/2-box.left)+'px;top:'+(r.bottom-box.top-2)+'px;width:'+r.width*.74+'px';view.append(ring)}
   if(p.act==='none'||c.def.noThreat?.(c,f))return;
-  for(const t of p.targets||[p.t]){const tgt=t!=null&&document.getElementById('unit-'+t);if(tgt)above(tgt,'threat'+(danger?'':' light'),danger?'!':'·')}})}
+  for(const t of new Set(p.targets||[p.t])){
+   if(t==null||!c.heroes[t]?.hp)continue;
+   const warnings=threats.get(t)||[];warnings.push({danger,label});threats.set(t,warnings);
+  }
+ });
+ for(const [t,warnings] of threats){
+  const tgt=document.getElementById('unit-'+t);if(!tgt)continue;
+  const heavy=warnings.some(w=>w.danger),count=warnings.length;
+  const marker=above(tgt,'threat'+(heavy?'':' light')+(count>1?' multiple':''),'');
+  const desc=c.heroes[t].name+' targeted by '+warnings.map(w=>w.label).join('; ');
+  marker.title=desc;marker.setAttribute('role','img');marker.setAttribute('aria-label',desc);
+  if(count>1){const tally=document.createElement('span');tally.textContent=count;marker.append(tally)}
+ }
+ if(barBeside())placeIntentPop();
+}
 addEventListener('resize',()=>{const c=combat;if(mode==='encounter'&&c?.def){c.def.layout?.(c,true);battleMarks(c)}});
 // Wait so a message can be read; a click, Enter or Space moves on sooner.
 function hold(ms){return new Promise(res=>{let t;const end=()=>{clearTimeout(t);document.removeEventListener('click',end,true);document.removeEventListener('keydown',key,true);res()};const key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();end()}};t=setTimeout(end,ms);document.addEventListener('click',end,true);document.addEventListener('keydown',key,true)})}
