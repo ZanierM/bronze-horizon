@@ -37,6 +37,7 @@ Screenshots go to `tests/shots/` (not committed).
 | `levelup-shortcut.js` | The level-up card after the Briar Hounds offers Spend skill points with a skill to learn now and the next one; Skills returns to the card; Continue without spending keeps the points; a reload while the card is up pays nothing twice. |
 | `panel-anchor.js` | The battle panel holds its place through a whole round (commands, target, action, enemy turn, next commands): its left, right and bottom edges don't move, on desktop, iPad and iPhone 13 in landscape and portrait, in the Milljaw, the Briar Hounds and the toll cutters. |
 | `recruits.js` | Pell and Wenna join in a scene and the join message names their role; their first fight opens with their move (from the bench) and says how to use it again, once only; Brine drags the eel into the open as it resurfaces after its first dive, once; after Quell she joins saying what her line does. |
+| `keepsakes.js` | Each Saltmere side quest (Nessa's order, Ossin's fevers, Linn's sign, the store via Pell or Wenna) ends naming its keepsake; Menu › Keepsakes lists them with hints for the rest, older saves included; and the battle effects work (the net catches one knockout a fight, willow bark +6 to Mend, the gull +3 on each hero's first hit, the bell restores half). |
 | `sim.js [runs]` | Balance simulator (below). |
 
 Each test prints `errors [...]` at the end: anything in it is a page error and a failure.

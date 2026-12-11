@@ -8,7 +8,7 @@ if ! curl -s -o /dev/null http://localhost:8123/; then
 fi
 export NODE_PATH="$(npm root -g)"
 FAIL=0
-for t in "chapter1-route.js A" chapters2-3-route.js chapter3-end.js old-saves.js defeat-retry.js battles-unaided.js battle-layout.js panel-height.js saltmere-route.js "saltmere-route.js ip13L" saltmere-layout.js prologue-layout.js saltmere-unaided.js rotation.js world-map.js field-menu.js progression.js guidance.js battle-readability.js quick-attacks.js local-guidance.js counters.js levelup-shortcut.js panel-anchor.js recruits.js; do
+for t in "chapter1-route.js A" chapters2-3-route.js chapter3-end.js old-saves.js defeat-retry.js battles-unaided.js battle-layout.js panel-height.js saltmere-route.js "saltmere-route.js ip13L" saltmere-layout.js prologue-layout.js saltmere-unaided.js rotation.js world-map.js field-menu.js progression.js guidance.js battle-readability.js quick-attacks.js local-guidance.js counters.js levelup-shortcut.js panel-anchor.js recruits.js keepsakes.js; do
   echo "== $t"
   OUT=$(node tests/$t 2>&1); RC=$?; echo "$OUT" | tail -4
   [ $RC -ne 0 ] && { echo "!! exit $RC"; FAIL=1; }

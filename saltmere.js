@@ -129,6 +129,26 @@ function enterSaltmere(){
 }
 const saltCommit=flags=>{Object.assign(salt(),flags);save()};
 const saltReward=(id,xp,label)=>award('saltmere:'+id,xp,label);
+// ───────── Keepsakes ─────────
+// Each Saltmere side quest ends with a keepsake: a small, lasting battle effect, listed in the Menu. Owning one is read
+// from the quest's own flag, so saves that finished a quest before keepsakes existed have it too.
+const KEEPSAKES=[
+ {id:'net',name:()=>'Nessa’s spare net',got:s=>!!s.forgery,from:'Nessa, for reading the forged order',
+  text:'Once a fight, the first hero a foe would knock out is caught and stays up with 1 HP.',hint:'Someone in the village is worried about a requisition order.'},
+ {id:'bark',name:()=>'Willow bark',got:s=>s.fevers==='done',from:'Ossin, for treating the salt-rakers',
+  text:'Tessa’s Mend heals 6 more.',hint:'The salt-rakers have a fever going round.'},
+ {id:'gull',name:()=>'Linn’s painted gull',got:s=>s.sign==='done',from:'Linn, for bringing the inn sign home',
+  text:'In every fight, each hero’s first hit gains +3.',hint:'A child at the inn has lost something to the wind.'},
+ {id:'stores',name:s=>s.recruit==='wenna'?'The store’s spare cloth':'Coil of dry rope',got:s=>!!s.stores,from:s=>s.recruit==='wenna'?'Wenna, from the village store':'Pell, from under the crate on the quay steps',
+  text:'When the bell tolls, the bench recovers half their health instead of a third.',hint:'Something useful is stuck behind a locked door or a heavy crate in the village.'}];
+const keepsake=id=>{const s=typeof salt==='function'&&salt();return !!s&&!!KEEPSAKES.find(k=>k.id===id)?.got(s)};
+// The line that hands a keepsake over, after the quest's own message.
+const keepsakeNote=id=>{const k=KEEPSAKES.find(k=>k.id===id),s=salt()||{};return ' Keepsake: '+k.name(s)+'. '+k.text+' (Menu › Keepsakes)'};
+function keepsakeMenu(back){const s=salt()||{},got=KEEPSAKES.filter(k=>k.got(s)).length;
+ controls('Menu','Keepsakes',got+' of '+KEEPSAKES.length+' from Saltmere’s favours.'+KEEPSAKES.map(k=>k.got(s)
+  ?'<span class="skill-desc keepsake"><b>'+k.name(s)+'</b> · '+k.text+' <small>From '+(typeof k.from==='function'?k.from(s):k.from)+'.</small></span>'
+  :'<span class="skill-desc keepsake missing"><b>Not yet found</b> · '+k.hint+'</span>').join(''),[['Back',back]]);
+ panel.querySelector('button')?.focus({preventScroll:true})}
 function saltReturn(flags,message,xp=0){
  saltCommit(flags);
  openField(field.area,null,message);
@@ -216,7 +236,7 @@ function setupSalt(f){
   const child=actor('child',18,undefined,14);
   spot(18,s.sign==='done'?'Talk to Linn':s.sign==='found'?'Return the inn sign':'Ask Linn about the inn sign',signQuest,child);
   const family=state.choice==='family';
-  if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'}],()=>saltReturn({stores:true},'Wenna opened the village store.',15)),findable(item('notice',63,2.6,y-5),()=>!salt().stores));
+  if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'},{...WENNA,text:'Take the spare bundle too. Whoever’s waiting their turn at the back can patch up properly.'}],()=>saltReturn({stores:true},'Wenna opened the village store.'+keepsakeNote('stores'),15)),findable(item('notice',63,2.6,y-5),()=>!salt().stores));
   const recruit=family?'wenna':'pell';
   if(!family)prop('wagon',79,y-1,12.6,'<img src="'+art.wagon+'" alt="Pell’s wagon">');
   if(!s.recruit){
@@ -249,7 +269,7 @@ function setupSalt(f){
    spot(90,'Help Brine hide the boat',()=>say([{...BRINE,text:'Take the loose end. Pull with the swell, then let it run. There. From the quay, they’ll only see salt.'},{...BRINE,text:'Follow my rope round the end wall. It takes you to the harbour’s back gate.'}],()=>saltReturn({flats:true},'The harbour back gate is open.',25)),item('chain',90,3));
  }
  if(f.area==='saltHarbour'){
-  if(s.recruit==='pell'&&!s.stores)spot(25,'Pell · Move the heavy crate',()=>say([{...PELL,text:'Lean it against my knee. Good. There’s a bundle of dry rope under here.'}],()=>saltReturn({stores:true},'Pell cleared the quay steps and found rope.',15)),item('chain',25,4));
+  if(s.recruit==='pell'&&!s.stores)spot(25,'Pell · Move the heavy crate',()=>say([{...PELL,text:'Lean it against my knee. Good. There’s a bundle of dry rope under here.'},{...PELL,text:'Keep it. Anyone resting at the back can lash a sling and get their breath properly.'}],()=>saltReturn({stores:true},'Pell cleared the quay steps and found rope.'+keepsakeNote('stores'),15)),item('chain',25,4));
   if(!s.cutters)spawn('cutters',45,'cutter','Toll cutters','A pair is guarding the quay.',true);
   if(s.cutters&&!s.quell)spawn('quell',72,'quell','Harbourmaster Quell','The crane hook is moving.',true);
   if(s.quell)spot(43,'Stairs to the village',()=>openField('saltVillage',87));
@@ -295,7 +315,7 @@ function checkForgery(){
  if(salt().forgery)return heard('glasswind')?say([{...NESSA,text:'My son has his boat because you read the small print. He’ll name his next net after you, which is as close to thanks as you’ll get.'}],()=>backToField()):say([{...NESSA,text:'My son has his boat because you read the small print. You’re going east after the convoy? Then you’ll pass the steppe road.'}],()=>tellRumour('glasswind'));
  say([{...NESSA,text:'They’ve already taken my son’s boat. This one says they can take his little punt as well.'},{...ROWAN,text:'The bell seal’s smudged outwards. They pressed it onto wet paper. Voss’s clerks use dry wax so it breaks when you peel it.'}],()=>{
   mode='dialog';
-  controls('Requisition','Nessa’s punt','The forged order has the same serial as the notice on the well.',[['Show Nessa the duplicate seal',()=>say([{...NESSA,text:'I’ll take both papers to the quartermaster, with three neighbours to hear him answer.'}],()=>saltReturn({forgery:true},'Nessa’s family keeps its punt.',25))],['Leave it for now',()=>backToField()]]);
+  controls('Requisition','Nessa’s punt','The forged order has the same serial as the notice on the well.',[['Show Nessa the duplicate seal',()=>say([{...NESSA,text:'I’ll take both papers to the quartermaster, with three neighbours to hear him answer.'},{...NESSA,text:'Take my spare net. It’s caught heavier things than a friend who’s about to fall.'}],()=>saltReturn({forgery:true},'Nessa’s family keeps its punt.'+keepsakeNote('net'),25))],['Leave it for now',()=>backToField()]]);
  });
 }
 function feverQuest(){
@@ -308,12 +328,12 @@ function feverQuest(){
  say(lines,()=>f==='done'?(heard('mirewood')?backToField():tellRumour('mirewood')):saltReturn({fevers:'asked'},'Get fresh water from the village well.'));
 }
 function treatRakers(){
- say([{...TESSA,text:'The ditch has backed up into the well trough. Drink only boiled water until it clears. I’ll leave the willow bark with the one who can still stand.'},{...OSSIN,text:'I’ll tie a blue strip on the good jars. No one has to guess which is safe.'}],()=>saltReturn({fevers:'done'},'Tessa treated the salt-rakers.',30));
+ say([{...TESSA,text:'The ditch has backed up into the well trough. Drink only boiled water until it clears. I’ll leave the willow bark with the one who can still stand.'},{...OSSIN,text:'I’ll tie a blue strip on the good jars. No one has to guess which is safe.'},{...OSSIN,text:'Take the rest of the willow bark. Your healer will know what to do with it better than we do.'}],()=>saltReturn({fevers:'done'},'Tessa treated the salt-rakers.'+keepsakeNote('bark'),30));
 }
 function signQuest(){
  const status=salt().sign;
  const linn={who:'Linn'};
- if(status==='found')return say([{...linn,text:'You got it! I can paint the gull’s eye back on. The lantern still looks like a turnip, but that was always true.'}],()=>saltReturn({sign:'done'},'The Lantern & Gull sign is back.',25));
+ if(status==='found')return say([{...linn,text:'You got it! I can paint the gull’s eye back on. The lantern still looks like a turnip, but that was always true.'},{...linn,text:'I painted a little gull for you as well. For luck. The first swing is always the lucky one.'}],()=>saltReturn({sign:'done'},'The Lantern & Gull sign is back.'+keepsakeNote('gull'),25));
  if(status==='done')return say([{...linn,text:'If you can see a turnip and a gull, you’re home.'}],()=>backToField());
  say([{...linn,text:'The wind pulled the inn’s landing sign clean off. Last I saw, the gull was floating face-down by the outer quay.'}],()=>saltReturn({sign:'asked'},'Look for the sign at the far end of the quay.'));
 }
@@ -588,9 +608,9 @@ async function saltFoeTurn(c,f,lines){
   hero.down=1;
   await saltChain(c,t,true,()=>spark(t,'#f7ce75','ward'));
   await motion(t,[{transform:'none'},{transform:'translateY(-30px)'},{transform:'none'}],470);
-  hero.hp=Math.max(0,hero.hp-20);numberAt(t,'−20');
+  const caught=takeHit(c,hero,20);numberAt(t,'−20');
   if(!hero.hp){const el=document.getElementById('unit-'+t);if(el)el.style.opacity='.32'}
-  lines.push('The hook lifts '+hero.name+' off the quay and drops them hard: 20 damage, and they miss a turn.');
+  lines.push('The hook lifts '+hero.name+' off the quay and drops them hard: 20 damage, and they miss a turn.'+(caught?' Nessa’s net catches '+hero.name+', who stays up with 1 HP.':''));
   return true;
  }
  if(p.act==='whistle'){

@@ -222,6 +222,7 @@ function fieldMenu(msg = '') {
   ...(canPick ? [['Party', campParty]] : []),
   ...(hasTech ? [['Techniques', () => campTech()]] : []),
   ...(hasMap ? [['Map', () => showWorldMap(() => fieldMenu())]] : []),
+  ...(coast ? [['Keepsakes', () => keepsakeMenu(() => fieldMenu())]] : []),
   ['Battle speed: ' + (state.fast ? 'Fast' : 'Normal'), () => { state.fast = !state.fast; save(); fieldMenu(state.fast ? 'Battles now play at double speed.' : 'Battles now play at normal speed.') }],
   ['Sound: ' + (state.mute ? 'off' : 'on'), () => { state.mute = !state.mute; save(); if (!state.mute) sfx('ward'); fieldMenu(state.mute ? 'Sound is off.' : 'Sound is on.') }],
   ['Close', close]]);
