@@ -514,7 +514,7 @@ function drownFoeList({kind}){
   drownFoe('tide-engine',0,{k:'engine',name:'The Tide Engine',short:'Tide Engine',the:'the engine',aff:'forge',hp:300,x:80,bottom:22,h:62,cls:['drown-engine'],anchored:true}),
   drownFoe('dace',1,{name:'Sluicemaster Dace',short:'Dace',the:'Dace',aff:'steel',hp:90,x:60,bottom:24,h:29,cls:['drown-dace'],anchored:true}),
   {k:'governor',uid:'df2',art:'drown-governor',name:'Governor wheel',short:'Governor',the:'the governor',aff:'forge',hp:v?30:0,hidden:!v,openTag:'Weak point',x:74,bottom:56,h:12,cls:['drown-governor'],anchored:true},
-  ...[3,4].map(i=>drownFoe('diver',i,{name:i===3?'Intake diver':'Channel diver',aff:'steel',hp:0,hidden:true,x:[52,69][i-3],bottom:[22,21][i-3],h:27}))];
+  ...[3,4].map(i=>drownFoe('diver',i,{name:i===3?'Intake diver':'Channel diver',aff:'steel',hp:0,hidden:true,x:[53,69][i-3],bottom:[20,21][i-3],h:27}))];
 }
 function drownFoes(o){return drownFoeList(o).map(f=>f.hp?{...f,hp:saltHp(f.hp)}:f)}
 const drownSoakTag=c=>c.heroes.some(h=>h.soaked&&h.hp>0);
