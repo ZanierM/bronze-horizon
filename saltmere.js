@@ -225,7 +225,7 @@ function setupSalt(f){
  if(f.area==='saltVillage'){
   const inn=s.sign==='done'?item('inn-sign',20.4,4.1,61):null;
   spot(27,'Rest at the Lantern & Gull',()=>{cancelAnimationFrame(raf);held.clear();f.target=null;f.vx=f.vy=0;sfx('heal');campMenu()},inn,'Change the active three, swap techniques or talk.');
-  actor('keeper',22);
+  actor('keeper',24);
   spot(12,'Read the requisition notice',()=>say([{text:'BOATS REQUISITIONED BY ORDER OF THE FIRST WARDEN.'},{...TESSA,text:'There’s a ration stamp underneath. They’re feeding people while the boats sit under lock.'}],()=>backToField()),item('notice',12,3,y-5));
   const netter=actor('netter',38);
   spot(38,s.forgery?'Talk to Nessa':'Check Nessa’s order',checkForgery,netter);
@@ -234,10 +234,10 @@ function setupSalt(f){
   if(s.fevers==='asked')spot(69,'Fill a pot at the well',()=>say([
    {...TESSA,text:'Fill it from the bucket, not the trough. We’ll boil it at the pans before anyone drinks.'}
   ],()=>saltReturn({fevers:'water'},'Take the water to the sick salt-rakers.')));
-  const child=actor('child',18,undefined,14);
-  spot(18,s.sign==='done'?'Talk to Linn':s.sign==='found'?'Return the inn sign':'Ask Linn about the inn sign',signQuest,child);
+  const child=actor('child',30,undefined,14);
+  spot(30,s.sign==='done'?'Talk to Linn':s.sign==='found'?'Return the inn sign':'Ask Linn about the inn sign',signQuest,child);
   const family=state.choice==='family';
-  if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'},{...WENNA,text:'Take the spare bundle too. Whoever’s waiting their turn at the back can patch up properly.'}],()=>saltReturn({stores:true},'Wenna opened the village store.'+keepsakeNote('stores'),15)),findable(item('notice',63,2.6,y-5),()=>!salt().stores));
+  if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'},{...WENNA,text:'Take the spare bundle too. Whoever’s waiting their turn at the back can patch up properly.'}],()=>saltReturn({stores:true},'Wenna opened the village store.'+keepsakeNote('stores'),15)),findable(prop('salt-milestone',63,y,10,'<small>↳</small>'),()=>!salt().stores));
   const recruit=family?'wenna':'pell';
   if(!family)prop('wagon',79,y-1,12.6,'<img src="'+art.wagon+'" alt="Pell’s wagon">');
   if(!s.recruit){

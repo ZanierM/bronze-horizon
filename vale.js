@@ -523,7 +523,7 @@ function setupPond(f) {
  signpost(5, 59.5, '← Cart road', 'road'); signpost(5, 78, '← Reedbank', 'reed'); signpost(95, 60, 'Mill →', 'mill');
  if (!v.flourSent) prop('wagon', 24, 67, 19.3, '<img src="assets/bakeryWagon.webp" alt="">');
  if (!v.wagon) { vset('wagon'); setTimeout(() => award('wagon', 20, 'Found the flour wagon'), 700) }
- if (!v.wheel) npc('n-edda', 'eddaSteps', 32.5, 69, -1, 22).classList.add('edda');
+ if (!v.wheel) npc('n-edda', 'eddaSteps', 37.5, 69, -1, 22).classList.add('edda');
  if (!v.hounds) {
   prop('horse fright', 60, 62.5, 12, '<img src="' + art.horse + '" alt="">', 610);
   const a = unit('hound-a', 'houndLow', 50, 36.5, 12), b = unit('hound-b', 'houndCircle', 70, 38, 11.5);
@@ -532,7 +532,7 @@ function setupPond(f) {
  } else if (v.horse === 'saved' && !v.flourSent) prop('horse', 14.5, 67, 12, '<img src="' + art.horse + '" alt="">');
  f.spots = [
   {x: 24, y: 66, r: 4, label: 'Look at the wagon', when: () => !v.flourSent, act: wagonLook},
-  {x: 32.5, y: 69, r: 3.5, label: 'Talk to Edda', when: () => !v.wheel, act: eddaTalk},
+  {x: 37.5, y: 69, r: 3.5, label: 'Talk to Edda', when: () => !v.wheel, act: eddaTalk},
   {x: 14.5, y: 66, r: 4, label: 'Calm the cart horse', when: () => v.horse === 'saved' && !v.flourSent, act: () => say([{text: 'The cart horse stands close to the wagon, flanks still trembling. She lets Rowan lift the torn trace off her neck.'}, {...MARA, text: 'There, girl. Nobody’s chasing you now.'}], () => backToField())},
   {x: 81, y: 63, r: 5, label: 'Rest under the apple trees', act: () => valeCamp()},
   {x: 93, y: 63, r: 4, label: 'Look down at the den', when: () => !v.wolf, act: denLook}
