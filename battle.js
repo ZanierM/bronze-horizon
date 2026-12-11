@@ -234,7 +234,8 @@ function threatLine(c,hint){
 function showBattleIntent(c,tip=''){
  const H=c.heroes[c.actor],details=document.createElement('details'),summary=document.createElement('summary');
  const label=document.createElement('span'),description=document.createElement('p');
- const hint=c.enemyIndex==null&&H&&c.def.hint?.(c,H);
+ // On an enemy's turn there is no hero to advise: the hint is empty (not false, which threatLine can't read as text).
+ const hint=(c.enemyIndex==null&&H&&c.def.hint?.(c,H))||'';
  label.className='sum-short';label.textContent=threatLine(c,hint);details.className='turn-intent';
  summary.setAttribute('aria-label',label.textContent+' · Enemy details');
  // The disclosure holds the full enemy list, including HP and the names of secondary attackers.
@@ -505,7 +506,9 @@ function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;con
 // that stand over one of those corners, keeping their footing steady through a menu or action.
 function liftLandscapeUnits(c){
  if(!c||busy||!panel.querySelector('.actions button'))return;
- const zones=[panel,stats].filter(el=>el.offsetHeight>0).map(el=>el.getBoundingClientRect());
+ // The strip and its intent line, not the skill or target text that opens above them for a moment: a lift is kept
+ // for the rest of the fight, so measuring that text would leave the party standing high and bunched together.
+ const zones=[...panel.querySelectorAll('.actions,.turn-intent'),stats].filter(el=>el.offsetHeight>0).map(el=>el.getBoundingClientRect());
  const landscape=view.getBoundingClientRect();
  for(const u of view.querySelectorAll('img.unit:not([hidden])')){
   const r=u.getBoundingClientRect();

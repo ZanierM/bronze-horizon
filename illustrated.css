@@ -1010,3 +1010,9 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
   width:max(42%,var(--bar-w,0px))!important;max-width:58%!important;
  }
 }
+
+/* The shortest landscape phones (iPhone SE): the corner HUD lifts the party higher, so four Act I heroes are drawn a
+   little smaller to keep Rowan and Mara from crowding each other. */
+@media(orientation:landscape) and (max-height:380px){
+ html body .frame #view.battlefield.salt-battle img.unit.salt-hero:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(33%,27vw)!important}
+}
