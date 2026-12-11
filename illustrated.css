@@ -803,9 +803,6 @@ html body .frame #view.battlefield.drown-battle img.unit.drown-governor{translat
 .frame #view.battlefield img.unit:not(.dormant):not(.tell-exposed):not(.drown-governor):not(#unit-watcher){translate:calc(-50% + var(--edge-shift,0px)) 0}
 /* Upright phones: a little more room between the front hero and the foe where they touched. */
 @media(orientation:portrait) and (max-width:950px){
- html body .frame #view.battlefield.road-battle #unit-0{left:11%!important}
- html body .frame #view.battlefield.road-battle #unit-1{left:29%!important}
- html body .frame #view.battlefield.road-battle #unit-2{left:47%!important}
  html body .frame #view.battlefield.road-battle img#unit-enemy.road-wolf.unit{left:77%!important}
  html body .frame #view.battlefield:not(:has(#unit-2)) #unit-0{left:15%!important}
  html body .frame #view.battlefield:not(:has(#unit-2)) #unit-1{left:38%!important}
