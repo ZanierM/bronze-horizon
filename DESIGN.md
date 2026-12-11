@@ -186,8 +186,10 @@ The party levels up together, so a reserve hero never falls behind.
   (Harrow: 81%).
 - Ends with Brine's boat leaving for the Drowned Station.
 
-**Region 2 · The Drowned Station (planned, next).** The full brief is `docs/locations/02-drowned-station.md`; it
-proposes the region's choice, where Wren goes next and how the Part III choice pays off.
+**Region 2 · The Drowned Station (designed, next to build).** The full brief is `docs/locations/02-drowned-station.md`.
+Confirmed in December 2026: Wren goes east to Concord along the causeway the station raises; the region's choice is
+to silence the station bell or let it answer; the Part III choice leaves the station's garrison fed (family first) or
+hungry (grain first); the boss is the Tide Engine, worked by Sluicemaster Dace.
 - A tidal signal station, half underwater.
 - The field abilities open the way: Mara opens flood sluices, Ilyan carries voices through the pipes, Rowan reads the
   old route ledgers, and Tessa treats the station keepers.
