@@ -165,6 +165,9 @@ The party levels up together, so a reserve hero never falls behind.
      next move (the chain sweep).
 
   Below half HP the crane's gear is exposed, and Mara's skill breaks it so the hook can't rise again.
+  The short intent line names the answer the party can still give this round (Rowan's Cover while he hasn't acted,
+  else Signal Brine; Ilyan's Gust while it's ready), Quell's label shows a counter once it's set ("Brine ready",
+  "Rowan covering"), and his turn says whether it worked.
   Quell has 260 HP (200, plus the third more every Saltmere foe gets for facing four heroes). In `tests/sim.js`
   only attacking barely wins (13% of the party's HP left; Harrow: 6%), and answering his moves leaves about 70%
   (Harrow: 81%).
@@ -214,6 +217,8 @@ has named is ever labelled, so the map shows how big the world is without giving
   hit (the eel under the water).
 - **Pace:** a plain hit the player has seen before, and an enemy turn with one plain hit, are held briefly; breaks,
   knockouts, statuses and set pieces keep the longer hold. Any tap or Enter skips ahead, and Battle speed halves it all.
+- **Second outcomes:** the Briar Hounds can be beaten while the cart horse bolts. Her label and the hound going for
+  her warn that the next snap makes her bolt, and the victory card says "Horse saved" or "Horse lost" apart from the win.
 - **Attack motion:** every attack has four beats: a lean back with the wind-up frame, the strike, contact with a
   short hit-stop, and an eased step back in the recovery frame. Rowan, Tessa and Wenna take a short, grounded step
   (about a fifth of the gap); Mara and Pell rise, plant and slam, and the ground shakes; Ilyan's wind and Brine's

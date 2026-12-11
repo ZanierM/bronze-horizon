@@ -619,6 +619,10 @@ html body .frame #panel.victory-card{left:50%!important;right:auto!important;top
 @keyframes vc-fill{from{width:0}}
 @media(prefers-reduced-motion:reduce){#panel.victory-card .vc-level u{animation:none}}
 #panel.victory-card .vc-up{display:block;margin-top:8px;color:#fff1ce}
+/* A second outcome beside the win (the cart horse): green when it went well, red when it didn't. */
+#panel.victory-card .vc-outcome{display:block;margin:0 0 6px;padding:4px 8px;border-radius:4px;font-weight:bold}
+#panel.victory-card .vc-outcome.good{background:#2c5a2ccc;color:#d9f7c8}
+#panel.victory-card .vc-outcome.bad{background:#6a2420cc;color:#ffd9cf}
 #panel.victory-card .vc-up b{color:#ffd25e}
 #panel.victory-card .actions{justify-content:center;margin-top:4px}
 #panel.victory-card .actions button{min-width:140px;min-height:44px}

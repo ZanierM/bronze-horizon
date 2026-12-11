@@ -180,13 +180,19 @@ function renderBattle(){
  fitCommandBar();
 }
 // Short suggestions for the threat line, using the party and commands this hero actually has.
-const canCover=(c,H,t)=>H.id==='rowan'&&!c.cd[c.actor]&&!H.ring&&t!=null&&t!==c.actor&&c.heroes[t]?.hp>0;
 const canSkill=(c,H,id)=>H.id===id&&!c.cd[c.actor]&&!H.ring;
+// A hero's skill is still on offer this round: standing, not yet acted (any order where the player chooses it),
+// recharged and not deafened.
+function skillOpen(c,id){const i=c.heroes.findIndex(h=>h.id===id),h=c.heroes[i];if(!h||h.hp<=0||h.ring||c.cd[i])return false;
+ return i===c.actor||(c.acted?!c.acted.has(i):i>c.actor)}
+// Rowan's Cover can still take a single hit aimed at someone else this round.
+const coverOpen=(c,t)=>t!=null&&c.heroes[t]?.id!=='rowan'&&c.heroes[t]?.hp>0&&c.cover<0&&skillOpen(c,'rowan');
 // The usual answer to one foe's plan: Guard what's coming at you, Cover what's coming at someone else.
 function answerHint(c,H,p){if(!p||p.act==='none'||p.act==='horse')return '';
  if(p.targets?.length>1)return 'Guard halves it';
- if(p.t===c.actor)return p.dodge?'Guard to sidestep':'Guard halves it';
- if(canCover(c,H,p.t))return 'Rowan can Cover';
+ if(c.cover>=0&&c.cover!==p.t&&!p.noCover)return 'Rowan is covering';
+ if(p.t===c.actor)return coverOpen(c,p.t)&&!p.noCover?(p.dodge?'Guard to sidestep, or Rowan can Cover':'Guard, or Rowan can Cover'):p.dodge?'Guard to sidestep':'Guard halves it';
+ if(coverOpen(c,p.t)&&!p.noCover)return 'Rowan can Cover';
  return ''}
 // Landscape phones: the command bar takes the width its commands need, from 32% of the screen up, and keeps it for
 // the rest of the fight so the party cards beside it don't jump between turns.
@@ -203,7 +209,7 @@ function fitCommandBar(){const c=combat,frame=view.parentElement,row=panel.query
 // The short line: each foe's threat once, then what the hero whose turn it is can do about it.
 function threatLine(c,H){
  const groups=new Map();
- for(const f of c.foes.filter(f=>f.hp>0&&!f.hidden&&f.plan?.chip)){const [verb,who]=f.plan.chip.split(' → ');const g=groups.get(verb)||[];if(who&&!g.includes(who))g.push(who);groups.set(verb,g)}
+ for(const f of c.foes.filter(f=>f.hp>0&&!f.hidden&&f.plan?.chip)){const [verb,who]=(c.def.markText?.(c,f)||f.plan.chip).split(' → ');const g=groups.get(verb)||[];if(who&&!g.includes(who))g.push(who);groups.set(verb,g)}
  const chips=[...groups].map(([verb,who])=>who.length?verb+' → '+who.join(', '):verb);
  const hint=c.def.hint?.(c,H)||'';
  return [chips.join(' · '),hint].filter(Boolean).join(' · ')||'No threat this turn';
@@ -384,13 +390,13 @@ function clearMarks(){view.querySelectorAll('.intent,.threat,.cursor').forEach(e
 function battleVictory(c){busy=false;clearMarks();if(!c.practice)tipsLearned(c);return c.def.victory(c)}
 // The victory card: what the fight earned, how far it is to the next level, and any level gained. Every fight's
 // victory shows it and waits for Continue. rewards: [id, xp, label]; each pays once, so a rematch shows no XP.
-function victoryCard(title,rewards=[]){
+function victoryCard(title,rewards=[],outcome=null){
  mode='victory';busy=false;clearMarks();stats.replaceChildren();sfx('win');
  view.parentElement.querySelectorAll('.toast,.levelup').forEach(e=>e.remove());
  const xp0=state.xp,L0=level(),paid=rewards.filter(([id,xp,label])=>award(id,xp,label,false)).map(r=>r[2]);
  const earned=state.xp-xp0,L=level(),lo=LEVELS[L-1],hi=LEVELS[L];
  const pct=hi?Math.round(100*(state.xp-lo)/(hi-lo)):100;
- let body=earned?'<b class="vc-xp">+'+earned+' XP</b> · '+paid.join(' · '):'';
+ let body=(outcome?'<span class="vc-outcome '+outcome[0]+'">'+outcome[1]+'</span>':'')+(earned?'<b class="vc-xp">+'+earned+' XP</b> · '+paid.join(' · '):'');
  body+='<span class="vc-level"><span>Level '+L+'</span><i aria-hidden="true"><u style="width:'+pct+'%"></u></i><span>'+(hi?state.xp+' / '+hi+' XP':'Highest level')+'</span></span>';
  if(L>L0){const who=partyIds().filter(h=>points(h)>0);
   body+='<span class="vc-up"><b>Level '+L+'!</b> '+(who.length?nameList(who)+(who.length>1?' each have':' has')+' a skill point to spend. Open Skills from the Menu.':'Every hero grows stronger.')+'</span>'}
@@ -464,7 +470,8 @@ function battleMarks(c){
   // On short screens the foes' health plates share the top row: a label never covers one, it drops below it.
   for(const p of [...view.querySelectorAll('.enemy-plate')].map(e=>e.getBoundingClientRect())){const q=d.getBoundingClientRect();if(q.left<p.right&&q.right>p.left&&q.top<p.bottom&&q.bottom>p.top){top+=p.bottom-q.top+3;d.style.top=top+'px'}}
   placed.push(d.getBoundingClientRect());return d};
- if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse');if(horse)above(horse,'intent horse-status',c.horse.fear?'Frightened':'Calm')}
+ // The horse's own label: one more snap and she bolts, in red while a hound is going for her.
+ if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse'),hunted=c.foes.some(f=>f.hp>0&&f.plan?.act==='horse');if(horse)above(horse,'intent horse-status'+(c.horse.fear&&hunted?' danger':''),c.horse.fear?'Next snap: she bolts':'Calm')}
  c.foes.forEach(f=>{
   const el=document.getElementById('unit-'+f.uid);if(!el)return;el.classList.remove(...[...el.classList].filter(k=>k.startsWith('tell-')));
   el.classList.toggle('targeted',c.step==='target'&&c.sel===f.i&&!busy);el.classList.toggle('dim',c.step==='target'&&c.sel!==f.i&&!busy);

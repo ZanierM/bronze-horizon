@@ -828,7 +828,8 @@ function vPlans(c) {
  }
  if (c.kind === 'hounds') {
   const lunge = (f, t) => f.plan = {act: 'lunge', t, dmg: 13, tell: 'crouch', chip: 'Lunge → ' + H[t].name};
-  const circle = f => f.plan = c.horse.bolted ? {act: 'snap', t: up(0), dmg: 6, tell: 'gnaw', chip: 'Snap → ' + H[up(0)].name} : {act: 'horse', tell: 'circle', chip: 'After horse'};
+  // The hound going for the horse says what happens if it gets there: one more snap and she bolts.
+  const circle = f => f.plan = c.horse.bolted ? {act: 'snap', t: up(0), dmg: 6, tell: 'gnaw', chip: 'Snap → ' + H[up(0)].name} : {act: 'horse', tell: 'circle', danger: !!c.horse.fear, chip: c.horse.fear ? 'Snap → horse · she bolts' : 'Snap → horse'};
   if (alive.length === 2) { lunge(alive[(c.round + 1) % 2], up(c.round % 2 ? 1 : 0)); circle(alive[c.round % 2]) }
   else if (c.round % 2) lunge(alive[0], up(1)); else circle(alive[0]);
  }
@@ -1016,7 +1017,9 @@ async function valeVictory(c) {
  const K = VKINDS[c.kind]; state.v[K.flag] = 1; if (c.kind === 'hounds' && !c.horse.bolted) pose('horse', 2); if (c.kind === 'hounds') state.v.horse = c.horse.bolted ? 'bolted' : 'saved';
  const [area, x, y] = K.back; state.position = {area, x, y}; state.scene = area; save();
  await victoryCard({milljaw: 'The road is clear', patrol: 'The towpath is clear', gate: 'The walkway is open', hounds: 'The hounds scatter', wolf: 'The wolf retreats'}[c.kind],
-  [[c.kind, K.xp[0], K.xp[1]], ...(c.kind === 'hounds' && !c.horse.bolted ? [['horse', 30, 'Saved the cart horse']] : [])]);
+  [[c.kind, K.xp[0], K.xp[1]], ...(c.kind === 'hounds' && !c.horse.bolted ? [['horse', 30, 'Saved the cart horse']] : [])],
+  // Winning the fight and saving the horse are two outcomes: the card says which happened to her.
+  c.kind === 'hounds' ? (c.horse.bolted ? ['bad', 'Horse lost: she bolted for the road. The hounds are gone, but so is she.'] : ['good', 'Horse saved: she stayed by the cart.']) : null);
  openField(area, null, '', () => say(AFTER[c.kind](c), () => backToField()));
 }
 

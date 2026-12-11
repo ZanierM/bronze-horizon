@@ -488,9 +488,14 @@ function saltHint(c,H){
  if(c.kind==='cutters'){const pin=live.find(x=>x.plan?.attach==='pinned');return pin?'Drop one cutter first':'Focus one'}
  if(c.kind==='quell'){
   const q=c.foes[0],p=q.plan,crane=c.foes[1];
-  if(p.act==='hook')return canCover(c,H,p.t)?'Rowan can Cover':!c.brineCover?'Signal Brine':p.t===c.actor?'Guard won’t stop it':'';
-  if(p.act==='whistle')return canSkill(c,H,'ilyan')?'Gust drowns the whistle':standing(c,'ilyan')?'Ilyan’s Gust can stop it':'';
-  if(crane&&!crane.hidden&&!c.craneBroken&&mara)return 'Skill breaks the gear';
+  // Quell's three moves each have an answer: name the one this party can still give this round, or say it's set.
+  if(p.act==='hook'){
+   if(c.cover>=0&&c.cover!==p.t)return 'Rowan will cut the line';
+   if(c.brineCover)return 'Brine will knock it clear';
+   if(coverOpen(c,p.t))return 'Rowan can Cover';
+   return 'Signal Brine: Guard won’t stop it'}
+  if(p.act==='whistle')return canSkill(c,H,'ilyan')?'Gust drowns the whistle':skillOpen(c,'ilyan')?'Ilyan’s Gust can stop it':'No Gust left: a cutter comes';
+  if(crane&&!crane.hidden&&!c.craneBroken&&skillOpen(c,'mara'))return mara?'Skill breaks the gear':'Mara’s skill can break the gear';
   if(p.act==='sweep')return 'Guard halves it';
   return answerHint(c,H,p);
  }
@@ -640,6 +645,9 @@ FIGHTS.saltmere={
  },
  afterHit:saltAfterHit,foeTurn:saltFoeTurn,foeStrike:saltEnemyStrike,
  halves:(c,f)=>f.k==='gulls'&&gullsFlocking(c),
+ // Once a counter is set, Quell's label says so before his turn: the hook is covered, or Brine is ready.
+ markText(c,f){const p=f.plan;if(f.k!=='quell'||p?.act!=='hook')return '';
+  return p.chip+(c.cover>=0&&c.cover!==p.t?' · Rowan covering':c.brineCover?' · Brine ready':'')},
  hint:saltHint,
  foeTags:(c,f)=>f.k==='gulls'&&gullsFlocking(c)?'<em class="tag shield">Flock</em>':'',
  extraButtons(c,H){
