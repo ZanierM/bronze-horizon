@@ -197,11 +197,12 @@ function answerHint(c,H,p){if(!p||p.act==='none'||p.act==='horse')return '';
 // Landscape phones: the command bar takes the width its commands need, from 32% of the screen up, and keeps it for
 // the rest of the fight so the party cards beside it don't jump between turns.
 function fitCommandBar(){const c=combat,frame=view.parentElement,row=panel.querySelector('.actions');
- if(!c||!row||!matchMedia('(orientation:landscape) and (max-height:500px)').matches)return;
+ if(!c||!row)return;for(const b of row.children)b.classList.toggle('words',/\s/.test(b.textContent.trim()));
+ if(!matchMedia('(orientation:landscape) and (max-height:500px)').matches)return;
  // A centred row that overflows spills both ways, which scrollWidth doesn't see: add up the buttons instead.
  const need=()=>{const cs=getComputedStyle(row),bs=[...row.children],used=bs.reduce((n,b)=>n+b.getBoundingClientRect().width,0)+(parseFloat(cs.columnGap)||0)*Math.max(0,bs.length-1)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
   return {over:used>row.clientWidth+1,w:Math.ceil(panel.offsetWidth+used-row.clientWidth+2)}};
- const cap=frame.clientWidth*.58;row.classList.remove('tight');for(const b of row.children)b.classList.toggle('words',/\s/.test(b.textContent.trim()));let n=need();
+ const cap=frame.clientWidth*.58;row.classList.remove('tight');let n=need();
  // Past the widest bar, two-word labels wrap onto two lines rather than spill out of their buttons; the bar then
  // takes only what the wrapped row needs.
  if(n.w>cap+1){row.classList.add('tight');n=need()}

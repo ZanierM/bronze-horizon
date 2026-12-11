@@ -701,17 +701,25 @@ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent p .tip{display
 }
 /* A party card squeezed by a wide command bar (Quell's five commands on a small phone) keeps its bars and drops the
    numbers, instead of clipping them. */
-@media(orientation:landscape) and (max-height:500px){html .frame:has(.battlefield) #stats.stats{container:cards/inline-size}}
+@media(orientation:landscape) and (max-height:500px),(orientation:portrait) and (max-width:420px){html .frame:has(.battlefield) #stats.stats{container:cards/inline-size}}
 @container cards (max-width:470px){
- html .frame #stats.stats:has(>span:nth-child(4) .hud-face)>span:has(.hud-face){padding-left:6px!important;padding-right:4px!important}
- html .frame #stats.stats:has(>span:nth-child(4) .hud-face) .hud-diamond{display:none!important}
- html .frame #stats.stats:has(>span:nth-child(4) .hud-face) .hud-gauge small{display:none}
- html .frame #stats.stats:has(>span:nth-child(4) .hud-face) .hud-gauge{grid-template-columns:max-content minmax(12px,1fr)!important}
+ html .frame #stats#stats.stats:has(>span:nth-child(4) .hud-face)>span:has(.hud-face){padding-left:6px!important;padding-right:4px!important}
+ html .frame #stats#stats.stats:has(>span:nth-child(4) .hud-face) .hud-diamond{display:none!important}
+ html .frame #stats#stats.stats:has(>span:nth-child(4) .hud-face) .hud-gauge small{display:none}
+ html .frame #stats#stats.stats:has(>span:nth-child(4) .hud-face) .hud-gauge{grid-template-columns:max-content minmax(12px,1fr)!important}
 }
-/* Two or three cards share three columns: below about 105px a card drops its numbers too. */
+/* Two or three cards in a narrow row (small phones, or beside a wide command bar): a card drops its portrait diamond
+   first and keeps its HP numbers. */
 @container cards (max-width:335px){
- html .frame #stats.stats>span:has(.hud-face){padding-left:6px!important;padding-right:4px!important}
- html .frame #stats.stats .hud-diamond{display:none!important}
- html .frame #stats.stats .hud-gauge small{display:none}
- html .frame #stats.stats .hud-gauge{grid-template-columns:max-content minmax(12px,1fr)!important}
+ html .frame #stats#stats.stats>span:has(.hud-face){padding-left:6px!important;padding-right:4px!important}
+ html .frame #stats#stats.stats .hud-diamond{display:none!important}
+}
+
+/* Upright small phones: with five commands (Quell's hook turn), a two-word label wraps onto two lines and single
+   words keep a fingertip's width. */
+@media(orientation:portrait) and (max-width:420px){
+ html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions:has(button:nth-child(5)) button{position:relative;min-width:44px!important;flex:1 0 auto!important;padding-left:10px!important;padding-right:3px!important}
+ /* the ▶ cursor sits in the padding instead of taking a label's width */
+ html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions:has(button:nth-child(5)) button:before{position:absolute;left:1px;top:50%;translate:0 -52%;font-size:10px}
+ html body .frame .battlefield~#panel#panel#panel[data-kind=turn] .actions:has(button:nth-child(5)) button.words{min-width:min-content!important;flex:1 1 0!important;white-space:normal!important;line-height:1.05!important}
 }

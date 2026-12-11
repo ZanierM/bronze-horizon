@@ -1,13 +1,14 @@
-// Battle readability on landscape phones (iPhone SE 568×320, iPhone 13 in Safari 750×342 and full screen 844×390).
+// Battle readability on phones: landscape (iPhone SE 568×320, iPhone 13 in Safari 750×342 and full screen 844×390)
+// and portrait (iPhone SE 320×568, iPhone 13 390×664).
 // Every fight from the Milljaw to Quell, in each state: the first turn (with its first-time tip), the intent
 // folded and unfolded, the Skill menu, choosing a target, the Tag screen, and Quell's hook and whistle turns.
 // Fails if the command bar or the expanded intent covers a foe (6%, or 15% for a giant like the Sentinel), a foe's
 // warning label or health plate, or the chosen target's plate; if a command label doesn't fit its button, a button is
 // smaller than a fingertip (40×36) or sticks out of the bar; if a party card is cut off; or if the short intent line
 // runs past two lines.
-// Usage: node tests/landscape-battles.js [fight,fight…]   (SIZES=568x320,750x342 to choose sizes; GAME_URL for another build)
+// Usage: node tests/battle-readability.js [fight,fight…]   (SIZES=568x320,390x664 to choose sizes; GAME_URL for another build)
 const {devices}=require('playwright');const {boot,SHOTS}=require('./h.js');
-const OUT=process.env.OUT||SHOTS+'landscape-';
+const OUT=process.env.OUT||SHOTS+'readability-';
 const salt=(k,brine)=>`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:'grain',party:['rowan','mara','tessa'],xp:800,lineup:null});state.saltmere={arrived:1,mark2:1,recruit:'${k==='gulls'?'':'pell'}',brineMet:1,deepWet:1,northDry:1,brine:${brine?1:0}};save();startBattle('saltmere',{kind:'${k}'})`;
 const FIGHTS={milljaw:'startValeNow("milljaw")',hounds:'state.joined=true;startValeNow("hounds")',gate:'state.joined=true;startValeNow("gate")',wolf:'state.joined=true;startValeNow("wolf")',
  warden:'state.joined=true;state.mage=true;startEncounterNow(false,true)',sentinel:'state.joined=true;state.mage=true;startEncounterNow(true,false)',
@@ -33,10 +34,10 @@ const measure=(label)=>{const R=e=>{const b=e.getBoundingClientRect();return {l:
  const sel=document.querySelector('.enemy-plate.selected');if(sel&&over(R(sel),P)>4)issues.push('selected plate covered');
  const sum=panel.querySelector('.turn-intent .sum-short');if(sum&&sum.offsetParent&&sum.getClientRects().length&&sum.getBoundingClientRect().height>34)issues.push('short line over two lines: '+sum.textContent);
  return {label,panelH:Math.round(P.h),btns:[...panel.querySelectorAll('.actions button')].filter(vis).map(b=>b.textContent).join('|'),issues}};
-(async()=>{const which=(process.argv[2]||Object.keys(FIGHTS).join(',')).split(','),sizes=(process.env.SIZES||'568x320,750x342,844x390').split(',');
+(async()=>{const which=(process.argv[2]||Object.keys(FIGHTS).join(',')).split(','),sizes=(process.env.SIZES||'568x320,750x342,844x390,320x568,390x664').split(',');
  let total=0;
  for(const sz of sizes){const [w,h]=sz.split('x').map(Number);
-  for(const k of which){const {browser,page,errors}=await boot({save:null,device:{...devices['iPhone 13 landscape'],viewport:{width:w,height:h},deviceScaleFactor:1}});
+  for(const k of which){const {browser,page,errors}=await boot({save:null,device:{...devices[h>w?'iPhone 13':'iPhone 13 landscape'],viewport:{width:w,height:h},deviceScaleFactor:1}});
    const ready=()=>page.waitForFunction(()=>mode==='encounter'&&!busy&&combat?.step==='cmd',null,{timeout:20000});
    const press=async t=>{const b=page.locator('#panel .actions button',{hasText:t}).first();if(!(await b.count())||await b.isDisabled())return false;await b.click();await page.waitForTimeout(350);return true};
    const shot=async n=>{const m=await page.evaluate(measure,n);total+=m.issues.length;console.log(sz,k,n.padEnd(10),'h'+m.panelH,m.btns,m.issues.length?'FAIL '+m.issues.join('; '):'ok');await page.screenshot({path:OUT+k+'-'+n+'-'+w+'.png'})};
