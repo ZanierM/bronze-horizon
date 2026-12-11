@@ -156,7 +156,7 @@ function saltReturn(flags,message,xp=0){
 }
 function saltGoal(){
  const s=salt();
- if(s.done)return 'The first leg of Act I is complete. The Drowned Station lies across the water.';
+ if(s.done)return 'Brine’s boat is waiting at the end of the breakwater. Look out towards the station to sail across.';
  if(!s.mark2)return 'Read Wren’s chalk on the milestone overlooking the sea.';
  if(!s.gulls)return 'Drive the saltgulls away from the spilled fish.';
  if(!s.recruit)return 'Find '+(state.choice==='family'?'Wenna and Pip':'Pell and his wagon')+' in Saltmere Village.';
