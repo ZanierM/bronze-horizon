@@ -4,7 +4,8 @@ A turn-based pixel-art adventure that runs in the browser. You walk freely throu
 turn-based, and each enemy announces its next move so you can plan the answer.
 
 **What's playable:** the Prologue (three parts in the Vale of Aster, ending at Captain Harrow's toll gate) and
-Act I's first region, Saltmere Coast (five areas, ending with Brine's boat leaving for the Drowned Station). Desktop,
+Act I's first two regions: Saltmere Coast (five areas, ending with Brine's boat leaving for the Drowned Station) and
+the Drowned Station (five areas and two tides, ending with the boat heading east along the causeway). Desktop,
 phone and tablet, with touch or keyboard. Progress saves automatically in the browser.
 
 ## Play it locally
@@ -34,6 +35,7 @@ which plays battles at double speed) and the sound.
 | `vale.js` | The Vale of Aster's areas and fights (Prologue Part I). |
 | `world.js` | The world map and the rumours that fill it in. |
 | `saltmere.js` | Act I: Saltmere Coast's areas, heroes, fights and story flags. |
+| `drowned.js` | Act I: the Drowned Station's areas, tide, people, side quests, fights and ending. Loads last and boots the game. |
 | `assets/` | Art (WebP/PNG) and the Spectral font with its licence (`assets/fonts/`). |
 | `tools/` | Python scripts used to paint, pack and restyle some of the sprites. |
 | `tests/` | Playwright playtests and a balance simulator. See `tests/README.md`. |
@@ -46,7 +48,7 @@ new files.
 - [`DESIGN.md`](DESIGN.md): the story, heroes, combat rules and what's planned.
 - [`docs/ART-STYLE.md`](docs/ART-STYLE.md): rules for new art so it matches.
 - [`docs/locations/01-saltmere.md`](docs/locations/01-saltmere.md): the Saltmere Coast region brief.
-- [`docs/locations/02-drowned-station.md`](docs/locations/02-drowned-station.md): the brief for the next region, the Drowned Station.
+- [`docs/locations/02-drowned-station.md`](docs/locations/02-drowned-station.md): the Drowned Station region brief, with notes on where the build differs.
 - [`docs/PLAYTEST.md`](docs/PLAYTEST.md): how to run a playtest with real players.
 - [`PHONE-CHECKS.md`](PHONE-CHECKS.md): what to check on a real phone after a big change.
 - [`tests/README.md`](tests/README.md): the automated tests.

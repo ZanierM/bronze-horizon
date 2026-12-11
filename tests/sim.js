@@ -20,7 +20,11 @@ const FIGHTS=[
  // 800 XP is about what a player has on arrival after Parts II and III. Brine has been met by the crabs (so she hauls
  // the eel up once, as in play), and Pell's once-only opening move is taken as already seen.
  ...[['Saltgulls (Act I)','gulls',false],['Shore crabs','crabs',true],['Tide eel','eel',true],['Toll cutters','cutters',true],['Quell + crane','quell',true]].map(([name,kind,pell])=>
-  [name,800,`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:"grain",party:["rowan","mara","tessa"]});Object.assign(state.saltmere,{arrived:true,pellShown:true${pell?',recruit:"pell",brineMet:true':''}});startBattleNow("saltmere",{kind:"${kind}",practice:true})`])];
+  [name,800,`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:"grain",party:["rowan","mara","tessa"]});Object.assign(state.saltmere,{arrived:true,pellShown:true${pell?',recruit:"pell",brineMet:true':''}});startBattleNow("saltmere",{kind:"${kind}",practice:true})`]),
+ // Act I, the Drowned Station: the party is about level 6 by now, Brine has joined, and Pell or Wenna with her.
+ // The engine fights fed (Wenna: Dace calls two divers below half) and hungry (Pell: he fights alone).
+ ...[['Silt lampreys','lampreys','grain'],['Drowned sentries','sentry','grain'],['Garrison divers','divers','grain'],['Tide Engine (hungry)','engine','grain'],['Tide Engine (fed)','engine','family']].map(([name,kind,choice])=>
+  [name,1200,`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:"${choice}",party:["rowan","mara","tessa"]});Object.assign(state.saltmere,{arrived:true,pellShown:true,wennaShown:true,recruit:"${choice==='grain'?'pell':'wenna'}",brineMet:true,brine:true,quell:true,done:true});state.drowned={arrived:true,tide:"low"};startBattleNow("drowned",{kind:"${kind}",practice:true})`])];
 // spread: only Attack, but each hit on the next foe in turn instead of focusing one.
 // gimmick: uses the fight's special action when offered (kick the sluice), otherwise skill-first. In Saltmere it
 // follows the tips: Sweep the gulls, Mara's skill on the crabs' shells, Guard while the eel is under, and against
@@ -56,6 +60,31 @@ const POLICIES=['attack','spread','skill-first','skill-guard','gimmick','random'
       if(c.kind==='crabs'){const sh=alive.find(f=>f.shell);if(id==='mara'&&ready&&sh&&has('Skill'))return {first:'Skill',target:sh.i};const open=alive.find(f=>!f.shell);if(open)return {first:'Attack',target:open.i}}
       if(['mara','ilyan','pell','wenna','brine'].includes(id)&&ready&&has('Skill'))return {first:'Skill',target:lowest};
       return {first:'Attack',target:lowest}};
+     // The Drowned Station's gimmick policy, following each fight's tip: tag a latched hero out, hit the waking sentry,
+     // Gust the flare, and against the engine: Dace first, Mara's skill on the governor (or to drain a soak), Gust or
+     // harpoon the engine at Pressure, Guard the Discharge when it would hurt.
+     const drown=bs=>{const H=c.heroes[c.actor],id=H.id,ready=!c.cd[c.actor],has=t=>bs.some(b=>b.textContent.startsWith(t));
+      const alive=c.foes.filter(f=>f.hp>0&&!f.hidden),low=c.heroes.some(h=>h.hp>0&&h.hp<h.max*.45),benchUp=c.bench?.some(b=>b.hp>0);
+      if(id==='tessa'&&low&&has('Skill'))return {first:'Skill',sub:'Mend'};
+      if(c.kind==='lampreys'){
+       if(alive.some(f=>f.latch===id)&&benchUp&&has('Tag'))return {first:'Tag'};
+       const held=alive.find(f=>f.latch||f.exposed);if(held)return {first:'Attack',target:held.i};
+       if(alive.some(f=>f.plan?.act==='latch'&&f.plan.t===c.actor))return {first:'Guard'};
+       return {first:'Attack',target:alive[0].i}}
+      if(c.kind==='sentry'){const w=alive.find(f=>f.awake)||alive[0];return ready&&id!=='tessa'&&id!=='rowan'&&has('Skill')&&['mara','ilyan','brine','pell','wenna'].includes(id)&&(id!=='pell'||true)?{first:'Skill',target:w.i}:{first:'Attack',target:w.i}}
+      if(c.kind==='divers'){const fl=alive.find(f=>f.flarer);
+       if((c.flare||fl?.plan?.act==='flare')&&id==='ilyan'&&ready&&has('Skill'))return {first:'Skill',target:(fl||alive[0]).i};
+       if(fl?.plan?.act==='flare'&&id==='brine'&&ready&&has('Skill'))return {first:'Skill',target:fl.i};
+       return {first:'Attack',target:(fl||alive[0]).i}}
+      if(c.kind==='engine'){const [e,d,g]=c.foes,gov=g&&!g.hidden&&g.hp>0;
+       if(gov&&id==='mara'&&ready&&has('Skill'))return {first:'Skill',target:g.i};
+       if(e.plan?.act==='pressure'&&['ilyan','brine'].includes(id)&&ready&&has('Skill'))return {first:'Skill',target:e.i};
+       if(c.heroes.some(h=>h.soaked&&h.hp>0)&&id==='mara'&&ready&&has('Skill'))return {first:'Skill',target:(d.hp>0?d:e).i};
+       if(e.plan?.act==='discharge'&&e.plan.dmg&&(H.soaked||H.hp<=e.plan.dmg*2))return id==='tessa'?{first:'Skill',sub:'Prepare'}:{first:'Guard'};
+       const t=d.hp>0?d:gov?g:alive.find(f=>f.k==='diver')||e;
+       if(['pell','wenna'].includes(id)&&ready&&has('Skill'))return {first:'Skill',target:t.i};
+       return {first:'Attack',target:t.i}}
+      return {first:'Attack',target:alive[0].i}};
      const won=()=>c.foes.every(f=>f.hp<=0),hps=()=>c.heroes.map(h=>[h.hp,h.max]);
      const wait=()=>new Promise(r=>setTimeout(r,0));
      for(let i=0;i<4000;i++){
@@ -66,6 +95,7 @@ const POLICIES=['attack','spread','skill-first','skill-guard','gimmick','random'
       if(L('Confirm')){if(plan?.target!=null&&c.foes[plan.target]?.hp>0)c.sel=plan.target;plan=null;pick(L('Confirm'));continue}
       if(L('Back')){const opts=bs.filter(b=>b.textContent!=='Back');pick(plan?.sub&&L(plan.sub)||(pol==='random'?opts[Math.floor(Math.random()*opts.length)]:opts[0]));if(plan)plan.sub=null;continue}
       if(pol==='gimmick'&&c.key==='saltmere'){plan=salt(bs);pick(L(plan.first)||L('Attack')||bs[0]);await wait();continue}
+      if(pol==='gimmick'&&c.key==='drowned'){plan=drown(bs);pick(L(plan.first)||L('Attack')||bs[0]);await wait();continue}
       let b;if(pol==='attack')b=L('Attack');
       else if(pol==='spread'){b=L('Attack');const al=c.foes.filter(f=>f.hp>0&&!f.hidden);if(b&&al.length)plan={target:al[spreadN++%al.length].i}}
       else if(pol==='skill-first')b=L('Skill')||L('Attack');

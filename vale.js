@@ -41,7 +41,7 @@ const vset = (k, val = 1) => { state.v[k] = val; save() };
 // ───────── Saves: older saves gain the region's fields with sensible values ─────────
 function migrateSave() {
  const s = state, legacy = !s.v?.migrated && s.xpGot === undefined;
- s.saltmere ??= {}; s.v ??= {}; s.xp ??= 0; s.xpGot ??= []; s.skills ??= {};
+ s.saltmere ??= {}; s.drowned ??= {}; s.v ??= {}; s.xp ??= 0; s.xpGot ??= []; s.skills ??= {};
  for (const h of ['rowan', 'mara', 'ilyan', 'tessa', 'brine', 'pell', 'wenna']) s.skills[h] ??= [];
  // Fights that pay XP since the victory card: a save that has already won them gets it now, once.
  for (const [id, xp, won] of [['warden', 40, s.warden], ['sentinel', 100, s.bossWon], ['roadwolf', 40, s.wolfDown], ['harrow', 120, s.harrowWon], ['mastery', 40, s.steady]])

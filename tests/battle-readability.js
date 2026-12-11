@@ -1,6 +1,6 @@
 // Battle readability on phones: landscape (iPhone SE 568×320, iPhone 13 in Safari 750×342 and full screen 844×390)
 // and portrait (iPhone SE 320×568, iPhone 13 390×664).
-// Every fight from the Milljaw to Quell, in each state: the first turn (with its first-time tip), the intent
+// Every fight from the Milljaw to the Tide Engine, in each state: the first turn (with its first-time tip), the intent
 // folded and unfolded, the Skill menu, choosing a target, the Tag screen, and Quell's hook and whistle turns.
 // Fails if the command bar or the expanded intent covers a foe (6%, or 15% for a giant like the Sentinel), a foe's
 // warning label or health plate, or the chosen target's plate; if a command label doesn't fit its button, a button is
@@ -10,10 +10,13 @@
 const {devices}=require('playwright');const {boot,SHOTS}=require('./h.js');
 const OUT=process.env.OUT||SHOTS+'readability-';
 const salt=(k,brine)=>`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:'grain',party:['rowan','mara','tessa'],xp:800,lineup:null});state.saltmere={arrived:1,mark2:1,recruit:'${k==='gulls'?'':'pell'}',brineMet:1,deepWet:1,northDry:1,brine:${brine?1:0}};save();startBattle('saltmere',{kind:'${k}'})`;
+// The Drowned Station: Brine and Pell or Wenna have joined; the engine fight with the well-fed garrison and the valve order.
+const drown=k=>`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:'family',party:['rowan','mara','tessa'],xp:1200,lineup:null});state.saltmere={arrived:1,mark2:1,recruit:'wenna',wennaShown:1,brineMet:1,brine:1,quell:1,done:1};state.drowned={arrived:1,tide:'low',valveOrder:1,daceShown:1};save();startBattle('drowned',{kind:'${k}'})`;
 const FIGHTS={milljaw:'startValeNow("milljaw")',hounds:'state.joined=true;startValeNow("hounds")',gate:'state.joined=true;startValeNow("gate")',wolf:'state.joined=true;startValeNow("wolf")',
  warden:'state.joined=true;state.mage=true;startEncounterNow(false,true)',sentinel:'state.joined=true;state.mage=true;startEncounterNow(true,false)',
  harrow:'Object.assign(state,{joined:true,mage:true,tessa:true,party:["rowan","mara","tessa"]});startRoadNow("harrow")',
- gulls:salt('gulls'),crabs:salt('crabs'),eel:salt('eel'),cutters:salt('cutters'),quell:salt('quell',1)};
+ gulls:salt('gulls'),crabs:salt('crabs'),eel:salt('eel'),cutters:salt('cutters'),quell:salt('quell',1),
+ lampreys:drown('lampreys'),sentry:drown('sentry'),divers:drown('divers'),engine:drown('engine')};
 const measure=(label)=>{const R=e=>{const b=e.getBoundingClientRect();return {l:b.left,t:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}};
  const over=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));
  const panel=document.getElementById('panel'),P=R(panel),pop=document.querySelector('.intent-pop:not([hidden])'),PO=pop&&pop.offsetParent?R(pop):null;
@@ -50,6 +53,8 @@ const measure=(label)=>{const R=e=>{const b=e.getBoundingClientRect();return {l:
    if(await press('Skill')){await shot('skill');await press('Back')}
    if(await press('Attack')){if(await page.evaluate(()=>combat.step==='target')){await shot('target');await press('Back')}else{await ready().catch(()=>{});}}
    if(await press('Tag')){await shot('tag');await press('Back')}
+   // The engine at its busiest: below half, with the governor out, the divers called and two heroes soaked.
+   if(k==='engine'){await page.evaluate(()=>{const c=combat;c.foes[0].hp=c.foes[0].show=Math.floor(c.foes[0].max/2);drownSettle(c,[]);c.heroes[2].soaked=c.heroes[3].soaked=true;c.round=2;c.def.plans(c);renderBattle()});await page.waitForTimeout(500);await shot('busy')}
    if(k==='quell'){await page.evaluate(()=>{const c=combat;c.round=2;c.def.plans(c);renderBattle()});await page.waitForTimeout(500);await shot('hook');
     await page.evaluate(()=>{const c=combat;c.round=3;c.foes[2].hp=0;c.def.plans(c);renderBattle()});await page.waitForTimeout(500);await shot('whistle')}
    if(errors.length)console.log('ERRORS',errors);await browser.close()}}

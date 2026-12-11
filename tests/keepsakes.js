@@ -4,6 +4,8 @@
 //   already have its keepsake.
 // - In battle: Nessa's net catches the first hero a foe would knock out (1 HP, once a fight); willow bark adds 6 to
 //   Tessa's Mend; Linn's gull adds +3 to each hero's first hit; the store's keepsake makes the bell restore half.
+// - The Drowned Station's three: sea-lavender (Prepare restores 6), the keeper's whistle (the bell every third round)
+//   and the hardtack ration (the bench recovers 5 HP a round), each from its quest, listed under their own heading.
 // Usage: node tests/keepsakes.js
 const {devices}=require('playwright');const {boot}=require('./h.js');const {saltSetup,startSalt}=require('./salt.js');
 (async()=>{const fail=[];const check=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)fail.push(m)};
@@ -64,4 +66,41 @@ const {devices}=require('playwright');const {boot}=require('./h.js');const {salt
    const before=c.heroes.map(h=>h.hp);await act('skill');return c.heroes.map((h,i)=>h.hp-before[i])});
   check(heal.some(n=>n===30||n===18),'willow bark: Tessa’s Mend heals 6 more (Poultice 30, Field Kit 18): '+heal.join(','));
   check(!errors.length,'battle errors '+errors);await browser.close()}
+ // The Drowned Station's three: finished through the real spots, listed under their own heading, and their effects.
+ const SALT_DONE={arrived:1,mark2:1,gulls:1,brineMet:1,flats:1,cutters:1,quell:1,brine:1,cantor:1,mark3:1,done:1,pellShown:1,wennaShown:1};
+ for(const recruit of ['pell','wenna']){
+  const {browser,page,errors}=await boot({save:null,device:dev});
+  await page.evaluate(([S,recruit])=>{Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:recruit==='wenna'?'family':'grain',party:['rowan','mara','tessa'],xp:1200});state.saltmere={...S,recruit};state.drowned={arrived:1,landed:1,tide:'high',lampreys:1,ione:1};save()},[SALT_DONE,recruit]);
+  const open=async(area,x)=>{await page.evaluate(([a,x])=>openFieldNow(a,x),[area,x]);await page.waitForTimeout(900)};
+  const msg=()=>page.evaluate(()=>document.querySelector('#panel p')?.textContent||'');
+  const done=[];
+  // The damp lung: Abel asks, Brine rows up to the top store at high tide, Tessa treats him.
+  await open('dGallery',60);await useSpot(page,'Talk to the coughing keeper');await talkThrough(page);
+  await open('dVaults',40);await useSpot(page,'Brine · Row up to the top store');await talkThrough(page);
+  await open('dGallery',60);await useSpot(page,'Tessa · Treat Abel');await talkThrough(page);done.push(['lavender',await msg()]);
+  // A voice in the pipes: Ilyan listens, finds the pump-room pipe, and talks Sella out at low tide.
+  await open('dPipes',40);await useSpot(page,'Ilyan · Listen at the pipes');await talkThrough(page);
+  await useSpot(page,'Ilyan · Find the trapped keeper');await page.locator('#panel .actions button',{hasText:'Pump-room pipe'}).click();await page.waitForTimeout(200);await talkThrough(page);
+  await page.evaluate(()=>{state.drowned.tide='low';save()});await open('dPipes',40);await useSpot(page,'Ilyan · Guide the keeper out');await talkThrough(page);done.push(['whistle',await msg()]);
+  // The stores: Pell hauls the boat's stores up, or Wenna reads the names on the Saltmere sacks.
+  if(recruit==='pell'){await open('dChannel',70);await useSpot(page,'Pell · Haul the boat’s stores up')}
+  else{await open('dGallery',70);await useSpot(page,'Wenna · Read the names on the sacks')}
+  await talkThrough(page);done.push(['hardtack',await msg()]);
+  for(const [id,m] of done)check(/Keepsake: .+\(Menu › Keepsakes\)/.test(m),'station, '+recruit+' save · '+id+': finishing the quest names the keepsake: '+m.slice(0,120));
+  await page.evaluate(()=>{if(mode!=='field')backToField();fieldMenu()});await page.locator('#panel .actions button',{hasText:'Keepsakes'}).click();await page.waitForTimeout(200);
+  const menu=await page.evaluate(()=>document.querySelector('#panel').innerText);
+  check(/3 of 7/.test(menu)&&/THE DROWNED STATION/i.test(menu)&&/Dried sea-lavender/.test(menu)&&/brass whistle/.test(menu)&&/Hardtack ration/.test(menu),'station, '+recruit+' save: Menu › Keepsakes lists the station’s three under their own heading');
+  check(!errors.length,'station '+recruit+' errors '+errors);await browser.close()}
+ // Their effects in battle: the whistle calls the bell every third round, the lavender adds 6 HP to Prepare, the
+ // hardtack feeds the bench 5 HP a round.
+ {const {browser,page,errors}=await boot({save:null,device:dev});
+  await page.evaluate(S=>{Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:'grain',party:['rowan','mara','tessa'],xp:1200});state.saltmere={...S,recruit:'pell'};state.drowned={arrived:1,tide:'low',lung:'done',trapped:'done',stores:1};save();startBattle('drowned',{kind:'sentry'})},SALT_DONE);
+  await page.waitForFunction(()=>mode==='encounter'&&!busy&&combat?.step==='cmd',null,{timeout:15000});await page.waitForTimeout(400);
+  const r=await page.evaluate(async()=>{const c=combat,out={every:bellEvery(),bellIn:bellIn(c)};
+   c.bench.forEach(b=>b.hp=10);benchMeal(c);out.bench=c.bench.map(b=>b.hp);
+   const t=c.heroes.findIndex(h=>h.id==='tessa');c.heroes.forEach(h=>h.hp=20);c.actor=t;busy=false;c.step='cmd';await act('prepare');out.prep=c.heroes.map(h=>h.hp);return out});
+  check(r.every===3&&r.bellIn===3,'the keeper’s whistle: the bell tolls every third round ('+r.every+', next in '+r.bellIn+')');
+  check(r.bench.every(h=>h===15),'hardtack: the bench recovers 5 HP a round: '+r.bench);
+  check(r.prep.every(h=>h===26),'sea-lavender: Prepare also restores 6 HP: '+r.prep);
+  check(!errors.length,'station battle errors '+errors);await browser.close()}
  console.log(fail.length?'FAILED '+fail.length:'all passed');process.exit(fail.length?1:0)})();

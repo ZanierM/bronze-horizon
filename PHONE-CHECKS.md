@@ -26,6 +26,13 @@ Open the game from the GitHub Pages link in Safari (iPhone) or Chrome (Android).
 - [ ] Enemies look the same size in battle as they did in the field.
 - [ ] Losing offers **Retry battle** and **Step back**, and both work.
 
+## The Drowned Station
+- [ ] The place label's tide gauge reads LOW or HIGH and is legible.
+- [ ] Turning the sluice wheel in the Pipe Hall moves the water line smoothly, and the party ends up on the catwalk
+      (high tide) or the floor (low tide), never in the water.
+- [ ] In the Tide Engine fight the governor wheel sits in the engine's round socket, in both orientations, and Dace
+      and the engine stay clear of the command bar.
+
 ## Screen edges and rotation
 - [ ] On a phone with a notch or camera hole, no buttons or text sit under it in either orientation.
 - [ ] Rotating mid-walk and mid-battle re-lays out the scene without losing your place.

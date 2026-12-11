@@ -186,15 +186,55 @@ The party levels up together, so a reserve hero never falls behind.
   (Harrow: 81%).
 - Ends with Brine's boat leaving for the Drowned Station.
 
-**Region 2 · The Drowned Station (planned, next).** The full brief is `docs/locations/02-drowned-station.md`; it
-proposes the region's choice, where Wren goes next and how the Part III choice pays off.
-- A tidal signal station, half underwater.
-- The field abilities open the way: Mara opens flood sluices, Ilyan carries voices through the pipes, Rowan reads the
-  old route ledgers, and Tessa treats the station keepers.
-- It reveals why the roads were lowered: the old kingdoms sank their own roads to stop one bell from ruling them.
-- It reveals what Wren knew: ringing the First Bell would wake the network.
-- Boss: the station's tide engine. The Part III choice changes who is waiting there: Pell's impounded grain fed the
-  garrison, or Saltmere's people help you.
+**Region 2 · The Drowned Station (playable).** The full brief is `docs/locations/02-drowned-station.md`; its notes
+say where the build differs. The code is `drowned.js`, the art `assets/drowned/`.
+- Five areas: the Channel (the half-sunk roof, Brine's boat and the bell cage), the Roof Gallery (the hub, with the
+  **Keepers' Mess** as camp), the Pipe Hall, the Ledger Vaults and the Engine Deep.
+- **The tide** is station-wide and shown by a LOW/HIGH gauge in the place label. The Pipe Hall's sluice wheel (seized
+  until Mara frees it) drains or floods the station; the water line rises or falls into place. At high tide the Pipe
+  Hall is walked along its catwalk and Brine rows the keepers' punt to the vaults; at low tide the floor, the vault
+  door and the engine hatch are clear. The sentries wake on the drained floor.
+- Story: Ione and the keepers, the garrison's requisition, Ilyan listening through the speaking pipes, the route
+  ledgers' record of **the Sinking** (three kingdoms gave the roads to the sea so no one bell could rule them), the
+  Cantor arriving soaked to read the oldest hand, **Wren's fourth mark** (a struck-out bell and an arrow east, to
+  Concord), and Rowan copying the engine's valve order (optional: it marks the governor from the start).
+- The vault divers wait for low water, so they (and the reading desk they guard) are there only at low tide. The
+  engine hatch opens once the divers (who carry its key) are beaten and the ledger and the mark are read.
+- Side quests, each with a keepsake:
+  - The damp lung (Tessa): the dry herbs are on the vaults' top shelf, reachable only at high tide by Brine's punt.
+    **Dried sea-lavender:** Tessa's Prepare also restores 6 HP to everyone it readies.
+  - A voice in the pipes (Ilyan): find the pump-room pipe, then talk Sella out once the hall is drained.
+    **The keeper's brass whistle:** the far bell tolls every third round instead of every fourth.
+  - The stores: Wenna (family first) reads Saltmere names on the garrison's sacks and talks the guard into sending
+    them home; Pell (grain first) carries Brine's boat stores down to the hungry keepers. **Hardtack ration:** heroes
+    on the bench recover 5 HP every round.
+- Fights (each teaches one thing):
+  - **Silt lampreys** (the arrival): each latches onto a hero and drains them harder every round (8, 13, 18…),
+    healing itself. Tagging that hero out shakes it off (it loses its turn and lies open, +6); a hero on Guard can't
+    be latched. Focusing one lamprey or tagging wins; spreading hits loses.
+  - **Drowned sentries** (the Pipe Hall floor): one sleeps (hits halved) while the other wakes and swings for 26.
+    Hit the waking one; Wild heroes hit bronze hardest.
+  - **Garrison divers** (the vaults): a lit flare marks a hero for +8 on every hit. Ilyan's Gust blows it out (or
+    stops it being lit); dropping the diver who lit it puts it out too.
+- **Boss: the Tide Engine and Sluicemaster Dace**, a three-round cycle:
+  1. **Intake** soaks the two heroes nearest the engine: the next Discharge hits them twice as hard. Tag a soaked
+     hero out (the fresh one comes in dry), or Mara's skill springs a floor sluice and drains everyone.
+  2. **Pressure** builds. Ilyan's Gust on the engine (or his Updraft tag-in) vents it: the Discharge is halved.
+     Brine's harpoon on the engine (or her tag-in) jams the valve: no Discharge this cycle.
+  3. **Discharge** hits everyone for 20 (10 vented). Guard halves it.
+
+  Dace swings a valve key (13) and works the lever: knock him out and every Discharge is halved. Below half the
+  engine's casing buckles and the **governor wheel** is exposed (marked from the start if Rowan copied the valve
+  order): Mara's skill breaks it at once, ending the Intakes and opening the works (+6 on every hit). Family first:
+  the fed garrison sends two divers below half; grain first: nobody comes. The engine has 351 HP (270, plus the third
+  more for four heroes). In `tests/sim.js` (1200 XP) only attacking barely wins against the fed garrison (8% of the
+  party's HP left) and wins with about half against the hungry one; answering its moves always wins.
+- **The bell choice** at sunset: **Silence** it (Mara drives out the striker; at dusk a garrison officer burns the
+  keepers' ledgers in reply: Voss is dangerous) or let it **Answer** (Saltmere's lighthouse answers; at dusk an
+  engineer charts the station "repaired, awaiting crew": Voss is capable). Either way Brine's boat follows the
+  causeway posts east towards Concord.
+- Pair talks at the Mess: Mara and Brine on the sluice, Ilyan and Tessa on Abel, Brine and Pell or Wenna on the coast.
+  Rowan and the Cantor talk over Wren's handwriting in the vaults.
 
 ### Later (planned, not designed in detail)
 - The world map already names the regions still to come once rumours reach them: Glasswind Steppe, Frostbell Peaks,
@@ -276,11 +316,11 @@ has named is ever labelled, so the map shows how big the world is without giving
 - **Tag:** swap a fighter for a bench hero. Each hero arrives with their own tag-in move: Rowan's Cut In (strikes
   and covers), Mara's Drop Hammer (strikes and cracks), Ilyan's Updraft (breaks a wind-up), Tessa's Hand-off (heals
   the hero she replaces), Brine's Harpoon Pull, Pell's Cart Block, Wenna's Rally Call.
-- **The bell:** every fourth round a bell restores the bench: a third of their HP back, statuses cleared and skills
-  recharged. There is no bench display in battle, to keep the scene clear: the Tag screen lists the bench with
+- **The bell:** every fourth round (every third with the keeper's whistle) a bell restores the bench: a third of
+  their HP back, statuses cleared and skills recharged. There is no bench display in battle, to keep the scene clear: the Tag screen lists the bench with
   their HP and says how many rounds until the bell.
 - **Step-ins:** a fallen fighter is replaced from the bench.
-- With four fighters, Saltmere's foes have about a third more health.
+- With four fighters, Act I's foes have about a third more health.
 
 ## Saves and return
 
@@ -296,24 +336,27 @@ has named is ever labelled, so the map shows how big the world is without giving
   adventure for a returning player, the chapter and place they left off in ("Prologue · Part III · The Grain Road")
   and what to do next.
 - **Act I flags** live under `state.saltmere` (`arrived`, `recruit`, `mark2`, `mark3`, `quell`, `brine`, `cantor`,
-  `done`, and the side quests `fevers`, `forgery`, `sign`).
+  `done`, and the side quests `fevers`, `forgery`, `sign`) and `state.drowned` (`arrived`, `landed`, `tide`,
+  `lampreys`, `ione`, `pipes`, `wheel`, `sentry`, `divers`, `ledger`, `cantor`, `mark4`, `valveOrder`, `engine`, `bell`,
+  `done`, and the side quests `lung`, `trapped`, `stores`).
 - **Lasting world changes:**
   - The Grain Road gate stays open after the boss.
   - The choice decides who appears in Aster's square (Wenna and Pip, or Pell) and who joins in Saltmere.
   - Saltmere's harbour shows its boats freed after Quell.
+  - The station keeps the tide it was left at, and its bell stays silenced or answering.
   - Bram remembers whether you carried the cake.
 - **Backtracking:** you can walk all the way back: Aster ↔ mill lane ↔ mill ↔ sky road ↔ Grain Road ↔ Saltmere's five
-  areas.
+  areas, and Brine's boat sails between Lighthouse Point and the station whenever you like.
 
 ## Playable now vs planned
 
 | Playable now | Planned |
 |---|---|
-| Prologue Parts I–III end to end | Act I, region 2: the Drowned Station |
-| Act I, region 1: Saltmere Coast end to end | The other regions on the world map |
+| Prologue Parts I–III end to end | Concord, where the causeway leads |
+| Act I, regions 1 and 2: Saltmere Coast and the Drowned Station end to end | The other regions on the world map |
 | Six heroes (Pell or Wenna), party select, techniques with previews and respec | The Master Bell, the Voss fight and the ending |
 | Act I rotation: four fighters, bench, tag-ins and the bell | Aster's closed bridge (set up by Voss's line in Part III) |
-| Road wolf, Captain Harrow, Quell and the crane, mastery spar | More mastery fights (sentinel rematch with a changed pattern) |
+| Road wolf, Captain Harrow, Quell and the crane, the Tide Engine and Dace, mastery spar | More mastery fights (sentinel rematch with a changed pattern) |
 | Voss's order, signal, silhouette and two-way choice | Pair moments for later regions |
 | World map and rumours | Recorded audio and music (the current sounds are synthesised effects) |
 | Bram's honey cake → Pell → Tessa's salve; Wren's marks; the Cantor | |

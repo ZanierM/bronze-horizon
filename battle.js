@@ -60,7 +60,9 @@ const skillLine=(name,text,on)=>!on && compactCombat() ? '' : '<span class="skil
 // skillNote(c,H), preButtons(c,H), extraButtons(c,H), command{name:fn}, afterHit(c,H,cmd,foe,lines),
 // onShellBreak(c,foe), onContact(c), foeTurn(c,f,lines), onIntercept(c), afterFoes(c,lines),
 // endRound(c), halves(c,f) (true: hits on f are halved), foeTags(c,f), extraStats(c), onStats(c), onRender(c), onMark(c,f,el), markInset(c,el),
-// targetNote(c,f), enemyTitle(c), victory(c), retry(c), stepBack(c), defeatText, endPractice(c).
+// targetNote(c,f), enemyTitle(c), victory(c), retry(c), stepBack(c), defeatText, endPractice(c),
+// opening(c), roundStart(c), hint(c,H), markText(c,f), heroTags(c,h,i) (extra tags on a hero's card),
+// onTag(c,a,out,inn,lines) (after a tag-in move).
 const FIGHTS={};
 const VERB={charge:'charges',snap:'snaps',lunge:'lunges',claw:'rakes',pounce:'pounces',bite:'bites',rake:'rakes',bash:'bashes',thrust:'thrusts',bell:'rings the bell',sweep:'sweeps',strike:'strikes'};
 const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -284,7 +286,7 @@ async function act(cmd,ti=null){
  let foe=null,dmg=0,free=false,hit=null;
  if(cmd==='guard'){c.guards[a]=true;animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('ward');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
  else if(cmd==='cover'){c.cover=a;c.guards[a]=true;animateUnit(a,'brace');spark(a,'#ffd25e','ward');sfx('ward');lines.push(c.heroes.length===2?'Rowan steps up beside '+c.heroes.find(h=>h!==H).name+', sword raised. He will take the next hit meant for her.':'Rowan moves to shield an ally. He will take the next single hit meant for one of them.')}
- else if(cmd==='prepare'){aliveHeroes(c).forEach(i=>{c.heroes[i].prep=1;spark(i,'#a8f0b0','ward')});sfx('heal');lines.push('Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.')}
+ else if(cmd==='prepare'){const lav=typeof keepsake==='function'&&keepsake('lavender');aliveHeroes(c).forEach(i=>{const h=c.heroes[i];h.prep=1;spark(i,'#a8f0b0','ward');if(lav){const was=h.hp;h.hp=Math.min(h.max,h.hp+6);if(h.hp>was)numberAt(i,'+'+(h.hp-was))}});sfx('heal');lines.push('Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.'+(lav?' The sea-lavender steam restores up to 6 HP each.':''))}
  else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');setTimeout(()=>{pose(a,3);setTimeout(()=>pose(a,0),220)},520);const heal=(i,n)=>{n+=perk('tessa','heal')+(typeof keepsake==='function'&&keepsake('bark')?6:0);const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
   if(techOf('tessa')==='Poultice'){const i=c.heroes.map((_,k)=>k).sort((x,y)=>c.heroes[x].hp/c.heroes[x].max-c.heroes[y].hp/c.heroes[y].max)[0],[h,was]=heal(i,24);lines.push('Tessa’s poultice restores '+(h.hp-was)+' HP to '+h.name+(was?'':' and gets them back on their feet')+'.')}
   else{aliveHeroes(c).forEach(i=>heal(i,12));lines.push('Tessa’s field kit restores up to 12 HP to everyone standing and cures them.')}}
@@ -394,7 +396,8 @@ async function enemies(c){
  if(c.bench?.length)await stepInForFallen(c);
  if(c.heroes.every(h=>h.hp<=0))return battleDefeat(c);
  c.round++;c.guards=[];c.cover=-1;c.heroes.forEach(h=>h.ring=Math.max(0,h.ring-1));D.endRound?.(c);
- if(c.bench?.length&&(c.round-1)%BELL_EVERY===0)await bellToll(c);
+ benchMeal(c);
+ if(c.bench?.length&&(c.round-1)%bellEvery()===0)await bellToll(c);
  if(combat!==c)return;
  newRound(c)}
 function foeDown(f){const el=document.getElementById('unit-'+f.uid);el?.animate([{opacity:1},{opacity:0,transform:'translateX(25%)'}],{duration:700,fill:'forwards'});el?.classList.remove(...[...(el?.classList||[])].filter(k=>k.startsWith('tell-')))}
@@ -463,7 +466,7 @@ function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stage
 function battleStats(c){
  const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},firstFoe=c.foes.find(f=>f.hp>0);
  stats.className='stats';
- stats.innerHTML=c.heroes.map((h,i)=>'<span class="'+(h.hp<last.hp[i]?'dropped':'')+(i===c.actor&&!busy&&h.hp>0?' active':'')+'">'+partyPlate(c,h,i)+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+'</span>').join('')
+ stats.innerHTML=c.heroes.map((h,i)=>'<span class="'+(h.hp<last.hp[i]?'dropped':'')+(i===c.actor&&!busy&&h.hp>0?' active':'')+'">'+partyPlate(c,h,i)+(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+(D.heroTags?.(c,h,i)||'')+'</span>').join('')
   +(D.extraStats?.(c)||'');
  let enemyHUD=view.querySelector('.enemy-health');
  if(!enemyHUD){enemyHUD=document.createElement('div');enemyHUD.setAttribute('role','group');enemyHUD.className='enemy-health';enemyHUD.setAttribute('aria-label','Enemy health');view.append(enemyHUD)}
@@ -522,7 +525,8 @@ function hold(ms){return new Promise(res=>{let t;const end=()=>{clearTimeout(t);
 // it costs the outgoing hero's turn, and the incoming hero acts at once with a tag-in move of their own.
 // Every fourth round a bell tolls and the bench recovers, so rotating is rewarded. When a fighter falls,
 // a standing bench hero steps into the gap at the end of the enemy turn.
-const BELL_EVERY=4;
+// The far bell restores the bench every fourth round; the keeper's brass whistle (a station keepsake) calls it every third.
+const bellEvery=()=>typeof keepsake==='function'&&keepsake('whistle')?3:4;
 const firstFoe=c=>c.foes.find(f=>f.hp>0&&!f.hidden&&!f.submerged)||c.foes.find(f=>f.hp>0&&!f.hidden);
 const windingUp=c=>c.foes.find(f=>f.hp>0&&f.plan?.windup);
 const interrupt=f=>{f.plan={act:'none',chip:'Wind-up interrupted',line:''}};
@@ -553,7 +557,9 @@ async function tagIn(c,a,k,lines){
  const out=c.heroes[a],inn=c.bench[k],[move,,run]=TAG_MOVES[inn.id]||['Step In','',async()=>{}];
  swapBench(c,a,k);sfx('ward');
  lines.push(out.name+' tags out. '+inn.name+' tags in with '+move+'.');
- battleStats(c);await pause(360);await run(c,a,out,lines)}
+ battleStats(c);await pause(360);await run(c,a,out,lines);
+ // A fight can react to the swap: a lamprey loses its grip, a soaked hero leaves the water.
+ await c.def.onTag?.(c,a,out,inn,lines)}
 function renderTag(){
  const c=combat,a=c.actor,H=c.heroes[a];
  // On a phone the buttons carry only name and HP, so they fit the command bar; the moves are named above them.
@@ -562,7 +568,9 @@ function renderTag(){
   :'Tagging costs '+H.name+'’s turn. The hero who comes in acts at once with a tag-in move. On the bench, heroes recover when'+bell;
  controls('Tag in',H.name+' tags out',body,[...c.bench.map((b,k)=>b.hp>0?[b.name+' '+b.hp+'/'+b.max+(small?'':' · '+move(b)),()=>act('tag:'+k)]:[b.name+' · fallen',null]),['Back',()=>{c.step='cmd';renderBattle()}]],HEROES[H.id].face);
  const list=panel.querySelector('p');if(list&&!compactCombat())list.innerHTML+=c.bench.filter(b=>b.hp>0).map(b=>'<span class="skill-desc">'+b.name+' ('+b.hp+'/'+b.max+' HP) · '+TAG_MOVES[b.id]?.[0]+': '+TAG_MOVES[b.id]?.[1]+'.</span>').join('');fitCommandBar()}
-const bellIn=c=>BELL_EVERY-((c.round-1)%BELL_EVERY);
+// The hardtack ration (a station keepsake): the bench eats while it waits, 5 HP a round.
+function benchMeal(c){if(c.bench?.length&&typeof keepsake==='function'&&keepsake('hardtack'))c.bench.forEach(b=>{if(b.hp>0)b.hp=Math.min(b.max,b.hp+5)})}
+const bellIn=c=>bellEvery()-((c.round-1)%bellEvery());
 // After the enemy turn: a standing bench hero takes the place of each fallen fighter.
 async function stepInForFallen(c){
  const moves=[];

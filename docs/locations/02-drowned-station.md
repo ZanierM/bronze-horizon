@@ -4,12 +4,30 @@ Copy everything below the line into the tool or session you're building with. At
 `assets/saltmere/harbour.webp`, `assets/frames/rowan-0.webp`, `assets/frames/mara-0.webp`,
 `assets/saltmere/brine-steps.webp` and `assets/rowanFace.webp` as style references.
 
-**Proposals to confirm before building.** The design doc leaves these open, so this brief proposes them. Each is
-marked *(proposal)* where it appears:
+**Decisions (confirmed December 2026).**
 1. Where Wren goes next: east to **Concord**, on the causeway the station raises.
 2. The region's choice: **Silence** the station bell or let it **Answer**.
 3. How the Part III choice pays off here: a fed garrison or a hungry one.
 4. The boss's operator: **Sluicemaster Dace**, a garrison engineer who works the Tide Engine.
+
+**Built (December 2026)** in `drowned.js` with the art in `assets/drowned/`. `DESIGN.md` describes the region as it
+plays. Where the build differs from the brief below:
+- The seized sluice wheel, and the tide control, are in the **Pipe Hall**. The big wheel on the Roof Gallery's wall is
+  scenery.
+- The vaults can be reached at both tides: through the floor door at low tide, or in the keepers' punt that Brine
+  rows at high tide (her field role). The Pipe Hall's catwalk is walked at high tide, its floor at low tide.
+- *The damp lung*: the dry herbs are on the vaults' **top shelf**, above every tide mark, so the party floods the
+  station and Brine rows up to it (rather than draining a flooded store).
+- *A voice in the pipes*: Ilyan picks the pump-room pipe out of three; the keeper, Sella, walks out once the hall is
+  drained.
+- The engine hatch is bolted from below. The vault divers carry its key, and Rowan won't go down until he has read
+  the ledger and Wren's mark.
+- The boss's Intake soaks the two heroes nearest the engine. Dace works the lever: while he stands, every Discharge
+  hits at full strength (20), and with him down it is halved.
+- The bell choice happens in the bell cage, reached from the Channel ("Climb to the bell cage") once the engine is
+  stopped. The end card offers the map, a return to the station and the title screen.
+- Named people: Head Keeper **Ione**, her granddaughter **Tam**, the sick young keeper **Abel**, and **Sella**,
+  trapped in the pump room.
 
 ---
 
@@ -17,6 +35,33 @@ You are building one region of **The Bronze Horizon**, a warm 16-bit pixel-art J
 and use small walking sprites; battles are turn-based and use large battle sprites. Match the attached references
 exactly in style: one warm near-black outline (`#1e1410`), light from the upper left, 3–4 flat shading bands per
 material, no smooth gradients, saturated but warm colours, gold trim around `#d9a441`.
+
+## How the game works now (build on it)
+
+Saltmere is the model for everything below. Reuse its code paths rather than writing new ones.
+
+- **Walking:** only Rowan and Mara walk the field; everyone else speaks in conversation with a portrait. Field roles
+  (Ilyan's voice through the pipes, Tessa's treatment, Brine rowing) happen at spots and in dialogue, not as walkers.
+  People with something new to say show a "…" marker.
+- **Where next:** add each objective to `objective()` in `game.js` (its area, a short goal, the local instruction)
+  and each link between areas to `routeLinks()` with the way it reads ("Climb down through the roof hatch to the Roof
+  Gallery"). The Quest panel and the title's Continue line then point the way from wherever the party stands.
+  Guidance names places, never what's waiting there.
+- **Battles:** four fight and two wait on the bench; Tag swaps one in with their tag-in move; the far bell every
+  fourth round restores the bench. Each foe plan has a short chip ("Latch → Mara"), and each fight gives a `hint(c,H)`
+  with the answer this hero can still give ("Tag Mara out"), plus a first-time `tip`. Once a counter is set, the foe's
+  label says so (as Quell's "Brine ready"). Story moments inside a fight use `opening(c)` (before round 1) and
+  `roundStart(c)` (as Brine's harpoon on the eel).
+- **Phones:** on a landscape phone the command bar sits bottom right. Low foes on the right are lifted clear of it,
+  but keep the boss's important parts (the governor, Dace) in the upper two-thirds of its sprite box.
+- **After a fight:** the victory card shows XP and any level-up, with Spend skill points. The party is about level 5
+  by now; the level cap is 6.
+- **Side quests** each end with a keepsake, a small lasting battle effect listed in Menu › Keepsakes, read from the
+  quest's own flag (see `KEEPSAKES` in `saltmere.js`). Proposed here:
+  - *The damp lung* → **dried sea-lavender**: Tessa's Prepare also restores 6 HP to everyone it protects.
+  - *A voice in the pipes* → **the keeper's brass whistle**: the far bell tolls every third round instead of every
+    fourth.
+  - *The stores* → **hardtack ration**: heroes on the bench recover 5 HP each round.
 
 ## Where this fits in the story
 
@@ -43,7 +88,7 @@ reach. This region shows **why the roads went under**, and what Voss is doing to
    that here**.
 5. **The station keepers.** A small community of hereditary keepers lives on the upper floor. They kept the station
    alive for a hundred years after it stopped ringing. The garrison now gives them orders in their own home.
-6. **A choice** *(proposal)*. The station bell can be **silenced** for good or left to **answer** the other towers.
+6. **A choice**. The station bell can be **silenced** for good or left to **answer** the other towers.
    See *The choice* below.
 
 ## Look and feel
@@ -114,7 +159,7 @@ height), like the references. Exits are at the left and right edges unless noted
 - **Beat:** Rowan reads the route ledgers: the record of the Sinking, signed by the keepers of three kingdoms. The
   Cantor arrives soaked from a fishing boat, delighted to see them, and helps read the oldest hand. He says the
   sinking was "the bravest thing anyone ever did with a bell". **Wren's fourth mark** is chalked on the desk beside
-  the Sinking page: the bell with a line through it, then an arrow east *(proposal: towards Concord)*.
+  the Sinking page: the bell with a line through it, then an arrow east, towards Concord.
 - **Field reward:** Rowan copies the engine's valve order from the ledger. In the boss fight, this marks the engine's
   governor as a weak point from the start (see the boss).
 - **Fight:** garrison divers guarding the vault.
@@ -123,11 +168,11 @@ height), like the references. Exits are at the left and right edges unless noted
 ### 5. The Engine Deep
 - The Tide Engine: a vast bronze machine of pistons, valves and a turning governor wheel, half in the water, lit
   red by the garrison's lamps. Pumps roar. Crates stamped with the crimson bell.
-- **Boss: the Tide Engine and Sluicemaster Dace** *(proposal for the operator)*. See *Enemies*.
+- **Boss: the Tide Engine and Sluicemaster Dace**. See *Enemies*.
 - **After the boss:** the engine stops. The causeway sinks back under the bay. Then the choice.
 - Exits: up the ladder to the Pipe Hall.
 
-## The choice *(proposal)*
+## The choice
 
 At the bell cage on the roof, with the engine stopped, Ione asks the party what to do with the station bell.
 
@@ -141,7 +186,7 @@ At the bell cage on the roof, with the engine stopped, Ione asks the party what 
 
 Either way the region ends at sunset: Brine's boat takes the party east along the line of the causeway posts.
 
-## How the Part III choice pays off here *(proposal)*
+## How the Part III choice pays off here
 
 - **Family first** (Wenna is in the party): Pell's impounded grain was sent here. The garrison is **well fed**: in
   the boss fight Dace calls a pair of divers when the engine is below half. The keepers are fed too, so *The stores*
@@ -201,6 +246,11 @@ Sizes match the current game.
 | Portraits: Ione, Abel, Dace | About 230×230 | Bust, three-quarter view, same framing as `rowanFace` |
 | Battle sprites: lampreys, sentry, diver, Dace, Tide Engine (with a separate governor wheel) | About 160–170 px tall (the engine much bigger) | Foes face left; transparent background, no ground shadow |
 | Props | Small transparent PNGs | Wren's fourth mark, sluice wheel (seized and repaired), speaking-pipe mouth, route ledger, tide gauge (LOW and HIGH), flare, grain sacks stamped with Saltmere names |
+| Battle frames (optional, best) | Same canvas as each foe's sprite | 0 stance, 1 wind-up, 2 strike, as for the cutter and the crab: the attack motion uses them for anticipation and contact |
+
+**Match field and battle versions.** Anyone who appears both walking and in battle (Dace, the diver) must have the
+same colours, clothes and gear in both: the Mill Pond horse had to be recoloured because its battle frames wore a
+festival blanket its field sprite didn't. Walk sheets stay lossless; backgrounds are lossy WebP at about quality 90.
 
 ## Ready image prompts
 
@@ -235,9 +285,22 @@ images. Warm near-black outline, light from the upper left, 3–4 flat shading b
   background."
 - **Head Keeper Ione (portrait):** "Bust portrait, three-quarter view. An old woman with a weathered face, grey hair
   in a tight bun, a thick oilskin jacket, a ring of old bronze keys. Calm, tired, proud."
-- **Walk sheets:** "A 4×4 sprite sheet of 112 px frames on a transparent background, same style as the attached
-  walk sheet: row 1 walking towards the viewer, row 2 walking right, row 3 walking away, row 4 walking right.
-  [Character description]."
+- **Abel (portrait):** "Bust portrait, three-quarter view. A thin young keeper, about seventeen, flushed with fever,
+  a damp wool scarf, an oilskin too big for him. Brave smile."
+- **Sluicemaster Dace (portrait):** "Bust portrait, three-quarter view. A stocky middle-aged engineer, goggles
+  pushed up on a sweaty forehead, oil-streaked cheeks, a leather apron. Proud of his machine, not cruel."
+- **The Roof Gallery, the Pipe Hall at high tide, the Engine Deep (boss), the bell cage at sunset:** use the area
+  prompts above; for the boss background, put the engine on the right third and keep the left half as an open stone
+  floor for four heroes; for the ending, "the bronze bell cage on the roof at sunset, red sky, the line of causeway
+  posts running east into the sea."
+- **Props:** "Small pixel-art prop on a transparent background, same style: [a spoked bronze sluice wheel, seized
+  with rust / turning freely] · [a flared brass speaking-pipe mouth] · [a bronze-bound route ledger, open] · [a tide
+  gauge reading LOW / HIGH] · [a lit red flare] · [three grain sacks stenciled with Saltmere names] · [Wren's chalk
+  mark: a bell with a line through it and an arrow pointing right]."
+- **Walk sheets** (Ione, Abel, a keeper child, a garrison guard, a diver, Dace):
+  "A 4×4 sprite sheet of 112 px frames on a transparent background, same style as the attached walk sheet: row 1
+  walking towards the viewer, row 2 walking right, row 3 walking away, row 4 walking right. [Character description]."
+  Attach `assets/townSteps.webp` and `assets/saltmere/brine-steps.webp` as the walk-sheet references."
 
 ## Save flags
 
@@ -255,5 +318,7 @@ ending points somewhere new.
 - The Part III choice changes the garrison and the stores quest as above.
 - Wren's fourth mark and the Sinking record are found, the Cantor is met, the bell choice is made, and the region
   ends with Brine's boat heading east along the causeway.
-- `tests/` gains a Drowned Station route test, and its battles are added to `saltmere-layout.js`-style layout checks
-  and the simulator.
+- `tests/` gains a Drowned Station route test that must reach every checkpoint (arrival, the ledger and Wren's mark,
+  the Cantor, the engine, the bell choice, the departure), and its battles are added to `battle-readability.js` (all
+  five phone sizes), `panel-anchor.js` and the simulator. `local-guidance.js` covers the new areas, and
+  `keepsakes.js` the new keepsakes.

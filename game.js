@@ -15,10 +15,12 @@ const key='bronze-horizon-stage1-v1';
 const fresh=()=>({scene:'village',lessons:0,joined:false,x:4,y:7,upgrade:'',complete:false});
 const CH3=['grain','roadwolf','harrow','ch3end'];
 const SALTMERE=['saltCliff','saltVillage','saltFlats','saltHarbour','saltLight'];
+const DROWNED=['dChannel','dGallery','dPipes','dVaults','dEngine'];
+const ACT1=[...SALTMERE,...DROWNED];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
-try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...SALTMERE].includes(s.scene))state={...fresh(),...s}}catch{}
+try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...ACT1].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
-function screen(bg,label=''){clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=SALTMERE.includes(state.scene)?'ACT I':CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
+function screen(bg,label=''){clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=ACT1.includes(state.scene)?'ACT I':CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
 function controls(eyebrow,title,body,buttons,face=null){panel.className='';document.querySelectorAll('.intent-pop').forEach(e=>e.remove());if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=fn;else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=HEROES[combat.heroes[combat.actor]?.id]?.face;if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
  if(mode==='encounter'){if(turnLock?.c!==combat)turnLock={c:combat,h:0};turnLock.h=Math.max(turnLock.h,panel.offsetHeight);panel.style.minHeight=turnLock.h+'px'}}
 // In battle the command panel keeps the tallest size it has reached, so it never jumps between steps or heroes.
@@ -37,6 +39,7 @@ const needs={village:['plaza','townSteps','maraSteps','maraFace','rowanFace','br
 function gate(keys,fn){const miss=keys.filter(k=>!loaded[k]);if(!miss.length)return fn();cancelAnimationFrame(raf);held.clear();mode='loading';panel.className='';panel.innerHTML='<p>Loading…</p>';Promise.all(miss.map(load)).then(fn)}
 function title(){gate(['opening'],titleNow)}
 function titleChapter(){
+ if(DROWNED.includes(state.scene))return ['Act I · The Answering Towers',state.drowned?.done?'East along the causeway':areas[state.scene].name];
  if(SALTMERE.includes(state.scene))return ['Act I · The Answering Towers',state.saltmere?.done?'The Drowned Station awaits':areas[state.scene].name];
  if(state.ch3||CH3.includes(state.scene))return ['Prologue · Part III','The Grain Road'];
  if(state.ch2||state.bossWon||['sky','warden','sentinel','beacon'].includes(state.scene))return ['Prologue · Part II','The Eastern Gate'];
@@ -77,13 +80,16 @@ function routeLinks(){const v=state.v||{},s=state.saltmere||{};return [
  ['saltFlats','saltVillage','Head west back into the village',1],
  ['saltHarbour','saltLight','Walk east out along the breakwater',s.quell],
  ['saltHarbour','saltFlats','Head west to the Salt Flats',1],
- ['saltLight','saltHarbour','Head west back to the harbour',1]].filter(l=>l[3])}
+ ['saltLight','saltHarbour','Head west back to the harbour',1],
+ ['saltLight','dChannel','Sail with Brine from the end of the breakwater',s.done],
+ ...(typeof drownRoutes==='function'?drownRoutes():[])].filter(l=>l[3])}
 // The first step of the shortest open route between two areas (the main road first when routes tie).
 function routeStep(from,to){if(from===to)return null;const links=routeLinks(),seen=new Set([from]);let q=[[from,null]];
  while(q.length){const next=[];for(const [a,first] of q)for(const [x,y,text] of links)if(x===a&&!seen.has(y)){const step=first||text;if(y===to)return step;seen.add(y);next.push([y,step])}q=next}
  return null}
 // The current objective: the area it's in, what to do there (here), and the same in a few words for elsewhere (goal).
 function objective(){const v=state.v||{},s=state.saltmere||{};
+ if(state.drowned?.arrived&&typeof drownObjective==='function')return drownObjective();
  if(s.arrived){const here=saltGoal(),at=(area,goal,h=here)=>({area,goal,here:h});
   if(s.done)return at('saltLight','The Drowned Station lies across the water');
   if(!s.mark2)return at('saltCliff','Read Wren’s chalk on the milestone above the sea');
@@ -112,13 +118,13 @@ function objective(){const v=state.v||{},s=state.saltmere||{};
  return {area:'pond',goal:'Find Ada’s flour wagon on the way to the mill',here:valeGoal()}}
 // Where the party is: the field's area, or the saved position on the title screen.
 // A save made mid-battle counts as the area the battle is in.
-const AREAS_WALKED=['village','cartroad','riverside','tollhouse','pond','mill','sky','grain',...SALTMERE],SCENE_AREA={warden:'sky',sentinel:'sky',beacon:'sky',roadwolf:'grain',harrow:'grain',ch3end:'grain'};
+const AREAS_WALKED=['village','cartroad','riverside','tollhouse','pond','mill','sky','grain',...ACT1],SCENE_AREA={warden:'sky',sentinel:'sky',beacon:'sky',roadwolf:'grain',harrow:'grain',ch3end:'grain'};
 function partyArea(){if(mode==='field'&&field?.area)return field.area;const p=state.position?.area,s=SCENE_AREA[state.scene]||state.scene;return AREAS_WALKED.includes(p)?p:AREAS_WALKED.includes(s)?s:null}
 // The guidance itself: {text} for the Quest panel, plus the area and the step for the Continue line.
 function guide(area=partyArea()){try{const o=objective(),step=area&&area!==o.area?routeStep(area,o.area):null;
  return {o,area,step,text:step?step+'.'+(o.goal?' '+o.goal+'.':''):o.here}}catch{return null}}
 // The title's Continue line: where the party stands, then the one thing to do next.
-const AT={village:'In Aster',cartroad:'On East Cart Road',riverside:'On the Reedbank',tollhouse:'In the old tollhouse',pond:'At Mill Pond',mill:'At the old mill',sky:'On the sky road',grain:'On the Grain Road',saltCliff:'On the Cliff Road',saltVillage:'In Saltmere Village',saltFlats:'On the Salt Flats',saltHarbour:'At the harbour',saltLight:'On the breakwater'};
+const AT={village:'In Aster',cartroad:'On East Cart Road',riverside:'On the Reedbank',tollhouse:'In the old tollhouse',pond:'At Mill Pond',mill:'At the old mill',sky:'On the sky road',grain:'On the Grain Road',saltCliff:'On the Cliff Road',saltVillage:'In Saltmere Village',saltFlats:'On the Salt Flats',saltHarbour:'At the harbour',saltLight:'On the breakwater',dChannel:'On the station roof',dGallery:'In the Roof Gallery',dPipes:'In the Pipe Hall',dVaults:'In the Ledger Vaults',dEngine:'In the Engine Deep'};
 function nextStep(){const g=guide();if(!g?.text)return '';
  return (AT[g.area]?AT[g.area]+'. ':'')+'Next: '+g.text.charAt(0).toLowerCase()+g.text.slice(1)}
 function titleNow(){
@@ -235,7 +241,7 @@ let field=null,raf=0,held=new Set();
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function persistField(){if(mode==='field'&&field){state.position={area:field.area,x:field.x,y:field.y};save()}}
 window.addEventListener('pagehide',persistField);
-function resume(){if(SALTMERE.includes(state.scene))return openField(state.scene);if(state.scene==='vbattle'){const K=VKINDS[state.vbKind]||VKINDS.milljaw;if(!state.v[K.flag])return startVale(state.vbKind||'milljaw');state.position={area:K.back[0],x:K.back[1],y:K.back[2]};state.scene=K.back[0]}if(state.scene==='village'&&!state.v.intro)return newGame();if(VALE.includes(state.scene))return openField(state.scene);if(CH3.includes(state.scene)){state.ch3=true;if(state.scene==='roadwolf')return startRoad('wolf');if(state.scene==='harrow')return startRoad('harrow');if(state.scene==='ch3end')return chapterThreeEnd();return openField('grain')}
+function resume(){if(ACT1.includes(state.scene))return openField(state.scene);if(state.scene==='vbattle'){const K=VKINDS[state.vbKind]||VKINDS.milljaw;if(!state.v[K.flag])return startVale(state.vbKind||'milljaw');state.position={area:K.back[0],x:K.back[1],y:K.back[2]};state.scene=K.back[0]}if(state.scene==='village'&&!state.v.intro)return newGame();if(VALE.includes(state.scene))return openField(state.scene);if(CH3.includes(state.scene)){state.ch3=true;if(state.scene==='roadwolf')return startRoad('wolf');if(state.scene==='harrow')return startRoad('harrow');if(state.scene==='ch3end')return chapterThreeEnd();return openField('grain')}
  if(state.scene==='sentinel'||state.scene==='warden')state.mage=true; if(state.scene==='warden')return startEncounter(false,true); if(state.scene==='sentinel')return startEncounter(true);
  if(state.scene==='upgrade')return upgrade();
  const area=state.scene==='village'?'village':state.scene==='mill'||state.scene==='ending'?'mill':'sky';
@@ -277,6 +283,7 @@ function talkMarks(f=field){
  for(const [el,on] of show){let m=el.querySelector('.talk-mark');if(on&&!m){m=document.createElement('i');m.className='talk-mark';m.textContent='…';m.setAttribute('aria-hidden','true');el.append(m)}else if(!on&&m)m.remove()}}
 function fieldText(message=''){
  const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)useSpot(f,current)}]]:[];
+ if(DROWNED.includes(f.area))return drownFieldText(f,message,spot);
  if(SALTMERE.includes(f.area))return saltFieldText(f,message,spot);
  if(VALE.includes(f.area))return valeFieldText(f,message,spot);
  if(f.area==='grain'){const [name,goal]=grainGoal();controls('Part III · The Grain Road',name,message||guide()?.text||goal,spot);return}
@@ -296,7 +303,7 @@ function controlsHint(){
  const tip=matchMedia('(pointer:coarse)').matches?'Tap where to walk · drag to steer':'Arrow keys / WASD to walk · E to act · or click where to go';
  hint.textContent=tip;const t=document.createElement('small');t.className='controls-hint';t.textContent=tip;panel.append(t)
 }
-function openField(area,edge=null,msg='',after=null){gate([...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
+function openField(area,edge=null,msg='',after=null){gate([...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(DROWNED.includes(area)?drownNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
 function openFieldNow(area,edge=null,msg=''){
  cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;
  const x=clamp(edge??savedPos?.x??a.start,3,area==='grain'?grainLimit():97),y0=savedPos?.y??(area==='grain'&&x>76?64:a.feet),fl=floorOf(area,x,y0),y=clamp(y0,fl.back,fl.front);
@@ -309,6 +316,7 @@ function openFieldNow(area,edge=null,msg=''){
  if(state.joined)f.followers.push(walker('walker-mara','maraSteps',x-5,y,a.size));
  else if(area==='village')f.npc=walker('forge-smith','maraSteps',76,52,20);
  if(SALTMERE.includes(area))setupSalt(f);
+ if(DROWNED.includes(area))setupDrowned(f);
  if(area==='grain')setupGrain(f);if(VALE.includes(area))setupVale(f);
  else if(area==='sky'&&!state.mage)f.npc=walker('gate-ilyan','ilyanSteps',52,55,25);
  if(area==='sky'&&state.mage&&!state.warden&&!state.bossWon)f.wolf=wardenUnit();
@@ -334,7 +342,7 @@ function openFieldNow(area,edge=null,msg=''){
  view.onpointermove=e=>{if(e.pointerId===f.drag){if(Math.hypot(e.clientX-f.dragStart.x,e.clientY-f.dragStart.y)>8)f.steering=true;aim(e)}};
  view.onpointerup=e=>{if(e.pointerId!==f.drag)return;f.drag=null;if(f.steering){f.target=null;f.vx=f.vy=0}else {
   if(area==='village')aimAtVillager(f,e);
-  if(SALTMERE.includes(area))aimAtSalt(f,e);
+  if(ACT1.includes(area))aimAtSalt(f,e);
   const end=f.next || f.target;
   if(end){const mark=document.createElement('i');mark.className='walk-mark';mark.setAttribute('aria-hidden','true');mark.style.left=end.x+'%';mark.style.top=end.y+'%';view.append(mark);setTimeout(()=>mark.remove(),850)}
  }};view.onpointercancel=()=>{f.drag=null;f.target=null;f.vx=f.vy=0};
@@ -378,7 +386,7 @@ function townFloor(x){
  return {back:39+left*13+right*3,front:91-left*13-right*27}
 }
 // Edges without an exit stop the party while the whole figure is still on the stage.
-function edgeOpen(f,side,y){if(SALTMERE.includes(f.area))return !!saltExit(f.area,side);if(VALE.includes(f.area))return !!valeExit(f,side<0?0:100,y);if(f.area==='grain'||f.area==='sky')return side<0||(f.area==='sky'?!!state.ended:!!state.mark);return false}
+function edgeOpen(f,side,y){if(SALTMERE.includes(f.area))return !!saltExit(f.area,side);if(DROWNED.includes(f.area))return !!drownExit(f.area,side);if(VALE.includes(f.area))return !!valeExit(f,side<0?0:100,y);if(f.area==='grain'||f.area==='sky')return side<0||(f.area==='sky'?!!state.ended:!!state.mark);return false}
 function keepOnStage(f,nx){
  const half=f.hero.offsetHeight*.32/view.clientWidth*100;
  if(nx<half&&nx<f.x&&!edgeOpen(f,-1,f.y))return Math.min(f.x,half);
@@ -473,6 +481,7 @@ function tick(now){
   if(state.mark&&nx>94.5)return state.ch3done?enterSaltmere():chapterThreeEnd();
  }
  if(SALTMERE.includes(f.area)&&saltTick(f,engage))return;
+ if(DROWNED.includes(f.area)&&drownTick(f,engage))return;
  if(VALE.includes(f.area)&&valeTick(f,nx,ny,engage))return;
  if(alertWolf){
   mode='approach';held.clear();place(f.hero,nx,ny,1,0);f.wolf.classList.add('warning');
@@ -722,8 +731,8 @@ let menuFrom='camp';
 function camp(){cancelAnimationFrame(raf);held.clear();persistField();if(field.banner)field.banner.hidden=true;showCampfire();sfx('heal');campMenu()}
 function leaveCamp(){view.parentElement.querySelector('.camp-dim')?.remove();backToField()}
 function campMenu(msg=''){if(menuFrom==='field')return fieldMenu(msg);mode='camp';state.party??=['rowan','mara','tessa'];
- const inn=field?.area==='saltVillage';
- controls('Camp',inn?'The Lantern & Gull':'By the camp fire',msg||(typeof salt==='function'&&salt()?.arrived?saltFighting():'Fighting: '+nameList(state.party)+'.')+' Everyone rests to full here. Change the party, swap techniques, or talk.',[['Party',campParty],['Skills',()=>openSkills(null,true,()=>campMenu())],['Techniques',()=>campTech()],['Talk',inn?saltTalk:campTalk],...(inn&&innHasNews()?[['Rumours',innRumour]]:[]),['Map',()=>showWorldMap(()=>campMenu())],...(inn?[['Keepsakes',()=>keepsakeMenu(()=>campMenu())]]:[]),...(inn?(salt().brine?[['Crane rehearsal',saltSpar]]:[]):[['Mastery spar',campMastery]]),['Leave',leaveCamp]]);panel.querySelector('button').focus({preventScroll:true})}
+ const inn=field?.area==='saltVillage',mess=field?.area==='dGallery';
+ controls('Camp',inn?'The Lantern & Gull':mess?'The Keepers’ Mess':'By the camp fire',msg||(typeof salt==='function'&&salt()?.arrived?saltFighting():'Fighting: '+nameList(state.party)+'.')+' Everyone rests to full here. Change the party, swap techniques, or talk.',[['Party',campParty],['Skills',()=>openSkills(null,true,()=>campMenu())],['Techniques',()=>campTech()],['Talk',inn?saltTalk:mess?drownTalk:campTalk],...(inn&&innHasNews()?[['Rumours',innRumour]]:[]),['Map',()=>showWorldMap(()=>campMenu())],...(inn||mess?[['Keepsakes',()=>keepsakeMenu(()=>campMenu())]]:[]),...(inn?(salt().brine?[['Crane rehearsal',saltSpar]]:[]):mess?(state.drowned?.engine?[['Engine rehearsal',drownSpar]]:[]):[['Mastery spar',campMastery]]),['Leave',leaveCamp]]);panel.querySelector('button').focus({preventScroll:true})}
 function campParty(){if(typeof salt==='function'&&salt()?.arrived)return saltCampParty();let pick=[...state.party];const order=partyIds();
  const draw=()=>controls('Camp · Party',pick.length===3?'Party of three':'Choose '+(3-pick.length)+' more',order.map(h=>'<span class="'+(pick.includes(h)?'pick':'')+'">'+HEROES[h].name+' '+HEROES[h].role+'</span>').join(' · '),[...order.map(h=>[(pick.includes(h)?'✓ ':'')+HEROES[h].name,()=>{pick=pick.includes(h)?pick.filter(x=>x!==h):pick.length<3?order.filter(x=>pick.includes(x)||x===h):pick;draw()}]),['Done',()=>{if(pick.length!==3)return;state.party=pick;save();campMenu('Fighting: '+nameList(pick)+'.')}]]);draw()}
 function campTech(h=null){
@@ -744,8 +753,8 @@ const TALKS=[
 // A talk with a third entry waits until that test passes (both heroes have joined).
 function campTalk(){const seen=state.talks??=[];const ready=k=>!TALKS[k][2]||TALKS[k][2]();
  const i=TALKS.findIndex((_,k)=>!seen.includes(k)&&ready(k));const k=i<0?(seen.length?seen.at(-1):0):i;
- const inn=typeof SALTMERE!=='undefined'&&SALTMERE.includes(field?.area);
- say(TALKS[k][1],()=>{if(!seen.includes(k))seen.push(k);save();campMenu(i<0?(inn?'Everyone has talked. The inn fire crackles.':'Everyone has talked. The fire crackles.'):TALKS[k][0]+(inn?' talked over supper at the inn.':' talked by the fire.'))})}
+ const inn=typeof ACT1!=='undefined'&&ACT1.includes(field?.area),mess=field?.area==='dGallery';
+ say(TALKS[k][1],()=>{if(!seen.includes(k))seen.push(k);save();campMenu(i<0?(mess?'Everyone has talked. The lamps hiss over the long table.':inn?'Everyone has talked. The inn fire crackles.':'Everyone has talked. The fire crackles.'):TALKS[k][0]+(mess?' talked over supper at the Keepers’ Mess.':inn?' talked over supper at the inn.':' talked by the fire.'))})}
 function campMastery(){mode='camp';controls('Camp · Mastery','Mastery spar: the road wolf',(state.steady?'Already mastered. ':'')+'The road wolf is back, angrier: 130 HP and a frenzy that makes everyone bleed. Win for Steady Hands: every hero’s skill recharges a turn faster.',[['Spar',()=>startRoad('wolf',false,true)],['Back',()=>campMenu()]])}
 const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;
