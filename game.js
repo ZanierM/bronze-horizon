@@ -261,7 +261,9 @@ function walker(id,sheet,x,y,size){
 // scales walkers with depth, so there sizes stay continuous: snapping would make them jump.
 function snapWalker(el){
  const d=devicePixelRatio||1,pct=parseFloat(el.style.getPropertyValue('--walk-height'))||18;
- const want=view.clientHeight*pct/100*d/112,k=field?.area==='village'||want<.75?want:Math.max(1,Math.round(want));
+ // Children (a walk height under 16%) snap down in quarter steps instead: rounding to whole pixels drew Linn, Pip and
+ // Tam as tall as the adults on a desktop screen and half their height on a phone.
+ const want=view.clientHeight*pct/100*d/112,k=field?.area==='village'||want<.75?want:pct<16?Math.floor(want*4)/4:Math.max(1,Math.round(want));
  el.style.height=(k*112/d)+'px';el.classList.toggle('walker-small',k<1)
 }
 const snapWalkers=()=>document.querySelectorAll('.walker').forEach(snapWalker);
