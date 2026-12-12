@@ -148,9 +148,11 @@
 /* Animation-frame canvases: heroes include headroom for big swings; enemies include their whole range of poses. */
 .frame #view.battlefield.road-battle img.unit.road-hero:not(#unit-enemy){height:calc(var(--body-h)*1.26)!important}
 .frame .battlefield.road-battle img#unit-enemy.harrow.unit{height:calc(var(--body-h)*1.16)!important}
-.frame #view.battlefield.road-battle img#unit-enemy.road-wolf.unit{height:calc(var(--body-h)*1.28)!important;max-width:52%!important}
-.frame .battlefield.road-battle img#unit-enemy.harrow.unit{left:80%!important}
-@media(orientation:portrait){.frame .battlefield.road-battle img#unit-enemy.harrow.unit{left:76%!important}}
+.frame #view.battlefield.road-battle img#unit-enemy.road-wolf.unit{height:min(var(--body-h),18vw)!important}
+@media(orientation:portrait){
+ .frame #view.battlefield.road-battle #unit-enemy{left:71%!important}
+ .frame #view.battlefield.road-battle img#unit-enemy.harrow.unit{height:min(calc(var(--body-h)*1.16),19vw)!important}
+}
 
 /* A single landscape stage, with controls anchored independently of the actors. */
 @media (orientation:landscape) {
@@ -228,19 +230,13 @@ html body .frame #panel.technique-card[data-kind=camp] .actions{grid-column:1/-1
  gap:2px;padding:0;border:0;background:none;pointer-events:none;
 }
 @media(orientation:portrait) and (max-width:420px){.frame #stats.stats>span:has(.hud-face){--plate-width:clamp(101px,30vw,120px);padding-left:29px;padding-right:3px}.frame #stats.stats .hud-gauge{grid-template-columns:11px minmax(0,1fr) 28px}}
-/* Place the feet on three distinct ground planes of the East Gate artwork. */
-@media(orientation:landscape){
- .frame #view.battlefield.sentinel-stage img.unit#unit-1{left:11%!important;bottom:43%!important;z-index:21!important}
- .frame #view.battlefield.sentinel-stage img.unit#unit-0{left:32%!important;bottom:32%!important;z-index:22!important}
- .frame #view.battlefield.sentinel-stage img.unit#unit-2{left:18%!important;bottom:21%!important;z-index:23!important}
-}
+/* These landscape positions follow the arch, paving and foreground in the East Gate art. */
 @media(orientation:landscape){
  .frame #view.battlefield.sentinel-stage{background-size:100% 100%!important}
- .frame #view.battlefield.sentinel-stage img.unit#unit-1{left:10%!important;bottom:36%!important;height:41%!important}
- .frame #view.battlefield.sentinel-stage img.unit#unit-0{left:35%!important;bottom:29%!important;height:38%!important}
- /* Ilyan stands front left, his feet clear of the party cards. */
- .frame #view.battlefield.sentinel-stage img.unit#unit-2{left:20%!important;bottom:18%!important;height:42%!important}
- .frame #view.battlefield.sentinel-stage img.unit#unit-enemy.sentinel{left:75.5%!important;bottom:25%!important;height:75%!important;max-height:75%!important;max-width:48%!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-1{left:10%!important;bottom:43%!important;height:34%!important;z-index:21!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-0{left:28%!important;bottom:35%!important;height:34%!important;z-index:22!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-2{left:16%!important;bottom:25.5%!important;height:36%!important;z-index:23!important}
+ .frame #view.battlefield.sentinel-stage img.unit#unit-enemy.sentinel{left:76%!important;bottom:31%!important;height:65%!important;max-height:65%!important;max-width:44%!important}
  .frame:has(.sentinel-stage) #stats.stats{inset:auto 2% 1.5%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.3%;padding:0}
  .frame:has(.sentinel-stage) #stats.stats>span:has(.hud-face){--plate-width:100%;width:100%;padding-left:clamp(42px,7vw,82px);height:clamp(48px,6vw,68px);align-content:center;font-size:clamp(13px,1.6vw,19px)}
  .frame:has(.sentinel-stage) #stats .hud-diamond{width:clamp(28px,4vw,48px);left:8px}
@@ -354,7 +350,7 @@ html body .frame #view.battlefield.salt-battle img.unit.salt-hero:is(#unit-0,#un
  height:var(--walk-height);
  aspect-ratio:1;
  background-size:400% 400%;
- transform:translate(-50%,-100%) scaleX(var(--walk-facing,1));
+ transform:translate(-50%,-92.86%) scaleX(var(--walk-facing,1));
  image-rendering:pixelated;
 }
 /* Below one screen pixel per sheet pixel, nearest-neighbour drops outline pixels: scale smoothly. */
@@ -380,7 +376,7 @@ html body .frame #view.battlefield.salt-battle img.unit.salt-hero:is(#unit-0,#un
  filter:drop-shadow(1px 1px 0 #22170e80);
 }
 .field .signpost b{font-size:clamp(12px,1.1vw,15px);padding:4px 7px}
-.field .prop.interact-ready:not(.signpost)::after{
+.field .prop.interact-ready:not(.signpost,.keeper-ledger,.wash-station)::after{
  content:"";position:absolute;left:50%;bottom:calc(100% + 7px);
  width:7px;height:7px;transform:translateX(-50%) rotate(45deg);
  border:1px solid #4d3523;background:#fee4a2;box-shadow:0 0 0 1px #221815ad;
@@ -428,9 +424,10 @@ html body .frame #view.battlefield.salt-battle img.unit.salt-hero:is(#unit-0,#un
  html body .frame.frame #view.battlefield.salt-battle.salt-battle:has(#unit-3) img.unit#unit-3{left:46%!important;bottom:21%!important;z-index:25!important}
 }
 
-/* Landscape phones: the second hound stands a little further up the bank, above the command bar. */
-@media(orientation:landscape) and (max-height:500px){
- html body .frame #view.battlefield.vb-hounds #unit-f1{left:74%!important;bottom:34%!important}
+/* Leave a clear space between the two hounds and keep the horse behind them. */
+@media(orientation:landscape){
+ html body .frame #view.battlefield.vb-hounds #unit-f0{left:58%!important;bottom:37%!important}
+ html body .frame #view.battlefield.vb-hounds #unit-f1{left:79%!important;bottom:28%!important}
 }
 /* Small landscape phones (iPhone SE and similar), every battle: the command bar is a little wider and each button
    takes the width its label needs, so "Attack Skill Guard" fit; the cards leave the portrait room before "HP". */
@@ -703,7 +700,6 @@ html body .frame #view.battlefield.drown-battle img.unit.drown-governor{translat
 .frame #view.battlefield img.unit:not(.dormant):not(.tell-exposed):not(.drown-governor):not(#unit-watcher){translate:calc(-50% + var(--edge-shift,0px)) 0}
 /* Upright phones: a little more room between the front hero and the foe where they touched. */
 @media(orientation:portrait) and (max-width:950px){
- html body .frame #view.battlefield.road-battle img#unit-enemy.road-wolf.unit{left:77%!important}
  html body .frame #view.battlefield:not(:has(#unit-2)) #unit-0{left:15%!important}
  html body .frame #view.battlefield:not(:has(#unit-2)) #unit-1{left:38%!important}
  html body .frame.frame #view.battlefield.vb-wolf #unit-f0{left:74%!important}
@@ -954,6 +950,9 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
   inset:auto auto 2% 2%!important;transform:none!important;width:max(min(38%,520px),var(--bar-w,0px))!important;
   max-width:none!important;min-height:0!important;padding:0!important;justify-content:flex-end;
  }
+ html body .frame>#view.sentinel-stage~#panel#panel#panel[data-kind=turn].battle-skill{
+  left:40%!important;width:31%!important;
+ }
  html body .frame>.battlefield~#stats#stats#stats.stats{
   inset:auto 2% 2% auto!important;display:grid;grid-template-columns:minmax(0,1fr);
   grid-auto-flow:row;justify-content:stretch;align-items:stretch;
@@ -1072,3 +1071,50 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
 }
 .field .vault-chalk-desk .vault-desk-mark{position:absolute;left:32%;top:35%;width:29%}
 .frame .field .vault-chalk-desk.findable img:first-child{animation:none;filter:none}
+
+/* Engine Deep: four heroes in offset pairs, with the mechanical targets along the right-hand floor. */
+@media(orientation:landscape){
+ html body .frame #view.battlefield.drown-engine img.unit{margin-bottom:0!important}
+ html body .frame #view.battlefield.drown-engine.salt-battle img.unit.salt-hero:is(#unit-0,#unit-1,#unit-2,#unit-3){height:32%!important}
+ .frame #view.battlefield.drown-engine img.unit#unit-0{left:10%!important;bottom:25%!important;z-index:24!important}
+ .frame #view.battlefield.drown-engine img.unit#unit-1{left:15%!important;bottom:41%!important;z-index:21!important}
+ .frame #view.battlefield.drown-engine img.unit#unit-2{left:28%!important;bottom:39%!important;z-index:22!important}
+ .frame #view.battlefield.drown-engine img.unit#unit-3{left:35%!important;bottom:24%!important;z-index:25!important}
+ .frame #view.battlefield.drown-engine img.unit#unit-df0{height:62%!important;max-width:42%!important}
+ .frame #view.battlefield.drown-engine img.unit#unit-df1{height:27%!important}
+ .frame #view.battlefield.drown-engine img.unit#unit-df3{height:23%!important;z-index:33!important}
+ .frame #view.battlefield.drown-engine img.unit#unit-df4{height:22%!important;z-index:32!important}
+}
+.frame #view.battlefield img.unit.targetable{
+ pointer-events:auto;cursor:pointer;
+}
+.frame #view.battlefield.drown-engine img.drown-governor.targeted{
+ border-radius:50%;outline:2px solid #ffde85;
+ box-shadow:0 0 0 3px #423122,0 0 7px 2px #ffd773aa;
+}
+
+/* Landscape formations stay on the painted footing when the command panel changes height. */
+@media(orientation:landscape){
+ .frame #view.battlefield.arena-grounded img.unit{--depth-y:0px!important}
+ html body .frame #view.battlefield.arena-grounded.salt-battle img.salt-hero.unit:is(#unit-0,#unit-1,#unit-2,#unit-3){
+  height:min(31%,17vw)!important; /* (17vw: squarer tablet screens keep the heroes' share of the width instead of bunching them.) */
+ }
+ .frame #view.battlefield.arena-grounded.salt-battle #unit-0{left:11%!important;bottom:26%!important;z-index:23!important}
+ .frame #view.battlefield.arena-grounded.salt-battle #unit-1{left:17%!important;bottom:36%!important;z-index:21!important}
+ .frame #view.battlefield.arena-grounded.salt-battle #unit-2{left:31%!important;bottom:34%!important;z-index:22!important}
+ .frame #view.battlefield.arena-grounded.salt-battle #unit-3{left:37%!important;bottom:25%!important;z-index:24!important}
+ .frame #view.battlefield:is(.salt-crabs-arena,.drown-sentry,.drown-divers) img.unit[data-k]:not(.pulled-forward){bottom:34%!important}
+ .frame #view.battlefield:is(.salt-crabs-arena,.drown-sentry,.drown-divers) :is(#unit-sf0,#unit-df0):not(.pulled-forward){bottom:40%!important}
+ .frame #view.battlefield:is(.salt-cutters-arena,.salt-eel-arena) img.unit[data-k]:not(.pulled-forward){bottom:36%!important}
+ .frame #view.battlefield.salt-quell-arena #unit-sf1{bottom:35%!important}
+ .frame #view.battlefield.salt-quell-arena #unit-sf2:not(.pulled-forward){bottom:33%!important}
+ .frame #view.battlefield.drown-lampreys :is(#unit-df1,#unit-df2):not(.pulled-forward){bottom:34%!important}
+ .frame #view.battlefield.warden-stage #unit-0{left:12%!important;bottom:30%!important}
+ .frame #view.battlefield.warden-stage #unit-1{left:25%!important;bottom:39%!important}
+ .frame #view.battlefield.warden-stage #unit-2{left:39%!important;bottom:27%!important}
+ .frame #view.battlefield.warden-stage #unit-enemy{bottom:34%!important}
+ .frame #view.battlefield.arena-grounded .pulled-forward{bottom:30%!important}
+ .turn-intent .intent-tip-cue{
+  flex:none;margin-left:auto;padding-left:6px;color:#ffdd93;font:700 11px/1.2 Spectral,Georgia,serif;
+ }
+}

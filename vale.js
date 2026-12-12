@@ -20,10 +20,10 @@ for (const name of ['Ada', 'Nell', 'Oren', 'Edda']) {
  art[key] = 'assets/' + key + '.webp';
 }
 Object.assign(areas, {
- cartroad: {art: 'lane', name: 'EAST CART ROAD', top: 75, bottom: 89, start: 4, feet: 82, size: 25},
+ cartroad: {art: 'lane', name: 'EAST CART ROAD', top: 75, bottom: 89, start: 4, feet: 82, size: 22},
  riverside: {art: 'riverside', name: 'RIVERSIDE STEPS · REEDBANK', top: 69, bottom: 74, start: 5, feet: 72, size: 24},
- tollhouse: {art: 'tollhouse', name: 'THE OLD TOLLHOUSE', top: 72, bottom: 90, start: 9, feet: 82, size: 30},
- pond: {art: 'pond', name: 'MILL POND · ORCHARD', top: 61, bottom: 86, start: 4, feet: 64, size: 24}
+ tollhouse: {art: 'tollhouse', name: 'THE OLD TOLLHOUSE', top: 72, bottom: 90, start: 9, feet: 82, size: 24},
+ pond: {art: 'pond', name: 'MILL POND · ORCHARD', top: 61, bottom: 86, start: 4, feet: 64, size: 22}
 });
 areas.mill.name = 'THE OLD MILL · SLUICE';
 Object.assign(ratios, {cartroad: 2, riverside: 2, tollhouse: 2, pond: 2});
@@ -562,13 +562,13 @@ function setupRiverside(f) {
  else { prop('stones', 59, 97, 62, '<img src="assets/stones.png" alt="" draggable="false">', 870); if (v.nell || v.waterline) prop('glint steps', 25, 79, 2.4, '') }
  prop('sidedoor', 46, 68.3, 4.6, '<img src="' + (v.door ? art.riverDoorOpen : art.riverDoorShut) + '" alt="">', 690);
  const washX = v.wheel ? 13 : 17;
- prop('wash-station',washX,72,8,'<img src="'+art.nellWashing+'" alt="Nell washing linen">');
+ const wash=prop('wash-station',washX,72,8,'<img src="'+art.nellWashing+'" alt="Nell washing linen">');
  if (!v.patrol && !v.wolf) {
   const el = unit('patrol', 'milljaw', 64, 27, 10.5); el.classList.add('field-foe', 'chewing');
   fieldFoe(f, {kind: 'patrol', name: 'Milljaw Beetle', el, x: 64, band: [60, 80], stop: 7, warn: 22, hint: 'patrolling the towpath. The river below is quieter.', move: t => 64 + 8 * Math.sin(t / 2300)});
  }
  f.spots = [
-  {x: washX, y: 72, r: 4, label: 'Talk to Nell', act: nellTalk},
+  {x: washX, y: 72, r: 4, el:wash, label: 'Talk to Nell', act: nellTalk},
   {x: 36, y: 72, r: 5, label: 'Look at the river wall', when: () => !v.wheel, act: waterlineLook},
   {x: 46, y: 72, r: 3.5, get prompt() { return v.door ? 'Enter the old tollhouse' : null }, get label() { return v.door ? 'Into the old tollhouse' : 'Try the door in the wall' }, act: () => v.door ? go('tollhouse', 86, 82) : riverDoor()},
   {x: 92, y: 91, r: 6, label: 'Look into the old channel', when: () => !v.wheel, act: channelLook}
@@ -577,11 +577,12 @@ function setupRiverside(f) {
 function setupTollhouse(f) {
  const v = state.v;
  // the shut, bolted door is painted into the room; once unbolted it stands open onto the reedbank
- findable(prop('ledger',34,49,8.8,propImage('ledger'),405), () => !state.v.ledger);
+ // The open ledger is painted on the desk. Use its bounds to anchor the action prompt.
+ const ledger=prop('keeper-ledger',34,48.5,7.8,'',405,3.8);
  if (v.door) prop('daylight', 88.38, 69.41, 10.29, '<img src="' + art.tollDoorOpen + '" alt="">', 300, 38.82);
  f.spots = [
   {x: 7, r: 5, label: 'Out to the cart road', prompt:'Exit to the cart road', act: () => go('cartroad', 29, 77)},
-  {x: 34, r: 6, label: 'Read the keeper’s ledger', act: ledgerRead},
+  {x: 34, r: 6, el:ledger, label: 'Read the keeper’s ledger', act: ledgerRead},
   {x: 57, r: 5, label: 'Look out of the window', act: () => say([{text: 'Through the warped glass: the hedge, the cart road and, beyond the wheat, the mill’s great wheel catching and slipping.'}], () => backToField())},
   {x: 76, r: 5, label: 'Look at the shelves', act: () => say([{text: 'Bundles of old crossing orders, tied with string. Every one carries three seals. Not one carries only one.'}], () => backToField())},
   {x: 89, r: 5, get label() { return v.door ? 'Out to the reedbank' : 'Unbolt the side door' }, act: () => v.door ? go('riverside', 46, 72) : unbolt()}
@@ -613,11 +614,11 @@ function paintMillWheel(running) {
 }
 function setupMill(f) {
  const v = state.v;
- signpost(22, 66.5, '← Mill pond', 'pond');
- prop('bridge-sill', 4, 81, 8, sceneryImage('bridgeSill'), 685);
- prop('bridge-approach', 21, 80, 12.5, sceneryImage('bridgeApproach'), 685);
- const bridge = prop('footbridge' + (v.bridge ? ' bridge-lowered' : ''), 15, 80, 13, sceneryImage('bridgeDeck'), 690);
- const winch = prop('bridge-winch', 12.8, 77.5, 4.5, sceneryImage('bridgeWinch'), 705);
+ signpost(5.5, 65.5, '← Mill pond', 'pond');
+ prop('bridge-sill', 4, 81, 8, sceneryImage('bridgeSill'), 805);
+ prop('bridge-approach', 21, 80, 12.5, sceneryImage('bridgeApproach'), 800);
+ const bridge = prop('footbridge' + (v.bridge ? ' bridge-lowered' : ''), 15, 80, 13, sceneryImage('bridgeDeck'), 810);
+ const winch = prop('bridge-winch', 12.2, 81.5, 4.5, sceneryImage('bridgeWinch'), 820);
  const lever=findable(prop('lever', 48.6, 69.5, 5.2, propImage('lever'), 640), () => !state.v.wheel);
  paintMillWheel(v.wheel);
  if (!v.wheel) prop('thorns', 39.5, 57, 10, '<img src="' + art.thorns + '" alt="">', 200);
