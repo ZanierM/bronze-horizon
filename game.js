@@ -592,9 +592,12 @@ function setFieldSpot(f,spot){
 function spotAt(f,x,y){
  const available=s=>!s.when||s.when();
  const within=(s,margin)=>Math.abs(x-s.x)<s.r+margin&&(s.y==null||Math.abs(y-s.y)<11+margin);
- if(f.spot && available(f.spot) && within(f.spot,1.4))return f.spot;
  const distance=s=>Math.hypot(x-s.x,(y-(s.y??y))*.5);
- return f.spots.filter(s=>available(s)&&within(s,0)).sort((a,b)=>distance(a)-distance(b))[0]||null;
+ const best=f.spots.filter(s=>available(s)&&within(s,0)).sort((a,b)=>distance(a)-distance(b))[0]||null;
+ // The spot the hero is at stays chosen a little past the edge of its range, so it doesn't flicker, but not once the
+ // hero stands clearly nearer another one (walking from Linn to the inn's door used to keep Linn's spot).
+ if(f.spot&&available(f.spot)&&within(f.spot,1.4)&&(!best||distance(best)>distance(f.spot)-2))return f.spot;
+ return best;
 }
 function npc(id,sheet,x,y,face=1,size=25,scale=1){const el=walker(id,sheet,x,y,Math.min(size,18)*scale);el.dataset.scale=scale;place(el,x,y,face,1,1);field.npcs.push(el);return el}
 const grainLimit=()=>state.harrowWon?(state.mark?97:91):63;

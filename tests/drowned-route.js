@@ -32,8 +32,8 @@ const dn=process.argv[2]||'desk',choice=process.argv[3]||'grain',bell=process.ar
   if(m==='approach'||m==='loading'){await page.waitForTimeout(400);continue}
   if(m==='encounter'){await fight();continue}
   if(m==='map'){await page.waitForTimeout(1600);await page.locator('#panel button',{hasText:'Continue'}).first().click();await page.waitForTimeout(800);continue}
-  if(m==='dialog'){await talk(page,40);const b=await page.evaluate(()=>mode==='dialog'?[...document.querySelectorAll('#panel .actions button')].map(b=>b.textContent):[]);if(b.length){const want=b.find(t=>pref.some(p=>t.includes(p)))||b.find(t=>/Back|Stay/.test(t))||b[0];await page.locator('#panel .actions button',{hasText:want}).first().click();await page.waitForTimeout(400)}continue}
-  const b=await page.evaluate(()=>[...document.querySelectorAll('#panel button')].map(b=>b.textContent));
+  if(m==='dialog'){await talk(page,40);const b=await page.evaluate(()=>mode==='dialog'?[...document.querySelectorAll('#panel .actions button')].filter(b=>!b.disabled).map(b=>b.textContent):[]);if(b.length){const want=b.find(t=>pref.some(p=>t.includes(p)))||b.find(t=>/Back|Stay/.test(t))||b[0];await page.locator('#panel .actions button',{hasText:want}).first().click();await page.waitForTimeout(400)}else await page.waitForTimeout(200);continue}
+  const b=await page.evaluate(()=>[...document.querySelectorAll('#panel button')].filter(b=>!b.disabled).map(b=>b.textContent));
   if(m==='card'&&b.some(t=>/Return to the station/.test(t)))return 'ending';
   const want=b.find(t=>pref.some(p=>t.includes(p)))||b.find(t=>/Continue|Leave|Back/.test(t))||b[0];
   if(!want){await page.waitForTimeout(300);continue}
