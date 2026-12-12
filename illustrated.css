@@ -999,7 +999,7 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
  font:700 clamp(13px,1.6vw,17px)/1.2 Georgia,serif;cursor:pointer;touch-action:manipulation;
 }
 .field-prompt::after {
- content:'';position:absolute;bottom:-6px;left:50%;width:8px;height:8px;
+ content:'';position:absolute;bottom:-6px;left:var(--prompt-tail,50%);width:8px;height:8px;
  background:#fff1ce;border-right:2px solid #3b2716;border-bottom:2px solid #3b2716;
  transform:translateX(-50%) rotate(45deg);pointer-events:none;
 }
@@ -1030,3 +1030,17 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
  .skills:has(.sk-compare) nav{gap:4px;margin:5px 0}
  .skills:has(.sk-compare) nav button{padding:3px 7px}
 }
+
+/* Props share the stage coordinates with the scenery they connect to. */
+.field .footbridge{transform:translate(-100%,-100%)}
+.field .footbridge img{transform:rotate(66deg);transform-origin:97% 72%}
+.field .footbridge.bridge-lowered img{transform:rotate(0deg)}
+.field .bridge-winch,.field .bridge-sill,.field .bridge-landing,.field .bridge-approach,
+.field .sluice-control,.field .vault-chalk-desk{filter:drop-shadow(0 1px 0 #3b281e88)}
+.field .sluice-control .sluice-handle{position:absolute;left:-6%;bottom:4%;width:30%;transform-origin:50% 50%}
+.field .grounded-prop::before{
+ content:"";position:absolute;z-index:-1;inset:auto 7% -1px;height:13%;
+ background:#39241758;border-radius:50%;
+}
+.field .vault-chalk-desk .vault-desk-mark{position:absolute;left:32%;top:35%;width:29%}
+.frame .field .vault-chalk-desk.findable img:first-child{animation:none;filter:none}

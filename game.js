@@ -288,9 +288,17 @@ function positionFieldPrompt(f){
  const r=spotAnchor(f.spot)?.getBoundingClientRect();
  const x=r?r.left+r.width/2:stage.left+stage.width*f.spot.x/100;
  const y=r?.top??stage.top+stage.height*((f.spot.y??f.y)-14)/100;
+ const width=f.prompt.offsetWidth,height=f.prompt.offsetHeight;
  const left=frame.left+8,right=frame.right-8;
- f.prompt.style.left=clamp(x-f.prompt.offsetWidth/2,left,right-f.prompt.offsetWidth)-stage.left+'px';
- f.prompt.style.top=Math.max(frame.top+f.prompt.offsetHeight+8,y-7)-stage.top+'px';
+ let px=clamp(x-width/2,left,right-width),py=Math.max(frame.top+height+8,y-7);
+ const label=view.querySelector('.badge')?.getBoundingClientRect();
+ if(label && px<label.right+6 && px+width>label.left && py-height<label.bottom+6 && py>label.top){
+  if(label.right+6+width<=right)px=label.right+6;
+  else py=label.bottom+height+6;
+ }
+ f.prompt.style.setProperty('--prompt-tail',clamp(x-px,12,width-12)+'px');
+ f.prompt.style.left=px-stage.left+'px';
+ f.prompt.style.top=py-stage.top+'px';
 }
 function updateFieldPrompt(f){
  const text=f.spot&&(f.spot.prompt||f.spot.label);

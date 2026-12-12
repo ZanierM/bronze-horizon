@@ -51,8 +51,10 @@ for (const [who,id] of [['Brine','brine'],['The Cantor','cantor'],['Harbourmaste
  art[id+'Face'] = SALT+id+'-face.webp';
  speakerPortraits[who] = id+'Face';
 }
-const saltProps = ['mark2','mark3','notice','jammed','wheel','chain','kit','inn-sign'];
+const saltProps = ['mark2','mark3','notice','kit','inn-sign'];
 for (const id of saltProps) art['salt-'+id] = SALT+id+'.png';
+for (const id of ['cargo-crate','stamped-ingots','boat-rope','sluice-wheel-clear','sluice-wheel-salted']) art['salt-'+id]=SALT+id+'.webp';
+art['salt-sluice-mount']=SALT+'sluice-linkage.webp';
 // Battle frames. Heroes: 0 stance, 1 wind-up, 2 strike, 3 follow-through, 4 guard. Foes: see saltPose below.
 // Brine's, Pell's and Wenna's frames share Rowan's scale: a 351 px canvas with the head at about the same height.
 FRAMESETS.brine={n:5,top:.236};
@@ -119,8 +121,8 @@ const RECRUIT_SHEETS={brine:'salt-brine-steps',pell:'pellSteps',wenna:'wennaStep
 const saltArtNeeds={
  saltCliff:['salt-mark2','salt-gulls'],
  saltVillage:['salt-keeper-steps','salt-netter-steps','salt-child-steps','salt-raker-steps','salt-cutter-steps','salt-notice','salt-inn-sign','pellSteps','wennaSteps','pipSteps','wagon','netterFace','rakerFace','pellFace','wennaFace'],
- saltFlats:['salt-flats-pan-wet','salt-flats-pan-dry','salt-brine-steps','salt-raker-steps','salt-jammed','salt-wheel','salt-crab','salt-eel','salt-chain','brineFace','rakerFace'],
- saltHarbour:['salt-cutter-steps','salt-quell-steps','salt-brine-steps','salt-chain','salt-inn-sign','quellFace','brineFace'],
+ saltFlats:['salt-flats-pan-wet','salt-flats-pan-dry','salt-brine-steps','salt-raker-steps','salt-sluice-wheel-salted','salt-sluice-wheel-clear','salt-crab','salt-eel','salt-boat-rope','salt-sluice-mount','brineFace','rakerFace'],
+ saltHarbour:['salt-cutter-steps','salt-quell-steps','salt-brine-steps','salt-cargo-crate','salt-stamped-ingots','salt-inn-sign','quellFace','brineFace'],
  saltLight:['salt-boat','salt-cantor-steps','salt-brine-steps','salt-mark3','salt-kit','cantorFace','brineFace']
 };
 function saltNeeds(area){return [areas[area].art,...saltArtNeeds[area]]}
@@ -206,7 +208,7 @@ function setupSalt(f){
  document.querySelector('header small').textContent='ACT I';
  view.classList.add('salt-scene');view.dataset.area=f.area;
  f.foes=[];
- const item=(id,x,w,feet=y)=>prop('salt-object',x,feet,w,'<img src="'+art['salt-'+id]+'" alt="">');
+ const item=(id,x,w,feet=y,cls='')=>prop('salt-object '+cls,x,feet,w,sceneryImage('salt-'+id));
  const actor=(id,x,sheet='salt-'+id+'-steps',size=18)=>npc('salt-n-'+id,sheet,x,y,1,size);
  const spot=(x,label,act,el=null,hint=null,prompt=null)=>{
   const marker=el??prop('salt-milestone',x,y,10,'<small>↳</small>');
@@ -254,8 +256,9 @@ function setupSalt(f){
   // The channel in front of the pan wall, painted over from the art itself: deep water while the north pan is flooded,
   // a dry salt-crusted bed once it's drained. Cut to the channel's own edges, so it sits in the painting.
   {const pan=document.createElement('img');pan.className='salt-pan-water';pan.alt='';pan.src=art['salt-flats-pan-'+(s.northDry?'dry':'wet')];view.prepend(pan)}
-  const wheel=item(s.wheelFixed?'wheel':'jammed',35,4.3);
-  spot(35,s.wheelFixed?'Set the sluices':'Inspect the jammed wheel',sluiceMenu,wheel,null,s.brineMet&&!s.wheelFixed?'Mara · Repair the sluice wheel':null);
+  const wheel=prop('sluice-control',45.4,y-1.2,14,
+   sceneryImage('salt-sluice-mount')+sceneryImage(s.wheelFixed?'salt-sluice-wheel-clear':'salt-sluice-wheel-salted','sluice-handle'));
+  spot(43,s.wheelFixed?'Set the sluices':'Inspect the jammed wheel',sluiceMenu,wheel,null,s.brineMet&&!s.wheelFixed?'Mara · Repair the sluice wheel':null);
   if(!s.brine){
    const person=actor('brine',25);
    spot(25,'Talk to Brine',meetBrine,person);
@@ -267,14 +270,15 @@ function setupSalt(f){
   if(s.northDry&&!s.crabs)spawn('crabs',55,'crab','Shore crabs','A shell is raised.');
   if(s.northDry&&s.crabs&&!s.eel&&s.deepWet)spawn('eel',76,'eel','Tide eel','Watch for the ripples.');
   if(s.eel&&s.northDry&&s.deepWet&&!s.flats)
-   spot(90,'Help Brine hide the boat',()=>say([{...BRINE,text:'Take the loose end. Pull with the swell, then let it run. There. From the quay, they’ll only see salt.'},{...BRINE,text:'Follow my rope round the end wall. It takes you to the harbour’s back gate.'}],()=>saltReturn({flats:true},'The harbour back gate is open.',25)),item('chain',90,3));
+   spot(90,'Help Brine hide the boat',()=>say([{...BRINE,text:'Take the loose end. Pull with the swell, then let it run. There. From the quay, they’ll only see salt.'},{...BRINE,text:'Follow my rope round the end wall. It takes you to the harbour’s back gate.'}],()=>saltReturn({flats:true},'The harbour back gate is open.',25)),item('boat-rope',90.5,5,y-1.4,'grounded-prop'));
  }
  if(f.area==='saltHarbour'){
-  if(s.recruit==='pell'&&!s.stores)spot(25,'Pell · Move the heavy crate',()=>say([{...PELL,text:'Lean it against my knee. Good. There’s a bundle of dry rope under here.'},{...PELL,text:'Keep it. Anyone resting at the back can lash a sling and get their breath properly.'}],()=>saltReturn({stores:true},'Pell cleared the quay steps and found rope.'+keepsakeNote('stores'),15)),item('chain',25,4));
+  if(s.recruit==='pell'&&s.stores)item('cargo-crate',29,5.3,y-4.3,'grounded-prop');
+  if(s.recruit==='pell'&&!s.stores)spot(25,'Pell · Move the heavy crate',()=>say([{...PELL,text:'Lean it against my knee. Good. There’s a bundle of dry rope under here.'},{...PELL,text:'Keep it. Anyone resting at the back can lash a sling and get their breath properly.'}],()=>saltReturn({stores:true},'Pell cleared the quay steps and found rope.'+keepsakeNote('stores'),15)),item('cargo-crate',25.8,5.3,y-1.5,'grounded-prop'));
   if(!s.cutters)spawn('cutters',45,'cutter','Toll cutters','A pair is guarding the quay.',true);
   if(s.cutters&&!s.quell)spawn('quell',72,'quell','Harbourmaster Quell','The crane hook is moving.',true);
   if(s.quell)spot(43,'Stairs to the village',()=>openField('saltVillage',87),null,null,'Climb the stairs to the village');
-  spot(16,'Read the stamped ingots',()=>say([{...MARA,text:'OCHRE FOUNDRY. That bronze didn’t come by road. See the salt in the stamp?'},{...ROWAN,text:'So he’s moving metal as well as grain.'}],()=>tellRumour('cinder')),item('chain',16,4));
+  spot(16,'Read the stamped ingots',()=>say([{...MARA,text:'OCHRE FOUNDRY. That bronze didn’t come by road. See the salt in the stamp?'},{...ROWAN,text:'So he’s moving metal as well as grain.'}],()=>tellRumour('cinder')),item('stamped-ingots',16.4,6.5,y-2.5,'grounded-prop'));
   if(s.sign==='asked')spot(87,'Recover the inn sign',()=>say([{...BRINE,text:'Hook the iron bracket. That’s it. Try not to turn the gull upside down.'}],()=>saltReturn({sign:'found'},'Bring the inn sign back to Linn.')),item('inn-sign',87,4,y+2));
  }
  if(f.area==='saltLight'){
@@ -350,11 +354,33 @@ function sluiceMenu(){
  const s=salt();
  if(!s.brineMet)return say([{...MARA,text:'The pin’s packed with salt. Before I start letting water out, let’s find who tends the pans.'}],()=>backToField());
  if(s.flats)return say([{...BRINE,text:'Leave those boards where they are. The north bed’s safe to cross and the deep pan still hides the boat.'}],()=>backToField());
- if(!s.wheelFixed)return say([{...MARA,text:'Hold that board. I’ll drive the old pin through from the dry side. There. It’ll turn if you lean on it together.'}],()=>saltReturn({wheelFixed:true},'Mara repaired the sluice wheel.',15));
+ const handle=view.querySelector('.sluice-handle');
+ const turn=(degrees)=>sceneryMotion(handle,[{transform:'rotate(0deg)'},{transform:'rotate('+degrees+'deg)'}],650);
+ let moving=false;
+ if(!s.wheelFixed){
+  let turning;
+  return say([{...MARA,text:'Hold that board. I’ll drive the old pin through from the dry side. There. It’ll turn if you lean on it together.',fx:()=>{
+   if(handle)handle.src=art['salt-sluice-wheel-clear'];
+   turning=turn(125);
+   sfx('ward');
+  }}],async ()=>{
+   if(moving)return;
+   moving=true;
+   await turning;
+   saltReturn({wheelFixed:true},'Mara repaired the sluice wheel.',15);
+  });
+ }
+ const moveGate=async (flags,message,degrees)=>{
+  if(moving)return;
+  moving=true;
+  for(const button of panel.querySelectorAll('button'))button.disabled=true;
+  await turn(degrees);
+  saltReturn(flags,message);
+ };
  mode='dialog';cancelAnimationFrame(raf);held.clear();fStop();
  controls('Salt pans','Sluice wheel','North pan: '+(s.northDry?'dry':'flooded')+' · Deep pan: '+(s.deepWet?'flooded':'drained')+'. Brine needs the deep pan flooded and a dry path north.',[
-  [s.northDry?'Flood the north pan':'Drain the north pan',()=>saltReturn({northDry:!s.northDry},s.northDry?'Water flows back over the path.':'The north bed is exposed.')],
-  [s.deepWet?'Drain the deep pan':'Flood the deep pan',()=>saltReturn({deepWet:!s.deepWet},s.deepWet?'The boat’s keel is visible from the quay.':'The deep pan fills again.')],
+  [s.northDry?'Flood the north pan':'Drain the north pan',()=>moveGate({northDry:!s.northDry},s.northDry?'Water flows back over the path.':'The north bed is exposed.',s.northDry?-160:160)],
+  [s.deepWet?'Drain the deep pan':'Flood the deep pan',()=>moveGate({deepWet:!s.deepWet},s.deepWet?'The boat’s keel is visible from the quay.':'The deep pan fills again.',s.deepWet?160:-160)],
   ['Back',()=>backToField()]
  ]);
 }
