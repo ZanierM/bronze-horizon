@@ -51,8 +51,8 @@ Replaced in December 2026 (art pack 3, made from the hand-off brief):
   both drawn in code before.
 - The four Saltmere villagers' walk sheets, redrawn slimmer and more detailed in the same 4×4, 112 px layout with the
   feet on row 104: Linn (`child-steps`), the innkeeper (`keeper-steps`), Nessa (`netter-steps`) and Ossin
-  (`raker-steps`). Children walk at a height of 14% (adults 18%) and snap in quarter steps, so they stay about
-  two thirds of an adult's height on every screen.
+  (`raker-steps`). Walkers are sized relative to their area (an NPC's size over 18), so children (14)
+  stay about three quarters of an adult's height on every screen.
 
 **The First Warden's livery:** everyone who serves Voss wears crimson (`#9b2335`) tabards over grey mail with gold
 trim and a round shield with a gold bell; his seals and banners are a crimson bell. Never blue.

@@ -1,8 +1,8 @@
 // Guidance for new players. Usage: node tests/guidance.js
 // - People with something new to say wear a speech marker; it goes once you've talked to them.
 // - On touch screens a tap near a person (not only on them) starts the conversation.
-// - The first time a fight has a bench, a tip explains Tag and the bell, and on a landscape phone it is visible
-//   without tapping the folded intent. Situational commands (Sweep, Tag) glow until used.
+// - The first time a fight has a bench, a tip explains Tag and the bell; on a landscape phone the folded intent line
+//   says Tip, and tapping it shows the tip. Situational commands (Sweep, Tag) glow until used.
 // - Damage numbers carry a word for strong, weak, halved or broken hits.
 // - The title shows the next step under the place name.
 const {boot,talk}=require('./h.js');const {devices}=require('playwright');
@@ -19,9 +19,14 @@ const {saltSetup,startSalt,click,layoutProblems}=require('./salt.js');
  check(!(await marks()).includes('n-bram'),'Bram’s marker goes after talking: '+await marks());
 
  await saltSetup(page,{kind:'gulls',brine:true});await page.evaluate(()=>{state.saltmere.recruit='pell';state.usedCmds=[];state.tips=[]});await startSalt(page,'gulls');
- // On a landscape phone the tip opens in the box over the heroes; elsewhere it sits in the panel.
- check(await page.evaluate(()=>[...document.querySelectorAll('#panel .tip,.intent-pop .tip')].some(t=>/bench/i.test(t.textContent)&&t.getBoundingClientRect().height>0)),'the bench tip is visible on a landscape phone');
+ // On a landscape phone the intent line carries a Tip cue instead of opening over the heroes; tapping it shows the tip
+ // in the box over the heroes.
+ check(await page.evaluate(()=>!!document.querySelector('.turn-intent .intent-tip-cue')?.offsetParent),'the intent line shows a Tip cue on a landscape phone');
+ check((await layoutProblems(page)).length===0,'the folded tip leaves the layout clean');
+ await page.locator('.turn-intent summary').click();await page.waitForTimeout(300);
+ check(await page.evaluate(()=>[...document.querySelectorAll('#panel .tip,.intent-pop .tip')].some(t=>/bench/i.test(t.textContent)&&t.getBoundingClientRect().height>0)),'tapping it shows the bench tip');
  check((await layoutProblems(page)).length===0,'the opened tip leaves the layout clean');
+ await page.locator('.turn-intent summary').click();await page.waitForTimeout(200);
  const glow=await page.evaluate(()=>[...document.querySelectorAll('#panel .actions button.new-cmd')].map(b=>b.textContent).join(','));
  check(glow==='Sweep,Tag','Sweep and Tag glow before first use: '+glow);
  await click(page,'Sweep');

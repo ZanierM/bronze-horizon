@@ -8,12 +8,13 @@ const {boot,SHOTS}=require('./h.js');
  const button=name=>page.getByRole('button',{name,exact:true});
  const summary=()=>page.locator('.turn-intent .sum-short').textContent();
  const active=()=>page.locator('.turn-diamonds .current').getAttribute('data-combatant');
+ // The Sentinel's Skill menu stands in the middle of the paving instead of the left corner (its text would cover Ilyan).
  const capture=async name=>{
   const {left,right}=await page.evaluate(()=>{
    const P=panel.getBoundingClientRect(),F=view.getBoundingClientRect(),S=stats.getBoundingClientRect();
    return {left:P.left<F.left+F.width*.04&&P.right<S.left,right:S.right>F.right-F.width*.04};
   });
-  assert.ok(left&&right,'landscape HUD stays in opposite corners');
+  assert.ok((left||name==='sentinel-skill')&&right,'landscape HUD stays in opposite corners');
   await page.locator('.frame').screenshot({path:SHOTS+'intent-'+name+'.png'});
  };
  const chapters=async()=>page.evaluate(()=>Object.assign(state,{joined:true,mage:true,fast:true,seenPlainHit:true}));

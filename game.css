@@ -114,16 +114,20 @@
 .frame .battlefield.road-battle{--body-h:clamp(32px,min(12vw,21dvh),150px)}
 .frame #view.battlefield.road-battle img.unit.road-hero:not(#unit-enemy),
 .frame .battlefield.road-battle img#unit-enemy.harrow.unit{
- height:var(--body-h)!important;width:auto;max-width:none;max-height:none;bottom:28.5%!important;
+ height:var(--body-h)!important;width:auto;max-width:none;max-height:none;
 }
 /* the road wolf is about Rowan's height, as it is on the road */
-.frame #view.battlefield.road-battle img#unit-enemy.road-wolf.unit{height:calc(var(--body-h)*1.05)!important;width:auto;max-width:45%!important;max-height:none!important;bottom:27.5%!important;left:78%!important}
-.frame .battlefield.road-battle img#unit-enemy.harrow.unit{height:calc(var(--body-h)*1.13)!important;left:84%!important}
+.frame #view.battlefield.road-battle img#unit-enemy.road-wolf.unit{height:calc(var(--body-h)*1.05)!important;width:auto;max-width:45%!important;max-height:none!important;}
+.frame .battlefield.road-battle img#unit-enemy.harrow.unit{height:calc(var(--body-h)*1.13)!important}
 .frame #view.battlefield.road-battle #unit-0{left:10%!important}
 .frame #view.battlefield.road-battle #unit-1{left:28%!important}
 .frame #view.battlefield.road-battle #unit-2{left:46%!important}
 .frame:has(.road-battle){background:#171c37}
-.frame .view.battlefield.road-battle{background-position:68% center}
+/* Frame the paving west of the toll barrier. Keep the road's feet line at the same height as the full scene. */
+.frame #view.battlefield.road-battle{background-size:cover!important;background-position:55% center}
+@media(orientation:landscape){
+ .frame #view.battlefield.road-battle{background-size:120% 120%!important;background-position:left 73%}
+}
 .frame .technique-scene{background-color:#1c1931;background-size:auto 112%;background-position:right center;background-repeat:no-repeat}
 .frame .technique-scene:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#211a2d 5%,#211a2da8 30%,transparent 61%)}
 .frame #panel[data-kind=upgrade]{left:4%;right:auto;bottom:12%;width:43%;padding:clamp(12px,2.4vw,28px)}
@@ -139,7 +143,6 @@
 @media (orientation:portrait) and (max-width:950px){
  .frame .battlefield.road-battle{--body-h:clamp(50px,24vw,120px)}
  .frame #view.battlefield.road-battle #unit-0{left:13%!important}.frame #view.battlefield.road-battle #unit-1{left:32%!important}.frame #view.battlefield.road-battle #unit-2{left:51%!important}
- .frame #view.battlefield.road-battle img#unit-enemy.road-wolf.unit{left:75%!important}
  .frame #view.battlefield.sentinel-stage img.unit[id^=unit-]:not(#unit-enemy){max-width:21%!important}
  .frame #view.battlefield.sentinel-stage #unit-0{left:11%!important}.frame #view.battlefield.sentinel-stage #unit-1{left:30%!important}.frame #view.battlefield.sentinel-stage #unit-2{left:49%!important}
  .frame #view.battlefield.sentinel-stage img#unit-enemy.sentinel{left:78%!important}
