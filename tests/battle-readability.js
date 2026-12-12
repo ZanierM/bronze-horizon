@@ -26,7 +26,8 @@ const measure=({label,fight})=>{const R=e=>{const b=e.getBoundingClientRect();re
  if(innerWidth>innerHeight){
   const frame=R(document.querySelector('.frame')),stack=R(document.getElementById('stats'));
   const cards=[...document.querySelectorAll('#stats>.active, #stats>span:has(.hud-face)')].filter(vis).map(R);
-  if(P.l>frame.l+frame.w*.04||P.r>stack.l+1)issues.push('landscape commands are out of the left corner');
+  // (The Sentinel's Skill menu stands in the middle, on clear paving: in the corner its taller text would cover Ilyan.)
+   if(!(fight==='sentinel'&&label==='skill')&&(P.l>frame.l+frame.w*.04||P.r>stack.l+1))issues.push('landscape commands are out of the left corner');
   if(cards.length&&stack.r<frame.r-frame.w*.04)issues.push('landscape party stack is out of the right corner');
   if(cards.some((card,i)=>i>0&&(card.t<cards[i-1].b-1||Math.abs(card.l-cards[0].l)>1)))issues.push('party vitals do not form one column');
   if([...document.querySelectorAll('#stats .hud-gauge:first-of-type small')].some(n=>!vis(n)))issues.push('party HP readout is hidden');
