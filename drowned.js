@@ -157,7 +157,7 @@ function drownTick(f,foe){
   return true;
  }
  if(foe){
-  persistField();mode='approach';held.clear();foe.el.classList.add('warning');
+  persistField();mode='approach';f.prompt.hidden=true;held.clear();foe.el.classList.add('warning');
   setTimeout(()=>{if(mode==='approach')startBattle('drowned',{kind:foe.kind})},520);
   return true;
  }
@@ -176,9 +176,9 @@ function setupDrowned(f){
  f.foes=[];
  const item=(key,x,w,feet=y)=>prop('salt-object drown-object',x,feet,w,'<img src="'+art[key]+'" alt="">');
  const actor=(id,x,sheet='drown-'+id+'-steps',size=18,face=-1)=>npc('drown-n-'+id,sheet,x,y,face,size);
- const spot=(x,label,act,el=null,hint=null)=>{
+ const spot=(x,label,act,el=null,hint=null,prompt=null)=>{
   const marker=el??prop('salt-milestone',x,y,10,'<small>↳</small>');
-  f.spots.push({x,y,r:4.3,label,el:marker,hint,act:()=>{persistField();act()}});
+  f.spots.push({x,y,r:4.3,label,el:marker,hint,prompt,act:()=>{persistField();act()}});
  };
  const spawn=(kind,x,key,name,hint,sheet=false,h=11)=>{
   const el=sheet?actor(key,x):unit('field-'+kind,'drown-'+key,x,100-y,h);
@@ -222,14 +222,14 @@ function setupDrowned(f){
   else{
    spot(21,d.ledger?'Read the route ledgers again':'Read the route ledgers',ledgerScene,findable(item('drown-ledger',21,3.4,y-9),()=>!stn().ledger));
    if(d.ledger){
-    spot(12.5,'Read the chalk on the desk',mark4Scene,findable(item('drown-mark4',12.5,2.6,y-9),()=>!stn().mark4));
+    spot(12.5,'Read the chalk on the desk',mark4Scene,findable(item('drown-mark4',12.5,2.6,y-9),()=>!stn().mark4),null,'Read the chalk mark on the desk');
     const cantor=actor('cantor',31,'salt-cantor-steps');
     spot(31,'Talk to the Cantor',cantorTalk,cantor);
-    spot(40,d.valveOrder?'The engine’s valve order':'Rowan · Copy the valve order',valveScene,findable(item('drown-ledger',40,3,y-4),()=>!stn().valveOrder));
+    spot(40,d.valveOrder?'The engine’s valve order':'Rowan · Copy the valve order',valveScene,findable(item('drown-ledger',40,3,y-4),()=>!stn().valveOrder),null,d.valveOrder?'Read the valve order':null);
    }
   }
   spot(62,'Read the tide marks',()=>say([{...ROWAN,text:'Tide marks, painted up the pillar with dates. A hundred years of them.'},{...ROWAN,text:'The highest has no date. Just two words: THE SINKING. The water hasn’t been near it since.'}],()=>backToField()));
-  if(d.lung==='asked')spot(50,low?'The keepers’ top store':'Brine · Row up to the top store',herbStore);
+  if(d.lung==='asked')spot(50,low?'The keepers’ top store':'Brine · Row up to the top store',herbStore,null,null,low?'Search the keepers’ top store':null);
  }
  if(f.area==='dEngine'){
   if(!d.engine)spawn('engine',60,'dace','Sluicemaster Dace','The engine hall roars.',true);
