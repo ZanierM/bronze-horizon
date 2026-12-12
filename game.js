@@ -142,6 +142,7 @@ function titleNow(){
  const startOver = () => {
   if(!confirm('Start again at the festival and replace this device’s saved game?'))return;
   const mute = state.mute;
+  pendingLevelUp=null;
   state=fresh();
   state.mute=mute;
   migrateSave();
@@ -181,7 +182,7 @@ let dialogLock=null;
 // A typical long line: every conversation's window is at least this tall, so scenes share one size.
 const DIALOG_REFERENCE={who:'Mara',face:'maraFace',text:'Then we go after her. Every road east runs past the mill, and so does Ada’s missing flour. Two birds.',end:'Set off'};
 addEventListener('resize',()=>{if(mode==='dialog')dialogLock?.()});
-function backToField(msg=''){mode='field';talkMarks();view.querySelectorAll('.prop').forEach(e=>e._find&&e.classList.toggle('findable',!!e._find()));field.last=0;field.showGoal=true;field.goalStart=field.dist;fieldText(msg);controlsHint();raf=requestAnimationFrame(tick)}
+function backToField(msg=''){mode='field';setFieldSpot(field,spotAt(field,field.x,field.y));talkMarks();view.querySelectorAll('.prop').forEach(e=>e._find&&e.classList.toggle('findable',!!e._find()));field.last=0;field.showGoal=true;field.goalStart=field.dist;fieldText(msg);controlsHint();raf=requestAnimationFrame(tick)}
 const MARA={who:'Mara',face:'maraFace'},ROWAN={who:'Rowan',face:'rowanFace'},ILYAN={who:'Ilyan',face:'ilyanFace'};
 const delivery=[
  {...MARA,text:'The last parcel of the festival, and it’s for me? …Rowan, that’s Wren’s handwriting. Your sister’s.'},
@@ -274,15 +275,40 @@ function place(el,x,y,face,step,heading=1){
 }
 const skyGoal=()=>state.bossWon?'The gate is open. East lies the Grain Road; west is home. You can also practise with the sentinel.':state.mage?(state.warden?'Approach the eastern arch to face the sentinel.':'Approach the bronze warden by the sentinel’s hand.'):'Walk to Ilyan on the bridge.';
 // Using a spot remembers it, so the talk marker over that person goes until they have something new to say.
-function useSpot(f,s){(state.seen??={})[f.area+'|'+s.label]=1;save();s.act()}
+function useSpot(f,s){
+ if(s.when&&!s.when())return;
+ (state.seen??={})[f.area+'|'+s.label]=1;
+ save();
+ s.act();
+}
+function spotAnchor(s){return s.el||(s.sprite?document.getElementById(s.sprite):null)}
+function positionFieldPrompt(f){
+ if(!f.prompt||f.prompt.hidden||mode!=='field')return;
+ const stage=view.getBoundingClientRect(),frame=view.parentElement.getBoundingClientRect();
+ const r=spotAnchor(f.spot)?.getBoundingClientRect();
+ const x=r?r.left+r.width/2:stage.left+stage.width*f.spot.x/100;
+ const y=r?.top??stage.top+stage.height*((f.spot.y??f.y)-14)/100;
+ const left=frame.left+8,right=frame.right-8;
+ f.prompt.style.left=clamp(x-f.prompt.offsetWidth/2,left,right-f.prompt.offsetWidth)-stage.left+'px';
+ f.prompt.style.top=Math.max(frame.top+f.prompt.offsetHeight+8,y-7)-stage.top+'px';
+}
+function updateFieldPrompt(f){
+ const text=f.spot&&(f.spot.prompt||f.spot.label);
+ f.prompt.hidden=!text;
+ if(text){
+  f.prompt.textContent=text;
+  positionFieldPrompt(f);
+ }
+}
 // A small speech marker over each person with something to say that the party hasn't heard yet.
 function talkMarks(f=field){
  if(!f?.spots)return;const show=new Map();
- for(const s of f.spots){const el=s.el?.classList?.contains('walker')?s.el:s.sprite?document.getElementById(s.sprite):null;if(!el)continue;
+ for(const s of f.spots){const el=spotAnchor(s);if(!el?.classList.contains('walker'))continue;
   show.set(el,show.get(el)||((!s.when||s.when())&&!state.seen?.[f.area+'|'+s.label]))}
  for(const [el,on] of show){let m=el.querySelector('.talk-mark');if(on&&!m){m=document.createElement('i');m.className='talk-mark';m.textContent='…';m.setAttribute('aria-hidden','true');el.append(m)}else if(!on&&m)m.remove()}}
 function fieldText(message=''){
  const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)useSpot(f,current)}]]:[];
+ updateFieldPrompt(f);
  if(DROWNED.includes(f.area))return drownFieldText(f,message,spot);
  if(SALTMERE.includes(f.area))return saltFieldText(f,message,spot);
  if(VALE.includes(f.area))return valeFieldText(f,message,spot);
@@ -300,6 +326,8 @@ function showObjective(open) {
 questToggle.addEventListener('click',()=>{if(mode==='field'){field.goalStart=null;showObjective(!field.showGoal)}});
 function controlsHint(){
  showObjective(field.showGoal!==false);
+ positionFieldPrompt(field);
+ if(pendingLevelUp!==null)levelUp(pendingLevelUp);
  const tip=matchMedia('(pointer:coarse)').matches?'Tap where to walk · drag to steer':'Arrow keys / WASD to walk · E to act · or click where to go';
  hint.textContent=tip;const t=document.createElement('small');t.className='controls-hint';t.textContent=tip;panel.append(t)
 }
@@ -335,6 +363,15 @@ function openFieldNow(area,edge=null,msg=''){
   // Walk in only as far as is safe: stop short of any foe so arriving never starts a fight.
   for(const o of f.foes||[]){if(o.band&&(y<o.band[0]||y>o.band[1]))continue;const lim=o.x-dir*(o.stop+4);if(dir*(tx-lim)>0)tx=lim}
   if(dir*(tx-x)>2){const fl2=floorOf(area,tx,y);f.arrive={x:tx,y:clamp(y,fl2.back,fl2.front)};f.target={...f.arrive,auto:1}}}
+ const prompt=f.prompt=document.createElement('button');
+ prompt.type='button';prompt.className='field-prompt';prompt.hidden=true;
+ prompt.addEventListener('pointerdown',e=>e.stopPropagation());
+ prompt.addEventListener('click',()=>{
+  if(mode!=='field'||field!==f||!f.spot)return;
+  f.target=f.next=f.tapSpot=null;f.vx=f.vy=0;
+  persistField();useSpot(f,f.spot);
+ });
+ view.append(prompt);
  setFieldSpot(f,spotAt(f,x,y));f.cam=null;camera(f);panelSide(f);updateRouteLabel(f);talkMarks(f);
  fieldText(msg||f.firstNote||'');controlsHint();persistField();
  function aim(e){const r=view.getBoundingClientRect(),x=clamp((e.clientX-r.left)*100/r.width,1,99),raw=(e.clientY-r.top)*100/r.height;if(area==='riverside')return riverAim(f,x,raw);const floor=floorOf(area,x,f.y);f.next=null;f.target={x,y:clamp(raw,floor.back,floor.front)}}
@@ -360,7 +397,7 @@ function fitStage(){
  const h=Math.max(W/ratio,avail/front);
  st.setProperty('--stage-h',Math.round(h)+'px');st.setProperty('--stage-w',Math.round(h*ratio)+'px');st.setProperty('--stage-top',Math.round(Math.min(0,avail-front*h))+'px');
 }
-addEventListener('resize',()=>{if(mode==='field'||mode==='dialog'||mode==='camp'){fitStage();snapWalkers();if(field)camera(field)}});
+addEventListener('resize',()=>{if(mode==='field'||mode==='dialog'||mode==='camp'){fitStage();snapWalkers();if(field){camera(field);positionFieldPrompt(field)}}});
 // Portrait stage camera: keep the party in view, or look at a point of interest during a scene.
 function camera(f,dt=1,at=null){
  const fw=view.parentElement.clientWidth,vw=view.offsetWidth,badge=view.querySelector('.badge');
@@ -373,8 +410,8 @@ function camera(f,dt=1,at=null){
    aim=hi-lo<=seen-2*edge?clamp(f.x,hi+edge-seen/2,lo-edge+seen/2):clamp((lo+hi)/2,f.x+edge-seen/2,f.x-edge+seen/2)}}
  const want=clamp(aim/100*vw-fw/2,0,vw-fw);
  f.cam=f.cam==null||dt>=1?want:f.cam+(want-f.cam)*(1-Math.exp(-9*dt));
- const offset=Math.round(f.cam);
- view.style.setProperty('--cam',(-offset)+'px');if(badge)badge.style.left=(offset+8)+'px';if(f.banner)f.banner.style.left=(offset+fw/2)+'px'
+ const offset=Math.round(f.cam), moved=view.style.getPropertyValue('--cam')!==(-offset)+'px';
+ view.style.setProperty('--cam',(-offset)+'px');if(badge)badge.style.left=(offset+8)+'px';if(f.banner)f.banner.style.left=(offset+fw/2)+'px';if(moved)positionFieldPrompt(f)
 }
 // The field note sits on the side of the screen away from the party, so it never hides them.
 function panelSide(f){const fr=view.parentElement,sx=(f.x/100*view.offsetWidth-(f.cam||0))/fr.clientWidth;if(sx>.58)fr.classList.add('panel-left');else if(sx<.42)fr.classList.remove('panel-left')}
@@ -484,7 +521,7 @@ function tick(now){
  if(DROWNED.includes(f.area)&&drownTick(f,engage))return;
  if(VALE.includes(f.area)&&valeTick(f,nx,ny,engage))return;
  if(alertWolf){
-  mode='approach';held.clear();place(f.hero,nx,ny,1,0);f.wolf.classList.add('warning');
+  mode='approach';f.prompt.hidden=true;held.clear();place(f.hero,nx,ny,1,0);f.wolf.classList.add('warning');
   if(f.area==='grain'){const k=state.wolfDown?'harrow':'wolf';setTimeout(()=>{if(mode==='approach')startRoad(k)},480);return}
   state.scene='warden';save();setTimeout(()=>{if(mode==='approach')startEncounter(false,true)},480);return
  }
@@ -533,9 +570,10 @@ function bellSignal(){sfx('bell');const fr=view.parentElement;fr.querySelector('
 function showVoss(on=true){let v=view.querySelector('.voss');if(!on){v?.animate([{opacity:1},{opacity:0}],{duration:900}).finished.then(()=>v.remove());return}
  if(v)return;v=walker('n-voss','vossSteps',103,62.5,21);v.classList.add('voss');let x=103,step=0;const t=setInterval(()=>{if(!v.isConnected)return clearInterval(t);x=Math.max(90.5,x-.8);step++;if(x<=90.5){clearInterval(t);place(v,x,62.5,1,0,0)}else place(v,x,62.5,-1,step,1)},90)}
 function setFieldSpot(f,spot){
- f.spot?.el?.classList.remove('interact-ready');
+ if(f.spot===spot)return;
+ spotAnchor(f.spot||{})?.classList.remove('interact-ready');
  f.spot=spot;
- spot?.el?.classList.add('interact-ready');
+ spotAnchor(spot||{})?.classList.add('interact-ready');
 }
 function spotAt(f,x,y){
  const available=s=>!s.when||s.when();
@@ -569,7 +607,7 @@ function setupGrain(f){
   {x:12,r:5,label:'Rowan · Read the order',act:()=>say(orderLinesNow(),()=>{state.readOrder=true;save();backToField()})},
   {x:47,r:7,label:'Mara · Release the brake',when:()=>state.wolfDown&&!state.tessa,act:brakeScene},
   {x:46,r:5,label:'Rest at the camp fire',when:()=>!!state.choice,act:camp},
-  {x:84,r:8,label:'Rowan · Read the chalk mark',when:()=>state.harrowWon,act:markScene}
+  {x:84,r:8,el:view.querySelector('.chalk'),label:'Rowan · Read the chalk mark',when:()=>state.harrowWon,act:markScene}
  ]
 }
 function grainGoal(){
