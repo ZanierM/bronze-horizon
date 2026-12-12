@@ -1,6 +1,7 @@
-// The level-up card offers Skills directly. After the Briar Hounds take the party to level 2:
-// - Spend skill points opens Skills, a skill is learned, and closing Skills returns to the same card, now saying what
-//   was learned; Continue then carries on to the field.
+// The level-up card offers one upgrade directly. After the Briar Hounds take the party to level 2:
+// - "View <upgrade>" opens Skills on that upgrade (Current / After upgrade / Cost), it is learned, and closing Skills
+//   returns to the same card, now saying what was learned and offering the next hero's upgrade; Continue then carries
+//   on to the field.
 // - Continue without spending leaves the points for later (the Menu badge shows them).
 // - Reloading while the card is up doesn't pay the fight's XP again or show the card twice.
 // In every path the hounds' XP and the horse's XP are paid exactly once. Usage: node tests/levelup-shortcut.js
@@ -14,19 +15,20 @@ const {devices}=require('playwright');const {boot,talk}=require('./h.js');
  const xpOnce=page=>page.evaluate(()=>({xp:state.xp,hounds:state.xpGot.filter(x=>x==='hounds').length,horse:state.xpGot.filter(x=>x==='horse').length,dupes:state.xpGot.filter((x,i,a)=>a.indexOf(x)!==i)}));
  // Spend from the card.
  {const {browser,page,errors}=await boot({save:null,device:{...devices['iPhone 13 landscape'],deviceScaleFactor:1}});await win(page);
-  let k=await card(page);
-  check(k.buttons.includes('Spend skill points')&&k.buttons.includes('Continue'),'the level-up card offers Spend skill points beside Continue: '+k.buttons.join(' | '));
-  check(/can learn .+\. .+In battle: /s.test(k.text)&&/Next, at level \d/.test(k.text),'the card names a skill to learn now, what it does in battle, and the next one: '+k.text.replace(/\n+/g,' | '));
-  await page.locator('#panel .actions button',{hasText:'Spend skill points'}).click();await page.waitForTimeout(300);
-  check(await page.evaluate(()=>mode==='skills'&&!!document.querySelector('.skills')),'Spend skill points opens Skills');
-  await page.locator('.skills .sk-node.open').first().click();await page.waitForTimeout(150);
+  let k=await card(page);const view=k.buttons.find(b=>/^View /.test(b));
+  check(!!view&&k.buttons.includes('Continue'),'the level-up card offers one upgrade beside Continue: '+k.buttons.join(' | '));
+  check(/can learn .+\. \S/s.test(k.text),'the card names the upgrade and what it does: '+k.text.replace(/\n+/g,' | '));
+  await page.locator('#panel .actions button',{hasText:view}).click();await page.waitForTimeout(300);
+  const sk=await page.evaluate(()=>({mode,compare:document.querySelector('.skills .sk-compare')?.innerText||''}));
+  check(sk.mode==='skills'&&/Current/.test(sk.compare)&&/After upgrade/.test(sk.compare)&&/Cost/.test(sk.compare),'View opens Skills on that upgrade, with Current, After upgrade and Cost: '+sk.compare.replace(/\n+/g,' | '));
   await page.locator('.skills .sk-learn').click();await page.waitForTimeout(150);
   const learned=await page.evaluate(()=>Object.values(state.skills).flat());
   check(learned.length===1,'a skill is learned: '+learned);
   await page.locator('.skills .sk-close').click();await page.waitForTimeout(300);
   k=await card(page);
   check(await page.evaluate(()=>mode==='victory'),'closing Skills returns to the victory card');
-  check(/Learned: |skill point to spend/.test(k.text),'the card says what was learned or what is left: '+k.text.replace(/\n+/g,' | '));
+  check(/Learned: /.test(k.text),'the card says what was learned: '+k.text.replace(/\n+/g,' | '));
+  check(k.buttons.some(b=>/^View /.test(b)&&b!==view),'and offers the next hero’s upgrade: '+k.buttons.join(' | '));
   await page.locator('#panel .actions button',{hasText:'Continue'}).click();await talk(page);
   check(await page.evaluate(()=>mode==='field'),'Continue carries on to the field');
   const x=await xpOnce(page);check(x.xp===140&&x.hounds===1&&x.horse===1&&!x.dupes.length,'XP paid once: '+JSON.stringify(x));

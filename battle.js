@@ -468,24 +468,33 @@ function victoryCard(title,rewards=[],outcome=null){
  const pct=hi?Math.round(100*(state.xp-lo)/(hi-lo)):100;
  let body=(outcome?'<span class="vc-outcome '+outcome[0]+'">'+outcome[1]+'</span>':'')+(earned?'<b class="vc-xp">+'+earned+' XP</b> · '+paid.join(' · '):'');
  body+='<span class="vc-level"><span>Level '+L+'</span><i aria-hidden="true"><u style="width:'+pct+'%"></u></i><span>'+(hi?state.xp+' / '+hi+' XP':'Highest level')+'</span></span>';
- // A level-up with points to spend offers Skills right here, with one upgrade to learn now and the next to come.
- // Skills returns to this same card (the rewards above are already paid, once), and Continue carries on as before.
- const levelled=L>L0,up=()=>{const who=partyIds().filter(h=>points(h)>0);
-  if(!levelled)return {html:'',who};
-  if(!who.length)return {html:'<span class="vc-up"><b>Level '+L+'!</b> '+(spent.length?'Learned: '+spent.join(', ')+'.':'Every hero grows stronger.')+'</span>',who};
-  return {html:'<span class="vc-up"><b>Level '+L+'!</b> '+nameList(who)+(who.length>1?' each have':' has')+' a skill point to spend.'+skillSuggestion(who[0])+'</span>',who}};
+ const levelled=L>L0;
  const before=Object.fromEntries(partyIds().map(h=>[h,[...(state.skills?.[h]||[])]])),spent=[];
- const learnedSince=()=>{spent.length=0;for(const h of partyIds())for(const s of state.skills?.[h]||[])if(!before[h].includes(s))spent.push(HEROES[h].name+': '+s)};
+ const learnedSince=()=>{
+  spent.length=0;
+  for(const h of partyIds())for(const skill of state.skills?.[h]||[])
+   if(!before[h].includes(skill))spent.push(HEROES[h].name+': '+skill);
+ };
  return new Promise(done=>{
-  const render=()=>{const u=up();
-   controls('Victory',title,body+u.html,[...(u.who.length?[['Spend skill points',()=>openSkills(u.who[0],false,()=>{mode='victory';learnedSince();render()})]]:[]),['Continue',done]]);
-   panel.classList.add('victory-card');panel.querySelector('.actions button')?.focus({preventScroll:true})};
-  render()})}
-// One skill to learn now, in plain words with what it changes in battle, and the next one on the way.
-function skillSuggestion(h){const T=TREE[h];if(!T?.paths)return '';
- const all=T.paths.flatMap(p=>p.tiers.map((t,ti)=>({t,ti,p}))),now=all.find(x=>nodeState(h,x.ti,x.t,x.p)[0]==='open'),next=all.filter(x=>!hasSkill(h,x.t.name)&&x.t.lv>level()).sort((a,b)=>a.t.lv-b.t.lv)[0];
- return (now?'<span class="vc-skill"><b>'+HEROES[h].name+' can learn '+now.t.name+'.</b> '+now.t.text+' <em>In battle: '+now.t.ex+'</em></span>':'')+
-  (next?'<span class="vc-next">Next, at level '+next.t.lv+': '+next.t.name+'. '+next.t.text+'</span>':'')}
+  const render=()=>{
+   // The card offers one upgrade at a time: after one is learned, the next hero with a point to spend (if any).
+   const offer=levelled?affordableUpgrade():null;
+   const summary=[
+    spent.length?'Learned: '+spent.join(', ')+'.':'',
+    offer?'<strong>'+HEROES[offer.hero].name+' can learn '+offer.node.name+'.</strong> '+offer.node.text:'',
+   ].filter(Boolean).join(' ')||'Every hero grows stronger.';
+   const up=levelled?'<span class="vc-up"><b>Level '+L+'!</b> '+summary+'</span>':'';
+   const actions=[['Continue',done]];
+   if(offer)actions.unshift(['View '+offer.node.name,()=>openSkills(offer.hero,false,()=>{
+    mode='victory';learnedSince();render();
+   },offer)]);
+   controls('Victory',title,body+up,actions);
+   panel.classList.add('victory-card');
+   panel.querySelector('.actions button')?.focus({preventScroll:true});
+  };
+  render();
+ });
+}
 function battleDefeat(c){const D=c.def;if(c.practice)return D.endPractice(c);mode='defeat';clearMarks();
  controls('Party defeated','Regroup',D.defeatText||'The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>D.retry(c)],['Step back',()=>D.stepBack(c)]])}
 // A party card: portrait, name, HP, and the skill gauge, full when the skill is ready and filling as it recharges.

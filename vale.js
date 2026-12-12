@@ -9,7 +9,10 @@ Object.assign(art, {
  riverside: 'assets/riverside.webp', tollhouse: 'assets/tollhouse.webp', pond: 'assets/pond.webp',
  milljaw: 'assets/frames/milljaw-0.webp', hound: 'assets/hound.webp', horse: 'assets/horse.webp', wagon: 'assets/wagon.webp', tollDoorOpen: 'assets/tollDoorOpen.webp',
  nellWashing:'assets/nellWashing.webp', adaSteps: 'assets/adaSteps.webp', nellSteps: 'assets/nellSteps.webp', eddaSteps: 'assets/eddaSteps.webp', orenSteps: 'assets/orenSteps.webp',
- riverDoorShut: 'assets/riverDoorShut.webp', riverDoorOpen: 'assets/riverDoorOpen.webp'
+ riverDoorShut: 'assets/riverDoorShut.webp', riverDoorOpen: 'assets/riverDoorOpen.webp',
+ bridgeDeck: 'assets/prop-bridge-deck.webp', bridgeWinch: 'assets/prop-bridge-winch.webp',
+ bridgeSill: 'assets/prop-bridge-sill.webp', bridgeLanding: 'assets/prop-aster-bridge-approach.webp',
+ bridgeApproach: 'assets/prop-mill-bridge-approach.webp'
 });
 for (const name of ['Ada', 'Nell', 'Oren', 'Edda']) {
  const key = name.toLowerCase() + 'Face';
@@ -26,12 +29,12 @@ areas.mill.name = 'THE OLD MILL · SLUICE';
 Object.assign(ratios, {cartroad: 2, riverside: 2, tollhouse: 2, pond: 2});
 Object.assign(fronts, {cartroad: .92, riverside: .97, tollhouse: .92, pond: .9});
 Object.assign(needs, {
- village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'adaSteps', 'adaFace', 'orenSteps', 'orenFace', 'wagon', 'horse'],
+ village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'adaSteps', 'adaFace', 'orenSteps', 'orenFace', 'wagon', 'horse', 'bridgeLanding'],
  cartroad: ['lane', 'ruts', 'harness', 'townSteps', 'maraSteps', 'milljaw', 'mouse'],
  riverside: ['nellWashing','riverside', 'riverDoorShut', 'riverDoorOpen', 'townSteps', 'maraSteps', 'nellSteps', 'nellFace', 'milljaw'],
  tollhouse: ['tollhouse', 'tollDoorOpen', 'townSteps', 'maraSteps'],
  pond: ['pond', 'townSteps', 'maraSteps', 'eddaSteps', 'eddaFace', 'wagon', 'horse', 'hound'],
- mill: ['mill', 'thorns', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps', 'eddaFace'],
+ mill: ['mill', 'thorns', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps', 'eddaFace', 'bridgeDeck', 'bridgeWinch', 'bridgeSill', 'bridgeApproach'],
  vfight: ['blade', 'hammer', 'rowanFace', 'maraFace']
 });
 
@@ -101,32 +104,46 @@ function toast(text) {
  t.style.setProperty('--n', fr.querySelectorAll('.toast').length); fr.append(t);
  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 500) }, 2800);
 }
+let pendingLevelUp = null;
 function levelUp(L) {
+ if (mode !== 'field') { pendingLevelUp = L; return }
+ pendingLevelUp = null;
  sfx('win'); const fr = view.parentElement; fr.querySelector('.levelup')?.remove();
  const b = document.createElement('div'); b.className = 'levelup'; b.setAttribute('role', 'status');
- b.innerHTML = '<small>Party level</small><b>' + L + '</b><span>' + (partyIds().some(h => points(h) > 0) ? 'Skill points to spend: open <i>Skills</i> from the Menu.' : 'Every hero grows stronger.') + '</span>';
- fr.append(b); setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 600) }, 4300);
+ b.innerHTML = '<small>Party level</small><b>' + L + '</b>';
+ const offer = affordableUpgrade();
+ if (offer) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'View ' + HEROES[offer.hero].name + '’s ' + offer.node.name;
+  button.onclick = () => {
+   if (mode === 'field') openSkills(offer.hero, false, null, offer);
+  };
+  b.append(button);
+ } else b.insertAdjacentHTML('beforeend', '<span>Every hero grows stronger.</span>');
+ fr.append(b);
+ setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 600) }, offer ? 7000 : 4300);
 }
 
 // ───────── The skill tree ─────────
 const TREE = {
  rowan: {base: ['Cover', 'Take an ally’s next single hit at half damage, then strike back for 8.'], paths: [
   {path: 'Protection', tiers: [
-   {name: 'Brace', lv: 2, text: 'Covering also blocks whatever comes with the hit: knock-downs, pins, bleeding, ringing ears.', ex: 'The Gate Beetle charges Mara. Rowan covers her and stays on his feet. Nobody is knocked flat.'},
-   {name: 'Bulwark', lv: 3, text: 'Cover takes the hit at a quarter instead of half.', ex: 'A 26-damage pounce at Mara costs Rowan 7 instead of 13.'},
+   {name: 'Brace', before: 'Cover redirects damage and side effects.', after: 'Cover blocks knock-down, pin, bleed and ringing.', lv: 2, text: 'Covering also blocks whatever comes with the hit: knock-downs, pins, bleeding, ringing ears.', ex: 'The Gate Beetle charges Mara. Rowan covers her and stays on his feet. Nobody is knocked flat.'},
+   {name: 'Bulwark', before: 'Cover takes half damage.', lv: 3, text: 'Cover takes the hit at a quarter instead of half.', ex: 'A 26-damage pounce at Mara costs Rowan 7 instead of 13.'},
    {name: 'Iron Will', lv: 5, perk: {tough: 4}, text: 'Rowan takes 4 less damage from every hit.', ex: 'Harrow’s 12-damage bash costs Rowan 8.'}]},
   {path: 'Counter', tiers: [
-   {name: 'Riposte', lv: 2, text: 'A successful Cover strikes back for 14 instead of 8.', ex: 'Rowan takes the beetle’s charge for Mara and cuts back for 14.'},
-   {name: 'Rebuke', lv: 3, text: 'Each riposte knocks the enemy off balance: the party’s next hit deals +5.', ex: 'After Rowan’s riposte, Mara’s next blow lands 5 harder.'},
+   {name: 'Riposte', before: 'Cover counters for 8 damage.', lv: 2, text: 'A successful Cover strikes back for 14 instead of 8.', ex: 'Rowan takes the beetle’s charge for Mara and cuts back for 14.'},
+   {name: 'Rebuke', before: 'Cover counters without adding damage to the party’s next hit.', lv: 3, text: 'Each riposte knocks the enemy off balance: the party’s next hit deals +5.', ex: 'After Rowan’s riposte, Mara’s next blow lands 5 harder.'},
    {name: 'Flurry', lv: 5, perk: {attack: 5}, text: 'Rowan’s Attack deals +5.', ex: 'A plain sword cut deals 16 instead of 11.'}]}]},
  mara: {base: ['Hammerfall', 'A heavy blow for 18 that cracks a shell. Any hammer blow knocks a hound off its line.'], paths: [
   {path: 'Armour-breaking', tiers: [
-   {name: 'Split Shell', lv: 2, text: 'Mara’s plain Attack cracks shells too, and Hammerfall deals +6 to armoured beetles.', ex: 'The Gate Beetle shells up. Mara’s plain swing still lands in full instead of half.'},
-   {name: 'Deep Crack', lv: 3, text: 'Hammerfall leaves armour cracked: everyone deals +3 to that enemy for the rest of the battle.', ex: 'After one Hammerfall, every sword cut deals 3 more.'},
+   {name: 'Split Shell', before: 'In the Vale, Hammerfall cracks shells.', after: 'Attack cracks shells too. Hammerfall hits armoured beetles for +6.', lv: 2, text: 'Mara’s plain Attack cracks shells too, and Hammerfall deals +6 to armoured beetles.', ex: 'The Gate Beetle shells up. Mara’s plain swing still lands in full instead of half.'},
+   {name: 'Deep Crack', before: 'Hammerfall has no lasting armour damage bonus in Vale battles.', lv: 3, text: 'Hammerfall leaves armour cracked: everyone deals +3 to that enemy for the rest of the battle.', ex: 'After one Hammerfall, every sword cut deals 3 more.'},
    {name: 'Forge Weight', lv: 5, perk: {skill: 6}, text: 'Mara’s skill deals +6.', ex: 'Sunder hits for 25 instead of 19.'}]},
   {path: 'Disruption', tiers: [
-   {name: 'Ringing Blow', lv: 2, text: 'Hammerfall dazes: the target’s next attack deals 6 less. Against a pack it also knocks the enemy beside it off its line.', ex: 'One Hammerfall stops both briar hounds: the lunge and the hound at the horse.'},
-   {name: 'Aftershock', lv: 3, text: 'The daze lasts for two attacks instead of one.', ex: 'The wolf’s next two attacks each deal 6 less, pounces included.'},
+   {name: 'Ringing Blow', before: 'Hammerfall can disrupt one hound.', after: 'Daze for −6 on the next attack. Disrupt two hounds.', lv: 2, text: 'Hammerfall dazes: the target’s next attack deals 6 less. Against a pack it also knocks the enemy beside it off its line.', ex: 'One Hammerfall stops both briar hounds: the lunge and the hound at the horse.'},
+   {name: 'Aftershock', before: 'Hammerfall dazes for one enemy attack.', lv: 3, text: 'The daze lasts for two attacks instead of one.', ex: 'The wolf’s next two attacks each deal 6 less, pounces included.'},
    {name: 'Quick Hammer', lv: 5, perk: {cd: 1}, text: 'Mara’s skill recharges a turn faster.', ex: 'Sunder is ready again one turn after use instead of two.'}]}]},
  ilyan: {base: ['Gust', 'Interrupts a wind-up and knocks the enemy off balance.'], paths: [
   {path: 'Gale', tiers: [
@@ -151,13 +168,43 @@ function nodeState(h, tier, t, path) {
  if (!points(h)) return ['locked', 'No skill point free'];
  return ['open', '1 skill point'];
 }
-function openSkills(h = null, camp = false, back = null) {
+function affordableUpgrade() {
+ for (const hero of partyIds()) {
+  const paths = TREE[hero]?.paths || [];
+  for (const [pathIndex, path] of paths.entries()) {
+   const tierIndex = path.tiers.findIndex((node, i) => nodeState(hero, i, node, path)[0] === 'open');
+   if (tierIndex >= 0) return {hero, pathIndex, tierIndex, node: path.tiers[tierIndex]};
+  }
+ }
+ return null;
+}
+function upgradeEffects(h, node, learned) {
+ if (!node.perk) {
+  const after = node.after || node.text;
+  return [learned ? after : node.before, after];
+ }
+ const [[kind, gain]] = Object.entries(node.perk);
+ const current = perk(h, kind), after = current + (learned ? 0 : gain);
+ const describe = value => ({
+  attack: () => (HEROES[h].atk + value) + ' base Attack damage',
+  skill: () => '+' + value + ' skill damage',
+  heal: () => '+' + value + ' healing from Mend',
+  tough: () => '−' + value + ' damage taken per hit',
+  cd: () => {
+   const turns = Math.max(1, skillCd() - value);
+   return turns + (turns === 1 ? ' turn' : ' turns') + ' to recharge';
+  }
+ })[kind]();
+ return [describe(current), describe(after)];
+}
+function openSkills(h = null, camp = false, back = null, selection = null) {
  const ids = partyIds(); h = ids.includes(h) ? h : ids.find(x => points(x) > 0) || 'rowan';
  cancelAnimationFrame(raf); held.clear(); if (field) { field.target = null; field.vx = field.vy = 0 }
  const was = mode; mode = 'skills';
  const fr = view.parentElement; fr.querySelector('.skills')?.remove(); fr.querySelector('.levelup')?.remove();
  const box = document.createElement('section'); box.className = 'skills'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Skills'); fr.append(box);
- let pick = null;
+ let pick = selection?.hero === h && TREE[h].paths?.[selection.pathIndex]?.tiers[selection.tierIndex]
+  ? [selection.pathIndex, selection.tierIndex] : null;
  const close = () => { box.remove(); document.removeEventListener('keydown', esc, true); updateSkillBadge(); mode = was === 'skills' ? 'field' : was; back ? back() : backToField() };
  const esc = e => { if (e.key === 'Escape') { e.preventDefault(); close() } };
  document.addEventListener('keydown', esc, true);
@@ -165,7 +212,20 @@ function openSkills(h = null, camp = false, back = null) {
   const T = TREE[h], next = LEVELS[level()] ?? null;
   let html = '<div class="sk-head"><img class="skill-portrait" src="'+art[HEROES[h].face]+'" alt=""><b>'+HEROES[h].name+'</b><span>Party level ' + level() + ' · ' + state.xp + (next ? ' / ' + next : '') + ' XP</span><button type="button" class="sk-close">Close</button></div><nav>' +
    ids.map(x => '<button type="button" data-h="' + x + '" class="' + (x === h ? 'on' : '') + '">' + HEROES[x].name + (points(x) ? ' <i>' + points(x) + '</i>' : '') + '</button>').join('') + '</nav>';
-  html += '<h2 class="skill-heading">Skills</h2><div class="sk-base"><small>Current skill</small><b>' + T.base[0] + '</b> · ' + T.base[1] + '</div>';
+  if (!pick) html += '<h2 class="skill-heading">Skills</h2><div class="sk-base"><small>Current skill</small><b>' + T.base[0] + '</b> · ' + T.base[1] + '</div>';
+  else {
+   const path = T.paths[pick[0]], node = path.tiers[pick[1]];
+   const [status, why] = nodeState(h, pick[1], node, path);
+   const [current, after] = upgradeEffects(h, node, status === 'learned');
+   const cost = status === 'learned' ? 'Already learned' : '1 skill point · ' + points(h) + ' available';
+   html += '<section class="sk-preview sk-compare" aria-label="Upgrade comparison"><div class="sk-compare-head">'
+    + '<h2>' + node.name + '</h2>'
+    + (status === 'open' ? '<button type="button" class="sk-learn">Learn ' + node.name + '</button>' : '')
+    + '</div><dl>'
+    + '<div><dt>Current</dt><dd>' + current + '</dd></div>'
+    + '<div><dt>After upgrade</dt><dd>' + after + '</dd></div>'
+    + '<div><dt>Cost</dt><dd>' + cost + (status === 'locked' ? '<small>' + why + '</small>' : '') + '</dd></div></dl></section>';
+  }
   if (T.tech) {
    const opts = Object.keys(TECH[h]);
    html += '<div class="sk-paths">' + opts.map(o => '<button type="button" data-tech="' + o + '" class="sk-node ' + (techOf(h) === o ? 'learned' : camp ? 'open' : 'locked') + '"><b>' + o + '</b><i>' + (techOf(h) === o ? 'In use' : camp ? 'Swap here' : 'Swap at a camp') + '</i></button>').join('') + '</div>';
@@ -173,27 +233,28 @@ function openSkills(h = null, camp = false, back = null) {
   } else {
    html += '<div class="sk-paths">' + T.paths.map((p, pi) => '<div class="sk-path"><small>' + p.path + '</small>' + p.tiers.map((t, ti) => {
     const [cls] = nodeState(h, ti, t, p);
-    return '<button type="button" data-p="' + pi + '" data-t="' + ti + '" class="sk-node ' + cls + (pick && pick[0] === pi && pick[1] === ti ? ' sel' : '') + '"><b>' + t.name + '</b><i>Lv ' + t.lv + ' · 1 pt</i></button>'
+    const selected = pick?.[0] === pi && pick?.[1] === ti;
+    return '<button type="button" data-p="' + pi + '" data-t="' + ti + '" aria-pressed="' + selected + '" class="sk-node ' + cls + (selected ? ' sel' : '') + '"><b>' + t.name + '</b><i>Lv ' + t.lv + ' · 1 pt</i></button>'
    }).join('') + '</div>').join('') + '</div>';
    if (pick) {
-    const p = T.paths[pick[0]], t = p.tiers[pick[1]], [cls, why] = nodeState(h, pick[1], t, p);
-    html += '<div class="sk-preview"><b>' + t.name + '</b> · ' + p.path + ' · ' + why + '<br>' + t.text + '<br><em>In battle: ' + t.ex + '</em></div>';
-    html += '<div class="sk-foot">' + (cls === 'open' ? '<button type="button" class="sk-learn">Learn ' + t.name + ' · 1 point</button>' : '') + (camp && state.skills[h]?.length ? '<button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button>' : '') + '</div>';
+    const node = T.paths[pick[0]].tiers[pick[1]];
+    html += '<div class="sk-preview sk-example"><em>In battle: ' + node.ex + '</em></div>';
    } else {
     html += '<div class="sk-preview">' + (points(h) ? HEROES[h].name + ' has ' + points(h) + ' skill point' + (points(h) > 1 ? 's' : '') + '. Choose a branch to see what changes before you spend it.' : (T.paths.map(p=>p.tiers.find(t=>!hasSkill(h,t.name))).filter(Boolean).map(t=>'Lv '+t.lv+' · '+t.name).join(' / ') || 'Every branch you can take is learned.')) +
      (h === 'mara' ? '<br><em>Signature technique: ' + (state.v.end || state.complete ? (state.upgrade || 'Sunder') + ', learned at her own forge.' : 'Mara learns this at her own forge, not by levelling.') + '</em>' : TECH[h] && h !== 'rowan' ? '<br><em>Technique: ' + techOf(h) + '. Swap it at a camp, the inn or from the Menu (Techniques).</em>' : '') +
      (camp ? '' : '<br><em>Learned skills can be reset at a camp: the forge, the orchard or a camp fire.</em>') + '</div>';
-    if (camp && state.skills[h]?.length) html += '<div class="sk-foot"><button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button></div>';
    }
+   if (camp && state.skills[h]?.length) html += '<div class="sk-foot"><button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button></div>';
   }
   box.innerHTML = html;
+  box.scrollTop = 0;
   box.querySelector('.sk-close').onclick = close;
   box.querySelectorAll('nav button').forEach(b => b.onclick = () => { h = b.dataset.h; pick = null; draw() });
   box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { pick = [+b.dataset.p, +b.dataset.t]; draw() });
   box.querySelectorAll('[data-tech]').forEach(b => b.onclick = () => { if (!camp) return; (state.tech ??= {})[h] = b.dataset.tech; save(); draw() });
   box.querySelector('.sk-learn')?.addEventListener('click', () => { const t = T.paths[pick[0]].tiers[pick[1]]; (state.skills[h] ??= []).push(t.name); save(); sfx('ward'); toast(HEROES[h].name + ' learned ' + t.name); draw() });
   box.querySelector('.sk-reset')?.addEventListener('click', () => { state.skills[h] = []; save(); pick = null; toast(HEROES[h].name + '’s skill points are free again'); draw() });
-  (box.querySelector('.sk-learn') || box.querySelector('.sk-node.open') || box.querySelector('.sk-close')).focus({preventScroll: true});
+  (box.querySelector('.sk-learn') || box.querySelector('.sk-node.sel') || box.querySelector('.sk-node.open') || box.querySelector('.sk-close')).focus({preventScroll: true});
  };
  draw();
 }
@@ -239,6 +300,13 @@ function prop(cls, x, y, w, html, z = null, h = null) {
 // Something still to look at or use: a soft golden pulse until test() is false.
 function findable(el, test) {
  if (!el) return el; el._find = test; el.classList.toggle('findable', !!test()); return el;
+}
+function sceneryImage(key, cls = '') {
+ return '<img class="' + cls + '" src="' + art[key] + '" alt="" draggable="false">';
+}
+function sceneryMotion(el, frames, duration) {
+ if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+ return el.animate(frames, {duration, easing: 'ease-in-out'}).finished.catch(() => {});
 }
 function propImage(name) {
  return '<img src="assets/prop-' + name + '.webp" alt="" draggable="false">';
@@ -364,7 +432,7 @@ function valeTick(f, nx, ny, engage) {
  const v = state.v, a = f.area;
  if (!f.target && f.next && !held.size) { f.target = f.next; f.next = null }
  if (engage) {
-  mode = 'approach'; held.clear(); place(f.hero, nx, ny, Math.sign(engage.x - nx) || 1, 0, 1); engage.el.classList.add('warning'); state.position = {area: a, x: nx, y: ny}; save();
+  mode = 'approach'; f.prompt.hidden = true; held.clear(); place(f.hero, nx, ny, Math.sign(engage.x - nx) || 1, 0, 1); engage.el.classList.add('warning'); state.position = {area: a, x: nx, y: ny}; save();
   setTimeout(() => { if (mode === 'approach') startVale(engage.kind) }, 520); return true;
  }
  if (a === 'village' && !state.joined && Math.abs(nx - 76) < 6 && ny < 61) {
@@ -438,7 +506,8 @@ function setupVillage(f) {
  prop('forge-chimney',80,12,3.9,'<img src="assets/forgeChimney.webp" alt=""><i></i>',140);
  prop('bakery-awning',44.6,29,9,'<img src="assets/bakeryAwning.webp" alt="">',230);
  if (state.joined) { signpost(91, 49, 'East gate · Cart Road →', 'gate'); signpost(7, 60, '↓ Riverside steps', 'reed') }
- signpost(34.5, 33, v.bridge ? 'Miller’s footbridge ↑' : 'Footbridge · raised', v.bridge ? 'open' : 'raised');
+ const bridgeLanding = prop('bridge-landing', 34.4, 42, 12, sceneryImage('bridgeLanding'), 379);
+ signpost(27, 40, v.bridge ? 'Miller’s footbridge ↑' : 'Footbridge · raised', v.bridge ? 'open' : 'raised');
  const sacks=prop('sacks', 43, 35.5, v.flour ? 4.5 : 4.2, v.flour ? propImage('sacksFull') : propImage('sacksEmpty'));
  if (v.flour) {
   prop('loaves', 44.5, 28.5, 3.6, propImage('loaves'), 300);
@@ -454,7 +523,7 @@ function setupVillage(f) {
  f.spots = [
   {x: 47, y: 39, r: 3.5, sprite: 'n-ada', label: 'Talk to Ada', act: adaTalk},
   {x: 43, y: 38, r: 2.8, el:sacks, label: 'Look at the flour sacks', when: () => !v.flour, act: sacksLook},
-  {x: 34.5, y: 38, r: 3, label: 'Cross the footbridge to the mill', when: () => v.bridge, act: () => go('mill', 9, 73)},
+  {x: 36, y: 42, r: 4, el:bridgeLanding, label: 'Cross the footbridge to the mill', when: () => v.bridge, act: () => go('mill', 9, 73)},
   {x: 30, y: 47, r: 5, sprite: 'n-oren', label: 'Talk to Oren', act: orenTalk},
   {x: 21, y: 64, r: 6, sprite: 'n-bram', label: 'Talk to Bram', act: bramTalk},
   {x: 76, y: 52, r: 6, workbench: true, label: 'Mara · Set the tooth on the workbench', when: () => state.joined && v.tooth && v.bridge && !v.end, act: forgeEnding},
@@ -501,7 +570,7 @@ function setupRiverside(f) {
  f.spots = [
   {x: washX, y: 72, r: 4, label: 'Talk to Nell', act: nellTalk},
   {x: 36, y: 72, r: 5, label: 'Look at the river wall', when: () => !v.wheel, act: waterlineLook},
-  {x: 46, y: 72, r: 3.5, get label() { return v.door ? 'Into the old tollhouse' : 'Try the door in the wall' }, act: () => v.door ? go('tollhouse', 86, 82) : riverDoor()},
+  {x: 46, y: 72, r: 3.5, get prompt() { return v.door ? 'Enter the old tollhouse' : null }, get label() { return v.door ? 'Into the old tollhouse' : 'Try the door in the wall' }, act: () => v.door ? go('tollhouse', 86, 82) : riverDoor()},
   {x: 92, y: 91, r: 6, label: 'Look into the old channel', when: () => !v.wheel, act: channelLook}
  ];
 }
@@ -511,7 +580,7 @@ function setupTollhouse(f) {
  findable(prop('ledger',34,49,8.8,propImage('ledger'),405), () => !state.v.ledger);
  if (v.door) prop('daylight', 88.38, 69.41, 10.29, '<img src="' + art.tollDoorOpen + '" alt="">', 300, 38.82);
  f.spots = [
-  {x: 7, r: 5, label: 'Out to the cart road', act: () => go('cartroad', 29, 77)},
+  {x: 7, r: 5, label: 'Out to the cart road', prompt:'Exit to the cart road', act: () => go('cartroad', 29, 77)},
   {x: 34, r: 6, label: 'Read the keeper’s ledger', act: ledgerRead},
   {x: 57, r: 5, label: 'Look out of the window', act: () => say([{text: 'Through the warped glass: the hedge, the cart road and, beyond the wheat, the mill’s great wheel catching and slipping.'}], () => backToField())},
   {x: 76, r: 5, label: 'Look at the shelves', act: () => say([{text: 'Bundles of old crossing orders, tied with string. Every one carries three seals. Not one carries only one.'}], () => backToField())},
@@ -544,8 +613,11 @@ function paintMillWheel(running) {
 }
 function setupMill(f) {
  const v = state.v;
- signpost(10.5, 66.5, '← Mill pond', 'pond');
- const bridge=findable(prop('footbridge', v.bridge ? 7 : 5.5, v.bridge ? 82 : 70, v.bridge ? 14 : 6.4, v.bridge ? propImage('bridgeDown') : propImage('bridgeUp'), 650), () => !state.v.bridge);
+ signpost(22, 66.5, '← Mill pond', 'pond');
+ prop('bridge-sill', 4, 81, 8, sceneryImage('bridgeSill'), 685);
+ prop('bridge-approach', 21, 80, 12.5, sceneryImage('bridgeApproach'), 685);
+ const bridge = prop('footbridge' + (v.bridge ? ' bridge-lowered' : ''), 15, 80, 13, sceneryImage('bridgeDeck'), 690);
+ const winch = prop('bridge-winch', 12.8, 77.5, 4.5, sceneryImage('bridgeWinch'), 705);
  const lever=findable(prop('lever', 48.6, 69.5, 5.2, propImage('lever'), 640), () => !state.v.wheel);
  paintMillWheel(v.wheel);
  if (!v.wheel) prop('thorns', 39.5, 57, 10, '<img src="' + art.thorns + '" alt="">', 200);
@@ -562,8 +634,8 @@ function setupMill(f) {
   fieldFoe(f, {kind: 'wolf', name: 'Thorn Wolf', el, x: 75, stop: 10, warn: 22, hint: 'pacing the bridge above its den. Mini-boss.'});
  }
  f.spots = [
-  {x: 48, r: 4, el:lever, get label() { return v.wolf ? (v.wheel ? 'The wheel is turning' : 'Mara · Free the wheel') : 'Mara · Inspect the sluice' }, act: () => v.wolf ? (v.wheel ? note('The wheel turns steadily. Water runs down the race towards Aster.') : freeWheel()) : sluiceLook()},
-  {x: 9, r: 5, el:bridge, get label() { return v.bridge ? 'Cross the footbridge to Aster' : v.wheel ? 'Lower the footbridge' : 'Look at the footbridge winch' }, act: () => v.bridge ? (homeAgain(), go('village', 34.5, 40, 'The footbridge sets you down on the bakery steps. Flour sacks are stacked at Ada’s door.')) : v.wheel ? lowerBridge() : say([{text: 'A footbridge hangs chained upright above the mill race. Its winch takes power from the wheel, and the wheel isn’t turning.'}], () => backToField())},
+  {x: 48, r: 4, el:lever, get prompt() { return v.wheel ? 'Look at the mill wheel' : null }, get label() { return v.wolf ? (v.wheel ? 'The wheel is turning' : 'Mara · Free the wheel') : 'Mara · Inspect the sluice' }, act: () => v.wolf ? (v.wheel ? note('The wheel turns steadily. Water runs down the race towards Aster.') : freeWheel()) : sluiceLook()},
+  {x: 9, r: 5, get el() { return v.bridge ? bridge : winch }, get label() { return v.bridge ? 'Cross the footbridge to Aster' : v.wheel ? 'Lower the footbridge' : 'Look at the footbridge winch' }, act: () => v.bridge ? (homeAgain(), go('village', 36, 43, 'The footbridge sets you down on the bakery steps. Flour sacks are stacked at Ada’s door.')) : v.wheel ? lowerBridge() : say([{text: 'A footbridge hangs chained upright above the mill race. Its winch takes power from the wheel, and the wheel isn’t turning.'}], () => backToField())},
   {x: 74, r: 4, el:tooth, label: 'Pick up the bronze tooth', when: () => v.wolf && !v.tooth, act: toothPick},
   {x: 29, r: 4, label: 'Talk to Edda', when: () => v.wheel, act: eddaMill}
  ];
@@ -711,8 +783,21 @@ function freeWheel() {
   () => { vset('wheel'); vset('flourSent'); award('wheel', 20, 'Restarted the mill wheel'); openField('mill', null, 'The wheel turns. Downstream, the river is rising back up its wall.') });
 }
 function lowerBridge() {
- say([{text: 'Mara throws the winch lever. The wheel takes the chain, and the footbridge swings down over the race to the bakery steps on the far bank.', fx: () => sfx('ward')}],
-  () => { vset('bridge'); award('bridge', 20, 'Lowered the footbridge'); openField('mill', null, 'The footbridge stays down now: the quick way between the mill and Aster’s bakery steps.') });
+ const deck = view.querySelector('.footbridge');
+ let lowering, committed = false;
+ say([{text: 'Mara throws the winch lever. The chain pays out and the footbridge swings down onto the stone landing.', fx: () => {
+  deck?.classList.add('bridge-lowered');
+  lowering = sceneryMotion(deck?.firstElementChild, [
+   {transform: 'rotate(66deg)'}, {transform: 'rotate(-2deg)', offset: .91}, {transform: 'rotate(0deg)'}
+  ], 900);
+  sfx('ward');
+ }}], async () => {
+  if (committed) return;
+  committed = true;
+  await lowering;
+  vset('bridge'); award('bridge', 20, 'Lowered the footbridge');
+  openField('mill', null, 'The footbridge stays down now: the quick way between the mill and Aster’s bakery steps.');
+ });
 }
 function toothPick() {
  say([{text: 'Where the wolf stood, something is wedged between the boards: a tooth of old bronze, as long as a finger, warm to the touch.'},
