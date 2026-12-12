@@ -9,7 +9,10 @@ Object.assign(art, {
  riverside: 'assets/riverside.webp', tollhouse: 'assets/tollhouse.webp', pond: 'assets/pond.webp',
  milljaw: 'assets/frames/milljaw-0.webp', hound: 'assets/hound.webp', horse: 'assets/horse.webp', wagon: 'assets/wagon.webp', tollDoorOpen: 'assets/tollDoorOpen.webp',
  nellWashing:'assets/nellWashing.webp', adaSteps: 'assets/adaSteps.webp', nellSteps: 'assets/nellSteps.webp', eddaSteps: 'assets/eddaSteps.webp', orenSteps: 'assets/orenSteps.webp',
- riverDoorShut: 'assets/riverDoorShut.webp', riverDoorOpen: 'assets/riverDoorOpen.webp'
+ riverDoorShut: 'assets/riverDoorShut.webp', riverDoorOpen: 'assets/riverDoorOpen.webp',
+ bridgeDeck: 'assets/prop-bridge-deck.webp', bridgeWinch: 'assets/prop-bridge-winch.webp',
+ bridgeSill: 'assets/prop-bridge-sill.webp', bridgeLanding: 'assets/prop-aster-bridge-approach.webp',
+ bridgeApproach: 'assets/prop-mill-bridge-approach.webp'
 });
 for (const name of ['Ada', 'Nell', 'Oren', 'Edda']) {
  const key = name.toLowerCase() + 'Face';
@@ -26,12 +29,12 @@ areas.mill.name = 'THE OLD MILL · SLUICE';
 Object.assign(ratios, {cartroad: 2, riverside: 2, tollhouse: 2, pond: 2});
 Object.assign(fronts, {cartroad: .92, riverside: .97, tollhouse: .92, pond: .9});
 Object.assign(needs, {
- village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'adaSteps', 'adaFace', 'orenSteps', 'orenFace', 'wagon', 'horse'],
+ village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'adaSteps', 'adaFace', 'orenSteps', 'orenFace', 'wagon', 'horse', 'bridgeLanding'],
  cartroad: ['lane', 'ruts', 'harness', 'townSteps', 'maraSteps', 'milljaw', 'mouse'],
  riverside: ['nellWashing','riverside', 'riverDoorShut', 'riverDoorOpen', 'townSteps', 'maraSteps', 'nellSteps', 'nellFace', 'milljaw'],
  tollhouse: ['tollhouse', 'tollDoorOpen', 'townSteps', 'maraSteps'],
  pond: ['pond', 'townSteps', 'maraSteps', 'eddaSteps', 'eddaFace', 'wagon', 'horse', 'hound'],
- mill: ['mill', 'thorns', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps', 'eddaFace'],
+ mill: ['mill', 'thorns', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps', 'eddaFace', 'bridgeDeck', 'bridgeWinch', 'bridgeSill', 'bridgeApproach'],
  vfight: ['blade', 'hammer', 'rowanFace', 'maraFace']
 });
 
@@ -298,6 +301,13 @@ function prop(cls, x, y, w, html, z = null, h = null) {
 function findable(el, test) {
  if (!el) return el; el._find = test; el.classList.toggle('findable', !!test()); return el;
 }
+function sceneryImage(key, cls = '') {
+ return '<img class="' + cls + '" src="' + art[key] + '" alt="" draggable="false">';
+}
+function sceneryMotion(el, frames, duration) {
+ if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+ return el.animate(frames, {duration, easing: 'ease-in-out'}).finished.catch(() => {});
+}
 function propImage(name) {
  return '<img src="assets/prop-' + name + '.webp" alt="" draggable="false">';
 }
@@ -496,7 +506,8 @@ function setupVillage(f) {
  prop('forge-chimney',80,12,3.9,'<img src="assets/forgeChimney.webp" alt=""><i></i>',140);
  prop('bakery-awning',44.6,29,9,'<img src="assets/bakeryAwning.webp" alt="">',230);
  if (state.joined) { signpost(91, 49, 'East gate · Cart Road →', 'gate'); signpost(7, 60, '↓ Riverside steps', 'reed') }
- signpost(34.5, 33, v.bridge ? 'Miller’s footbridge ↑' : 'Footbridge · raised', v.bridge ? 'open' : 'raised');
+ const bridgeLanding = prop('bridge-landing', 34.4, 42, 12, sceneryImage('bridgeLanding'), 379);
+ signpost(27, 40, v.bridge ? 'Miller’s footbridge ↑' : 'Footbridge · raised', v.bridge ? 'open' : 'raised');
  const sacks=prop('sacks', 43, 35.5, v.flour ? 4.5 : 4.2, v.flour ? propImage('sacksFull') : propImage('sacksEmpty'));
  if (v.flour) {
   prop('loaves', 44.5, 28.5, 3.6, propImage('loaves'), 300);
@@ -512,7 +523,7 @@ function setupVillage(f) {
  f.spots = [
   {x: 47, y: 39, r: 3.5, sprite: 'n-ada', label: 'Talk to Ada', act: adaTalk},
   {x: 43, y: 38, r: 2.8, el:sacks, label: 'Look at the flour sacks', when: () => !v.flour, act: sacksLook},
-  {x: 34.5, y: 38, r: 3, label: 'Cross the footbridge to the mill', when: () => v.bridge, act: () => go('mill', 9, 73)},
+  {x: 36, y: 42, r: 4, el:bridgeLanding, label: 'Cross the footbridge to the mill', when: () => v.bridge, act: () => go('mill', 9, 73)},
   {x: 30, y: 47, r: 5, sprite: 'n-oren', label: 'Talk to Oren', act: orenTalk},
   {x: 21, y: 64, r: 6, sprite: 'n-bram', label: 'Talk to Bram', act: bramTalk},
   {x: 76, y: 52, r: 6, workbench: true, label: 'Mara · Set the tooth on the workbench', when: () => state.joined && v.tooth && v.bridge && !v.end, act: forgeEnding},
@@ -602,8 +613,11 @@ function paintMillWheel(running) {
 }
 function setupMill(f) {
  const v = state.v;
- signpost(10.5, 66.5, '← Mill pond', 'pond');
- const bridge=findable(prop('footbridge', v.bridge ? 7 : 5.5, v.bridge ? 82 : 70, v.bridge ? 14 : 6.4, v.bridge ? propImage('bridgeDown') : propImage('bridgeUp'), 650), () => !state.v.bridge);
+ signpost(22, 66.5, '← Mill pond', 'pond');
+ prop('bridge-sill', 4, 81, 8, sceneryImage('bridgeSill'), 685);
+ prop('bridge-approach', 21, 80, 12.5, sceneryImage('bridgeApproach'), 685);
+ const bridge = prop('footbridge' + (v.bridge ? ' bridge-lowered' : ''), 15, 80, 13, sceneryImage('bridgeDeck'), 690);
+ const winch = prop('bridge-winch', 12.8, 77.5, 4.5, sceneryImage('bridgeWinch'), 705);
  const lever=findable(prop('lever', 48.6, 69.5, 5.2, propImage('lever'), 640), () => !state.v.wheel);
  paintMillWheel(v.wheel);
  if (!v.wheel) prop('thorns', 39.5, 57, 10, '<img src="' + art.thorns + '" alt="">', 200);
@@ -621,7 +635,7 @@ function setupMill(f) {
  }
  f.spots = [
   {x: 48, r: 4, el:lever, get prompt() { return v.wheel ? 'Look at the mill wheel' : null }, get label() { return v.wolf ? (v.wheel ? 'The wheel is turning' : 'Mara · Free the wheel') : 'Mara · Inspect the sluice' }, act: () => v.wolf ? (v.wheel ? note('The wheel turns steadily. Water runs down the race towards Aster.') : freeWheel()) : sluiceLook()},
-  {x: 9, r: 5, el:bridge, get label() { return v.bridge ? 'Cross the footbridge to Aster' : v.wheel ? 'Lower the footbridge' : 'Look at the footbridge winch' }, act: () => v.bridge ? (homeAgain(), go('village', 34.5, 40, 'The footbridge sets you down on the bakery steps. Flour sacks are stacked at Ada’s door.')) : v.wheel ? lowerBridge() : say([{text: 'A footbridge hangs chained upright above the mill race. Its winch takes power from the wheel, and the wheel isn’t turning.'}], () => backToField())},
+  {x: 9, r: 5, get el() { return v.bridge ? bridge : winch }, get label() { return v.bridge ? 'Cross the footbridge to Aster' : v.wheel ? 'Lower the footbridge' : 'Look at the footbridge winch' }, act: () => v.bridge ? (homeAgain(), go('village', 36, 43, 'The footbridge sets you down on the bakery steps. Flour sacks are stacked at Ada’s door.')) : v.wheel ? lowerBridge() : say([{text: 'A footbridge hangs chained upright above the mill race. Its winch takes power from the wheel, and the wheel isn’t turning.'}], () => backToField())},
   {x: 74, r: 4, el:tooth, label: 'Pick up the bronze tooth', when: () => v.wolf && !v.tooth, act: toothPick},
   {x: 29, r: 4, label: 'Talk to Edda', when: () => v.wheel, act: eddaMill}
  ];
@@ -769,8 +783,21 @@ function freeWheel() {
   () => { vset('wheel'); vset('flourSent'); award('wheel', 20, 'Restarted the mill wheel'); openField('mill', null, 'The wheel turns. Downstream, the river is rising back up its wall.') });
 }
 function lowerBridge() {
- say([{text: 'Mara throws the winch lever. The wheel takes the chain, and the footbridge swings down over the race to the bakery steps on the far bank.', fx: () => sfx('ward')}],
-  () => { vset('bridge'); award('bridge', 20, 'Lowered the footbridge'); openField('mill', null, 'The footbridge stays down now: the quick way between the mill and Aster’s bakery steps.') });
+ const deck = view.querySelector('.footbridge');
+ let lowering, committed = false;
+ say([{text: 'Mara throws the winch lever. The chain pays out and the footbridge swings down onto the stone landing.', fx: () => {
+  deck?.classList.add('bridge-lowered');
+  lowering = sceneryMotion(deck?.firstElementChild, [
+   {transform: 'rotate(66deg)'}, {transform: 'rotate(-2deg)', offset: .91}, {transform: 'rotate(0deg)'}
+  ], 900);
+  sfx('ward');
+ }}], async () => {
+  if (committed) return;
+  committed = true;
+  await lowering;
+  vset('bridge'); award('bridge', 20, 'Lowered the footbridge');
+  openField('mill', null, 'The footbridge stays down now: the quick way between the mill and Aster’s bakery steps.');
+ });
 }
 function toothPick() {
  say([{text: 'Where the wolf stood, something is wedged between the boards: a tooth of old bronze, as long as a finger, warm to the touch.'},
