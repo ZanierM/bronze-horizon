@@ -16,7 +16,7 @@ const DROWN_FLOOR={dChannel:{feet:71.5,top:70,bottom:73},dGallery:{feet:66,top:6
 const floorNow=area=>{const f=DROWN_FLOOR[area];return f.feet?f:f[tide()]};
 for(const [i,area] of DROWNED.entries()){
  areas[area]={get art(){return 'drown-'+DROWN_ART[area]+(TIDAL.includes(area)?'-'+tide():'')},name:drownNames[i],
-  get top(){return floorNow(area).top},get bottom(){return floorNow(area).bottom},get feet(){return floorNow(area).feet},start:5,size:18};
+  get top(){return floorNow(area).top},get bottom(){return floorNow(area).bottom},get feet(){return floorNow(area).feet},start:5,size:21};
  ratios[area]=2;
  Object.defineProperty(fronts,area,{get(){return (floorNow(area).feet+9)/100},enumerable:true,configurable:true});
  needs[area]=['townSteps','maraSteps'];
@@ -755,9 +755,19 @@ const DROWN_ENGINE_TIPS=[
  'Pressure is building. Ilyan’s Gust on the engine vents it (the Discharge is halved); Brine’s harpoon jams the valve (no Discharge this cycle).',
  'The Discharge hits everyone. Guard halves it. While Dace works the lever it hits twice as hard: knock him out and every Discharge is halved.'];
 function drownLayout(c){
- // The governor sits in the round socket at the engine's upper left, wherever the engine is drawn.
+ if(c.kind!=='engine')return;
  const e=document.getElementById('unit-df0'),g=document.getElementById('unit-df2');
- if(c.kind!=='engine'||!e||!g||!e.offsetHeight)return;
+ if(!e||!g||!e.offsetHeight)return;
+ const wide=matchMedia('(orientation:landscape)').matches;
+ const placements=wide?[[80,36],[56,37],null,[65,40],[94,38]]:[[80,22],[60,24],null,[53,20],[69,21]];
+ for(const f of c.foes){
+  const at=placements[f.i];
+  if(!at||f.x===63)continue; // Brine has pulled this diver to the front.
+  [f.x,f.bottom]=at;
+  const node=document.getElementById('unit-'+f.uid);
+  node.style.left=f.x+'%';node.style.bottom=f.bottom+'%';
+ }
+ // The governor sits in the round socket at the engine's upper left, wherever the engine is drawn.
  const v=view.getBoundingClientRect(),r=e.getBoundingClientRect(),nat=(e.naturalWidth/e.naturalHeight)||522/428;
  let w=r.width,h=r.height,ox=0,oy=0;
  if(w/h>nat){const cw=h*nat;ox=(w-cw)/2;w=cw}else{const ch=w/nat;oy=h-ch;h=ch}
@@ -777,7 +787,7 @@ FIGHTS.drowned={
  },
  bg:o=>({lampreys:'drown-channel',sentry:'drown-pipes-low',divers:'drown-vaults-low',engine:'drown-arena'})[o.kind],
  label:o=>o.kind==='engine'?'The Engine Deep':areas[drownBattles[o.kind].area].name,
- classes:o=>['salt-battle','drown-battle','drown-'+o.kind],heroClass:'salt-hero',
+ classes:o=>['salt-battle','drown-battle','drown-'+o.kind,...(o.kind==='engine'?[]:['arena-grounded'])],heroClass:'salt-hero',
  heroAt:i=>[[12,23,34,45][i],23,30],
  chooseOrder:()=>true,
  plans:drownPlans,

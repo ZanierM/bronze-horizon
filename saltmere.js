@@ -41,7 +41,7 @@ const saltBackdrop = {saltCliff:'cliff',saltVillage:'village',saltFlats:'flats',
 const saltNames = ['Cliff Road','Saltmere Village','Salt Flats','The Seized Harbour','Lighthouse Point'];
 const saltFeet = [78,74,76,76,76];
 for (const [i,area] of SALTMERE.entries()) {
- areas[area] = {get art(){return area==='saltHarbour'&&salt()?.quell?'salt-freed':'salt-'+saltBackdrop[area]},name:saltNames[i],top:saltFeet[i]-1,bottom:saltFeet[i]+2,start:5,feet:saltFeet[i],size:18};
+ areas[area] = {get art(){return area==='saltHarbour'&&salt()?.quell?'salt-freed':'salt-'+saltBackdrop[area]},name:saltNames[i],top:saltFeet[i]-1,bottom:saltFeet[i]+2,start:5,feet:saltFeet[i],size:21};
  ratios[area] = 2;
  fronts[area] = (saltFeet[i]+9)/100;
  needs[area] = ['townSteps','maraSteps'];
@@ -437,7 +437,7 @@ function saltFoe(k,i,details){
 const saltCutter=(i,x,b,hp=24)=>saltFoe('cutter',i,{name:i===0?'Quay cutter':'Boom cutter',aff:'steel',hp,x,bottom:b,h:28});
 function saltFoes(o){return saltFoeList(o).map(f=>f.hp?{...f,hp:saltHp(f.hp)}:f)}
 function saltFoeList({kind}){
- if(kind==='gulls')return [0,1,2].map(i=>saltFoe('gulls',i,{art:'salt-gull'+i,name:['Lead gull','Bank gull','Shore gull'][i],aff:'wild',hp:18,x:61+i*15,bottom:[44,38,34][i],h:17,cls:['salt-gull']}));
+ if(kind==='gulls')return [0,1,2].map(i=>saltFoe('gulls',i,{art:'salt-gull'+i,name:['Lead gull','Bank gull','Shore gull'][i],aff:'wild',hp:18,x:[61,74,88][i],bottom:[44,38,34][i],h:17,cls:['salt-gull']}));
  if(kind==='crabs')return [0,1].map(i=>saltFoe('crab',i,{name:i?'Shore crab':'Barnacle crab',aff:'steel',hp:i?21:33,x:64+i*17,bottom:24-i*4,h:20,shell:true,shellName:'Raised shell'}));
  if(kind==='eel')return [saltFoe('eel',0,{name:'Tide eel',aff:'wild',hp:55,x:79,bottom:24,h:44})];
  if(kind==='cutters')return [saltCutter(0,66,25,45),saltCutter(1,83,21,50)];
@@ -568,7 +568,7 @@ function saltHint(c,H){
 }
 function saltPull(foe,lines){
  const target=document.getElementById('unit-'+foe.uid);
- if(foe.x>63&&foe.k!=='crane'&&!foe.anchored&&target){foe.x=63;foe.bottom=22;target.style.left='63%';target.style.bottom='22%';lines.push('Brine pulls '+foe.the+' into the front row.')}
+ if(foe.x>63&&foe.k!=='crane'&&!foe.anchored&&target){foe.x=63;foe.bottom=22;target.style.left='63%';target.style.bottom='22%';target.classList.add('pulled-forward');lines.push('Brine pulls '+foe.the+' into the front row.')}
 }
 function saltHeroAfterHit(H,foe,lines){
  if(H.id==='brine'){
@@ -706,7 +706,7 @@ FIGHTS.saltmere={
  setup(c){c.boss=c.kind==='quell'},
  bg:o=>o.kind==='quell'?'salt-arena':areas[saltBattles[o.kind].area].art,
  label:o=>areas[saltBattles[o.kind].area].name,
- classes:()=>['salt-battle'],heroClass:'salt-hero',
+ classes:o=>['salt-battle','arena-grounded','salt-'+o.kind+'-arena'],heroClass:'salt-hero',
  // Four heroes need more room than three: a wider line, all on one ground line (the engine adds the depth step).
  heroAt:i=>[[12,23,34,45][i],23,30],
  chooseOrder:()=>true,

@@ -234,9 +234,9 @@ function chapterEnd(){state.ended=true;state.bossWon=true;state.scene='beacon';s
  controls('The Bronze Horizon','The First Bell','The festival procession crosses the sky road. Voss’s first convoy rolls east, and your sister goes with it.',[[state.ch3?'Continue Part III':'Begin Part III',()=>state.ch3?openField('grain',4):chapterThree()],['Walk the sky road',()=>openField('sky',70)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
 const areas={
  village:{art:'plaza',name:'ASTER · FESTIVAL SQUARE',top:51,bottom:93,start:16,feet:73,size:20},
- mill:{art:'mill',name:'OLD MILL BRIDGE',top:69,bottom:77,start:6,feet:73,size:31},
- sky:{art:'sky',name:'THE SKY ROAD',top:53,bottom:59,start:6,feet:56,size:25},
- grain:{get art(){return state.harrowWon?'grainOpen':'grain'},name:'THE GRAIN ROAD',top:63,bottom:78,start:4,feet:71,size:25}
+ mill:{art:'mill',name:'OLD MILL BRIDGE',top:69,bottom:77,start:6,feet:73,size:24},
+ sky:{art:'sky',name:'THE SKY ROAD',top:53,bottom:59,start:6,feet:56,size:21},
+ grain:{get art(){return state.harrowWon?'grainOpen':'grain'},name:'THE GRAIN ROAD',top:63,bottom:78,start:4,feet:71,size:22}
 };
 let field=null,raf=0,held=new Set();
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -253,16 +253,14 @@ function resume(){if(ACT1.includes(state.scene))return openField(state.scene);if
 function walker(id,sheet,x,y,size){
  const el=document.createElement('span');el.className='walker';el.id=id;el.dataset.travelSheet=sheet;
  el.style.backgroundImage='url('+art[sheet]+')';
- el.style.setProperty('--walk-height',Math.min(size,18)+'%');
+ el.style.setProperty('--walk-height',size+'%');
  view.append(el);place(el,x,y,1,1,1);snapWalker(el);return el
 }
-// Walk sheets are pixel art in 112px frames: draw each sheet pixel as a whole number of screen
-// pixels so the outlines stay even instead of smearing or doubling up at odd sizes. The village
-// scales walkers with depth, so there sizes stay continuous: snapping would make them jump.
+// Round the rendered frame height to a device pixel while retaining the scene’s scale.
 function snapWalker(el){
  const d=devicePixelRatio||1,pct=parseFloat(el.style.getPropertyValue('--walk-height'))||18;
- const want=view.clientHeight*pct/100*d/112,k=field?.area==='village'||want<.75?want:Math.max(1,Math.round(want));
- el.style.height=(k*112/d)+'px';el.classList.toggle('walker-small',k<1)
+ const height=Math.round(view.clientHeight*pct/100*d)/d;
+ el.style.height=height+'px';el.classList.toggle('walker-small',height*d<112);
 }
 const snapWalkers=()=>document.querySelectorAll('.walker').forEach(snapWalker);
 function place(el,x,y,face,step,heading=1){
@@ -271,7 +269,7 @@ function place(el,x,y,face,step,heading=1){
  el.style.setProperty('--walk-facing',[1,3].includes(heading)?face:1);
  el.style.zIndex=String(Math.round(y*10));
  el.style.backgroundPosition=(step%4*100/3)+'% '+(heading*100/3)+'%';
- if(field?.area==='village'){el.style.setProperty('--walk-height',(13+(y-40)*.13)*(el.dataset.scale||1)+'%');if(el.isConnected)snapWalker(el)}
+ if(field?.area==='village'){el.style.setProperty('--walk-height',(16+(y-40)*.12)*(el.dataset.scale||1)+'%');if(el.isConnected)snapWalker(el)}
 }
 const skyGoal=()=>state.bossWon?'The gate is open. East lies the Grain Road; west is home. You can also practise with the sentinel.':state.mage?(state.warden?'Approach the eastern arch to face the sentinel.':'Approach the bronze warden by the sentinel’s hand.'):'Walk to Ilyan on the bridge.';
 // Using a spot remembers it, so the talk marker over that person goes until they have something new to say.
@@ -354,11 +352,11 @@ function openFieldNow(area,edge=null,msg=''){
  if(SALTMERE.includes(area))setupSalt(f);
  if(DROWNED.includes(area))setupDrowned(f);
  if(area==='grain')setupGrain(f);if(VALE.includes(area))setupVale(f);
- else if(area==='sky'&&!state.mage)f.npc=walker('gate-ilyan','ilyanSteps',52,55,25);
+ else if(area==='sky'&&!state.mage)f.npc=walker('gate-ilyan','ilyanSteps',52,55,a.size);
  if(area==='sky'&&state.mage&&!state.warden&&!state.bossWon)f.wolf=wardenUnit();
  if(area==='sky'){const w=unit('watcher','bronze',86,44,43);if(state.bossWon)w.classList.add('dormant');if(state.ended)lights()}
  fitStage();snapWalkers();
- f.spacing=clamp(f.hero.getBoundingClientRect().width/view.clientWidth*78,6,15);
+ setFollowerSpacing(f);
  const trailLength=Math.ceil(f.spacing*f.followers.length+2);
  for(let d=-trailLength;d<=0;d++)f.trail.push({x:clamp(x+d*f.face,1,99),y,face:f.face,d});
  if(f.wolf||(area==='sky'&&state.mage&&!state.bossWon)){
@@ -405,7 +403,14 @@ function fitStage(){
  const h=Math.max(W/ratio,avail/front);
  st.setProperty('--stage-h',Math.round(h)+'px');st.setProperty('--stage-w',Math.round(h*ratio)+'px');st.setProperty('--stage-top',Math.round(Math.min(0,avail-front*h))+'px');
 }
-addEventListener('resize',()=>{if(mode==='field'||mode==='dialog'||mode==='camp'){fitStage();snapWalkers();if(field){camera(field);positionFieldPrompt(field)}}});
+function setFollowerSpacing(f){
+ f.spacing=clamp(f.hero.offsetWidth/view.clientWidth*78,6,15);
+}
+addEventListener('resize',()=>{
+ if(field&&view.classList.contains('field')&&['field','dialog','camp'].includes(mode)){
+  fitStage();snapWalkers();setFollowerSpacing(field);camera(field);positionFieldPrompt(field);
+ }
+});
 // Portrait stage camera: keep the party in view, or look at a point of interest during a scene.
 function camera(f,dt=1,at=null){
  const fw=view.parentElement.clientWidth,vw=view.offsetWidth,badge=view.querySelector('.badge');
@@ -425,7 +430,18 @@ function camera(f,dt=1,at=null){
 function panelSide(f){const fr=view.parentElement,sx=(f.x/100*view.offsetWidth-(f.cam||0))/fr.clientWidth;if(sx>.58)fr.classList.add('panel-left');else if(sx<.42)fr.classList.remove('panel-left')}
 function look(x=null){if(!field||mode==='field'&&x!==null)return;view.style.transition='transform 1.1s ease-in-out';camera(field,1,x);setTimeout(()=>view.style.transition='',1150)}
 // Walkable band for each point along an area. The Grain Road climbs onto the bridge deck past the gate.
-function floorOf(area,x,y){if(area==='village')return townFloor(x);if(area==='riverside')return riverFloor(x,y);const a=areas[area];if(area==='grain'){const t=clamp((x-76)/6,0,1);return {back:a.top-3*t,front:a.bottom-10*t}}return {back:a.top,front:a.bottom}}
+function floorOf(area,x,y){
+ if(area==='village')return townFloor(x);
+ if(area==='riverside')return riverFloor(x,y);
+ const a=areas[area];
+ if(area==='grain'){
+  const t=clamp((x-76)/6,0,1);
+  return {back:a.top-3*t,front:a.bottom-10*t};
+ }
+ // Keep the mill's through-route on the main deck, behind the shortcut's foreground steps.
+ const front=area==='mill'?a.bottom-3*clamp((32-x)/5,0,1):a.bottom;
+ return {back:a.top,front};
+}
 function townFloor(x){
  const left=Math.max(0,1-x/28),right=Math.max(0,(x-65)/35);
  return {back:39+left*13+right*3,front:91-left*13-right*27}
@@ -590,7 +606,12 @@ function spotAt(f,x,y){
  const distance=s=>Math.hypot(x-s.x,(y-(s.y??y))*.5);
  return f.spots.filter(s=>available(s)&&within(s,0)).sort((a,b)=>distance(a)-distance(b))[0]||null;
 }
-function npc(id,sheet,x,y,face=1,size=25,scale=1){const el=walker(id,sheet,x,y,Math.min(size,18)*scale);el.dataset.scale=scale;place(el,x,y,face,1,1);field.npcs.push(el);return el}
+function npc(id,sheet,x,y,face=1,size=18,scale=1){
+ const relativeSize=Math.min(size,18)/18*scale;
+ const el=walker(id,sheet,x,y,areas[field.area].size*relativeSize);
+ el.dataset.scale=relativeSize;
+ place(el,x,y,face,1,1);field.npcs.push(el);return el;
+}
 const grainLimit=()=>state.harrowWon?(state.mark?97:91):63;
 function impoundSeal(){
  if(!view.querySelector('.impound-seal'))prop('impound-seal',12.7,61,2.4,'<img src="assets/splitBell.webp" alt="Impounded">',630);

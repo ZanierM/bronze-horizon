@@ -246,9 +246,13 @@ function showBattleIntent(c,tip=''){
  summary.append(label);details.append(summary,description);panel.querySelector('.actions').before(details);
  const pop=document.createElement('div');pop.className='intent-pop';pop.innerHTML=description.innerHTML;pop.hidden=true;view.parentElement.append(pop);
  if(c.enemyIndex==null&&!c.quietHUD){
-  const newTip=tip&&tip!==c.lastIntentTip;
-  if(newTip)c.lastIntentTip=tip;
-  details.open=!!(newTip||c.intentOpen);
+  const wide=matchMedia('(orientation:landscape)').matches,newTip=tip&&tip!==c.lastIntentTip;
+  if(newTip&&!wide)c.lastIntentTip=tip;
+  details.open=!!(c.intentOpen||newTip&&!wide);
+  if(tip&&wide){
+   const cue=document.createElement('small');cue.className='intent-tip-cue';cue.textContent='Tip';summary.append(cue);
+   summary.setAttribute('aria-label',label.textContent+' · Enemy details and battle tip');
+  }
  }
  summary.addEventListener('click',()=>{if(c.enemyIndex==null&&!c.quietHUD)c.intentOpen=!details.open});
  details.addEventListener('toggle',()=>{
@@ -508,6 +512,8 @@ function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;con
 // that stand over one of those corners, keeping their footing steady through a menu or action.
 function liftLandscapeUnits(c){
  if(!c||busy||!panel.querySelector('.actions button'))return;
+ // These arenas reserve room for the landscape HUD in their painted standing positions.
+ if(view.matches('.sentinel-stage,.arena-grounded,.drown-engine'))return;
  const zones=[panel,stats].filter(el=>el.offsetHeight>0).map(el=>el.getBoundingClientRect());
  const landscape=view.getBoundingClientRect();
  for(const u of view.querySelectorAll('img.unit:not([hidden])')){
@@ -598,7 +604,10 @@ function battleMarks(c){if(mode!=='encounter')return;
  if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse'),hunted=c.foes.some(f=>f.hp>0&&f.plan?.act==='horse');if(horse)above(horse,'intent horse-status'+(c.horse.fear&&hunted?' danger':''),c.horse.fear?'Next snap: she bolts':'Calm')}
  c.foes.forEach(f=>{
   const el=document.getElementById('unit-'+f.uid);if(!el)return;el.classList.remove(...[...el.classList].filter(k=>k.startsWith('tell-')));
-  el.classList.toggle('targeted',c.step==='target'&&c.sel===f.i&&!busy);el.classList.toggle('dim',c.step==='target'&&c.sel!==f.i&&!busy);
+  const targetable=c.step==='target'&&!busy&&f.hp>0&&!f.hidden;
+  el.classList.toggle('targetable',targetable);
+  el.classList.toggle('targeted',targetable&&c.sel===f.i);
+  el.classList.toggle('dim',targetable&&c.sel!==f.i);
   if(f.hp<=0||f.hidden||!f.plan||f.i<(c.enemyIndex??0))return;
   const p=f.plan,danger=isDanger(p);
   if(p.tell)el.classList.add('tell-'+p.tell);
@@ -609,12 +618,13 @@ function battleMarks(c){if(mode!=='encounter')return;
    const intent=above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':'')+(el.classList.contains('targeted')?' selected':''),label);
    intent.title=p.chip;
   }
-  if(c.step==='target'&&c.sel===f.i&&!busy){
+  if(c.step==='target'&&c.sel===f.i&&!busy&&f.k!=='governor'){
    const r=el.getBoundingClientRect(),panelBox=panel.getBoundingClientRect(),center=r.left+r.width/2,width=r.width*.74;
    const aboveControls=center+width/2>panelBox.left&&center-width/2<panelBox.right;
    const bottom=aboveControls?Math.min(r.bottom-2,panelBox.top-7):r.bottom-2;
    const ring=document.createElement('i');ring.className='cursor target-ring';ring.setAttribute('aria-hidden','true');
-   Object.assign(ring.style,{transform:'none',left:(center-box.left)+'px',top:(bottom-box.top)+'px',width:width+'px'});view.append(ring);
+   Object.assign(ring.style,{transform:'none',left:(center-box.left)+'px',top:(bottom-box.top)+'px',width:width+'px'});
+   view.append(ring);
   }
   if(!willAct(f)||c.def.noThreat?.(c,f))return;
   for(const t of new Set(p.targets||[p.t])){
@@ -718,8 +728,8 @@ FIGHTS.road={techs:true,
  bg:()=>state.harrowWon?'grainOpen':'grain',
  label:o=>o.kind==='wolf'?'GRAIN ROAD · ROAD WOLF':'TOLL GATE · CAPTAIN HARROW',
  classes:()=>['road-battle'],
- foes:o=>o.kind==='wolf'?[{k:'wolf',uid:'enemy',name:'Road wolf',aff:'wild',hp:o.mastery?130:90,art:'wolf',x:78,bottom:22,h:33,cls:['wolf','road-wolf']}]
-  :[{k:'harrow',uid:'enemy',name:'Captain Harrow',the:'Harrow',aff:'steel',hp:150,art:'harrow',x:79,bottom:21,h:58,cls:['harrow'],shell:true,shellName:'Shield wall'}],
+ foes:o=>o.kind==='wolf'?[{k:'wolf',uid:'enemy',name:'Road wolf',aff:'wild',hp:o.mastery?130:90,art:'wolf',x:68,bottom:26,h:33,cls:['wolf','road-wolf']}]
+  :[{k:'harrow',uid:'enemy',name:'Captain Harrow',the:'Harrow',aff:'steel',hp:150,art:'harrow',x:68,bottom:26,h:58,cls:['harrow'],shell:true,shellName:'Shield wall'}],
  heroAt:i=>[[12,28,44][i],22+(i%2)*2,36],heroClass:'road-hero',
  // The road is a narrow strip with wagons parked along its back edge: a shallow stagger keeps everyone on the paving.
  depth:.35,
@@ -790,7 +800,7 @@ FIGHTS.gate={
  party:()=>['rowan','mara','ilyan'],
  setup(c,o){c.boss=!!o.boss;c.warden=!!o.warden;c.loose=c.delayed=c.staggered=false},
  bg:o=>o.boss?'sentinelCourt':'gateCourt',label:o=>o.boss?'East Gate':'EAST GATE · WARDEN',
- classes:o=>o.boss?['sentinel-stage']:[],
+ classes:o=>o.boss?['sentinel-stage']:['warden-stage','arena-grounded'],
  foes:o=>[{...(o.boss?{k:'sentinel',name:'Sentinel',hp:160,art:'bronzePlanted',x:84,bottom:42,h:60,cls:['sentinel']}:{k:'warden',name:'Bronze warden',hp:90,art:'beetle',x:79,bottom:21,h:20,cls:['small-foe','bronze-foe']}),uid:'enemy',aff:'forge',openLabel:'staggered',openTag:'Staggered +6'}],
  // The warden fight stands on the courtyard below the gate steps; the Sentinel's stage places its own heroes.
  heroAt:(i,o)=>[[10,25,41][i],o?.boss?44+(i%2)*2:19+(i%2)*3,36],
