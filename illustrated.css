@@ -1099,10 +1099,10 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
  html body .frame #view.battlefield.arena-grounded.salt-battle img.salt-hero.unit:is(#unit-0,#unit-1,#unit-2,#unit-3){
   height:min(31%,17vw)!important; /* (17vw: squarer tablet screens keep the heroes' share of the width instead of bunching them.) */
  }
- .frame #view.battlefield.arena-grounded.salt-battle #unit-0{left:11%!important;bottom:26%!important;z-index:23!important}
- .frame #view.battlefield.arena-grounded.salt-battle #unit-1{left:17%!important;bottom:36%!important;z-index:21!important}
- .frame #view.battlefield.arena-grounded.salt-battle #unit-2{left:31%!important;bottom:34%!important;z-index:22!important}
- .frame #view.battlefield.arena-grounded.salt-battle #unit-3{left:37%!important;bottom:25%!important;z-index:24!important}
+ .frame #view.battlefield.arena-grounded.salt-battle #unit-0{left:9.5%!important;bottom:26%!important;z-index:23!important}
+ .frame #view.battlefield.arena-grounded.salt-battle #unit-1{left:18.5%!important;bottom:36%!important;z-index:21!important}
+ .frame #view.battlefield.arena-grounded.salt-battle #unit-2{left:29.5%!important;bottom:34%!important;z-index:22!important}
+ .frame #view.battlefield.arena-grounded.salt-battle #unit-3{left:39%!important;bottom:25%!important;z-index:24!important}
  .frame #view.battlefield:is(.salt-crabs-arena,.drown-sentry,.drown-divers) img.unit[data-k]:not(.pulled-forward){bottom:34%!important}
  .frame #view.battlefield:is(.salt-crabs-arena,.drown-sentry,.drown-divers) :is(#unit-sf0,#unit-df0):not(.pulled-forward){bottom:40%!important}
  .frame #view.battlefield:is(.salt-cutters-arena,.salt-eel-arena) img.unit[data-k]:not(.pulled-forward){bottom:36%!important}
