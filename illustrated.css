@@ -605,7 +605,7 @@ html body .frame #panel.victory-card{left:50%!important;right:auto!important;top
 #panel.opening-menu .opening-next{display:block;margin-top:4px;font-style:italic;font-size:.86em;color:#f3e2bd;text-shadow:0 1px 3px #110e21,0 0 8px #110e21}
 
 /* A first-time tip opens the turn's intent: give it room to be read in full instead of scrolling. */
-html body .frame .battlefield~#panel[data-kind=turn] .turn-intent[open] p:has(.tip){max-height:42vh}
+html body .frame .battlefield:not(.quiet-battle-hud)~#panel[data-kind=turn] .turn-intent[open] p:has(.tip){max-height:42vh}
 html body .frame .battlefield~#panel[data-kind=turn] .turn-intent p .tip{display:block;margin-top:4px}
 
 /* ── Landscape phones, battle panel ───────────────────────────────────────────────────────────────────────────
@@ -625,17 +625,10 @@ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent p .tip{display
  html body .frame .battlefield~#panel#panel#panel[data-kind=turn]{position:absolute!important;top:auto!important;left:auto!important;right:2%!important;bottom:1.5%!important;transform:none!important}
  /* The short line: never sets the bar's width, wraps to two lines at most. */
  html body .frame .battlefield~#panel[data-kind=turn] .turn-intent{width:0;min-width:100%;margin:0 0 3px!important;align-self:stretch;text-align:left}
- html body .frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-long{display:none}
  html body .frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-short{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:600 12px/1.3 Georgia,serif;color:#fff2d3}
  html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary{display:flex;align-items:flex-start;gap:6px;background:#141a30eb;border:1px solid #9b7a48;border-radius:4px;padding:3px 8px;list-style:none;min-height:26px;box-shadow:0 2px 6px #0006}
  html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary::-webkit-details-marker{display:none}
- html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary:before{content:'ⓘ\FE0E';flex:none;color:#ffd25e;font:600 14px/1.1 Georgia,serif}
- html body .frame .battlefield~#panel[data-kind=turn] .turn-intent[open]>summary:before{content:'✕\FE0E'}
- html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>p{display:none!important}
- /* The expanded intent, placed by placeIntentPop() above the party cards. */
- html body .frame .intent-pop:not([hidden]){display:block;position:absolute;z-index:40;box-sizing:border-box;overflow:auto;padding:7px 10px;background:#141a30f0;border:1px solid #b88a45;border-radius:6px;box-shadow:0 3px 10px #0008;color:#fff2d3;font:12.5px/1.35 Georgia,serif;text-align:left}
- html body .frame .intent-pop .tip{display:block;margin-top:4px;color:#ffe3a0}
- html body .frame .intent-pop .skill-desc{display:block;margin-top:3px}
+
 }
 /* A party card squeezed by a wide command bar (Quell's five commands on a small phone) keeps its bars and drops the
    numbers, instead of clipping them. */
@@ -699,28 +692,11 @@ html body .frame #view.battlefield.drown-battle img.unit.drown-governor{translat
  html body .frame.frame #view.battlefield.drown-lampreys.salt-battle:has(#unit-3) img.unit:is(#unit-1,#unit-3){bottom:20%!important}
 }
 
-/* ───────── Larger screens in landscape (desktop, tablets): the phone's battle layout ─────────
-   The command bar shares the party cards' row at the bottom right, as on a landscape phone, instead of standing above
-   the cards over the foes' side of the field, where it hid the lower foes. The turn's full text opens in the intent
-   box over the heroes' side. (.frame.frame and .battlefield.battlefield outrank the older large-screen rules.) */
+/* ───────── Larger screens in landscape (desktop, tablets) ─────────
+   The landscape HUD (commands in the left corner, party vitals in the right) is set further down for every landscape
+   screen. Here: four Act I heroes keep the share of the screen's width they have on a desktop, so they don't crowd
+   each other on squarer tablet screens. */
 @media(orientation:landscape) and (min-width:621px) and (min-height:501px){
- html body .frame.frame .battlefield.battlefield~#panel#panel#panel[data-kind=turn]{position:absolute!important;top:auto!important;left:auto!important;right:2%!important;bottom:1.5%!important;transform:none!important;width:max(var(--bar-min,32%),var(--bar-w,0px))!important;max-width:58%!important;height:auto!important;min-height:0!important;justify-content:flex-end!important;padding:6px 8px 7px!important}
- html body .frame.frame:has(.battlefield) #stats#stats#stats.stats{right:calc(max(var(--bar-min,32%),var(--bar-w,0px)) + 2% + 10px)!important}
- html body .frame .battlefield~#panel[data-kind=turn] .turn-intent{width:0;min-width:100%;margin:0 0 4px!important;align-self:stretch;text-align:left}
- html body .frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-long{display:none}
- html body .frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-short{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:600 clamp(13px,1.15vw,15px)/1.3 Georgia,serif;color:#fff2d3}
- html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary{display:flex;align-items:flex-start;gap:6px;background:#141a30eb;border:1px solid #9b7a48;border-radius:4px;padding:4px 9px;list-style:none;min-height:28px;box-shadow:0 2px 6px #0006;cursor:pointer}
- html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary::-webkit-details-marker{display:none}
- html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary:before{content:'ⓘ\FE0E';flex:none;color:#ffd25e;font:600 15px/1.1 Georgia,serif}
- html body .frame .battlefield~#panel[data-kind=turn] .turn-intent[open]>summary:before{content:'✕\FE0E'}
- html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>p{display:none!important}
- /* When the bar would cut off a party card, fitCommandBar marks the row tight: a two-word label takes two lines. */
- html body .frame .battlefield~#panel[data-kind=turn] .actions.tight button.words:not(.dialog-advance){flex:1 1 min-content;min-width:52px;white-space:normal;line-height:1.05}
- html body .frame .intent-pop:not([hidden]){display:block;position:absolute;z-index:40;box-sizing:border-box;overflow:auto;padding:9px 12px;background:#141a30f0;border:1px solid #b88a45;border-radius:6px;box-shadow:0 3px 10px #0008;color:#fff2d3;font:clamp(13px,1.15vw,15px)/1.4 Georgia,serif;text-align:left}
- html body .frame .intent-pop .tip{display:block;margin-top:5px;color:#ffe3a0}
- html body .frame .intent-pop .skill-desc{display:block;margin-top:4px}
- /* Four Act I heroes keep the share of the screen's width they have on a desktop, so they don't crowd each other on
-    squarer tablet screens. */
  html body .frame #view.battlefield.salt-battle img.unit.salt-hero:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(36%,19vw)!important}
 }
 /* Any fighter drawn past the edge of the field is nudged back in (alignPartyHUD sets --edge-shift). */
@@ -906,4 +882,137 @@ html body .frame #view.battlefield.drown-battle img.unit.drown-governor{translat
 }
 @media(min-width:951px) and (pointer:fine){
  .frame .battlefield~#panel[data-kind=turn] .actions button.target-arrow:not(.dialog-advance)::before{margin-right:5px}
+}
+
+/* The actor and the selected target have separate markers. */
+.turn-diamonds[hidden]{display:none}
+.turn-diamonds .current{position:relative;overflow:visible}
+.turn-diamonds .current img{clip-path:polygon(50% 2%,98% 50%,50% 98%,2% 50%)}
+.turn-diamonds .current::after{
+ content:'';position:absolute;left:100%;top:100%;width:8px;height:7px;transform:rotate(-45deg) translate(-50%,2px);
+ clip-path:polygon(0 0,100% 0,50% 100%);background:#ffe7a5;
+}
+.turn-diamonds .available{border-style:dashed;border-color:#d4b682}
+.frame .battlefield~#panel[data-kind=turn] .turn-intent{
+ align-self:stretch;min-width:0;text-align:left;margin:0;
+}
+.frame .battlefield~#panel[data-kind=turn] .turn-intent>summary{
+ display:flex;align-items:flex-start;gap:5px;cursor:pointer;list-style:none;padding:4px 7px;
+ background:#191f36;border:1px solid #9a7b51;border-radius:2px;
+ color:#ffe1a0;font:600 13px/1.25 Spectral,Georgia,serif;
+}
+.frame .battlefield~#panel[data-kind=turn] .turn-intent>summary::-webkit-details-marker{display:none}
+.frame .battlefield~#panel[data-kind=turn] .turn-intent>summary::before{
+ content:'▸';flex:none;color:#e8c175;
+}
+.frame .battlefield~#panel[data-kind=turn] .turn-intent[open]>summary::before{content:'▾'}
+.frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-short{
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-width:0;overflow:hidden;
+}
+.battlefield~#panel .intent-entry,.intent-pop .intent-entry,
+.battlefield~#panel .intent-counter,.intent-pop .intent-counter{display:block}
+.battlefield~#panel .intent-counter,.intent-pop .intent-counter{color:#ffe1a0;margin-bottom:3px}
+.battlefield~#panel .intent-context,.intent-pop .intent-context{display:block;margin-top:4px}
+.frame .battlefield~#panel[data-kind=turn] .turn-intent p{min-height:0;pointer-events:auto}
+.frame .battlefield~#panel[data-kind=turn]>p:empty{display:none}
+@media(orientation:landscape) and (max-height:500px){
+ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent{width:auto;margin:0 0 2px!important}
+ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary{min-height:0;padding:2px 5px}
+ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-short{font:600 12px/1.15 Spectral,Georgia,serif}
+ html body .frame .battlefield~#panel[data-kind=turn]:has(.turn-intent) :is(.kicker,h2,.face){display:none}
+ html body .frame .battlefield~#panel[data-kind=turn]:has(.turn-intent)>p{
+  min-height:0;max-height:27px;margin:0;line-height:1.15;overflow:auto;pointer-events:auto;
+ }
+ html body .frame .battlefield~#panel[data-kind=turn]:has(.turn-intent)>p:has(>.pick){font-size:0}
+ html body .frame .battlefield~#panel[data-kind=turn]:has(.turn-intent).battle-skill>p{padding:2px 6px}
+}
+
+@media(orientation:landscape){
+ html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>p{display:none!important}
+ /* Float expanded intent on the party side, keeping the foe and its HUD visible. */
+ html body .frame .intent-pop:not([hidden]){display:block;position:absolute;z-index:40;box-sizing:border-box;overflow:auto;padding:7px 10px;background:#141a30f0;border:1px solid #b88a45;border-radius:6px;box-shadow:0 3px 10px #0008;color:#fff2d3;font:12.5px/1.35 Georgia,serif;text-align:left}
+ html body .frame .intent-pop .tip{display:block;margin-top:4px;color:#ffe3a0}
+ html body .frame .intent-pop .skill-desc{display:block;margin-top:3px}
+}
+
+/* Crowded battles keep a single HP plate and a short view of the act order. */
+.turn-diamonds .turn-more{
+ position:relative;padding:2px 4px;border:1px solid #ae8954;border-radius:2px;background:#191f36;
+ color:#fae1b2;font:600 11px/1 Spectral,Georgia,serif;letter-spacing:0;
+}
+.intent-entry small{margin-left:4px;color:#ecd2a4;font:inherit;white-space:nowrap}
+html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{max-height:112px;overflow:auto}
+@media(orientation:landscape) and (min-width:621px) and (min-height:501px){
+ html .frame:has(.quiet-battle-hud) #stats.stats>span:has(.hud-face){height:54px}
+}
+
+/* Landscape battle HUD: command strip on the left, party vitals on the right. */
+/* (The strip grows past its usual width only when its buttons need it: fitCommandBar sets --bar-w, at most 58%.) */
+.hud-stack-skill{display:none}
+@media(orientation:landscape){
+ html body .frame>#view.battlefield~#panel#panel#panel[data-kind=turn]{
+  inset:auto auto 2% 2%!important;transform:none!important;width:max(min(38%,520px),var(--bar-w,0px))!important;
+  max-width:none!important;min-height:0!important;padding:0!important;justify-content:flex-end;
+ }
+ html body .frame>.battlefield~#stats#stats#stats.stats{
+  inset:auto 2% 2% auto!important;display:grid;grid-template-columns:minmax(0,1fr);
+  grid-auto-flow:row;justify-content:stretch;align-items:stretch;
+  width:clamp(172px,25%,285px);max-width:none;gap:2px!important;padding:3px;
+  border:1px solid #ba9558;border-radius:4px;background:#171d32;container-type:normal;
+ }
+ html body .frame>.battlefield~#stats#stats#stats.stats>span:has(.hud-face){
+  display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;grid-template-rows:auto minmax(4px,auto);
+  align-items:center;gap:2px 6px;width:100%;min-width:0;min-height:0;height:auto;
+  padding:2px 5px 2px clamp(25px,3.4vw,40px)!important;
+  background:transparent;border:1px solid transparent;border-radius:2px;box-shadow:none;outline:0;
+  font:600 clamp(11px,1.2vw,15px)/1 Spectral,Georgia,serif;
+ }
+ html body .frame>.battlefield~#stats#stats#stats.stats>span.active:has(.hud-face){
+  background:#262e47;border-color:#f1cb7c;box-shadow:none;translate:none;
+ }
+ html body .frame>.battlefield~#stats#stats#stats.stats .hud-diamond{
+  display:block!important;left:5px;width:clamp(16px,1.8vw,22px);border-width:1px;transform:none;
+ }
+ html body .frame>.battlefield~#stats#stats#stats.stats .hud-stack-skill{
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8bd7d;
+  font:italic 600 clamp(9px,1vw,12px)/1 Spectral,Georgia,serif;
+ }
+ html body .frame>.battlefield~#stats#stats#stats.stats .hud-gauge{display:contents}
+ html body .frame>.battlefield~#stats#stats#stats.stats .hud-gauge>b,
+ html body .frame>.battlefield~#stats#stats#stats.stats .hud-gauge+.hud-gauge{display:none}
+ html body .frame>.battlefield~#stats#stats#stats.stats .hud-gauge small{
+  display:block;grid-area:1/3;white-space:nowrap;color:#fae8ca;font:inherit;
+ }
+ html body .frame>.battlefield~#stats#stats#stats.stats .hud-gauge i{
+  grid-area:2/1/3/-1;min-width:0;height:4px;
+ }
+ html body .frame>.battlefield~#stats#stats#stats.stats .battle-statuses{
+  position:static;grid-area:2/3;width:auto;padding:0;gap:1px;justify-content:flex-end;
+ }
+ html body .frame>.battlefield~#stats#stats#stats.stats>span:has(.battle-statuses) .hud-gauge i{grid-column:1/3}
+ html body .frame>.battlefield~#stats#stats#stats.stats .battle-statuses .tag{
+  margin:0;padding:0 2px;font-size:9px;line-height:1;overflow-wrap:normal;
+ }
+ html body .frame #view.battlefield .turn-diamonds .current{scale:1.16}
+ html body .frame #view.battlefield .turn-diamonds span:not(.current){opacity:.82}
+ html body .frame>.battlefield~#stats#stats#stats.stats span:has(.choose-hero:focus-visible){
+  outline:1px solid #ffe789;outline-offset:-1px;
+ }
+ html body .frame #view.battlefield img.unit{
+  margin-bottom:calc(var(--unit-base,0px) + var(--depth-y,0px) + var(--stack-lift,0px))!important;
+ }
+ html body .frame #view.battlefield:is(.vb-hounds,.sentinel-stage) img.unit{
+  margin-bottom:var(--stack-lift,0px)!important;
+ }
+}
+@media(orientation:landscape) and (max-height:500px){
+ html body .frame>#view.battlefield~#panel#panel#panel[data-kind=turn]{
+  width:max(42%,var(--bar-w,0px))!important;max-width:58%!important;
+ }
+}
+
+/* The shortest landscape phones (iPhone SE): the corner HUD lifts the party higher, so four Act I heroes are drawn a
+   little smaller to keep Rowan and Mara from crowding each other. */
+@media(orientation:landscape) and (max-height:380px){
+ html body .frame #view.battlefield.salt-battle img.unit.salt-hero:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(33%,27vw)!important}
 }

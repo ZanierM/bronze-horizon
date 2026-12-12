@@ -4,28 +4,35 @@
 // controls() are already defined.
 
 // ───────── Shared battle core ─────────
-// Turn order: a rail of diamond portraits in the top corner. The hero acting now comes first, then
-// who follows this round, the cart horse to protect, then the enemies.
+// The rail follows the same order as advance() and enemies().
+const visibleFoes=c=>c.foes.filter(f=>f.hp>0&&!f.hidden);
+const pendingFoes=c=>visibleFoes(c).filter(f=>f.plan&&f.i>=(c.enemyIndex??0));
+const isDanger=p=>p.danger??['charge','pounce','lunge','thrust','bell','sweep'].includes(p.act);
+const willAct=f=>f.k!=='governor'&&f.plan.act!=='none'&&!(f.plan.act==='discharge'&&!f.plan.dmg);
 function paintTurnOrder(c){
  let rail=view.querySelector('.turn-diamonds');
  if(!rail){rail=document.createElement('div');rail.className='turn-diamonds';rail.setAttribute('role','img');view.append(rail)}
- const heroes=c.heroes.map((h,i)=>({h,i})).filter(({h,i})=>h.hp>0&&(c.acted?i===c.actor||!c.acted.has(i):i>=c.actor));
+ const heroes=c.enemyIndex!=null?[]:c.heroes.map((h,i)=>({h,i})).filter(({h,i})=>h.hp>0&&(c.acted?i===c.actor||!c.acted.has(i):i>=c.actor));
  heroes.sort((x,y)=>(y.i===c.actor)-(x.i===c.actor));
- const icons=[...heroes.map(({h,i})=>({name:h.name,key:HEROES[h.id].face,portrait:true,active:i===c.actor})),
-  ...(c.horse&&!c.horse.bolted?[{name:'Cart horse · protect her',key:'horse-0'}]:[]),
-  ...c.foes.filter(f=>f.hp>0).map(f=>{
+ const icons=[...heroes.map(({h,i})=>({name:h.name,key:HEROES[h.id].face,portrait:true,active:i===c.actor,available:!!c.acted&&i!==c.actor})),
+  ...pendingFoes(c).filter(willAct).map(f=>{
    const face=speakerPortraits[f.short];
-   return {name:f.short+(f.plan?.chip?' · '+f.plan.chip:''),key:face||f.art,portrait:!!face};
+   return {name:f.short,key:face||f.art,portrait:!!face,active:f.i===c.enemyIndex};
   })];
- rail.setAttribute('aria-label','Turn order: '+icons.map(({name})=>name).join(', '));
- rail.title='Turn order: '+icons.map(({name})=>name).join(', ');
- rail.replaceChildren(...icons.map(({name,key,portrait,active})=>{
+ const label=icons.map(({name,active,available})=>name+(active?' acting':available?' available':'')).join(', ');
+ rail.setAttribute('aria-label',label?'Turn order: '+label:'Round resolving');rail.title=rail.getAttribute('aria-label');
+ rail.hidden=!icons.length;
+ const shown=c.quietHUD?icons.slice(0,4):icons;
+ rail.replaceChildren(...shown.map(({name,key,portrait,active,available})=>{
   const tile=document.createElement('span'),img=document.createElement('img');
-  tile.classList.toggle('portrait',!!portrait);
-  tile.classList.toggle('current',!!active);
-  img.src=art[key];img.alt='';tile.title=name;tile.append(img);
+  tile.classList.toggle('portrait',!!portrait);tile.classList.toggle('current',!!active);tile.classList.toggle('available',!!available);
+  tile.dataset.combatant=name;img.src=art[key];img.alt='';tile.title=name+(active?' · acting':available?' · available':'');tile.append(img);
   return tile;
  }));
+ if(shown.length<icons.length){
+  const more=document.createElement('small');more.className='turn-more';more.textContent='+'+(icons.length-shown.length);
+  rail.append(more);
+ }
 }
 // In battle the label names only the place, in title case: the enemy's name is on its health plate.
 const placeName=l=>l.split(' · ')[0].toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
@@ -40,7 +47,8 @@ const affName=a=>a[0].toUpperCase()+a.slice(1);
 // Skills recharge: after use a skill needs two more turns (one with Steady Hands); Guard recharges a turn faster.
 const skillCd=()=>state.steady?1:2;
 // Battle tips show the first time a pattern is met, and again on a retry after a loss. Winning marks them learned.
-function tipOnce(c,t){if(!t)return '';const k=t.trim().slice(0,48);if(c.retry||!(state.tips||[]).includes(k)){(c.tipsShown??=new Set).add(k);return t}return ''}
+const tipKey=t=>t.trim().slice(0,48);
+function tipOnce(c,t){return t&&(c.retry||!(state.tips||[]).includes(tipKey(t)))?t:''}
 function tipsLearned(c){if(!c?.tipsShown)return;state.tips??=[];for(const k of c.tipsShown)if(!state.tips.includes(k))state.tips.push(k);save()}
 function turnDone(c,i,cmd){if(cmd==='skill'||cmd==='cover')c.cd[i]=Math.max(1,skillCd()-(c.fast?.[i]||0)-perk(c.heroes[i].id,'cd'));else c.cd[i]=Math.max(0,c.cd[i]-(cmd==='guard'||cmd==='prepare'?2:1))}
 const compactCombat=()=>matchMedia('(pointer:coarse), (max-width:950px)').matches;
@@ -89,7 +97,7 @@ function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();view.pa
  const opening=D.opening?.(c);
  if(opening)opening.then(()=>{if(combat===c)newRound(c)});else newRound(c)}
 // Each round: the foes choose their plans, then a fight may play a beat (Brine's harpoon) before the heroes act.
-function newRound(c=combat){c.def.plans(c);c.acted=c.def.chooseOrder?.(c)?new Set():null;c.actor=-1;busy=true;
+function newRound(c=combat){c.enemyIndex=null;c.def.plans(c);c.acted=c.def.chooseOrder?.(c)?new Set():null;c.actor=-1;busy=true;
  const beat=c.def.roundStart?.(c);if(beat)beat.then(()=>{if(combat===c)advance(c)});else advance(c)}
 // A story beat inside a fight: one message with the speaker's portrait, held long enough to read (a tap skips it).
 async function battleBeat(c,face,title,text){busy=true;battleStats(c);battleMarks(c);controls('Battle',title,text,[],face);skipHint();await hold(clamp(1400+text.length*16,2400,4400))}
@@ -142,16 +150,14 @@ function hitTag(H,foe,hit){if(hit.breaks)return foe.shellName==='Shield wall'?'s
 // The short form fits one line on a phone: "24 dmg ×1.25 · 144 → 120 HP".
 const preview=(c,H,cmd,foe,short)=>{if(foe.submerged)return 'underwater: no damage, and it bites back';const d=heroDamage(c,H,cmd,foe).dmg,n=affNote(AFF[H.id],foe.aff),m=affMul(AFF[H.id],foe.aff);return d+' dmg'+(short?(m!==1?' ×'+m:''):n?' ('+n+')':'')+' · '+(short?'':foe.short.replace(/^(Left|Right) /,'')+' ')+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
 function renderBattle(){
- const c=combat,D=c.def,a=c.actor,H=c.heroes[a],face=HEROES[H.id].face;
+ const c=combat,D=c.def,a=c.actor,H=c.heroes[a];
  D.onRender?.(c);battleStats(c);battleMarks(c);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},120);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},600);
  if(c.step==='target')return renderTarget();
  if(c.step==='tag')return renderTag();
  const deaf=H.ring>0,skillOn=c.step==='skill',name=skillName(c,H.id),cd=c.cd[a];selectSkill=skillOn;
- // The folded intent belongs to the main commands. The Skill view uses that space for the move and its preview.
  const compact=compactCombat(),alive=c.foes.filter(f=>f.hp>0),one=alive.length===1?alive[0]:null;
- let body=skillOn?'':D.intent(c,H);
+ let body='';
  const tip=deaf||skillOn?'':tipOnce(c,D.tip?.(c,H));
- if(tip)body+=' <b class="tip">'+tip+'</b>';
  if(deaf)body+=' <b>'+H.name+' is deafened: no skills this round.</b>';
  else if(skillOn){
   const heading=H.id==='tessa'?'Mend · '+techOf('tessa'):name;
@@ -174,20 +180,7 @@ function renderBattle(){
  // Mark a command the player has not used yet, such as Sweep, Kick, Signal Brine or Tag.
  const plain=['Attack','Skill','Guard','Back','Confirm','Cover','Prepare','Mend'];
  for(const b of panel.querySelectorAll('.actions button')){const k=b.textContent.replace(/ ⟳\d+$/,'');if(!b.disabled&&!plain.includes(k)&&skillName(c,H.id)!==k&&!(state.usedCmds||[]).includes(k)){b.classList.add('new-cmd');b.addEventListener('click',()=>{(state.usedCmds??=[]).push(k);save()},{once:true})}}
- if(!skillOn && body){
-  const details=document.createElement('details'), summary=document.createElement('summary');
-  // The summary names the turn on large screens. On a landscape phone it is the short line instead: the threat
-  // and what this hero can do about it ("Charge → Mara · Rowan can Cover"), and opening it shows the full text in
-  // a box over the heroes' side of the field, so the foe, its warning and its health stay in view.
-  const short=threatLine(c,H);
-  summary.innerHTML='<span class="sum-long">'+H.name+' · Intent</span><span class="sum-short">'+short+'</span>';details.className='turn-intent';
-  const description=panel.querySelector('p');description.before(details);details.append(summary,description);
-  const pop=document.createElement('div');pop.className='intent-pop';pop.innerHTML=description.innerHTML;view.parentElement.append(pop);
-  details.addEventListener('toggle',placeIntentPop);
-  // A first-time tip shouldn't hide behind the folded intent on a phone: open it for that turn.
-  if(tip)details.open=true;
-  placeIntentPop();
- }
+ showBattleIntent(c,tip);
  fitCommandBar();
 }
 // Short suggestions for the threat line, using the party and commands this hero actually has.
@@ -216,37 +209,71 @@ function fitCommandBar(){const c=combat,frame=view.parentElement,row=panel.query
  // A centred row that overflows spills both ways, which scrollWidth doesn't see: add up the buttons instead.
  const need=()=>{const cs=getComputedStyle(row),bs=[...row.children],used=bs.reduce((n,b)=>n+b.getBoundingClientRect().width,0)+(parseFloat(cs.columnGap)||0)*Math.max(0,bs.length-1)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
   return {over:used>row.clientWidth+1,w:Math.ceil(panel.offsetWidth+used-row.clientWidth+2)}};
- // The bar shares its row with the party cards: it never takes so much that a card is cut off. c.barRoom remembers,
- // for this battle, the widest bar that left every card whole.
- const cards=()=>[...stats.children].filter(e=>e.offsetParent&&e.querySelector('.hud-face')),
-  short=()=>Math.max(0,...cards().map(e=>e.scrollWidth-e.clientWidth));
- const fit=()=>{const cap=Math.min(frame.clientWidth*.58,c.barRoom||Infinity);row.classList.remove('tight');let n=need();
-  // Past the widest bar, two-word labels wrap onto two lines rather than spill out of their buttons; the bar then
-  // takes only what the wrapped row needs.
-  if(n.w>cap+1){row.classList.add('tight');n=need()}
-  if(n.over&&n.w>(c.barW||0)||c.barW>cap){c.barW=Math.min(Math.max(n.w,c.barW||0),cap);frame.style.setProperty('--bar-w',c.barW+'px')}};
- fit();const s=short();
- if(s>1){c.barRoom=Math.floor(panel.offsetWidth-s*cards().length-4);fit()}}
-// The short line: each foe's threat once, then what the hero whose turn it is can do about it.
-function threatLine(c,H){
- const groups=new Map();
- for(const f of c.foes.filter(f=>f.hp>0&&!f.hidden&&f.plan?.chip)){const [verb,who]=(c.def.markText?.(c,f)||f.plan.chip).split(' → ');const g=groups.get(verb)||[];if(who&&!g.includes(who))g.push(who);groups.set(verb,g)}
- const chips=[...groups].map(([verb,who])=>who.length?verb+' → '+who.join(', '):verb);
- const hint=c.def.hint?.(c,H)||'';
- return [chips.join(' · '),hint].filter(Boolean).join(' · ')||'No threat this turn';
+ const cap=frame.clientWidth*.58;row.classList.remove('tight');let n=need();
+ // Past the widest bar, two-word labels wrap onto two lines rather than spill out of their buttons; the bar then
+ // takes only what the wrapped row needs.
+ if(n.w>cap+1){row.classList.add('tight');n=need()}
+ if(n.over&&n.w>(c.barW||0)){c.barW=Math.min(n.w,cap);frame.style.setProperty('--bar-w',c.barW+'px')}}
+// Use the encounter's wording so previews and markers describe the same plan.
+const intentLabel=(c,f)=>c.def.markText?.(c,f)||f.plan.chip;
+const counterResult=p=>/^(Sweep broken|Pressure vented|Valve jammed|Flare blown out|Shaken off)$/.test(p.chip||'');
+function threatLine(c,hint){
+ const foes=pendingFoes(c).filter(f=>f.plan.chip&&f.k!=='governor');
+ const first=foes.find(f=>f.i===c.enemyIndex)||foes.find(f=>counterResult(f.plan))||foes.find(f=>f.plan.act==='horse'&&isDanger(f.plan))||
+  foes.find(f=>isDanger(f.plan)&&(f.plan.targets?.length>1||f.plan.windup))||
+  foes.find(f=>isDanger(f.plan))||foes.find(willAct)||foes[0];
+ if(!first)return 'No enemy action pending';
+ // Quell's hook is a timed response, including a confirmation when a counter is already set.
+ if(first.k==='quell'&&first.plan.act==='hook')return first.short+' · '+first.plan.chip+(hint?' · '+hint:'');
+ if(first.k==='engine'&&first.plan.act==='pressure'){
+  if(hint?.startsWith('Gust the engine'))return 'Pressure building · Gust vents it';
+  if(hint?.startsWith('Harpoon the engine'))return 'Pressure building · Harpoon jams it';
+ }
+ return first.short+' · '+intentLabel(c,first);
+}
+function showBattleIntent(c,tip=''){
+ const H=c.heroes[c.actor],details=document.createElement('details'),summary=document.createElement('summary');
+ const label=document.createElement('span'),description=document.createElement('p');
+ // On an enemy's turn there is no hero to advise: the hint is empty (not false, which threatLine can't read as text).
+ const hint=(c.enemyIndex==null&&H&&c.def.hint?.(c,H))||'';
+ label.className='sum-short';label.textContent=threatLine(c,hint);details.className='turn-intent';
+ summary.setAttribute('aria-label',label.textContent+' · Enemy details');
+ // The disclosure holds the full enemy list, including HP and the names of secondary attackers.
+ const lines=visibleFoes(c).map(f=>{
+  const chip=f.i>=(c.enemyIndex??0)&&f.plan?.chip?intentLabel(c,f):'Already acted';
+  const hp=c.quietHUD?' <small>'+f.show+'/'+f.max+' HP</small>':'';
+  return '<span class="intent-entry"><b>'+f.short+'</b> · '+chip+hp+'</span>';
+ });
+ const context=!c.quietHUD&&(c.vale||c.key==='gate')&&c.enemyIndex==null&&H?c.def.intent?.(c,H):'';
+ description.innerHTML=(hint?'<span class="intent-counter">'+hint+'</span>':'')+lines.join('')+
+  (tip?'<b class="tip">'+tip+'</b>':'')+(context?'<span class="intent-context">'+context+'</span>':'');
+ summary.append(label);details.append(summary,description);panel.querySelector('.actions').before(details);
+ const pop=document.createElement('div');pop.className='intent-pop';pop.innerHTML=description.innerHTML;pop.hidden=true;view.parentElement.append(pop);
+ if(c.enemyIndex==null&&!c.quietHUD){
+  const newTip=tip&&tip!==c.lastIntentTip;
+  if(newTip)c.lastIntentTip=tip;
+  details.open=!!(newTip||c.intentOpen);
+ }
+ summary.addEventListener('click',()=>{if(c.enemyIndex==null&&!c.quietHUD)c.intentOpen=!details.open});
+ details.addEventListener('toggle',()=>{
+  if(!details.isConnected)return;
+  if(details.open&&tip)(c.tipsShown??=new Set).add(tipKey(tip));
+  placeIntentPop();
+ });
+ placeIntentPop();
 }
 // The expanded intent goes where it hides the least: under the health plates at the top, or above the party cards.
 // Foes, their warnings and their plates weigh most, then the markers over the heroes, then the heroes themselves.
 function placeIntentPop(){
  const pop=document.querySelector('.intent-pop'),frame=view.parentElement;if(!pop)return;
- const open=!!panel.querySelector('.turn-intent[open]');pop.hidden=!open;if(!open)return;
- const F=frame.getBoundingClientRect(),S=stats.getBoundingClientRect(),P=panel.getBoundingClientRect(),vis=e=>e.offsetParent&&!e.hidden;
+ const open=matchMedia('(orientation:landscape)').matches&&!!panel.querySelector('.turn-intent[open]');pop.hidden=!open;if(!open)return;
+ const F=frame.getBoundingClientRect(),P=panel.getBoundingClientRect(),vis=e=>e.offsetParent&&!e.hidden;
  const rects=(sel,w)=>[...view.querySelectorAll(sel)].filter(vis).map(e=>({r:e.getBoundingClientRect(),w,foe:w>=10}));
  const things=[...[...view.querySelectorAll('img.unit')].filter(e=>vis(e)&&!/^unit-\d$/.test(e.id)).map(e=>({r:e.getBoundingClientRect(),w:10,foe:true})),
-  ...rects('.intent',10),...rects('.enemy-plate',10),...rects('.threat',6),...rects('.turn-diamonds',3),
+  ...rects('.intent',10),...rects('.enemy-plate',10),...rects('.target-ring',14),...rects('.threat',6),...rects('.turn-diamonds',3),
   ...[...view.querySelectorAll('img.unit')].filter(e=>vis(e)&&/^unit-\d$/.test(e.id)).map(e=>({r:e.getBoundingClientRect(),w:1}))].filter(t=>t.w);
  const hudTop=Math.max(F.top+8,...[...view.querySelectorAll('.enemy-health,.badge')].filter(vis).map(e=>e.getBoundingClientRect().bottom+6));
- const left=Math.max(F.left+6,S.left),floor=Math.min(S.top,P.top)-6,over=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+ const left=F.left+8,floor=P.top-6,over=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
  let best=null;
  for(const at of ['top','bottom']){
   // Width: up to the first foe-side thing in the band the box would use, and never past the command bar.
@@ -254,8 +281,8 @@ function placeIntentPop(){
   let h=90,right=Infinity;
   for(let k=0;k<4;k++){
    const top=at==='top'?hudTop:floor-h,bottom=at==='top'?hudTop+h:floor,was=right;
-   right=Math.min(right,P.left-8,F.left+Math.min(F.width*.62,460),...things.filter(t=>t.foe&&t.r.bottom>top&&t.r.top<bottom&&t.r.right>left+150).map(t=>t.r.left-6));
-   pop.style.width=Math.max(170,right-left)+'px';pop.style.maxHeight=Math.max(60,floor-hudTop)+'px';h=pop.offsetHeight||h;
+   right=Math.min(right,P.right,F.left+Math.min(F.width*.62,460),...things.filter(t=>t.foe&&t.r.bottom>top&&t.r.top<bottom&&t.r.right>left+150).map(t=>t.r.left-6));
+   pop.style.width=Math.max(170,right-left)+'px';pop.style.maxHeight=Math.min(view.classList.contains('quiet-battle-hud')?112:Infinity,Math.max(60,floor-hudTop))+'px';h=pop.offsetHeight||h;
    if(k&&right===was)break}
   const box={left,right:left+Math.max(170,right-left),top:at==='top'?hudTop:floor-h,bottom:at==='top'?hudTop+h:floor};
   const cost=things.reduce((n,t)=>n+t.w*over(box,t.r),0)+(box.bottom>floor+1||box.top<hudTop-1?1e6:0);
@@ -285,7 +312,8 @@ function renderTarget(){
   b.classList.add('target-arrow',direction);b.setAttribute('aria-label',direction==='previous'?'Previous target':'Next target');
   b.replaceChildren(glyph,...(compact?[]:[direction==='previous'?'Prev':'Next']));
  }
- confirm?.classList.add('default');confirm?.focus({preventScroll:true});fitCommandBar()}
+ showBattleIntent(c);
+ confirm?.classList.add('default');confirm?.focus({preventScroll:true});fitCommandBar();battleMarks(c)}
 function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const i=(c.sel+d*k+n*2)%n;if(c.foes[i].hp>0&&!c.foes[i].hidden){c.sel=i;break}}renderTarget()}
 function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0||c.foes[i].hidden)return;if(c.sel===i)return act(c.pending,i);c.sel=i;renderTarget()}
 document.addEventListener('keydown',e=>{
@@ -336,10 +364,10 @@ async function act(cmd,ti=null){
    if(hit.bonus.some(b=>b.startsWith('flank')))spark(foe.uid,'#9ff5f4','slash');
    if(hit.bonus.some(b=>b.startsWith('covered')))spark(a,'#ffdc89','ward');
    numberAt(foe.uid,'−'+dmg,hitTag(H,foe,hit));foe.show=foe.hp;D.onContact?.(c);battleStats(c);
-   controls('Action',H.name,msg,[],face);
+   controls('Action',H.name,msg,[],face);showBattleIntent(c);battleMarks(c);
    if(hit.breaks){spark(foe.uid,'#8deaff','smash');D.onShellBreak?.(c,foe);battleMarks(c)}});
   if(foe.hp<=0)foeDown(foe);
- }else{controls('Action',H.name,msg,[],face);await pause(300)}
+ }else{controls('Action',H.name,msg,[],face);showBattleIntent(c);await pause(300)}
  battleStats(c);battleMarks(c);skipHint();
  // A plain hit the player has seen before reads quickly; anything with more going on (a break, a knockout, a
  // tip-worthy bonus, a support move) keeps the longer hold.
@@ -397,11 +425,18 @@ async function foeAttack(c,f,lines){
 async function enemies(c){
  const D=c.def,lines=[];busy=true;
  for(const f of c.foes){
-  if(f.hp<=0||!f.plan||combat!==c)continue;
+  if(combat!==c)return;
+  if(f.hp<=0||!f.plan)continue;
+  c.enemyIndex=f.i;
+  if(willAct(f)){
+   controls('Enemy turn',f.short,'',[]);showBattleIntent(c);
+  }
+  battleStats(c);battleMarks(c);
   if(await D.foeTurn?.(c,f,lines))continue;
   if(f.plan.act==='none'){if(f.plan.line)lines.push(f.plan.line);continue}
   await foeAttack(c,f,lines);battleStats(c)}
  if(combat!==c)return;
+ c.enemyIndex=c.foes.length;clearMarks();
  D.afterFoes?.(c,lines);
  const bled=c.heroes.filter(h=>h.bleed&&h.hp>0);bled.forEach(h=>{const i=c.heroes.indexOf(h);h.hp=Math.max(0,h.hp-4);h.bleed--;numberAt(i,'−4');if(!h.hp){const el=document.getElementById('unit-'+i);if(el)el.style.opacity='.32'}});
  if(bled.length)lines.push(bled.map(h=>h.name).join(' and ')+' bleed'+(bled.length>1?'':'s')+' for 4.');
@@ -455,8 +490,10 @@ function battleDefeat(c){const D=c.def;if(c.practice)return D.endPractice(c);mod
  controls('Party defeated','Regroup',D.defeatText||'The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>D.retry(c)],['Step back',()=>D.stepBack(c)]])}
 // A party card: portrait, name, HP, and the skill gauge, full when the skill is ready and filling as it recharges.
 function partyPlate(c,h,i){
- const cd=c.cd[i],max=Math.max(skillCd(),cd,1),gauge=(label,pct,text,title)=>'<div class="hud-gauge" title="'+title+'"><b>'+label+'</b><i aria-hidden="true"><u style="width:'+clamp(pct,0,100)+'%"></u></i><small>'+text+'</small></div>';
- return '<em class="hud-diamond"><img class="hud-face" src="'+art[HEROES[h.id].face]+'" alt=""></em><strong>'+h.name+'</strong>'+gauge('HP',100*h.hp/h.max,h.hp+'/'+h.max,'Health')+gauge('SK',100*(max-cd)/max,cd?'⟳'+cd:'ready','Skill: '+(cd?'ready in '+cd:'ready'))}
+ const cd=c.cd[i],max=Math.max(skillCd(),cd,1);
+ const skill=h.hp<=0?'Down':h.ring?'Sealed':cd?cd+' '+(cd===1?'turn':'turns'):'Ready';
+ const gauge=(label,pct,text,title)=>'<div class="hud-gauge" title="'+title+'"><b>'+label+'</b><i aria-hidden="true"><u style="width:'+clamp(pct,0,100)+'%"></u></i><small>'+text+'</small></div>';
+ return '<em class="hud-diamond"><img class="hud-face" src="'+art[HEROES[h.id].face]+'" alt=""></em><strong>'+h.name+'</strong><em class="hud-stack-skill" title="Skill">'+skill+'</em>'+gauge('HP',100*h.hp/h.max,h.hp+'/'+h.max,'Health')+gauge('SK',100*(max-cd)/max,cd?'⟳'+cd:'ready','Skill: '+(cd?'ready in '+cd:'ready'))}
 // The party cards sit in the scene just above the command panel, whatever its height.
 // An angled view, as in the concept art: on each side the fighter furthest left stands furthest back
 // (higher on screen, drawn behind) and the line steps forward towards the camera going right.
@@ -465,6 +502,23 @@ function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;con
  for(const row of rows){const els=row.filter(Boolean).sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)),n=els.length;
   // The line's total rise stops growing past three: a fourth hero would lift the back one off the ground.
   els.forEach((el,k)=>{const back=n>1?(n-1-k)/(n-1):0;el.style.setProperty('--depth-y',Math.round((back-.5)*step*Math.min(n-1,2))+'px');el.style.zIndex=20+k})}}
+// In landscape the command strip and party stack occupy opposite corners. Lift only the units
+// that stand over one of those corners, keeping their footing steady through a menu or action.
+function liftLandscapeUnits(c){
+ if(!c||busy||!panel.querySelector('.actions button'))return;
+ // The strip and its intent line, not the skill or target text that opens above them for a moment: a lift is kept
+ // for the rest of the fight, so measuring that text would leave the party standing high and bunched together.
+ const zones=[...panel.querySelectorAll('.actions,.turn-intent'),stats].filter(el=>el.offsetHeight>0).map(el=>el.getBoundingClientRect());
+ const landscape=view.getBoundingClientRect();
+ for(const u of view.querySelectorAll('img.unit:not([hidden])')){
+  const r=u.getBoundingClientRect();
+  if(!r.width||!r.height)continue;
+  const old=parseFloat(u.style.getPropertyValue('--stack-lift'))||0;
+  const top=Math.min(...zones.filter(z=>r.left<z.right-6&&r.right>z.left+6).map(z=>z.top));
+  const lift=Math.min(Math.max(0,r.top+old-landscape.top-24),Math.max(0,Math.round(r.bottom+old-top+5)));
+  if(lift>old+1)u.style.setProperty('--stack-lift',lift+'px');
+ }
+}
 // A fighter drawn past the left or right edge of the field (big sprites on squarer screens) is nudged back in. It uses
 // the layout box, so a lunge in progress doesn't count.
 function keepInField(){const W=view.clientWidth;
@@ -473,7 +527,8 @@ function keepInField(){const W=view.clientWidth;
   const s=left<0?-left:right>W?W-right:0,now=parseFloat(u.style.getPropertyValue('--edge-shift'))||0;
   if(Math.abs(s-now)>1)u.style.setProperty('--edge-shift',Math.round(s)+'px')}}
 function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stageDepth(combat);keepInField();const frame=view.parentElement;frame.style.setProperty('--command-bottom',(stats.offsetHeight+9)+'px');frame.style.setProperty('--command-width',panel.offsetWidth+'px');frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
- // Fighters standing low in the scene step up the battlefield so the cards never hide them.
+ if(matchMedia('(orientation:landscape)').matches){liftLandscapeUnits(combat);return}
+ // In portrait the party cards sit above the command panel.
  const units=[...view.querySelectorAll('img.unit')],top=stats.getBoundingClientRect().top;if(!units.length||!stats.children.length)return;
  const cards=[...stats.children].map(e=>e.getBoundingClientRect()),max=view.clientHeight*.16,px=v=>parseFloat(v)||0;
  const lift=px(view.style.getPropertyValue('--unit-lift'));
@@ -481,17 +536,12 @@ function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stage
  const feet=u=>u.getBoundingClientRect().bottom+(px(u.style.getPropertyValue('--unit-lift'))||lift),under=u=>{const r=u.getBoundingClientRect();return cards.filter(k=>r.right>k.left+8&&r.left<k.right-8)};
  const need=Math.max(0,...units.filter(u=>under(u).length).map(u=>feet(u)-top+4));
  const want=Math.round(clamp(need,0,max));if(Math.abs(want-lift)>2)view.style.setProperty('--unit-lift',want+'px');
- // Landscape phones: a foe standing low on the right steps up clear of the command bar. It keeps the height it
- // reached for the rest of the fight (measured on the command turn only), so it doesn't bob between turns.
- const c=combat;if(!c||!panel.querySelector('.turn-intent')||!barBeside())return;
- const P=panel.getBoundingClientRect();c.foeLift??={};
- for(const u of units.filter(u=>!/^unit-\d$/.test(u.id)&&u.offsetParent)){const r=u.getBoundingClientRect(),now=px(u.style.getPropertyValue('--unit-lift'))||0;
-  if(r.right<P.left+12||r.left>P.right-12)continue;
-  const base=now?r.bottom+now-want:r.bottom,need=Math.round(clamp(base-Math.min(P.top,P.bottom-104)+4,0,max));
-  if(need>(c.foeLift[u.id]||0)+2){c.foeLift[u.id]=need;u.style.setProperty('--unit-lift',(want+need)+'px')}}}
+}
 {const o=new ResizeObserver(()=>{alignPartyHUD();placeIntentPop()});for(const el of [view.parentElement,panel,view])o.observe(el)}
 function battleStats(c){
- const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},firstFoe=c.foes.find(f=>f.hp>0);
+ const D=c.def,tag=(t,k='')=>'<em class="tag '+k+'">'+t+'</em>',last=c.lastShown||{hp:c.heroes.map(h=>h.hp),foe:c.foes.map(f=>f.show)},foes=visibleFoes(c),firstFoe=foes[0];
+ c.quietHUD||=c.key==='drowned'&&c.kind==='engine'||foes.length>=4;
+ view.classList.toggle('quiet-battle-hud',!!c.quietHUD);
  stats.className='stats';
  stats.innerHTML=c.heroes.map((h,i)=>{
   const classes=(h.hp<last.hp[i]?'dropped':'')+(i===c.actor&&!busy&&h.hp>0?' active':'');
@@ -501,7 +551,9 @@ function battleStats(c){
   +(D.extraStats?.(c)||'');
  let enemyHUD=view.querySelector('.enemy-health');
  if(!enemyHUD){enemyHUD=document.createElement('div');enemyHUD.setAttribute('role','group');enemyHUD.className='enemy-health';enemyHUD.setAttribute('aria-label','Enemy health');view.append(enemyHUD)}
- enemyHUD.innerHTML=c.foes.filter(f=>!f.hidden).map(f=>'<div class="enemy-plate'+(c.step==='target'&&c.sel===f.i?' selected':'')+'"><strong>'+f.short+'</strong><small>HP '+f.show+'/'+f.max+'</small><meter aria-label="'+f.short+' health" min="0" max="'+f.max+'" value="'+f.show+'"></meter><div>'+(f.hp>0?(f.shell?tag(f.shellName||'Shell','shield'):'')+(f.exposed?tag(f.openTag||'Open','foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(D.foeTags?.(c,f)||''):tag('Beaten'))+'</div></div>').join('');
+ const focused=c.step==='target'?c.foes[c.sel]:null;
+ const plates=c.quietHUD?[foes.includes(focused)?focused:firstFoe].filter(Boolean):c.foes.filter(f=>!f.hidden);
+ enemyHUD.innerHTML=plates.map(f=>'<div class="enemy-plate'+(c.step==='target'&&c.sel===f.i?' selected':'')+'"><strong>'+f.short+'</strong><small>HP '+f.show+'/'+f.max+'</small><meter aria-label="'+f.short+' health" min="0" max="'+f.max+'" value="'+f.show+'"></meter><div>'+(f.hp>0?(f.shell?tag(f.shellName||'Shell','shield'):'')+(f.exposed?tag(f.openTag||'Open','foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(D.foeTags?.(c,f)||''):tag('Beaten'))+'</div></div>').join('');
  if(c.acted&&!busy&&c.step==='cmd')c.heroes.forEach((hero,i)=>{
   if(hero.hp<=0||c.acted.has(i)||i===c.actor)return;
   const tile=stats.children[i],button=document.createElement('button');button.className='choose-hero';button.textContent='Use '+hero.name;
@@ -554,19 +606,27 @@ function battleMarks(c){if(mode!=='encounter')return;
  c.foes.forEach(f=>{
   const el=document.getElementById('unit-'+f.uid);if(!el)return;el.classList.remove(...[...el.classList].filter(k=>k.startsWith('tell-')));
   el.classList.toggle('targeted',c.step==='target'&&c.sel===f.i&&!busy);el.classList.toggle('dim',c.step==='target'&&c.sel!==f.i&&!busy);
-  if(f.hp<=0||f.hidden||!f.plan)return;
-  const p=f.plan,danger=p.danger??['charge','pounce','lunge','thrust','bell','sweep'].includes(p.act);
+  if(f.hp<=0||f.hidden||!f.plan||f.i<(c.enemyIndex??0))return;
+  const p=f.plan,danger=isDanger(p);
   if(p.tell)el.classList.add('tell-'+p.tell);
   pose(el,FOE_POSE[el.dataset.set]?.(p)||0);
   c.def.onMark?.(c,f,el);
-  const label=c.def.markText?.(c,f)||p.chip;
-  const intent=above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':'')+(el.classList.contains('targeted')?' selected':''),label);
-  intent.title=p.chip;
-  if(c.step==='target'&&c.sel===f.i&&!busy){const r=el.getBoundingClientRect(),ring=document.createElement('i');ring.className='cursor target-ring';ring.setAttribute('aria-hidden','true');ring.style.cssText='transform:none;left:'+(r.left+r.width/2-box.left)+'px;top:'+(r.bottom-box.top-2)+'px;width:'+r.width*.74+'px';view.append(ring)}
-  if(p.act==='none'||c.def.noThreat?.(c,f))return;
+  const label=intentLabel(c,f);
+  if(!c.quietHUD){
+   const intent=above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':'')+(el.classList.contains('targeted')?' selected':''),label);
+   intent.title=p.chip;
+  }
+  if(c.step==='target'&&c.sel===f.i&&!busy){
+   const r=el.getBoundingClientRect(),panelBox=panel.getBoundingClientRect(),center=r.left+r.width/2,width=r.width*.74;
+   const aboveControls=center+width/2>panelBox.left&&center-width/2<panelBox.right;
+   const bottom=aboveControls?Math.min(r.bottom-2,panelBox.top-7):r.bottom-2;
+   const ring=document.createElement('i');ring.className='cursor target-ring';ring.setAttribute('aria-hidden','true');
+   Object.assign(ring.style,{transform:'none',left:(center-box.left)+'px',top:(bottom-box.top)+'px',width:width+'px'});view.append(ring);
+  }
+  if(!willAct(f)||c.def.noThreat?.(c,f))return;
   for(const t of new Set(p.targets||[p.t])){
    if(t==null||!c.heroes[t]?.hp)continue;
-   const warnings=threats.get(t)||[];warnings.push({danger,label});threats.set(t,warnings);
+   const warnings=threats.get(t)||[];warnings.push({danger,label:f.short+' · '+label});threats.set(t,warnings);
   }
  });
  for(const [t,warnings] of threats){
@@ -577,9 +637,13 @@ function battleMarks(c){if(mode!=='encounter')return;
   marker.title=desc;marker.setAttribute('role','img');marker.setAttribute('aria-label',desc);
   if(count>1){const tally=document.createElement('span');tally.textContent=count;marker.append(tally)}
  }
- if(barBeside())placeIntentPop();
+ placeIntentPop();
 }
-addEventListener('resize',()=>{const c=combat;if(mode==='encounter'&&c?.def){c.def.layout?.(c,true);battleMarks(c)}});
+addEventListener('resize',()=>{
+ const c=combat;if(mode!=='encounter'||!c?.def)return;
+ for(const u of view.querySelectorAll('img.unit'))u.style.removeProperty('--stack-lift');
+ c.def.layout?.(c,true);alignPartyHUD();battleMarks(c);
+});
 // Wait so a message can be read; a click, Enter or Space moves on sooner.
 function hold(ms){return new Promise(res=>{let t;const end=()=>{clearTimeout(t);document.removeEventListener('click',end,true);document.removeEventListener('keydown',key,true);res()};const key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();end()}};t=setTimeout(end,ms);document.addEventListener('click',end,true);document.addEventListener('keydown',key,true)})}
 
@@ -630,7 +694,7 @@ function renderTag(){
  const body=small?'Costs '+H.name+'’s turn · '+c.bench.filter(b=>b.hp>0).map(b=>b.name+': '+move(b)).join(' · ')+' · Bell in '+bellIn(c)
   :'Tagging costs '+H.name+'’s turn. The hero who comes in acts at once with a tag-in move. On the bench, heroes recover when'+bell;
  controls('Tag in',H.name+' tags out',body,[...c.bench.map((b,k)=>b.hp>0?[b.name+' '+b.hp+'/'+b.max+(small?'':' · '+move(b)),()=>act('tag:'+k)]:[b.name+' · fallen',null]),['Back',()=>{c.step='cmd';renderBattle()}]],HEROES[H.id].face);
- const list=panel.querySelector('p');if(list&&!compactCombat())list.innerHTML+=c.bench.filter(b=>b.hp>0).map(b=>'<span class="skill-desc">'+b.name+' ('+b.hp+'/'+b.max+' HP) · '+TAG_MOVES[b.id]?.[0]+': '+TAG_MOVES[b.id]?.[1]+'.</span>').join('');fitCommandBar()}
+ const list=panel.querySelector('p');if(list&&!compactCombat())list.innerHTML+=c.bench.filter(b=>b.hp>0).map(b=>'<span class="skill-desc">'+b.name+' ('+b.hp+'/'+b.max+' HP) · '+TAG_MOVES[b.id]?.[0]+': '+TAG_MOVES[b.id]?.[1]+'.</span>').join('');showBattleIntent(c);fitCommandBar()}
 // The hardtack ration (a station keepsake): the bench eats while it waits, 5 HP a round.
 function benchMeal(c){if(c.bench?.length&&typeof keepsake==='function'&&keepsake('hardtack'))c.bench.forEach(b=>{if(b.hp>0)b.hp=Math.min(b.max,b.hp+5)})}
 const bellIn=c=>bellEvery()-((c.round-1)%bellEvery());

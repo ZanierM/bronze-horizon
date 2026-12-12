@@ -17,12 +17,21 @@ const FIGHTS={milljaw:'startValeNow("milljaw")',hounds:'state.joined=true;startV
  harrow:'Object.assign(state,{joined:true,mage:true,tessa:true,party:["rowan","mara","tessa"]});startRoadNow("harrow")',
  gulls:salt('gulls'),crabs:salt('crabs'),eel:salt('eel'),cutters:salt('cutters'),quell:salt('quell',1),
  lampreys:drown('lampreys'),sentry:drown('sentry'),divers:drown('divers'),engine:drown('engine')};
-const measure=(label)=>{const R=e=>{const b=e.getBoundingClientRect();return {l:b.left,t:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}};
+const measure=({label,fight})=>{const R=e=>{const b=e.getBoundingClientRect();return {l:b.left,t:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}};
  const over=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));
  const panel=document.getElementById('panel'),P=R(panel),pop=document.querySelector('.intent-pop:not([hidden])'),PO=pop&&pop.offsetParent?R(pop):null;
  const vis=e=>e.offsetParent&&!e.hidden&&getComputedStyle(e).visibility!=='hidden';
  const foes=[...document.querySelectorAll('img.unit')].filter(u=>vis(u)&&!/^unit-\d$/.test(u.id)&&!u.classList.contains('down')&&parseFloat(getComputedStyle(u).opacity)>.5);
  const issues=[];
+ if(innerWidth>innerHeight){
+  const frame=R(document.querySelector('.frame')),stack=R(document.getElementById('stats'));
+  const cards=[...document.querySelectorAll('#stats>.active, #stats>span:has(.hud-face)')].filter(vis).map(R);
+  if(P.l>frame.l+frame.w*.04||P.r>stack.l+1)issues.push('landscape commands are out of the left corner');
+  if(cards.length&&stack.r<frame.r-frame.w*.04)issues.push('landscape party stack is out of the right corner');
+  if(cards.some((card,i)=>i>0&&(card.t<cards[i-1].b-1||Math.abs(card.l-cards[0].l)>1)))issues.push('party vitals do not form one column');
+  if([...document.querySelectorAll('#stats .hud-gauge:first-of-type small')].some(n=>!vis(n)))issues.push('party HP readout is hidden');
+ }
+
  for(const u of foes){const r=R(u),a=r.w*r.h;for(const [nm,box] of [['panel',P],['pop',PO]])if(box){const pc=over(r,box)/a;if(pc>(r.h>innerHeight*.4?.15:.06))issues.push(nm+' covers '+u.id+' '+Math.round(pc*100)+'%')}}
  for(const e of [...document.querySelectorAll('.intent,.enemy-plate')].filter(vis))for(const [nm,box] of [['panel',P],['pop',PO]])if(box&&over(R(e),box)>4)issues.push(nm+' covers '+e.className+' "'+e.textContent.slice(0,20)+'"');
  for(const b of [...panel.querySelectorAll('.actions button')].filter(vis)){const r=R(b);
@@ -36,6 +45,15 @@ const measure=(label)=>{const R=e=>{const b=e.getBoundingClientRect();return {l:
  for(const e of document.querySelectorAll('#stats>span'))if(e.offsetParent&&e.scrollWidth>e.clientWidth+1)issues.push((e.querySelector('strong')?.textContent||'card')+' card cut off ('+e.clientWidth+'px, bar '+getComputedStyle(view.parentElement).getPropertyValue('--bar-w')+')');
  const sel=document.querySelector('.enemy-plate.selected');if(sel&&over(R(sel),P)>4)issues.push('selected plate covered');
  const sum=panel.querySelector('.turn-intent .sum-short');if(sum&&sum.offsetParent&&sum.getClientRects().length&&sum.getBoundingClientRect().height>34)issues.push('short line over two lines: '+sum.textContent);
+ if(['engine','sentinel'].includes(fight)){
+  if(panel.querySelector('.actions button')&&!sum?.offsetParent)issues.push('intent summary is missing from '+label);
+  const rail=document.querySelector('.turn-diamonds');
+  const current=rail?.querySelectorAll('.current');
+  if(current?.length!==1)issues.push('expected one acting portrait during '+label);
+  if(rail?.querySelector('[data-combatant=Governor]'))issues.push('passive governor appears in action order');
+  const ring=document.querySelector('.target-ring');
+  if(ring&&((PO&&over(R(ring),PO)>4)||over(R(ring),P)>4))issues.push('selected target brackets covered');
+ }
  return {label,panelH:Math.round(P.h),btns:[...panel.querySelectorAll('.actions button')].filter(vis).map(b=>b.textContent).join('|'),issues}};
 (async()=>{const which=(process.argv[2]||Object.keys(FIGHTS).join(',')).split(','),sizes=(process.env.SIZES||'568x320,750x342,844x390,320x568,390x664').split(',');
  let total=0;
@@ -43,7 +61,7 @@ const measure=(label)=>{const R=e=>{const b=e.getBoundingClientRect();return {l:
   for(const k of which){const {browser,page,errors}=await boot({save:null,device:{...devices[h>w?'iPhone 13':'iPhone 13 landscape'],viewport:{width:w,height:h},deviceScaleFactor:1}});
    const ready=()=>page.waitForFunction(()=>mode==='encounter'&&!busy&&combat?.step==='cmd',null,{timeout:20000});
    const press=async t=>{const b=page.locator('#panel .actions button',{hasText:t}).first();if(!(await b.count())||await b.isDisabled())return false;await b.click();await page.waitForTimeout(350);return true};
-   const shot=async n=>{const m=await page.evaluate(measure,n);total+=m.issues.length;console.log(sz,k,n.padEnd(10),'h'+m.panelH,m.btns,m.issues.length?'FAIL '+m.issues.join('; '):'ok');await page.screenshot({path:OUT+k+'-'+n+'-'+w+'.png'})};
+   const shot=async n=>{const m=await page.evaluate(measure,{label:n,fight:k});total+=m.issues.length;console.log(sz,k,n.padEnd(10),'h'+m.panelH,m.btns,m.issues.length?'FAIL '+m.issues.join('; '):'ok');await page.screenshot({path:OUT+k+'-'+n+'-'+w+'.png'})};
    await page.evaluate(s=>eval(s),FIGHTS[k]);await ready();await page.waitForTimeout(700);
    await shot('turn');
    // Close the expanded intent if it opened for a tip, then measure again.
@@ -57,5 +75,5 @@ const measure=(label)=>{const R=e=>{const b=e.getBoundingClientRect();return {l:
    if(k==='engine'){await page.evaluate(()=>{const c=combat;c.foes[0].hp=c.foes[0].show=Math.floor(c.foes[0].max/2);drownSettle(c,[]);c.heroes[2].soaked=c.heroes[3].soaked=true;c.round=2;c.def.plans(c);renderBattle()});await page.waitForTimeout(500);await shot('busy')}
    if(k==='quell'){await page.evaluate(()=>{const c=combat;c.round=2;c.def.plans(c);renderBattle()});await page.waitForTimeout(500);await shot('hook');
     await page.evaluate(()=>{const c=combat;c.round=3;c.foes[2].hp=0;c.def.plans(c);renderBattle()});await page.waitForTimeout(500);await shot('whistle')}
-   if(errors.length)console.log('ERRORS',errors);await browser.close()}}
+   if(errors.length){total+=errors.length;console.log('ERRORS',errors)}await browser.close()}}
  console.log('problems',total);process.exit(total?1:0)})();
