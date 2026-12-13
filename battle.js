@@ -132,6 +132,7 @@ function heroDamage(c,H,cmd,foe){
  if(H.rally){dmg+=H.rally;bonus.push('rallied +'+H.rally)}
  if(H.charm){dmg+=H.charm;bonus.push('Linn’s gull +'+H.charm)}
  {const k=skill?'skill':'attack',add=perk(H.id,k);if(add){dmg+=add;bonus.push(perkNames(H.id,k).join(', ')+' +'+add)}}
+ if(skill&&hammer&&['crane','governor'].includes(foe.k))return {dmg:foe.hp,bonus:['weak point'],shatter:true};
  if(foe.submerged)return {dmg:0,bonus:['underwater'],breaks:false,halved:false};
  if(c.vale){
   if(skill&&hammer&&foe.armour&&hasSkill('mara','Split Shell')){dmg+=6;bonus.push('Split Shell +6')}
@@ -146,9 +147,13 @@ function heroDamage(c,H,cmd,foe){
  const note=affNote(AFF[H.id],foe.aff);if(note)bonus.push(note);
  return {dmg:affDmg(dmg,AFF[H.id],foe.aff),bonus,breaks,halved}}
 // The word under a damage number: why it was bigger or smaller than usual.
-function hitTag(H,foe,hit){if(hit.breaks)return foe.shellName==='Shield wall'?'shield broken!':'shell cracked!';if(hit.halved)return 'halved';const m=affMul(AFF[H.id],foe.aff);return m>1?'strong ×'+m:m<1?'weak ×'+m:''}
+function hitTag(H,foe,hit){if(hit.shatter)return 'broken!';if(hit.breaks)return foe.shellName==='Shield wall'?'shield broken!':'shell cracked!';if(hit.halved)return 'halved';const m=affMul(AFF[H.id],foe.aff);return m>1?'strong ×'+m:m<1?'weak ×'+m:''}
 // The short form fits one line on a phone: "24 dmg ×1.25 · 144 → 120 HP".
-const preview=(c,H,cmd,foe,short)=>{if(foe.submerged)return 'underwater: no damage, and it bites back';const d=heroDamage(c,H,cmd,foe).dmg,n=affNote(AFF[H.id],foe.aff),m=affMul(AFF[H.id],foe.aff);return d+' dmg'+(short?(m!==1?' ×'+m:''):n?' ('+n+')':'')+' · '+(short?'':foe.short.replace(/^(Left|Right) /,'')+' ')+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
+const preview=(c,H,cmd,foe,short)=>{if(foe.submerged)return 'underwater: no damage, and it bites back';const hit=heroDamage(c,H,cmd,foe),skill=cmd==='skill';
+ if(hit.shatter)return 'Breaks '+(foe.k==='crane'?'gear':'governor')+' · '+foe.hp+' → 0 HP';
+ const effect=hit.breaks?(foe.shellName==='Shield wall'?'Breaks shield':'Breaks shell'):skill&&foe.k==='engine'&&foe.plan?.act==='pressure'?({ilyan:'Halves discharge',brine:'Stops discharge'})[H.id]:'';
+ if(effect)return hit.dmg+' dmg · '+effect+' · '+Math.max(0,foe.hp-hit.dmg)+' HP';
+ const d=hit.dmg,n=affNote(AFF[H.id],foe.aff),m=affMul(AFF[H.id],foe.aff);return d+' dmg'+(short?(m!==1?' ×'+m:''):n?' ('+n+')':'')+' · '+(short?'':foe.short.replace(/^(Left|Right) /,'')+' ')+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
 function renderBattle(){
  const c=combat,D=c.def,a=c.actor,H=c.heroes[a];
  D.onRender?.(c);battleStats(c);battleMarks(c);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},120);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},600);
@@ -319,15 +324,14 @@ function renderTarget(){
  showBattleIntent(c);
  confirm?.classList.add('default');confirm?.focus({preventScroll:true});fitCommandBar();battleMarks(c)}
 function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const i=(c.sel+d*k+n*2)%n;if(c.foes[i].hp>0&&!c.foes[i].hidden){c.sel=i;break}}renderTarget()}
-function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0||c.foes[i].hidden)return;if(c.sel===i)return act(c.pending,i);c.sel=i;renderTarget()}
+function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0||c.foes[i].hidden)return;if(c.sel===i)return;c.sel=i;renderTarget()}
 document.addEventListener('keydown',e=>{
  if(mode!=='encounter'||!combat?.def||busy||combat.step!=='target')return;
  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();cycleFoe(-1)}
  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();cycleFoe(1)}
- if(e.key==='Escape'){e.preventDefault();combat.step='cmd';renderBattle()}});
-// Each hero attacks in their own weight: Rowan's sword is quick footwork, Mara's and Pell's blows are planted and
-// heavy, Ilyan's wind and Brine's harpoon stay in their stance and let the gust or the line fly.
-const HERO_STYLE={ilyan:'wind',brine:'throw',mara:'smash',pell:'smash'};
+ if(e.key==='Escape'){e.preventDefault();combat.step=combat.pending==='skill'?'skill':'cmd';renderBattle()}});
+// Casters and throwers release from their own line.
+const HERO_STYLE={ilyan:'wind',tessa:'wind',brine:'throw',mara:'smash',pell:'throw'};
 async function heroStrike(c,a,foe,cmd,onContact){const H=c.heroes[a];
  const type=HERO_STYLE[H.id]||'slash',heavy=cmd==='skill'&&H.id==='mara';
  return framed(a,(hit,recover)=>strike(a,foe.uid,type,()=>{hit();onContact?.();if(heavy)spark(foe.uid,'#ffdf91','impact')},recover))}
@@ -892,11 +896,11 @@ function pose(id,i){const el=typeof id==='object'?id:document.getElementById('un
 // Ready → anticipation → action (on contact) → recovery → ready.
 // Ready → anticipation (frame 1) → strike on contact (2) → recovery as the attacker steps back (3) → ready (0).
 async function framed(id,run){pose(id,1);await run(()=>pose(id,2),()=>pose(id,3));pose(id,0)}
-function spark(id,colour,kind='hit'){
- const p=centre(id),quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function spark(id,colour,kind='hit',p=centre(id)){
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
  for(let i=0;i<(quiet?1:9);i++){
  const e=document.createElement('i');e.className='spark';e.style.background=colour;e.style.color=colour;e.style.left=p.x+'px';e.style.top=p.y+'px';view.append(e);
- const angle=(i/9)*Math.PI*2;const distance=24+11*(i%3);
+ const angle=(i/9)*Math.PI*2;const distance=(24+11*(i%3))*clamp(view.clientHeight/490,.62,1.45);
  const fx=e.animate([{transform:'rotate('+angle+'rad) scaleX(.25)',opacity:.9},{transform:'translate('+Math.cos(angle)*distance+'px,'+Math.sin(angle)*distance+'px) rotate('+angle+'rad) scaleX(1.5)',opacity:0}],{duration:quiet?80:380+i*10,easing:'ease-out'});fx.onfinish=()=>e.remove()
  }
  if(kind==='smash'||kind==='ward'||kind==='wind'){
@@ -907,40 +911,57 @@ function spark(id,colour,kind='hit'){
 // An attack in four beats: anticipation (a lean back), the strike (a short grounded step, a planted slam, or a
 // release that sends the gust or line flying), contact with a brief hit-stop, and an eased step back to the ready
 // stance. The damage number, the HP change, the spark and the target's flinch all land on contact.
-//   ant/go/hold/back: the beats in ms · step: share of the gap closed · cap: furthest step, as a share of the screen
+//   ant/go/hold/back: the beats in ms
 //   lean: px leaned back · lift: px risen during the wind-up · plant: px dropped on impact · shake: px of screen shake
 //   fly: ms the projectile travels (ranged attacks don't step in at all)
 const ATTACK_BEATS={
- slash:{ant:120,go:110,hold:110,back:240,step:.22,cap:.065,lean:6},
- smash:{ant:210,go:95,hold:160,back:270,step:.15,cap:.045,lean:5,lift:5,plant:3,shake:3},
- wind:{ant:150,go:0,hold:60,back:200,step:0,cap:0,lean:4,fly:190},
- throw:{ant:160,go:0,hold:70,back:210,step:0,cap:0,lean:5,fly:170},
- sweep:{ant:150,go:110,hold:100,back:240,step:.2,cap:.06,lean:6},
- claw:{ant:150,go:190,hold:90,back:280,step:.78,cap:1,lean:6},
- foesmash:{ant:200,go:200,hold:140,back:300,step:.72,cap:1,lean:6,lift:4,plant:3,shake:3}};
+ slash:{ant:120,go:110,hold:110,back:240,lean:6},
+ smash:{ant:210,go:95,hold:160,back:270,lean:5,lift:5,plant:3,shake:3},
+ wind:{ant:150,go:0,hold:60,back:200,lean:4,fly:190},
+ throw:{ant:160,go:0,hold:70,back:210,lean:5,fly:170},
+ sweep:{ant:150,go:110,hold:100,back:240,lean:6},
+ claw:{ant:150,go:190,hold:90,back:280,lean:6},
+ foesmash:{ant:200,go:200,hold:140,back:300,lean:6,lift:4,plant:3,shake:3}};
 async function strike(from,to,type,onContact,onRecover){
  const hero=typeof from==='number',B=ATTACK_BEATS[!hero&&type==='smash'?'foesmash':type]||ATTACK_BEATS.slash,ranged=B.fly>0||(from==='enemy'&&combat.boss),fly=B.fly||(ranged?180:0);
- const a=centre(from),b=centre(to),dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1,dir=Math.sign(dx)||1;
- const gap=Math.max(0,dist-view.clientWidth*.105),reach=ranged?0:Math.min(gap*B.step,view.clientWidth*B.cap);
- // a step never carries the attacker past the edge of the screen
- const ar=document.getElementById('unit-'+from).getBoundingClientRect(),vr=view.getBoundingClientRect();
- const tx=clamp(dir*reach,vr.left-ar.left+ar.width*.08,vr.right-ar.right-ar.width*.08),ty=dy*(reach/dist);
- const lean='translate('+(-dir*B.lean)+'px,'+(-(B.lift||0))+'px)',hitAt='translate('+tx+'px,'+(ty+(B.plant||0))+'px)';
- const total=B.ant+B.go+B.hold+B.back,o=t=>t/total;
- const travel=motion(from,[{transform:'none',easing:'ease-out'},{offset:o(B.ant),transform:lean,easing:'cubic-bezier(.5,0,.9,.6)'},{offset:o(B.ant+B.go),transform:hitAt},{offset:o(B.ant+B.go+B.hold),transform:hitAt,easing:'cubic-bezier(.2,.6,.3,1)'},{transform:'none'}],total,'linear');
+ const a=centre(from),b=centre(to),dx=b.x-a.x,dir=Math.sign(dx)||1;
+ const actor=document.getElementById('unit-'+from),target=document.getElementById('unit-'+to);
+ const ar=actor.getBoundingClientRect(),tr=target.getBoundingClientRect(),vr=view.getBoundingClientRect();
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // Measure from the leading weapon to the near side of the target. Large bosses
+ // have a deep silhouette. Align the feet on the floor, even for raised parts.
+ const depth=tr.width*(target.dataset.k==='harrow'?.20:tr.width>vr.width*.30?.35:.26);
+ const reach=Math.max(0,Math.abs(dx)-ar.width*(hero?.43:.39)-depth);
+ const tx=ranged||quiet?0:clamp(dir*reach,vr.left-ar.left,vr.right-ar.right);
+ const raised=hero&&['quell','governor','gulls'].includes(target.dataset.k);
+ const landing=raised?clamp(b.y+ar.bottom-vr.top-a.y,vr.height*.445,vr.height*.69):clamp(tr.bottom-vr.top,vr.height*.60,vr.height*.765);
+ const ty=ranged||quiet?0:landing-(ar.bottom-vr.top);
+ const go=ranged?fly:Math.max(B.go,Math.round(115+240*Math.abs(tx)/vr.width));
+ const at=B.ant+go,total=at+B.hold+B.back,o=t=>t/total;
+ const move=(x,y)=>'translate('+x+'px,'+y+'px)',hitAt=move(tx,ty+(B.plant||0));
+ const oldZ=actor.style.zIndex,priority=actor.style.getPropertyPriority('z-index');
+ if(tx)actor.style.setProperty('z-index','900','important');
+ const travel=motion(from,[{transform:'none',easing:'ease-out'},
+  {offset:o(B.ant),transform:move(-dir*B.lean,-(B.lift||0)),easing:'ease-in'},
+  {offset:o(B.ant+go*.58),transform:move(tx*.56,ty*.56-Math.abs(tx)*(raised?.10:.036)),easing:'ease-out'},
+  {offset:o(at),transform:hitAt},{offset:o(at+B.hold),transform:hitAt,easing:'ease-in-out'},
+  {transform:'none'}],total,'linear').finally(()=>actor.style.setProperty('z-index',oldZ,priority));
+ const contact=ranged||quiet?b:{x:b.x-dir*depth,y:clamp(b.y,a.y+ty-ar.height*.19,a.y+ty+ar.height*.23)};
  const colour={slash:'#fff0a8',smash:'#ffa548',wind:'#91ffe8',throw:'#e7d6b0',claw:'#ffc4aa',sweep:'#ffce78'}[type]||'#fff0a8';
- await pause(B.ant+B.go-(ranged?0:60));
- // The cut, the blow or the projectile: a streak across the target, or one flying from the attacker to it.
- const trail=document.createElement('i');trail.className='streak';trail.style.left=(ranged?a.x:b.x-23)+'px';trail.style.top=(ranged?a.y:b.y)+'px';trail.style.background=colour;view.append(trail);
+ await pause(ranged?B.ant:at-60);
+ const trail=document.createElement('i');trail.className='streak';
+ const len=clamp(vr.height*.095,26,65),sx=ranged?a.x+dir*ar.width*.25:contact.x-dir*len*.55,sy=ranged?a.y:contact.y+len*.48;
+ trail.style.left=sx+'px';trail.style.top=sy+'px';trail.style.width=len+'px';trail.style.background=colour;view.append(trail);
  if(ranged)pose(from,2);
- const ang=ranged?Math.atan2(dy,dx):-.75,end=ranged?'translate('+dx+'px,'+dy+'px) ':'translate(12px,-7px) ',dur=ranged?fly:200;
+ const ang=ranged?Math.atan2(b.y-sy,b.x-sx):dir>0?-.75:-Math.PI+.75;
+ const end=ranged?move(b.x-sx-len*1.4*Math.cos(ang),b.y-sy-len*1.4*Math.sin(ang)):move(dir*len*.25,-len*.18),dur=ranged?fly:200;
  const t=trail.animate([{transform:'rotate('+ang+'rad) scaleX(.25)',opacity:0},{offset:.22,opacity:1},{transform:end+'rotate('+ang+'rad) scaleX(1.4)',opacity:ranged?.6:.1}],{duration:dur});t.onfinish=()=>trail.remove();
  await pause(ranged?fly:60);
- onContact?.();spark(to,colour,type==='throw'?'slash':type);sfx(type==='throw'?'slash':type);
+ onContact?.();spark(to,colour,type==='throw'?'slash':type,contact);sfx(type==='throw'?'slash':type);
  // The target flinches away from the blow; a heavy one shakes the ground.
  motion(to,[{filter:'brightness(1.55)'},{offset:.35,transform:'translateX('+dir*6+'px)'},{transform:'none'}],260);
  if(B.shake&&!matchMedia('(prefers-reduced-motion: reduce)').matches)view.animate([{translate:'0 0'},{translate:'0 '+B.shake+'px'},{translate:'0 -'+Math.round(B.shake/2)+'px'},{translate:'0 0'}],{duration:170});
- await pause(B.hold+(ranged?B.go:0));onRecover?.();
+ await pause(B.hold);onRecover?.();
  await travel}
 // Harrow lifts his bell arm and the toll bell rings out over the party.
 async function harrowBell(from,to){pose(from,1);animateUnit(from,'brace');setTimeout(()=>pose(from,0),900);await pause(300);spark(to,'#ffe6a8','ward');await pause(260)}
@@ -948,23 +969,29 @@ function numberAt(id,text,tag=''){const p=centre(id),el=document.createElement('
 // Vale foes leap, charge and snap with their whole body.
 async function valeEnemyStrike(id, target, action, onContact, miss = false) {
  const el = document.getElementById('unit-' + id), a = centre(id), b = centre(target);
- const direction = Math.sign(b.x - a.x), distance = Math.max(0, Math.abs(b.x-a.x) - el.offsetWidth * .32);
- const dx = direction * distance, dy = b.y - a.y;
+ const tr=document.getElementById('unit-'+target).getBoundingClientRect(),ar=el.getBoundingClientRect();
+ const direction = Math.sign(b.x - a.x), distance = Math.max(0, Math.abs(b.x-a.x) - ar.width*.42 - tr.width*.27);
+ const dx = direction * distance, dy = tr.bottom-ar.bottom;
  const leap = action === 'pounce' || action === 'lunge', charge = action === 'charge';
- const set = el.dataset.set; if (set === 'wolf' && action === 'pounce' || set === 'milljaw' && charge) pose(el, 2);
+ const set = el.dataset.set, spring=set==='wolf'&&leap||set==='milljaw'&&charge;
  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
  const duration = quiet ? 120 : leap ? 720 : charge ? 610 : 390;
  const arc = leap ? Math.min(75, view.clientHeight * (action === 'pounce' ? .14 : .07)) : 0;
  const tf = (x,y,sx,sy) => 'translate('+x+'px,'+y+'px) scale('+sx+','+sy+')';
+ const oldZ=el.style.zIndex,priority=el.style.getPropertyPriority('z-index');
+ el.style.setProperty('z-index','900','important');
  const travel = el.animate(quiet ? [{opacity:.8},{opacity:1}] : [
   {transform:'none'}, {offset:.22,transform:tf(-direction*6,4,1.07,leap ? .8 : .94)},
   {offset:.48,transform:tf(dx*.55,dy*.55-arc,1.06,1)},
   {offset:.65,transform:tf(dx,dy+(miss?16:0),1.09,leap ? .87 : 1)},
   {offset:.76,transform:tf(dx*.96,dy,1,1)}, {transform:'none'}
  ], {duration,easing:'linear'});
- await pause(duration*.65);
+ await pause(duration*.22);if(spring)pose(el,2);
+ await pause(duration*.43);
  if (!miss) { onContact?.(); spark(target, charge?'#edb875':'#ffc4aa','claw'); sfx('claw'); motion(target,[{filter:'brightness(1.65)',transform:'translateX('+direction*5+'px)'},{transform:'none'}],180) }
  else numberAt(target,'Miss');
+ await pause(duration*.11);if(set==='wolf'&&leap)pose(el,3);
  await travel.finished.catch(()=>{});
- if (set === 'wolf' && action === 'pounce') pose(el, 3);
+ el.style.setProperty('z-index',oldZ,priority);
+ if(spring)pose(el,0);
 }

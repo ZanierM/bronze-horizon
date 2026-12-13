@@ -251,7 +251,7 @@ function setupSalt(f){
   const family=state.choice==='family';
   if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'},{...WENNA,text:'Take the spare bundle too. Whoever’s waiting their turn at the back can patch up properly.'}],()=>saltReturn({stores:true},'Wenna opened the village store.'+keepsakeNote('stores'),15)),findable(fieldFeature(63,y-5),()=>!salt().stores));
   const recruit=family?'wenna':'pell';
-  if(!family)prop('wagon',79,y-1,12.6,'<img src="'+art.wagon+'" alt="Pell’s wagon">');
+  if(!family)prop('wagon',79,y-4,12.6,'<img src="'+art.wagon+'" alt="Pell’s wagon">');
   if(!s.recruit){
    const person=actor(recruit,74,RECRUIT_SHEETS[recruit]);
    if(family)actor('pip',77.6,'pipSteps',14);
@@ -284,7 +284,7 @@ function setupSalt(f){
  }
  if(f.area==='saltHarbour'){
   if(s.recruit==='pell'&&s.stores)item('cargo-crate',29,5.3,y-4.3,'grounded-prop');
-  if(s.recruit==='pell'&&!s.stores)spot(25,'Pell · Move the heavy crate',()=>say([{...PELL,text:'Lean it against my knee. Good. There’s a bundle of dry rope under here.'},{...PELL,text:'Keep it. Anyone resting at the back can lash a sling and get their breath properly.'}],()=>saltReturn({stores:true},'Pell cleared the quay steps and found rope.'+keepsakeNote('stores'),15)),item('cargo-crate',25.8,5.3,y-1.5,'grounded-prop'));
+  if(s.recruit==='pell'&&!s.stores)spot(25,'Pell · Move the heavy crate',()=>say([{...PELL,text:'Lean it against my knee. Good. There’s a bundle of dry rope under here.'},{...PELL,text:'Keep it. Anyone resting at the back can lash a sling and get their breath properly.'}],()=>saltReturn({stores:true},'Pell cleared the quay steps and found rope.'+keepsakeNote('stores'),15)),item('cargo-crate',25.8,5.3,y-3.5,'grounded-prop'));
   if(!s.cutters)spawn('cutters',45,'cutter','Toll cutters','A pair is guarding the quay.',true);
   if(s.cutters&&!s.quell)spawn('quell',72,'quell','Harbourmaster Quell','The crane hook is moving.',true);
   if(s.quell)spot(43,'Stairs to the village',()=>openField('saltVillage',87),fieldFeature(43,68,7,14),null,'Climb the stairs to the village');
@@ -294,7 +294,7 @@ function setupSalt(f){
  if(f.area==='saltLight'){
   const scholar=actor('cantor',50);
   spot(50,'Talk to the Cantor',cantorScene,scholar);
-  if(!s.cantor)item('kit',55,4.1,y-2);
+  if(!s.cantor)item('kit',55,4.1,y-4);
   spot(71,'Read the tower door',towerMark,findable(item('mark3',70.8,2.8,53),()=>!salt().mark3),null,'Read the chalk mark on the tower door');
   if(s.cantor&&s.mark3&&!s.done)spot(89,'Meet Brine at the boat',departure,actor('brine',89));
   if(s.done)spot(89,'Look towards the station',showSaltEnding);
@@ -481,7 +481,7 @@ function saltPlans(c){
    if(c.staggered){c.staggered=false;f.plan=saltWait('Off balance','Quell is still finding his feet after the gust.')}
    else if(phase===0){
     const targets=alive.filter(i=>i>0);
-    f.plan={act:'sweep',targets:targets.length?targets:alive,dmg:30,chip:'Chain sweep → front row',noCover:true,danger:true};
+    f.plan={act:'sweep',targets:targets.length?targets:alive,dmg:30,chip:'Chain sweep → '+(targets.length?targets:alive).map(i=>c.heroes[i].name).join(', '),noCover:true,danger:true};
    }else if(phase===1){
     f.plan=c.craneBroken?saltStrike(t,8,'Crane jammed · Cutlass → '+name):{act:'hook',t,chip:'Hook → '+name,danger:true,windup:true};
    }else{
@@ -612,8 +612,8 @@ async function saltEnemyStrike(c,f,who,plan,apply,miss){
   // The crab comes out from behind its shell to lunge; the cutter slashes. Both settle back afterwards.
   const el=document.getElementById('unit-'+f.uid);
   if(el&&f.k==='crab'&&f.shell)pose(el,0);
-  if(el&&f.k==='cutter')pose(el,2);
-  await strike(f.uid,who,'claw',apply);
+  if(el&&f.k==='cutter')pose(el,1);
+  await strike(f.uid,who,'claw',()=>{if(el&&(f.k==='cutter'||f.k==='crab'))pose(el,2);apply?.()});
   if(el)pose(el,saltPose(f));
   return;
  }
@@ -727,7 +727,7 @@ FIGHTS.saltmere={
   // The first fight with a bench explains it once, before the fight's own tip.
   if(c.bench?.length&&c.round===1&&!(state.tips||[]).includes(SALT_BENCH_TIP.slice(0,48)))return SALT_BENCH_TIP;
   if(c.kind!=='quell')return saltBattles[c.kind].tip;
-  return ['Guard halves the chain sweep. The front row is marked.','Rowan’s Cover cuts the line. Or call on Brine to deflect the hook.','Hit with Ilyan’s Gust before Quell can whistle. It throws him off balance, too.'][ (c.round-1)%3 ];
+  return ['Guard halves the chain sweep. Guard with the named heroes.','Rowan’s Cover cuts the line. Or call on Brine to deflect the hook.','Hit with Ilyan’s Gust before Quell can whistle. It throws him off balance, too.'][ (c.round-1)%3 ];
  },
  afterHit:saltAfterHit,foeTurn:saltFoeTurn,foeStrike:saltEnemyStrike,
  halves:(c,f)=>f.k==='gulls'&&gullsFlocking(c),

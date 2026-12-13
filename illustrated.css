@@ -1205,3 +1205,31 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
 
 .field #walker-mara{margin-left:var(--aside,0%)}
 @media(prefers-reduced-motion:no-preference){.field #walker-mara{transition:margin-left .16s ease-out}}
+
+/* Foe canvases have different aspect ratios. Size by visible body height
+   instead of letting the generic 16% width decide how tall a foe is.
+   The viewport caps preserve space between neighbours on shorter stages. */
+@media(orientation:landscape){
+ .frame #view.battlefield.salt-battle:not(.drown-engine) img.unit[data-k]:is([data-k=cutter],[data-k=crab],[data-k=diver],[data-k=sentry],[data-k=lamprey],[data-k=gulls],[data-k=eel]){
+  width:auto!important;max-width:none!important;max-height:none!important;
+  height:min(var(--foe-h),var(--foe-cap))!important;
+ }
+ .salt-battle [data-k=cutter]{--foe-h:27%;--foe-cap:16vw}
+ .salt-battle [data-k=crab]{--foe-h:20%;--foe-cap:12vw}
+ .salt-battle [data-k=diver]{--foe-h:27%;--foe-cap:12.5vw}
+ .salt-battle [data-k=sentry]{--foe-h:30%;--foe-cap:13vw}
+ .salt-battle [data-k=lamprey]{--foe-h:17%;--foe-cap:9vw}
+ .salt-battle [data-k=gulls]{--foe-h:17%;--foe-cap:8vw}
+ .salt-battle [data-k=eel]{--foe-h:34%;--foe-cap:20vw}
+}
+
+/* These sets have a higher rear lip than the common party formation.
+   Keep the back pair on the near side of the quay, pan or roof chain. */
+@media(orientation:landscape){
+ .frame #view.battlefield.arena-grounded:is(.salt-quell-arena,.salt-cutters-arena,.salt-crabs-arena,.salt-eel-arena,.drown-lampreys) #unit-1{bottom:29%!important}
+ .frame #view.battlefield.arena-grounded:is(.salt-quell-arena,.salt-cutters-arena,.salt-crabs-arena,.salt-eel-arena,.drown-lampreys) #unit-2{bottom:27%!important}
+ .frame #view.battlefield.arena-grounded:is(.salt-cutters-arena,.salt-crabs-arena) img#unit-sf0.unit:not(.pulled-forward){bottom:28%!important}
+ .frame #view.battlefield.arena-grounded:is(.salt-cutters-arena,.salt-crabs-arena) img#unit-sf1.unit:not(.pulled-forward),
+ .frame #view.battlefield.arena-grounded.salt-eel-arena img#unit-sf0.unit:not(.pulled-forward){bottom:32%!important}
+ .frame #view.battlefield.arena-grounded.salt-quell-arena #unit-sf2:not(.pulled-forward){bottom:28%!important}
+}
