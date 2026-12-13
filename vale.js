@@ -474,6 +474,17 @@ const FIRST = {
  mill: () => state.v.wolf ? '' : 'The wheel groans, thumps, and slips with a bang. Something on the bridge flinches at every slip.'
 };
 // Use the visible sprite for picking and the walkable ground beside it for arrival.
+function aimAtProp(f,e){
+ for(const s of f.spots){
+  if(!s.el||!s.el.classList.contains('prop')||(s.when&&!s.when()))continue;
+  const r=s.el.getBoundingClientRect();
+  if(e.clientX<r.left-3||e.clientX>r.right+3||e.clientY<r.top-3||e.clientY>r.bottom+3)continue;
+  const y=s.y??areas[f.area].feet,lane=floorOf(f.area,s.x,y);
+  if(f.area==='riverside')riverAim(f,s.x,y);
+  else f.target={x:s.x,y:clamp(y,lane.back,lane.front)};
+  f.tapSpot={...s,y};return;
+ }
+}
 function aimAtVillager(f, event) {
  const candidates = f.spots.filter(s => s.sprite && (!s.when || s.when()));
  if (!state.joined) candidates.push({sprite:'forge-smith', x:76, y:52, r:6});
@@ -564,9 +575,9 @@ function setupRiverside(f) {
  signpost(6.5, 66, '↑ Aster', 'aster'); signpost(95, 66, 'Mill pond →', 'pond');
  if (v.wheel) prop('highwater', 50, 100, 100, '<img src="assets/riverside-highwater.webp" alt="" draggable="false">', 860);
  else { prop('stones', 59, 97, 62, '<img src="assets/stones.png" alt="" draggable="false">', 870); if (v.nell || v.waterline) prop('glint steps', 25, 79, 2.4, '') }
- prop('sidedoor', 46, 69, 6.7, '<img src="' + (v.door ? art.riverDoorOpen : art.riverDoorShut) + '" alt="">', 690);
+ const passage=prop('sidedoor', 46, 69, 6.7, '<img src="' + (v.door ? art.riverDoorOpen : art.riverDoorShut) + '" alt="">', 690);
  const washX = v.wheel ? 13 : 17;
- const wash=prop('wash-station',washX,72,8,'<img src="'+art.nellWashing+'" alt="Nell washing linen">');
+ const wash=prop('wash-station',washX,70,8,'<img src="'+art.nellWashing+'" alt="Nell washing linen">');
  if (!v.patrol && !v.wolf) {
   const el = unit('patrol', 'milljaw', 64, 27, 10.5); el.classList.add('field-foe', 'chewing');
   fieldFoe(f, {kind: 'patrol', name: 'Milljaw Beetle', el, x: 64, band: [60, 80], stop: 7, warn: 22, hint: 'patrolling the towpath. The river below is quieter.', move: t => 64 + 8 * Math.sin(t / 2300)});
@@ -574,7 +585,7 @@ function setupRiverside(f) {
  f.spots = [
   {x: washX, y: 72, r: 4, el:wash, label: 'Talk to Nell', act: nellTalk},
   {x: 36, y: 72, r: 5, label: 'Look at the river wall', when: () => !v.wheel, act: waterlineLook},
-  {x: 46, y: 72, r: 3.5, get prompt() { return v.door ? 'Enter the old tollhouse' : null }, get label() { return v.door ? 'Into the old tollhouse' : 'Try the door in the wall' }, act: () => v.door ? go('tollhouse', 86, 82) : riverDoor()},
+  {x: 46, y: 72, el:passage, r: 3.5, get prompt() { return v.door ? 'Enter the old tollhouse' : null }, get label() { return v.door ? 'Into the old tollhouse' : 'Try the door in the wall' }, act: () => v.door ? go('tollhouse', 86, 82) : riverDoor()},
   {x: 92, y: 91, r: 6, label: 'Look into the old channel', when: () => !v.wheel, act: channelLook}
  ];
 }
@@ -605,9 +616,9 @@ function setupPond(f) {
   fieldFoe(f, {kind: 'hounds', name: 'Briar Hounds', el: a, x: 51, band: [58, 71], stop: 8, warn: 20, hint: 'circling the cart horse. Keep to the lower path to pass by.'});
  } else if (v.horse === 'saved' && !v.flourSent) prop('horse grounded-prop', 13, 67, 11, '<img src="' + art.horse + '" alt="">');
  f.spots = [
-  {x: 24, y: 66, r: 4, label: 'Look at the wagon', when: () => !v.flourSent, act: wagonLook},
+  {x: 24, y: 66, el:view.querySelector('.wagon'), r: 4, label: 'Look at the wagon', when: () => !v.flourSent, act: wagonLook},
   {x: 37.5, y: 69, r: 3.5, label: 'Talk to Edda', when: () => !v.wheel, act: eddaTalk},
-  {x: 13, y: 66, r: 4, label: 'Calm the cart horse', when: () => v.horse === 'saved' && !v.flourSent, act: () => say([{text: 'The cart horse stands close to the wagon, flanks still trembling. She lets Rowan lift the torn trace off her neck.'}, {...MARA, text: 'There, girl. Nobody’s chasing you now.'}], () => backToField())},
+  {x: 13, y: 66, el:view.querySelector('.horse'), r: 4, label: 'Calm the cart horse', when: () => v.horse === 'saved' && !v.flourSent, act: () => say([{text: 'The cart horse stands close to the wagon, flanks still trembling. She lets Rowan lift the torn trace off her neck.'}, {...MARA, text: 'There, girl. Nobody’s chasing you now.'}], () => backToField())},
   {x: 81, y: 63, r: 5, label: 'Rest under the apple trees', act: () => valeCamp()},
   {x: 93, y: 63, r: 4, label: 'Look down at the den', when: () => !v.wolf, act: denLook}
  ];
@@ -621,7 +632,7 @@ function setupMill(f) {
  signpost(4.5, 63.5, '← Mill pond', 'pond');
  prop('bridge-sill', 4, 81, 8, sceneryImage('bridgeSill'), 805);
  // The painted boardwalk is already level with the hinge. Keep its walking lane clear.
- const bridge = prop('footbridge' + (v.bridge ? ' bridge-lowered' : ''), 15, 80, 13, sceneryImage('bridgeDeck'), 810);
+ const bridge = prop('footbridge' + (v.bridge ? ' bridge-lowered' : ''), 15, 80, 13, sceneryImage('bridgeDeck'), v.bridge?650:810);
  const winch = prop('bridge-winch', 14.5, 81, 3.9, sceneryImage('bridgeWinch'), 820);
  const lever=findable(prop('lever', 48.6, 69.5, 5.2, propImage('lever'), 640), () => !state.v.wheel);
  paintMillWheel(v.wheel);

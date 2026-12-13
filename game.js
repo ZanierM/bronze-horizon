@@ -392,15 +392,17 @@ function openFieldNow(area,edge=null,msg=''){
  view.append(prompt);
  setFieldSpot(f,spotAt(f,x,y));f.cam=null;camera(f);panelSide(f);updateRouteLabel(f);talkMarks(f);
  fieldText(msg||f.firstNote||'');controlsHint();persistField();
- function aim(e){const r=view.getBoundingClientRect(),x=clamp((e.clientX-r.left)*100/r.width,1,99),raw=(e.clientY-r.top)*100/r.height;if(area==='riverside')return riverAim(f,x,raw);const floor=floorOf(area,x,f.y);f.next=null;f.target={x,y:clamp(raw,floor.back,floor.front)}}
+ function aim(e){const r=view.getBoundingClientRect(),x=clamp((e.clientX-r.left)*100/r.width,1,99),raw=(e.clientY-r.top)*100/r.height;if(area==='riverside')return riverAim(f,x,raw);const tx=keepOnStage(f,area==='grain'?Math.min(x,grainLimit()):x),floor=floorOf(area,tx,f.y);f.next=null;f.target={x:tx,y:clamp(raw,floor.back,floor.front)}}
  view.onpointerdown=e=>{if(mode!=='field'||!e.isPrimary)return;view.querySelector('.walk-mark')?.remove();f.tapSpot=null;f.dragStart={x:e.clientX,y:e.clientY};f.steering=false;f.drag=e.pointerId;view.setPointerCapture(e.pointerId);aim(e)};
  view.onpointermove=e=>{if(e.pointerId===f.drag){if(Math.hypot(e.clientX-f.dragStart.x,e.clientY-f.dragStart.y)>8)f.steering=true;aim(e)}};
- view.onpointerup=e=>{if(e.pointerId!==f.drag)return;f.drag=null;if(f.steering){f.target=null;f.vx=f.vy=0}else {
+ view.onpointerup=e=>{if(e.pointerId!==f.drag)return;f.drag=null;if(f.steering){f.target=f.next=f.tapSpot=null;f.vx=f.vy=0}else {
   if(area==='village')aimAtVillager(f,e);
+  if(VALE.includes(area)&&!f.tapSpot)aimAtProp(f,e);
   if(ACT1.includes(area))aimAtSalt(f,e);
   const end=f.next || f.target;
+  if(end){const lane=floorOf(area,end.x,end.y);end.y=clamp(end.y,lane.back,lane.front)}
   if(end){const mark=document.createElement('i');mark.className='walk-mark';mark.setAttribute('aria-hidden','true');mark.style.left=end.x+'%';mark.style.top=end.y+'%';view.append(mark);setTimeout(()=>mark.remove(),850)}
- }};view.onpointercancel=()=>{f.drag=null;f.target=null;f.vx=f.vy=0};
+ }};view.onpointercancel=()=>{f.drag=null;f.target=f.next=f.tapSpot=null;f.vx=f.vy=0};
  raf=requestAnimationFrame(tick)
 }
 // Touch layouts: size the stage so the art keeps its shape and the walkable ground ends above the command panel.
@@ -442,7 +444,43 @@ function camera(f,dt=1,at=null){
 function panelSide(f){const fr=view.parentElement,sx=(f.x/100*view.offsetWidth-(f.cam||0))/fr.clientWidth;if(sx>.58)fr.classList.add('panel-left');else if(sx<.42)fr.classList.remove('panel-left')}
 function look(x=null){if(!field||mode==='field'&&x!==null)return;view.style.transition='transform 1.1s ease-in-out';camera(field,1,x);setTimeout(()=>view.style.transition='',1150)}
 // Walkable band for each point along an area. The Grain Road climbs onto the bridge deck past the gate.
+// Ground footprints in stage percentages, independent of screen zoom. Each entry
+// describes left/right edges, the nearest safe foot line and a short approach.
+// Only solid bases divert the path. Signs, coins, marks and flat hatches stay passable.
+function solidBases(area){
+ const v=state.v||{},s=state.saltmere||{},d=state.drowned||{};
+ switch(area){
+ case 'village':return v.flour?[[49,v.horse?72:64,50,6]]:[];
+ case 'cartroad':return [[12,19,83,4]];
+ case 'riverside':return [[v.wheel?8:12,v.wheel?18:21,74,3]];
+ case 'pond':return [
+  ...(!v.flourSent?[[15,33,70,6]]:[]),
+  ...(!v.hounds?[[54,66,65,4]]:v.horse==='saved'&&!v.flourSent?[[7,18,70,5]]:[])];
+ case 'mill':return [[46,51,73,3]];
+ case 'tollhouse':return [[24,44,75,3],[46,58,75,3]];
+ case 'grain':return [[6,20,71,5],[25,39,71,5],[42,56,71,5]];
+ case 'saltVillage':return [[65,72,76,3],...(state.choice==='family'?[]:[[72,85,76,3]])];
+ case 'saltFlats':return [[39,55,78,4]];
+ case 'saltHarbour':return [[13,20,78,3],...(s.recruit==='pell'?[[s.stores?26:23,s.stores?32:29,78,3]]:[])];
+ case 'saltLight':return s.cantor?[]:[[52,58,78,3]];
+ case 'dChannel':return d.ione&&!d.stores&&s.recruit==='pell'?[[73,79,73,3]]:[];
+ case 'dGallery':return d.ione&&!d.stores&&s.recruit==='wenna'?[[76,82,70,3]]:[];
+ case 'dPipes':return d.tide==='low'?[]:[[38,44,56.5,2],[59,65,56.5,2]];
+ case 'dVaults':return d.divers&&d.ledger&&d.tide==='low'?[[8,17,71,3],[40,47,71,3]]:[];
+ default:return [];
+ }
+}
 function floorOf(area,x,y){
+ const lane=terrainLane(area,x,y);
+ if(area==='riverside'&&lane.back>80)return lane;
+ let back=lane.back;
+ for(const [left,right,feet,ramp] of solidBases(area)){
+  const t=clamp(1-Math.max(left-x,x-right,0)/ramp,0,1);
+  back=Math.max(back,lane.back+(feet-lane.back)*t*t*(3-2*t));
+ }
+ return {back:Math.min(back,lane.front),front:lane.front};
+}
+function terrainLane(area,x,y){
  if(area==='village')return townFloor(x);
  if(area==='riverside')return riverFloor(x,y);
  const a=areas[area];
@@ -478,7 +516,10 @@ function tick(now){
  let dx=Number(held.has('right'))-Number(held.has('left')),dy=Number(held.has('down'))-Number(held.has('up'));
  let nxSnap=null;const ratio=view.clientWidth/view.clientHeight;let speed=20;
  if(f.area==='village')speed=16+(f.y-40)*.08;
- if(dx||dy){f.target=null;f.tapSpot=null}else if(f.target){
+ if(dx||dy){f.target=f.next=f.tapSpot=null}else if(f.target){
+ // A tap on an object ends on its accessible side, including chained stair taps.
+ const lane=floorOf(f.area,f.target.x,f.target.y);
+ f.target.y=clamp(f.target.y,lane.back,lane.front);
  dx=f.target.x-f.x;dy=(f.target.y-f.y)/ratio;let d=Math.hypot(dx,dy);
  if(d<.08){nxSnap=f.target;f.target=null;dx=dy=0;f.vx=f.vy=0}else speed=Math.min(speed,Math.sqrt(2*95*d))
  }
@@ -487,6 +528,10 @@ function tick(now){
  let nx=clamp(f.x+f.vx*dt,1,f.area==='grain'?grainLimit():99);if(f.area==='riverside')nx=riverX(f,nx);nx=keepOnStage(f,nx);let fl=floorOf(f.area,nx,f.y),ny=clamp(f.y+f.vy*dt*ratio,fl.back,fl.front);
  if(f.target&&(f.target.x-f.x)*(f.target.x-nx)+(f.target.y-f.y)*(f.target.y-ny)/(ratio*ratio)<=0){nx=f.target.x;ny=f.target.y;f.target=null;f.vx=f.vy=0}
  if(nxSnap){nx=nxSnap.x;ny=nxSnap.y}
+ // Arrival snapping and inertial steering must obey the same limits as keys.
+ nx=keepOnStage(f,nx);
+ if(f.area==='grain')nx=Math.min(nx,grainLimit());
+ if(f.area==='riverside')nx=riverX(f,nx);
  if(f.area==='saltFlats'&&!salt().northDry&&nx>43){nx=43;f.target=null;f.vx=0}
  let alertWolf=false;
  if(f.wolf&&(f.wolf.naturalWidth||f.wolf.classList.contains('walker'))){
@@ -496,6 +541,8 @@ function tick(now){
  }
  if(f.area==='sky'&&f.banner&&!f.wolf)warn(f,nx>66);
  let engage=null;if(f.foes){const g=valeGuard(f,nx,ny);nx=g.x;ny=g.y;engage=g.engage}
+ const endLane=floorOf(f.area,nx,ny);
+ ny=clamp(ny,endLane.back,endLane.front);
  const travel=Math.hypot(nx-f.x,(ny-f.y)/ratio);if(Math.abs(f.vx)>1)f.face=Math.sign(f.vx);
  f.x=nx;f.y=ny;f.dist+=travel;updateRouteLabel(f);
  if(f.showGoal&&f.goalStart!==null&&f.dist-f.goalStart>5){showObjective(false);f.goalStart=null}
@@ -545,7 +592,7 @@ function tick(now){
  f.wasMoving=moving;
  if(now-f.lastSave>850&&travel>.008){persistField();f.lastSave=now}
  const spot=spotAt(f,nx,ny);
- if(f.tapSpot && !f.target && !held.size){
+ if(f.tapSpot && !f.next && !engage && !f.target && !held.size){
   const chosen=f.tapSpot;f.tapSpot=null;
   if(Math.abs(nx-chosen.x)<=chosen.r && Math.abs(ny-chosen.y)<11 && (!chosen.when||chosen.when())){
    persistField();useSpot(f,chosen);return;
