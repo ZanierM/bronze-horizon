@@ -33,7 +33,7 @@ const dn=process.argv[2]||'desk';
  for(;step<420;step++){
   const m=await mode();
   // Progress: no new story step for 120 steps (even while screens keep changing) means the run is stuck.
-  const sig=await page.evaluate(()=>JSON.stringify([state.scene,state.mage,state.warden,state.bossWon,state.ended,state.ch3,state.metTessa,state.wolfDown,state.tessa,state.choice,state.harrowWon,state.mark,state.ch3done,mode==='victory'?document.querySelector('#panel h2')?.textContent:'',field?.area]));
+  const sig=await page.evaluate(()=>JSON.stringify([state.scene,state.mage,state.warden,state.bossWon,state.ended,state.ch3,state.metTessa,state.wolfDown,state.tessa,state.choice,state.harrowWon,state.mark,state.ch3done,state.bramAtRail,state.wagonAftermath,mode==='victory'?document.querySelector('#panel h2')?.textContent:'',field?.area]));
   stuck=sig===lastSig?stuck+1:0;lastSig=sig;if(stuck>=120){log('STUCK on '+sig+' · '+await page.evaluate(()=>mode+' '+(document.querySelector('#panel h2')?.textContent||'')));break}
   if(m==='victory'){if(process.env.SKIP_VICTORY){await page.waitForTimeout(300);continue}
    const t=await page.evaluate(()=>document.querySelector('#panel h2')?.textContent);log('victory card: '+t);
@@ -47,6 +47,10 @@ const dn=process.argv[2]||'desk';
    if(!seen.has(tag)){seen.add(tag);await page.waitForTimeout(700);await fieldSizes(tag)}
    // Each of these once: the chalk keeps its label after it's read.
    if(s.spot&&(/Release the brake/.test(s.spot)&&!await page.evaluate(()=>state.tessa)||/Read the chalk/.test(s.spot)&&!await page.evaluate(()=>state.mark))){await act(page);continue}
+   // Story beats that send the party back west: Bram at the bridge rail, then the waiting wagons and the fire after the
+   // Grain Road choice.
+   const beat=await page.evaluate(()=>state.bramAtRail?{x:33,re:'Bram'}:state.wagonAftermath==='queue'?{x:state.choice==='grain'?20:33,re:'Wenna|Pell'}:state.wagonAftermath==='fire'?{x:46,re:'Ilyan'}:null);
+   if(beat){if(new RegExp(beat.re).test(s.spot)){await act(page);continue}await walkTo(page,beat.x,null,6000);continue}
    const next=s.sp.filter(x=>x>s.x+1).sort((a,b)=>a-b)[0];const brake=await page.evaluate(()=>state.wolfDown&&!state.tessa),chalk=await page.evaluate(()=>state.harrowWon&&!state.mark);
    const tx=brake?47:chalk?84:100;
    await walkTo(page,tx,null,6000);continue}
