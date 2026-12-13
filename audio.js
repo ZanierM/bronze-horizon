@@ -1,0 +1,139 @@
+// The score changes at scene boundaries. No asset load blocks a turn or movement.
+const score=(()=>{
+ const base='assets/audio/', local=location.protocol==='file:';
+ const effects=new Map(), voices=new Set(), offsets=new Map();
+ const level={select:.14,step:.10,step2:.10,draw:.29,win:.37,bell:.6,ring:.35,heal:.32,wind:.36,page:.29,guard:.38};
+ let ctx,bus,musicBus,pending,wanted='opening',current=null,request=0,loading='',unlocked=false,lastStep=0;
+ const musicVolume=()=>state.mute?0:(state.musicVolume??60)/100*.46;
+ const effectsVolume=()=>state.mute?0:(state.effectsVolume??80)/100;
+ function ramp(param,value,seconds=.12){
+  const now=ctx.currentTime;
+  param.cancelScheduledValues(now);param.setValueAtTime(param.value,now);
+  param.linearRampToValueAtTime(value,now+seconds);
+ }
+ function gain(parent,value){
+  const node=ctx.createGain();node.gain.value=value;node.connect(parent);return node;
+ }
+ async function loadClip(path,signal){
+  const res=await fetch(base+path+'.mp3',{signal});
+  if(!res.ok)throw Error(path);
+  return ctx.decodeAudioData(await res.arrayBuffer());
+ }
+ function sample(name){
+  if(!effects.has(name))effects.set(name,loadClip(name).catch(()=>{effects.delete(name);return null}));
+  return effects.get(name);
+ }
+ function unlock(){
+  if(document.hidden)return;
+  const first=!unlocked;
+  unlocked=true;
+  if(state.mute)return;
+  if(!local&&!ctx){
+   try{
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    bus=gain(ctx.destination,effectsVolume());musicBus=gain(ctx.destination,musicVolume());
+   }catch{return}
+  }
+  if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});
+  if(first&&ctx&&effectsVolume())for(const name of ['bell','step','step2','select'])sample(name);
+  if(first||(!current&&!loading))sync();
+  else if(current?.audio?.paused)current.audio.play().catch(()=>{});
+ }
+ for(const event of ['pointerdown','touchend','keydown','click'])addEventListener(event,unlock,{capture:true,passive:true});
+ function fadeOut(){
+  if(!current)return;
+  const prev=current;current=null;
+  if(prev.audio){prev.audio.pause();return}
+  if(!['battle','danger','boss','defeat','opening'].includes(prev.name))
+   offsets.set(prev.name,(prev.offset+ctx.currentTime-prev.start)%prev.src.buffer.duration);
+  ramp(prev.volume.gain,0,.32);prev.src.stop(ctx.currentTime+.34);
+ }
+ async function sync(){
+  if(!unlocked||document.hidden)return;
+  if(!ctx&&!local&&!state.mute){unlock();return}
+  if(ctx){ramp(bus.gain,effectsVolume(),.03);ramp(musicBus.gain,musicVolume())}
+  if(!effectsVolume())for(const src of voices)src.pause?src.pause():src.stop();
+  const name=musicVolume()?wanted:null;
+  if(current?.audio)current.audio.volume=musicVolume();
+  if(!name){pending?.abort();request++;loading='';fadeOut();return}
+  if(loading===name||(!loading&&current?.name===name))return;
+  pending?.abort();
+  const token=++request;
+  loading=name;
+  if(current?.name===name){loading='';return}
+  if(local){
+   fadeOut();const audio=new Audio(base+'music/'+name+'.mp3');
+   audio.loop=true;audio.volume=musicVolume();current={audio,name};loading='';
+   audio.play().catch(()=>{});return;
+  }
+  if(!ctx){loading='';return}
+  try{
+   pending=new AbortController();
+   const buffer=await loadClip('music/'+name,pending.signal);
+   if(token!==request)return;
+   fadeOut();
+   const src=ctx.createBufferSource(),volume=gain(musicBus,0);
+   src.buffer=buffer;src.loop=true;
+   if(name==='boss')src.loopStart=1.63840625;
+   src.connect(volume);const offset=offsets.get(name)||0;
+   current={src,volume,name,start:ctx.currentTime,offset};src.start(0,offset);
+   ramp(volume.gain,1,.38);
+  }catch{if(token===request)fadeOut()}
+  finally{if(token===request){loading='';pending=null}}
+ }
+ function theme(name){wanted=name;sync()}
+ function field(area){
+  theme(area==='saltLight'||area==='sky'?'tower':DROWNED.includes(area)?'station':
+   SALTMERE.includes(area)?'coast':['village','riverside','tollhouse'].includes(area)?'town':'road');
+ }
+ function battle(c){
+  theme(c.boss||['harrow','quell','engine'].includes(c.kind)?'boss':
+   c.warden||['wolf','sentry','divers','gate'].includes(c.kind)?'danger':'battle');
+  if(ctx&&effectsVolume())for(const id of ['slash','smash','claw','ward','wind','guard','heal','throw','win'])sample(id);
+  play('draw');
+ }
+ async function play(kind){
+  if(!unlocked||!effectsVolume()||document.hidden)return;
+  const foot=kind==='step'||kind==='step2',now=performance.now();
+  if(foot){if(now-lastStep<185)return;lastStep=now}
+  const id=kind==='ring'?'bell':kind;
+  const vol=level[kind]??.48;
+  const notes=kind==='bell'?[[0,1],[.75,1],[1.5,1.5]]:[[0,kind==='ring'?1.68:foot?.96+Math.random()*.08:kind==='smash'?.79:1]];
+  if(local){
+   for(const [delay,rate] of notes){
+    const playOne=()=>{
+     if(document.hidden||!effectsVolume())return;
+     const a=new Audio(base+id+'.mp3');a.volume=vol*effectsVolume();a.preservesPitch=false;a.playbackRate=rate;
+     voices.add(a);a.onended=a.onpause=()=>voices.delete(a);a.play().catch(()=>voices.delete(a));
+    };
+    if(delay)setTimeout(playOne,delay*1000);else playOne();
+   }
+   return;
+  }
+  if(!ctx)return;
+  const buffer=await sample(id);
+  if(!buffer||!effectsVolume()||document.hidden||performance.now()-now>(foot?130:1250))return;
+  for(const [delay,rate] of notes){
+   const src=ctx.createBufferSource();src.buffer=buffer;src.playbackRate.value=rate;
+   src.connect(gain(bus,vol));voices.add(src);src.onended=()=>voices.delete(src);
+   src.start(ctx.currentTime+delay);
+  }
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){current?.audio?.pause();ctx?.suspend().catch(()=>{});for(const v of voices)if(v.pause)v.pause()}
+  else if(unlocked){unlock();sync()}
+ });
+ return {theme,field,battle,play,sync,get playing(){return current?.name},get status(){return ctx?.state}};
+})();
+function sfx(kind){score.play(kind)}
+function soundMix(){
+ const adjust=(key,label)=>[label+' '+(state[key]??(key==='musicVolume'?60:80))+'%',()=>{
+  state[key]=((state[key]??(key==='musicVolume'?60:80))+20)%120;
+  state.mute=false;save();score.sync();
+  if(key==='effectsVolume')sfx('ward');
+  soundMix();panel.querySelectorAll('button')[key==='musicVolume'?0:1]?.focus({preventScroll:true});
+ }];
+ controls('Menu','Audio','Tap to change volume in 20% steps. After 100% the next tap turns it off.',[
+  adjust('musicVolume','Music'),adjust('effectsVolume','Effects'),['Back',()=>fieldMenu()]]);
+ panel.querySelector('button')?.focus({preventScroll:true});
+}

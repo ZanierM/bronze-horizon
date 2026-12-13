@@ -491,6 +491,7 @@ function drownDepart(bell){
  showDrownEnding();
 }
 function showDrownEnding(){
+ score.theme('sailing');
  cancelAnimationFrame(raf);held.clear();mode='card';
  gate(['drown-ending','salt-boat'],()=>{
   screen('drown-ending');
