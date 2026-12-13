@@ -52,7 +52,8 @@ async function fight(page,{policy='smart',maxSteps=400,log=[]}={}){
   const alive=c.foes.map((f,i)=>({...f,i})).filter(f=>f.hp>0);
   const has=t=>c.buttons.some(b=>b.includes(t));
   let choice='Attack',target=null;
-  if(c.step==='target'){continue}
+  // Tapping a foe chooses it; Confirm attacks (a second tap no longer does).
+  if(c.step==='target'){await btn(page,'Confirm');continue}
   if(policy==='naive'){}
   else if(policy==='smart'){
    if(c.kind==='wolf'&&alive[0].act==='pounce'&&has('Kick'))choice='Kick';
@@ -67,7 +68,7 @@ async function fight(page,{policy='smart',maxSteps=400,log=[]}={}){
   else await btn(page,choice);
   const st=await page.evaluate(()=>combat?.step);
   if(st==='target'){
-   if(target!=null){const sel=await page.evaluate(()=>combat.sel);if(sel!==target){await page.click('#unit-f'+target,{force:true});await page.waitForTimeout(150)}await page.click('#unit-f'+target,{force:true})}
+   if(target!=null){const sel=await page.evaluate(()=>combat.sel);if(sel!==target){await page.click('#unit-f'+target,{force:true});await page.waitForTimeout(150)}await btn(page,'Confirm')}
    else await btn(page,'Confirm');
    await page.waitForTimeout(150);
   }
