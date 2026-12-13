@@ -1118,3 +1118,90 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
   flex:none;margin-left:auto;padding-left:6px;color:#ffdd93;font:700 11px/1.2 Spectral,Georgia,serif;
  }
 }
+
+/* Field pass. The walker transform owns the foot anchor AND facing direction.
+   Apply the brace after translation, pivoting on the last opaque foot row. */
+.field .walker.warning{
+ transform-origin:50% 92.86%;animation-name:field-brace;
+}
+@keyframes field-brace{
+ 40%{transform:translate(-50%,-92.86%) scaleX(var(--walk-facing,1)) scale(1.04,.91)}
+ 75%{transform:translate(-50%,-92.86%) scaleX(var(--walk-facing,1)) scale(.99,1.025)}
+ 100%{transform:translate(-50%,-92.86%) scaleX(var(--walk-facing,1)) scale(1.01,.97)}
+}
+.field .walker::before{
+ content:"";position:absolute;inset:auto 30% 5% 30%;height:5%;
+ border-radius:50%;background:#29190f45;mix-blend-mode:multiply;
+}
+.field .walker.interact-ready{filter:drop-shadow(1px 0 0 #ffe9ae) drop-shadow(-1px 0 0 #ffe9ae)}
+.field .signpost .route-symbol{
+ position:absolute;left:25%;top:26%;width:50%;height:32%;
+ fill:#50331e;shape-rendering:crispEdges;
+}
+.field .signpost.near b{border-radius:3px;box-shadow:0 1px 0 #2e1b14}
+.field .field-feature i{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:clamp(10px,1vw,15px);aspect-ratio:1;pointer-events:none;
+ filter:drop-shadow(1px 1px 0 #4e291c);animation:brass-glint 3s ease-in-out infinite;
+}
+.field .field-feature i::before,.field .field-feature i::after{
+ content:"";position:absolute;inset:0;background:#ffd078;
+ clip-path:polygon(50% 0,66% 33%,100% 50%,66% 66%,50% 100%,33% 66%,0 50%,33% 33%);
+}
+.field .field-feature i::after{inset:25%;background:#fffae2}
+.field .field-feature.interact-ready i{visibility:hidden}
+@keyframes brass-glint{0%,75%,100%{opacity:.68}85%{opacity:1;scale:1.2}}
+@media(prefers-reduced-motion:reduce){.field .field-feature i{animation:none}}
+.field .engine-hatch{background:#30271c;border:2px solid #5b4531;box-shadow:0 1px #e0b672;filter:saturate(.7)}
+.field .engine-hatch i{
+ position:absolute;left:42%;top:29%;width:14%;aspect-ratio:1;border:2px solid #efb452;
+ border-radius:50%;background:#413728;box-shadow:0 1px 0 1px #22160e;
+}
+.field .footbridge,.field .bridge-landing,.field .bridge-winch,.field .bridge-sill{
+ filter:saturate(.83) brightness(.95) drop-shadow(0 2px 0 #492b1980);
+}
+.field .bridge-landing img{position:relative}
+.frame .field .prop.glint.gap{min-width:14px;width:2%!important;filter:drop-shadow(0 1px 1px #754514)}
+.frame .field img.unit:is(.field-foe,.coast-foe,.road-wolf){
+ filter:contrast(.98) drop-shadow(0 2px 0 #39231552);
+}
+.frame .field:is([data-area=dPipes],[data-area=dChannel],[data-area=saltFlats]) img.unit.coast-foe{
+ filter:brightness(1.09) contrast(1.07) drop-shadow(0 -1px 0 #efd48e) drop-shadow(0 2px 0 #251e19a8);
+}
+.frame #view.battlefield.drown-engine .unit:not(.dim,.targeted,.hurt,.drown-governor){
+ filter:drop-shadow(0 -1px 0 #f7d691aa) drop-shadow(0 2px 0 #231c1aca);
+}
+.frame #view.battlefield img.unit.targetable.targeted:not(.drown-governor){
+ filter:drop-shadow(-1.5px 0 #ffde83) drop-shadow(1.5px 0 #ffde83) drop-shadow(0 -1px #fff3bd) drop-shadow(0 2px #4f321c);
+}
+/* Field rewards stay out of the interaction and warning lanes. */
+.frame:has(.field) .toast{
+ top:auto;bottom:calc(8px + var(--n,0)*36px);max-width:90%;width:max-content;
+ font-size:clamp(12px,1.3vw,16px);padding:4px 10px;white-space:normal;text-align:center;
+}
+.frame:has(.field):has(#panel[data-kind=field]:not(.compact-field)) .toast{
+ bottom:auto;top:calc(50px + var(--n,0)*36px);
+}
+@media(orientation:landscape) and (max-height:500px){
+ html body .frame .view.field.salt-scene:not([data-area=saltVillage]) .nearby{
+  right:calc(100px + env(safe-area-inset-right,0px))!important;max-width:49%;
+ }
+}
+.field .walker:is([id^="n-"],[id^="salt-n-"],[id^="drown-n-"]):not(.voss){
+ left:calc(var(--walk-x) + var(--aside,0%));
+}
+@media(prefers-reduced-motion:no-preference){
+ .field .walker:is([id^="n-"],[id^="salt-n-"],[id^="drown-n-"]):not(.voss){transition:left .16s ease-out}
+}
+.frame:has(.field .nearby:not([hidden])):has(#panel[data-kind=field]:not(.compact-field)) .toast{
+ top:auto;bottom:calc(8px + var(--n,0)*36px);max-width:48%;left:25%;
+}
+.frame.panel-left:has(.field .nearby:not([hidden])):has(#panel[data-kind=field]:not(.compact-field)) .toast{left:75%}
+/* The cart shafts lead to the right when the flour is delivered to Aster. */
+.field[data-area=village] :is(.horse,.wagon) img{transform:scaleX(-1)}
+.field[data-area=mill]:has(.bridge-winch.interact-ready,.footbridge.interact-ready) .signpost b{display:none}
+.field .prop.engine-hatch{z-index:500!important}
+@media(prefers-reduced-motion:reduce){.field .walker.warning{animation:none}}
+
+.field #walker-mara{margin-left:var(--aside,0%)}
+@media(prefers-reduced-motion:no-preference){.field #walker-mara{transition:margin-left .16s ease-out}}

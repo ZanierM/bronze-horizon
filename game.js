@@ -20,7 +20,7 @@ const ACT1=[...SALTMERE,...DROWNED];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...ACT1].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
-function screen(bg,label=''){clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=ACT1.includes(state.scene)?'ACT I':CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
+function screen(bg,label=''){clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=ACT1.includes(state.scene)?'ACT I':CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';delete view.dataset.area;view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
 function controls(eyebrow,title,body,buttons,face=null){panel.className='';document.querySelectorAll('.intent-pop').forEach(e=>e.remove());if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=fn;else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=HEROES[combat.heroes[combat.actor]?.id]?.face;if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
  if(mode==='encounter'){if(turnLock?.c!==combat)turnLock={c:combat,h:0};turnLock.h=Math.max(turnLock.h,panel.offsetHeight);panel.style.minHeight=turnLock.h+'px'}}
 // In battle the command panel keeps the tallest size it has reached, so it never jumps between steps or heroes.
@@ -269,7 +269,7 @@ function place(el,x,y,face,step,heading=1){
  el.style.setProperty('--walk-facing',[1,3].includes(heading)?face:1);
  el.style.zIndex=String(Math.round(y*10));
  el.style.backgroundPosition=(step%4*100/3)+'% '+(heading*100/3)+'%';
- if(field?.area==='village'){el.style.setProperty('--walk-height',(16+(y-40)*.12)*(el.dataset.scale||1)+'%');if(el.isConnected)snapWalker(el)}
+ if(field?.area==='village'){el.style.setProperty('--walk-height',(17.8+(y-40)*.105)*(el.dataset.scale||1)+'%');if(el.isConnected)snapWalker(el)}
 }
 const skyGoal=()=>state.bossWon?'The gate is open. East lies the Grain Road; west is home. You can also practise with the sentinel.':state.mage?(state.warden?'Approach the eastern arch to face the sentinel.':'Approach the bronze warden by the sentinel’s hand.'):'Walk to Ilyan on the bridge.';
 // Using a spot remembers it, so the talk marker over that person goes until they have something new to say.
@@ -285,7 +285,9 @@ function positionFieldPrompt(f){
  const stage=view.getBoundingClientRect(),frame=view.parentElement.getBoundingClientRect();
  const r=spotAnchor(f.spot)?.getBoundingClientRect();
  const x=r?r.left+r.width/2:stage.left+stage.width*f.spot.x/100;
- const y=r?.top??stage.top+stage.height*((f.spot.y??f.y)-14)/100;
+ // Keep even low props (winches, sacks, landings) clear of the speaker's head.
+ const head=f.hero.getBoundingClientRect();
+ const y=Math.min(r?.top??stage.top+stage.height*((f.spot.y??f.y)-14)/100,head.top+head.height*.07);
  const width=f.prompt.offsetWidth,height=f.prompt.offsetHeight;
  const left=frame.left+8,right=frame.right-8;
  let px=clamp(x-width/2,left,right-width),py=Math.max(frame.top+height+8,y-7);
@@ -299,11 +301,17 @@ function positionFieldPrompt(f){
  f.prompt.style.top=py-stage.top+'px';
  // While the Quest panel is open it offers the same action: a bubble half under it would only look broken.
  const P=panel.getBoundingClientRect(),q=f.prompt.getBoundingClientRect();
+ const sign=f.readingSign?.el.querySelector('b');
+ if(sign){
+  const b=sign.getBoundingClientRect();
+  sign.style.visibility=q.left<b.right+4&&q.right>b.left-4&&q.top<b.bottom+4&&q.bottom>b.top-4?'hidden':'';
+ }
  f.prompt.classList.toggle('under-panel',!panel.classList.contains('compact-field')&&!!panel.offsetParent&&q.left<P.right&&q.right>P.left&&q.top<P.bottom&&q.bottom>P.top);
 }
 function updateFieldPrompt(f){
  const text=f.spot&&(f.spot.prompt||f.spot.label);
  f.prompt.hidden=!text;
+ if(!text&&f.readingSign)f.readingSign.el.querySelector('b').style.visibility='';
  if(text){
   f.prompt.textContent=text;
   positionFieldPrompt(f);
@@ -345,7 +353,7 @@ function openField(area,edge=null,msg='',after=null){gate([...needs[area],...(SA
 function openFieldNow(area,edge=null,msg=''){
  cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;
  const x=clamp(edge??savedPos?.x??a.start,3,area==='grain'?grainLimit():97),y0=savedPos?.y??(area==='grain'&&x>76?64:a.feet),fl=floorOf(area,x,y0),y=clamp(y0,fl.back,fl.front);
- state.scene=area;mode='field';screen(a.art,a.name);view.classList.add('field');document.querySelector('header small').textContent=area==='grain'?'PROLOGUE · PART III':area==='sky'?'PROLOGUE · PART II':'PROLOGUE · PART I';
+ state.scene=area;mode='field';screen(a.art,a.name);view.classList.add('field');view.dataset.area=area;document.querySelector('header small').textContent=area==='grain'?'PROLOGUE · PART III':area==='sky'?'PROLOGUE · PART II':'PROLOGUE · PART I';
  const f=field={area,x,y,vx:0,vy:0,face:x>50?-1:1,target:null,dist:0,trail:[],followers:[],npcs:[],signs:[],spots:[],spot:null,last:0,lastSave:0,showGoal:true,goalStart:0,drag:null,pace:0,partyMotion:[]};
  f.heading=area==='village'?0:1;
  f.hero=walker('walker-rowan','townSteps',x,y,a.size);
@@ -442,7 +450,7 @@ function floorOf(area,x,y){
   const t=clamp((x-76)/6,0,1);
   return {back:a.top-3*t,front:a.bottom-10*t};
  }
- // Keep the mill's through-route on the main deck, behind the shortcut's foreground steps.
+ // Keep the mill's through-route on the main deck, behind the shortcut's raised hinge.
  const front=area==='mill'?a.bottom-3*clamp((32-x)/5,0,1):a.bottom;
  return {back:a.top,front};
 }
@@ -529,7 +537,12 @@ function tick(now){
   place(el,x,y,track.face,ds>.003?Math.floor(track.pace*4)%4:1,track.heading);
   track.x=x;track.y=y;ahead.push({x,y});
  });
- if(!moving&&f.wasMoving)persistField();f.wasMoving=moving;
+ if(!moving&&f.wasMoving)persistField();
+ if(moving!==f.wasMoving||!f.settled){
+  giveSpeakerSpace(f,moving);
+  f.settled=true;
+ }
+ f.wasMoving=moving;
  if(now-f.lastSave>850&&travel>.008){persistField();f.lastSave=now}
  const spot=spotAt(f,nx,ny);
  if(f.tapSpot && !f.target && !held.size){
@@ -597,6 +610,42 @@ function bellSignal(){sfx('bell');const fr=view.parentElement;fr.querySelector('
  setTimeout(()=>cap.remove(),3700)}
 function showVoss(on=true){let v=view.querySelector('.voss');if(!on){v?.animate([{opacity:1},{opacity:0}],{duration:900}).finished.then(()=>v.remove());return}
  if(v)return;v=walker('n-voss','vossSteps',103,62.5,21);v.classList.add('voss');let x=103,step=0;const t=setInterval(()=>{if(!v.isConnected)return clearInterval(t);x=Math.max(90.5,x-.8);step++;if(x<=90.5){clearInterval(t);place(v,x,62.5,1,0,0)}else place(v,x,62.5,-1,step,1)},90)}
+// At rest a speaker takes a half-step to the open side. Leave their interaction
+// coordinates fixed so walking past, approaching by tap and save/resume agree.
+function giveSpeakerSpace(f,moving){
+ const companion=f.followers[0],track=f.partyMotion[0];
+ f.speaker?.style.removeProperty('--aside');
+ f.speaker=null;
+ companion?.style.removeProperty('--aside');
+ if(moving)return;
+ const s=spotAt(f,f.x,f.y),el=s&&spotAnchor(s);
+ const neighbours=f.npcs.map(node=>({
+  node,x:parseFloat(node.style.getPropertyValue('--walk-x')),y:parseFloat(node.style.getPropertyValue('--walk-y'))
+ }));
+ const blocked=(x,y,skip)=>neighbours.some(n=>n.node!==skip&&Math.abs(n.x-x)<3.8&&Math.abs(n.y-y)<11);
+ const speaker=neighbours.find(n=>n.node===el);
+ if(speaker&&Math.abs(speaker.x-f.x)<4.6){
+  const dx=speaker.x-f.x,side=Math.abs(dx)<1?f.face:Math.sign(dx);
+  const choices=[side,-side].map(dir=>f.x+dir*4.6).filter(x=>x>3&&x<97&&!blocked(x,speaker.y,el));
+  const next=choices.find(x=>!track||Math.abs(track.x-x)>=3.6)??choices[0];
+  if(next!=null){
+   el.style.setProperty('--aside',(next-speaker.x)+'%');
+   speaker.x=next;
+   f.speaker=el;
+  }
+ }
+ // In crowded villages let Mara settle in the nearest free space along her trail.
+ if(companion&&track&&blocked(track.x,track.y)&&['village','saltVillage','dGallery'].includes(f.area)){
+  for(const delta of [2,-2,3.8,-3.8,5,-5]){
+   const x=track.x+delta;
+   if(x<3||x>97||Math.abs(f.x-x)<4.6||blocked(x,track.y))continue;
+   const lane=floorOf(f.area,x,track.y);
+   if(track.y<lane.back||track.y>lane.front)continue;
+   companion.style.setProperty('--aside',delta+'%');
+   break;
+  }
+ }
+}
 function setFieldSpot(f,spot){
  if(f.spot===spot)return;
  spotAnchor(f.spot||{})?.classList.remove('interact-ready');
@@ -629,14 +678,14 @@ function setupGrain(f){
  if(state.choice)view.insertAdjacentHTML('beforeend','<span class="fire" style="left:46%;top:64.5%"></span>');
  if(!state.metTessa)npc('n-tessa','tessaSteps',29,67,1);
  if(!state.choice||state.choice==='family')npc('n-pell','pellSteps',33,68,-1);
- if(!state.choice){npc('n-wenna','wennaSteps',state.wolfDown?44:39,68,1);npc('n-pip','pipSteps',state.tessa?47:54,67.5,-1,25,.68)}
+ if(!state.choice){npc('n-wenna','wennaSteps',state.wolfDown?42:38.5,65,1);npc('n-pip','pipSteps',state.tessa?47:54,73,-1,25,.68)}
  else if(state.choice==='grain'){npc('n-wenna','wennaSteps',20,68,1);npc('n-pip','pipSteps',22.5,69,-1,25,.68)}
- if(!state.wolfDown){f.wolf=unit('roadwolf','wolf',48,32,19.5);f.wolf.classList.add('road-wolf')}
+ if(!state.wolfDown){f.wolf=unit('roadwolf','wolf',46.8,28,18);f.wolf.classList.add('road-wolf')}
  // Two toll guards keep the gate, one on each side of it.
  const stand=(id,sheet,x,y,size,face=1,heading=0)=>{const el=npc(id,sheet,x,y,face,size);el.classList.add('toll-guard');place(el,x,y,face,1,heading);return el};
  stand('n-guard1','guardSteps',58.5,66,19);stand('n-guard2','guardSteps',86,63,17,-1,1);
  if(state.harrowWon){stand('n-harrow','harrowSteps',64,63,21);view.insertAdjacentHTML('beforeend','<img class="chalk mark-img" src="assets/mark1.png" alt="" style="left:82.8%;top:41%">')}
- else{const h=stand('n-harrow','harrowSteps',69,70,21,-1,1);if(state.choice)f.wolf=h}
+ else{const h=stand('n-harrow','harrowSteps',68,72,21,-1,1);if(state.choice)f.wolf=h}
  f.spots=[
   {x:16,r:3,label:'Ilyan · Hear the signal',when:()=>state.mage,act:()=>say([{...ILYAN,text:'Two low notes before the high one. He has to lift his bell arm. That is when I can catch it.'}],()=>{vset('heardSignal');backToField()})},
   {x:33,r:4,label:'Tessa · Check Pell’s splint',when:()=>state.tessa && (!state.choice || state.choice==='family'),act:()=>say([{...TESSA,text:'See the bruise on the inside of his arm? He was holding the axle back. Pell was holding the cart back from the family behind him. His dressing is clean. I can keep one bandage in reserve.'}],()=>{if(!state.v.splint)award('splint',10,'Checked Pell’s splint');vset('splint');backToField('Tessa has a spare dressing. She starts the Harrow fight with 1 extra SP.')})},

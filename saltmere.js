@@ -41,7 +41,7 @@ const saltBackdrop = {saltCliff:'cliff',saltVillage:'village',saltFlats:'flats',
 const saltNames = ['Cliff Road','Saltmere Village','Salt Flats','The Seized Harbour','Lighthouse Point'];
 const saltFeet = [78,74,76,76,76];
 for (const [i,area] of SALTMERE.entries()) {
- areas[area] = {get art(){return area==='saltHarbour'&&salt()?.quell?'salt-freed':'salt-'+saltBackdrop[area]},name:saltNames[i],top:saltFeet[i]-1,bottom:saltFeet[i]+2,start:5,feet:saltFeet[i],size:21};
+ areas[area] = {get art(){return area==='saltHarbour'&&salt()?.quell?'salt-freed':'salt-'+saltBackdrop[area]},name:saltNames[i],top:saltFeet[i]-1,bottom:saltFeet[i]+2,start:5,feet:saltFeet[i],size:22};
  ratios[area] = 2;
  fronts[area] = (saltFeet[i]+9)/100;
  needs[area] = ['townSteps','maraSteps'];
@@ -196,12 +196,18 @@ function saltTick(f,foe){
  if(exit){openField(...exit);return true}
  return false;
 }
+// Use the painted feature itself as a target. A small brass glint hints at it
+// without laying a second sign or text box on the ground.
+function fieldFeature(x,base,w=5,h=9){
+ return prop('field-feature',x,base,w,'<i aria-hidden="true"></i>',null,h);
+}
 function aimAtSalt(f,e){
  const targets=f.spots.filter(s=>(!s.when||s.when())&&s.el).filter(s=>{
   const r=s.el.getBoundingClientRect(),m=matchMedia('(pointer: coarse)').matches?16:7;return e.clientX>=r.left-m&&e.clientX<=r.right+m&&e.clientY>=r.top-m&&e.clientY<=r.bottom+m/2;
  });
- const s=targets.sort((a,b)=>Math.abs(f.x-a.x)-Math.abs(f.x-b.x))[0];
- if(s){f.target={x:clamp(s.x+(f.x<s.x?-2.4:2.4),3,97),y:s.y};f.tapSpot=s}
+ const distance=s=>{const r=s.el.getBoundingClientRect();return Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)};
+ const s=targets.sort((a,b)=>distance(a)-distance(b))[0];
+ if(s){f.target={x:clamp(s.x+(f.x<s.x?-1:1)*(s.el.classList.contains('walker')?4:2.4),3,97),y:s.y};f.tapSpot=s}
 }
 function setupSalt(f){
  const s=salt(),y=areas[f.area].feet;
@@ -209,14 +215,18 @@ function setupSalt(f){
  view.classList.add('salt-scene');view.dataset.area=f.area;
  f.foes=[];
  const item=(id,x,w,feet=y,cls='')=>prop('salt-object '+cls,x,feet,w,sceneryImage('salt-'+id));
- const actor=(id,x,sheet='salt-'+id+'-steps',size=18)=>npc('salt-n-'+id,sheet,x,y,1,size);
+ const actor=(id,x,sheet='salt-'+id+'-steps',size=18)=>{
+  const depth=({keeper:4,child:2,netter:4,raker:3,pell:3,wenna:4,cantor:3,brine:2})[id]||0;
+  return npc('salt-n-'+id,sheet,x,y-depth,x>=35?-1:1,size);
+ };
  const spot=(x,label,act,el=null,hint=null,prompt=null)=>{
-  const marker=el??prop('salt-milestone',x,y,10,'<small>↳</small>');
+  const marker=el??fieldFeature(x,y-4);
   f.spots.push({x,y,r:4.3,label,el:marker,hint,prompt,act:()=>{persistField();act()}});
  };
  const spawn=(kind,x,key,name,hint,sheet=false)=>{
-  const el=sheet?actor(key,x):unit('field-'+kind,'salt-'+key,x,100-y,key==='gulls'?16:11);
-  f.foes.push({kind,x,el,name,hint,warn:17,stop:7});
+  const el=sheet?actor(key,x):unit('field-'+kind,'salt-'+key,x,100-y,key==='gulls'?16:key==='eel'?15:13);
+  if(!sheet)el.classList.add('coast-foe');
+  f.foes.push({kind,x,el,name,hint,warn:17,stop:sheet?7:9});
  };
  if(f.area==='saltCliff'){
   const chalk=findable(item('mark2',65.7,3.6,69),()=>!salt().mark2);
@@ -225,10 +235,10 @@ function setupSalt(f){
   if(s.mark2&&!s.gulls)spawn('gulls',86,'gulls','Saltgulls','Three wingsets over the fish basket.');
  }
  if(f.area==='saltVillage'){
-  const inn=s.sign==='done'?item('inn-sign',20.4,4.1,61):null;
+  const inn=s.sign==='done'?item('inn-sign',20.4,4.1,61):fieldFeature(24,56,7,13);
   spot(27,'Rest at the Lantern & Gull',()=>{cancelAnimationFrame(raf);held.clear();f.target=null;f.vx=f.vy=0;sfx('heal');campMenu()},inn,'Change the active three, swap techniques or talk.');
-  actor('keeper',24);
-  spot(12,'Read the requisition notice',()=>say([{text:'BOATS REQUISITIONED BY ORDER OF THE FIRST WARDEN.'},{...TESSA,text:'There’s a ration stamp underneath. They’re feeding people while the boats sit under lock.'}],()=>backToField()),item('notice',12,3,y-5));
+  actor('keeper',21.5);
+  spot(12,'Read the requisition notice',()=>say([{text:'BOATS REQUISITIONED BY ORDER OF THE FIRST WARDEN.'},{...TESSA,text:'There’s a ration stamp underneath. They’re feeding people while the boats sit under lock.'}],()=>backToField()),item('notice',12,3.6,y-5));
   const netter=actor('netter',38);
   spot(38,s.forgery?'Talk to Nessa':'Check Nessa’s order',checkForgery,netter,null,s.forgery?null:'Rowan · Check Nessa’s requisition order');
   const raker=actor('raker',57);
@@ -239,7 +249,7 @@ function setupSalt(f){
   const child=actor('child',30,undefined,14);
   spot(30,s.sign==='done'?'Talk to Linn':s.sign==='found'?'Return the inn sign':'Ask Linn about the inn sign',signQuest,child);
   const family=state.choice==='family';
-  if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'},{...WENNA,text:'Take the spare bundle too. Whoever’s waiting their turn at the back can patch up properly.'}],()=>saltReturn({stores:true},'Wenna opened the village store.'+keepsakeNote('stores'),15)),findable(prop('salt-milestone',63,y,10,'<small>↳</small>'),()=>!salt().stores));
+  if(s.recruit==='wenna'&&!s.stores)spot(63,'Ask Wenna about the locked store',()=>say([{...WENNA,text:'Nessa keeps a key behind the blue shutter. She’s told me to use it any time.'},{...TESSA,text:'Fresh cloth and a clean pot. I can use both at the pans.'},{...WENNA,text:'Take the spare bundle too. Whoever’s waiting their turn at the back can patch up properly.'}],()=>saltReturn({stores:true},'Wenna opened the village store.'+keepsakeNote('stores'),15)),findable(fieldFeature(63,y-5),()=>!salt().stores));
   const recruit=family?'wenna':'pell';
   if(!family)prop('wagon',79,y-1,12.6,'<img src="'+art.wagon+'" alt="Pell’s wagon">');
   if(!s.recruit){
@@ -250,13 +260,13 @@ function setupSalt(f){
   spot(87,'Harbour stair',()=>{
    if(s.quell)return openField('saltHarbour',30);
    say([{who:'Garrison cutter',text:'Quay’s closed. Boat owners get their grain at the market. Same as everyone.'}],()=>backToField('The garrison blocks the stair. Try the flats.'))
-  },s.quell?null:actor('cutter',87),null,s.quell?'Take the harbour stairs':'Ask the guard about the harbour stairs');
+  },s.quell?fieldFeature(84,58,8,12):actor('cutter',87),null,s.quell?'Take the harbour stairs':'Ask the guard about the harbour stairs');
  }
  if(f.area==='saltFlats'){
   // The channel in front of the pan wall, painted over from the art itself: deep water while the north pan is flooded,
   // a dry salt-crusted bed once it's drained. Cut to the channel's own edges, so it sits in the painting.
   {const pan=document.createElement('img');pan.className='salt-pan-water';pan.alt='';pan.src=art['salt-flats-pan-'+(s.northDry?'dry':'wet')];view.prepend(pan)}
-  const wheel=prop('sluice-control',45.4,y-1.2,14,
+  const wheel=prop('sluice-control',47.4,y-2.2,13,
    sceneryImage('salt-sluice-mount')+sceneryImage(s.wheelFixed?'salt-sluice-wheel-clear':'salt-sluice-wheel-salted','sluice-handle'));
   spot(43,s.wheelFixed?'Set the sluices':'Inspect the jammed wheel',sluiceMenu,wheel,null,s.brineMet&&!s.wheelFixed?'Mara · Repair the sluice wheel':null);
   if(!s.brine){
@@ -277,14 +287,14 @@ function setupSalt(f){
   if(s.recruit==='pell'&&!s.stores)spot(25,'Pell · Move the heavy crate',()=>say([{...PELL,text:'Lean it against my knee. Good. There’s a bundle of dry rope under here.'},{...PELL,text:'Keep it. Anyone resting at the back can lash a sling and get their breath properly.'}],()=>saltReturn({stores:true},'Pell cleared the quay steps and found rope.'+keepsakeNote('stores'),15)),item('cargo-crate',25.8,5.3,y-1.5,'grounded-prop'));
   if(!s.cutters)spawn('cutters',45,'cutter','Toll cutters','A pair is guarding the quay.',true);
   if(s.cutters&&!s.quell)spawn('quell',72,'quell','Harbourmaster Quell','The crane hook is moving.',true);
-  if(s.quell)spot(43,'Stairs to the village',()=>openField('saltVillage',87),null,null,'Climb the stairs to the village');
+  if(s.quell)spot(43,'Stairs to the village',()=>openField('saltVillage',87),fieldFeature(43,68,7,14),null,'Climb the stairs to the village');
   spot(16,'Read the stamped ingots',()=>say([{...MARA,text:'OCHRE FOUNDRY. That bronze didn’t come by road. See the salt in the stamp?'},{...ROWAN,text:'So he’s moving metal as well as grain.'}],()=>tellRumour('cinder')),item('stamped-ingots',16.4,6.5,y-2.5,'grounded-prop'));
   if(s.sign==='asked')spot(87,'Recover the inn sign',()=>say([{...BRINE,text:'Hook the iron bracket. That’s it. Try not to turn the gull upside down.'}],()=>saltReturn({sign:'found'},'Bring the inn sign back to Linn.')),item('inn-sign',87,4,y+2));
  }
  if(f.area==='saltLight'){
   const scholar=actor('cantor',50);
   spot(50,'Talk to the Cantor',cantorScene,scholar);
-  if(!s.cantor)item('kit',54,3.6);
+  if(!s.cantor)item('kit',55,4.1,y-2);
   spot(71,'Read the tower door',towerMark,findable(item('mark3',70.8,2.8,53),()=>!salt().mark3),null,'Read the chalk mark on the tower door');
   if(s.cantor&&s.mark3&&!s.done)spot(89,'Meet Brine at the boat',departure,actor('brine',89));
   if(s.done)spot(89,'Look towards the station',showSaltEnding);
