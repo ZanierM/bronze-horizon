@@ -201,13 +201,17 @@ function saltTick(f,foe){
 function fieldFeature(x,base,w=5,h=9){
  return prop('field-feature',x,base,w,'<i aria-hidden="true"></i>',null,h);
 }
-function aimAtSalt(f,e){
+function aimAtFieldObject(f,e){
  const targets=f.spots.filter(s=>(!s.when||s.when())&&s.el).filter(s=>{
   const r=s.el.getBoundingClientRect(),m=matchMedia('(pointer: coarse)').matches?16:7;return e.clientX>=r.left-m&&e.clientX<=r.right+m&&e.clientY>=r.top-m&&e.clientY<=r.bottom+m/2;
  });
  const distance=s=>{const r=s.el.getBoundingClientRect();return Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)};
  const s=targets.sort((a,b)=>distance(a)-distance(b))[0];
- if(s){f.target={x:clamp(s.x+(f.x<s.x?-1:1)*(s.el.classList.contains('walker')?4:2.4),3,97),y:s.y};f.tapSpot=s}
+ if(s){
+  const y=s.y??areas[f.area].feet;
+  f.target={x:clamp(s.x+(f.x<s.x?-1:1)*(s.el.classList.contains('walker')?4:2.4),3,97),y};
+  f.tapSpot={...s,y};
+ }
 }
 function setupSalt(f){
  const s=salt(),y=areas[f.area].feet;
