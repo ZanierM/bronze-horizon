@@ -34,7 +34,14 @@ const score=(()=>{
     bus=gain(ctx.destination,effectsVolume());musicBus=gain(ctx.destination,musicVolume());
    }catch{return}
   }
-  if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});
+  // iOS treats web audio as ambient: the Ring/Silent switch mutes it entirely. Ask for media playback instead, as a
+  // music or video app does (Safari 16.4+), so the game's sound follows the volume buttons and the Mix screen.
+  try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch{}
+  if(ctx&&ctx.state!=='running'){
+   ctx.resume().catch(()=>{});
+   // Older iOS only unlocks a context that starts a sound inside the tap: play one silent sample.
+   try{const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}catch{}
+  }
   if(first&&ctx&&effectsVolume())for(const name of ['bell','step','step2','select'])sample(name);
   if(first||(!current&&!loading))sync();
   else if(current?.audio?.paused)current.audio.play().catch(()=>{});
