@@ -21,7 +21,7 @@ let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...ACT1].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
 function screen(bg,label=''){clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=ACT1.includes(state.scene)?'ACT I':CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';delete view.dataset.area;view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
-function controls(eyebrow,title,body,buttons,face=null){panel.className='';document.querySelectorAll('.intent-pop').forEach(e=>e.remove());if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=fn;else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=HEROES[combat.heroes[combat.actor]?.id]?.face;if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
+function controls(eyebrow,title,body,buttons,face=null){panel.className='';document.querySelectorAll('.intent-pop').forEach(e=>e.remove());if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=e=>{if(mode==='camp'&&!label.startsWith('Sound')&&!label.startsWith('Effects'))sfx('select');return fn.call(b,e)};else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=HEROES[combat.heroes[combat.actor]?.id]?.face;if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
  if(mode==='encounter'){if(turnLock?.c!==combat)turnLock={c:combat,h:0};turnLock.h=Math.max(turnLock.h,panel.offsetHeight);panel.style.minHeight=turnLock.h+'px'}}
 // In battle the command panel keeps the tallest size it has reached, so it never jumps between steps or heroes.
 let turnLock=null;addEventListener('resize',()=>{turnLock=null});
@@ -130,7 +130,7 @@ function nextStep(){const g=guide();if(!g?.text)return '';
 function titleNow(){
  cancelAnimationFrame(raf);
  held.clear();
- mode='title';
+ mode='title';score.theme('opening');
  screen('opening');
  view.classList.add('opening-scene');
  const returning = Boolean(state.v?.intro || state.scene !== 'village' || state.joined || state.complete);
@@ -141,10 +141,10 @@ function titleNow(){
  const [chapter, destination] = titleChapter();
  const startOver = () => {
   if(!confirm('Start again at the festival and replace this device’s saved game?'))return;
-  const mute = state.mute;
+  const {mute,musicVolume,effectsVolume}=state;
   pendingLevelUp=null;
   state=fresh();
-  state.mute=mute;
+  Object.assign(state,{mute,musicVolume,effectsVolume});
   migrateSave();
   save();
   newGame();
@@ -182,7 +182,7 @@ let dialogLock=null;
 // A typical long line: every conversation's window is at least this tall, so scenes share one size.
 const DIALOG_REFERENCE={who:'Mara',face:'maraFace',text:'Then we go after her. Every road east runs past the mill, and so does Ada’s missing flour. Two birds.',end:'Set off'};
 addEventListener('resize',()=>{if(mode==='dialog')dialogLock?.()});
-function backToField(msg=''){mode='field';setFieldSpot(field,spotAt(field,field.x,field.y));talkMarks();view.querySelectorAll('.prop').forEach(e=>e._find&&e.classList.toggle('findable',!!e._find()));field.last=0;field.showGoal=true;field.goalStart=field.dist;fieldText(msg);controlsHint();raf=requestAnimationFrame(tick)}
+function backToField(msg=''){mode='field';score.field(field.area);setFieldSpot(field,spotAt(field,field.x,field.y));talkMarks();view.querySelectorAll('.prop').forEach(e=>e._find&&e.classList.toggle('findable',!!e._find()));field.last=0;field.showGoal=true;field.goalStart=field.dist;fieldText(msg);controlsHint();raf=requestAnimationFrame(tick)}
 const MARA={who:'Mara',face:'maraFace'},ROWAN={who:'Rowan',face:'rowanFace'},ILYAN={who:'Ilyan',face:'ilyanFace'};
 const delivery=[
  {...MARA,text:'The last parcel of the festival, and it’s for me? …Rowan, that’s Wren’s handwriting. Your sister’s.'},
@@ -277,6 +277,9 @@ function useSpot(f,s){
  if(s.when&&!s.when())return;
  (state.seen??={})[f.area+'|'+s.label]=1;
  save();
+ if(/ledger|notice|order|letter/i.test(s.label))sfx('page');
+ else if(/wheel|sluice|lever|winch/i.test(s.label))sfx('switch');
+ else if(/door|tollhouse|crate/i.test(s.label))sfx('creak');
  s.act();
 }
 function spotAnchor(s){return s.el||(s.sprite?document.getElementById(s.sprite):null)}
@@ -353,7 +356,7 @@ function openField(area,edge=null,msg='',after=null){gate([...needs[area],...(SA
 function openFieldNow(area,edge=null,msg=''){
  cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;
  const x=clamp(edge??savedPos?.x??a.start,3,area==='grain'?grainLimit():97),y0=savedPos?.y??(area==='grain'&&x>76?64:a.feet),fl=floorOf(area,x,y0),y=clamp(y0,fl.back,fl.front);
- state.scene=area;mode='field';screen(a.art,a.name);view.classList.add('field');view.dataset.area=area;document.querySelector('header small').textContent=area==='grain'?'PROLOGUE · PART III':area==='sky'?'PROLOGUE · PART II':'PROLOGUE · PART I';
+ state.scene=area;mode='field';score.field(area);screen(a.art,a.name);view.classList.add('field');view.dataset.area=area;document.querySelector('header small').textContent=area==='grain'?'PROLOGUE · PART III':area==='sky'?'PROLOGUE · PART II':'PROLOGUE · PART I';
  const f=field={area,x,y,vx:0,vy:0,face:x>50?-1:1,target:null,dist:0,trail:[],followers:[],npcs:[],signs:[],spots:[],spot:null,last:0,lastSave:0,showGoal:true,goalStart:0,drag:null,pace:0,partyMotion:[]};
  f.heading=area==='village'?0:1;
  f.hero=walker('walker-rowan','townSteps',x,y,a.size);
@@ -551,7 +554,8 @@ function tick(now){
  if(f.dist-f.trail.at(-1).d>.15){f.trail.push({x:nx,y:ny,face:f.face,heading:f.heading,d:f.dist});while(f.trail.length>2&&f.trail[1].d<f.dist-f.spacing*f.followers.length-2)f.trail.shift()}
  // Advance the gait in proportion to leg length on screen, including after rotation.
  const stride=Math.max(1,f.hero.offsetHeight/view.clientWidth*100*.49);
- f.pace+=travel/stride;
+ const oldBeat=Math.floor(f.pace*2);f.pace+=travel/stride;
+ if(moving&&oldBeat!==Math.floor(f.pace*2))sfx(oldBeat%2?'step2':'step');
  const step=moving?Math.floor(f.pace*4)%4:1;
  place(f.hero,nx,ny,f.face,step,f.heading);camera(f,dt);panelSide(f);
  const ahead=[{x:nx,y:ny}];
@@ -644,13 +648,6 @@ function beacon(){state.bossWon=true;state.mage=true;state.scene='beacon';save()
 
 // ───────── Chapter III · The Grain Road ─────────
 const TESSA={who:'Tessa',face:'tessaFace'},VOSS={who:'The Warden',face:'vossFace'},HARROW={who:'Captain Harrow',face:'harrowFace'},PELL={who:'Pell'},WENNA={who:'Wenna'},BRAM={who:'Bram'};
-// Small synthesised sounds. Every sound also has an on-screen cue, so the game reads with sound off.
-let actx=null;
-function sfx(kind){if(state.mute)return;try{actx??=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime,out=actx.destination;
- const tone=(f,at,dur,type='sine',vol=.16,slide=0)=>{const g=actx.createGain(),o=actx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t+at);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+at+dur);g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(vol,t+at+.01);g.gain.exponentialRampToValueAtTime(.001,t+at+dur);o.connect(g).connect(out);o.start(t+at);o.stop(t+at+dur+.05)};
- const noise=(at,dur,freq,vol=.25)=>{const b=actx.createBuffer(1,Math.ceil(actx.sampleRate*dur),actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const src=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;src.connect(f).connect(g).connect(out);src.start(t+at)};
- const bell=(f,at,vol=.14)=>{for(const [m,v,d] of [[1,1,2.6],[2.76,.42,1.4],[5.4,.22,.8],[.5,.5,3]])tone(f*m,at,d,'sine',vol*v)};
- ({slash:()=>noise(0,.12,3200,.3),smash:()=>{noise(0,.18,500,.5);tone(90,0,.22,'triangle',.25,50)},wind:()=>noise(0,.38,1100,.24),claw:()=>noise(0,.15,1800,.3),sweep:()=>noise(0,.3,900,.3),ward:()=>tone(660,0,.25,'triangle',.08,880),heal:()=>{tone(523,0,.3,'sine',.1);tone(784,.08,.45,'sine',.09)},bell:()=>{bell(196,0);bell(196,.75);bell(294,1.5)},ring:()=>bell(330,0,.11),win:()=>{tone(523,0,.2,'triangle',.1);tone(659,.12,.2,'triangle',.1);tone(784,.24,.45,'triangle',.1)}}[kind]||(()=>{}))()}catch{}}
 // Voss's signal: low, low, high. Gold rings from the tower and a caption, so it is just as clear with the sound off.
 function bellSignal(){sfx('bell');const fr=view.parentElement;fr.querySelector('.bellcap')?.remove();const cap=document.createElement('div');cap.className='bellcap';cap.setAttribute('aria-hidden','true');fr.append(cap);
  ['DONG','DONG','DING'].forEach((w,i,all)=>setTimeout(()=>{cap.textContent=all.slice(0,i+1).join(' · ');const r=document.createElement('i');r.className='bellring';r.style.left='90.8%';r.style.top='21%';view.append(r);r.animate([{transform:'scale(.3)',opacity:1},{transform:'scale('+(i===2?5:3.5)+')',opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>r.remove()},i*750));

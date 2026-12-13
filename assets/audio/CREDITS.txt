@@ -1,0 +1,64 @@
+THE BRONZE HORIZON
+Music and sound credits
+
+Each source below was published as CC0 on OpenGameArt. This applies to
+these audio assets only. The game's other assets retain their own terms.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+MUSIC
+
+Aureolus_Omicron — 15 Melodic RPG Chiptunes
+https://opengameart.org/content/15-melodic-rpg-chiptunes
+
+The original MIDI files for the following ten pieces are in source/.
+Playback uses the composer's Ogg recordings converted to stereo MP3
+with matched levels and short edge fades.
+
+01  Title Screen             opening    Title
+03  Town                     town       Aster, Reedbank, tollhouse
+06  Dungeon                  station    Drowned Station
+07  The Shrine of Mysteries  tower      Sky Road and Lighthouse Point
+08  Castle on the Mountain   road       Roads and mill
+09  Rainy Streets            coast      Saltmere Coast
+11  Airship                  sailing    Departures
+13  Battle 1                 battle     Regular fights
+14  Battle 2                 danger     Wolf, sentry and other elite encounters
+15  Game Over                defeat     Regroup
+
+HydroGene — 16-bit - Battle Theme I
+https://opengameart.org/content/16-bit-battle-theme-i
+boss.mp3 uses the full WAV converted to stereo MP3. Web Audio plays
+the introduction once, then loops the rest for the Sentinel, Captain
+Harrow, Harbourmaster Quell and Tide Engine.
+
+cynicmusic — Victory Fanfare Short
+https://opengameart.org/content/victory-fanfare-short
+win.mp3 uses a 3.1-second excerpt of Heavy_ConceptB.wav with a fade.
+
+SOUND EFFECTS
+
+All clips were converted to mono MP3, trimmed and level-adjusted.
+Some are pitched during playback.
+
+Kenney Vleugels — 50 RPG sound effects
+https://opengameart.org/content/50-rpg-sound-effects
+slash     knifeSlice         claw      knifeSlice2
+smash     chop               guard     metalPot2
+step      footstep01         step2     footstep04
+page      bookFlip1          select    metalClick
+switch    metalLatch         throw     cloth2
+reward    handleCoins        draw      drawKnife2
+creak     creak1             sweep     cloth3
+
+JaggedStone — Magic Spell SFX
+https://opengameart.org/content/magic-spell-sfx
+ward uses magical_2 and wind uses magical_4.
+
+Someoneman — Cure Magic
+https://opengameart.org/content/cure-magic
+heal uses Cure4.wav.
+
+PWL — Bell dings/chimes
+https://opengameart.org/content/bell-dingschimes
+bell uses bell_ding1.wav, lowered and layered with short echoes.
+The signal is three strikes of that sample, low, low, high.

@@ -89,7 +89,7 @@ function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();view.pa
  const foes=D.foes(o).map((f,i)=>({i,short:f.name,the:'the '+f.name.toLowerCase(),...f,max:f.hp,show:f.hp,plan:null,dazed:0,crack:0,exposed:false,shell:!!f.shell}));
  combat={key,def:D,vale:!!D.vale,kind:o.kind,retry:!!o.retry,practice:!!o.practice,party:ids,heroes,foes,cd:ids.map(()=>0),bench,benchCd:bench?.map(()=>0),fast:null,round:1,actor:-1,step:'cmd',sel:0,cover:-1,guards:[],weak:0};
  const c=combat;D.setup?.(c,o);view.parentElement.querySelectorAll('.toast,.levelup').forEach(e=>e.remove());
- mode='encounter';busy=false;selectSkill=false;screen(D.bg(o),placeName(D.label(o)));view.querySelector('.badge')?.classList.add('battle-place');view.classList.add('battlefield',...(D.classes?.(o)||[]));
+ mode='encounter';score.battle(c);busy=false;selectSkill=false;screen(D.bg(o),placeName(D.label(o)));view.querySelector('.badge')?.classList.add('battle-place');view.classList.add('battlefield',...(D.classes?.(o)||[]));
  foes.forEach((f,i)=>{const el=unit(f.uid,f.art,f.x,f.bottom,f.h);el.classList.add(...(f.cls||[]));el.dataset.k=f.k;if(f.fh)el.style.setProperty('--fh',f.fh+'%');el.onclick=()=>pickFoe(i)});
  heroes.forEach((h,i)=>{const [x,b,ht]=D.heroAt(i,o);const el=unit(i,HEROES[h.id].art,x,b,ht);if(D.heroClass)el.classList.add(D.heroClass)});
  D.layout?.(c);
@@ -340,7 +340,7 @@ async function act(cmd,ti=null){
  const D=c.def,a=c.actor,H=c.heroes[a],face=HEROES[H.id].face,lines=[];c.step='cmd';
  view.querySelectorAll('.cursor').forEach(e=>e.remove());c.foes.forEach(f=>document.getElementById('unit-'+f.uid)?.classList.remove('targeted','dim'));
  let foe=null,dmg=0,free=false,hit=null;
- if(cmd==='guard'){c.guards[a]=true;animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('ward');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
+ if(cmd==='guard'){c.guards[a]=true;animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('guard');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
  else if(cmd==='cover'){c.cover=a;c.guards[a]=true;animateUnit(a,'brace');spark(a,'#ffd25e','ward');sfx('ward');lines.push(c.heroes.length===2?'Rowan steps up beside '+c.heroes.find(h=>h!==H).name+', sword raised. He will take the next hit meant for her.':'Rowan moves to shield an ally. He will take the next single hit meant for one of them.')}
  else if(cmd==='prepare'){const lav=typeof keepsake==='function'&&keepsake('lavender');aliveHeroes(c).forEach(i=>{const h=c.heroes[i];h.prep=1;spark(i,'#a8f0b0','ward');if(lav){const was=h.hp;h.hp=Math.min(h.max,h.hp+6);if(h.hp>was)numberAt(i,'+'+(h.hp-was))}});sfx('heal');lines.push('Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.'+(lav?' The sea-lavender steam restores up to 6 HP each.':''))}
  else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');setTimeout(()=>{pose(a,3);setTimeout(()=>pose(a,0),220)},520);const heal=(i,n)=>{n+=perk('tessa','heal')+(typeof keepsake==='function'&&keepsake('bark')?6:0);const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
@@ -465,7 +465,7 @@ async function enemies(c){
  newRound(c)}
 function foeDown(f){const el=document.getElementById('unit-'+f.uid);el?.animate([{opacity:1},{opacity:0,transform:'translateX(25%)'}],{duration:700,fill:'forwards'});el?.classList.remove(...[...(el?.classList||[])].filter(k=>k.startsWith('tell-')))}
 function clearMarks(){view.querySelectorAll('.intent,.threat,.cursor').forEach(e=>e.remove())}
-function battleVictory(c){busy=false;clearMarks();if(!c.practice)tipsLearned(c);return c.def.victory(c)}
+function battleVictory(c){score.theme(null);busy=false;clearMarks();if(!c.practice)tipsLearned(c);return c.def.victory(c)}
 // The victory card: what the fight earned, how far it is to the next level, and any level gained. Every fight's
 // victory shows it and waits for Continue. rewards: [id, xp, label]; each pays once, so a rematch shows no XP.
 function victoryCard(title,rewards=[],outcome=null){
@@ -503,7 +503,7 @@ function victoryCard(title,rewards=[],outcome=null){
   render();
  });
 }
-function battleDefeat(c){const D=c.def;if(c.practice)return D.endPractice(c);mode='defeat';clearMarks();
+function battleDefeat(c){const D=c.def;if(c.practice)return D.endPractice(c);mode='defeat';score.theme('defeat');clearMarks();
  controls('Party defeated','Regroup',D.defeatText||'The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>D.retry(c)],['Step back',()=>D.stepBack(c)]])}
 // A party card: portrait, name, HP, and the skill gauge, full when the skill is ready and filling as it recharges.
 function partyPlate(c,h,i){
@@ -786,7 +786,7 @@ FIGHTS.road={techs:true,
  defeatText:'The party is restored to full health. Try again, or step back to the road and visit the camp fire.'};
 function startRoad(kind,retry=false,mastery=false){startBattle('road',{kind,retry,mastery})}
 function startRoadNow(kind,retry=false,mastery=false){startBattleNow('road',{kind,retry,mastery})}
-async function roadVictory(c){mode='victory';stats.replaceChildren();sfx('win');
+async function roadVictory(c){mode='victory';stats.replaceChildren();
  document.getElementById('unit-enemy')?.animate([{opacity:1},{opacity:0,transform:'translateX(25%)'}],{duration:800,fill:'forwards'});
  await pause(500);await victoryCard(c.road==='wolf'?'The wolf slinks off':'Harrow yields',c.mastery?[['mastery',40,'Mastery spar']]:c.road==='wolf'?[['roadwolf',40,'Drove off the road wolf']]:[['harrow',120,'Captain Harrow yields']]);
  if(c.mastery){const first=!state.steady;state.steady=true;save();return openField('grain',44,first?'Mastered. Steady Hands: every hero’s skill now recharges a turn faster.':'Mastery spar won again.',()=>first&&say([{...MARA,text:'It changed its pattern halfway through. You saw it before I did.'},{...ROWAN,text:'Couriers watch dogs. Same thing, with more teeth.'}],()=>backToField('Steady Hands: every hero’s skill now recharges a turn faster.')))}
@@ -957,7 +957,7 @@ async function strike(from,to,type,onContact,onRecover){
  const end=ranged?move(b.x-sx-len*1.4*Math.cos(ang),b.y-sy-len*1.4*Math.sin(ang)):move(dir*len*.25,-len*.18),dur=ranged?fly:200;
  const t=trail.animate([{transform:'rotate('+ang+'rad) scaleX(.25)',opacity:0},{offset:.22,opacity:1},{transform:end+'rotate('+ang+'rad) scaleX(1.4)',opacity:ranged?.6:.1}],{duration:dur});t.onfinish=()=>trail.remove();
  await pause(ranged?fly:60);
- onContact?.();spark(to,colour,type==='throw'?'slash':type,contact);sfx(type==='throw'?'slash':type);
+ onContact?.();spark(to,colour,type==='throw'?'slash':type,contact);sfx(type);
  // The target flinches away from the blow; a heavy one shakes the ground.
  motion(to,[{filter:'brightness(1.55)'},{offset:.35,transform:'translateX('+dir*6+'px)'},{transform:'none'}],260);
  if(B.shake&&!matchMedia('(prefers-reduced-motion: reduce)').matches)view.animate([{translate:'0 0'},{translate:'0 '+B.shake+'px'},{translate:'0 -'+Math.round(B.shake/2)+'px'},{translate:'0 0'}],{duration:170});

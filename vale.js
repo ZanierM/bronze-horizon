@@ -109,7 +109,7 @@ let pendingLevelUp = null;
 function levelUp(L) {
  if (mode !== 'field') { pendingLevelUp = L; return }
  pendingLevelUp = null;
- sfx('win'); const fr = view.parentElement; fr.querySelector('.levelup')?.remove();
+ sfx('reward'); const fr = view.parentElement; fr.querySelector('.levelup')?.remove();
  const b = document.createElement('div'); b.className = 'levelup'; b.setAttribute('role', 'status');
  b.innerHTML = '<small>Party level</small><b>' + L + '</b>';
  const offer = affordableUpgrade();
@@ -286,8 +286,8 @@ function fieldMenu(msg = '') {
   ...(hasMap ? [['Map', () => showWorldMap(() => fieldMenu())]] : []),
   ...(coast ? [['Keepsakes', () => keepsakeMenu(() => fieldMenu())]] : []),
   ['Battle speed: ' + (state.fast ? 'Fast' : 'Normal'), () => { state.fast = !state.fast; save(); fieldMenu(state.fast ? 'Battles now play at double speed.' : 'Battles now play at normal speed.') }],
-  ['Sound: ' + (state.mute ? 'off' : 'on'), () => { state.mute = !state.mute; save(); if (!state.mute) sfx('ward'); fieldMenu(state.mute ? 'Sound is off.' : 'Sound is on.') }],
-  ['Close', close]]);
+  ['Sound: ' + (state.mute ? 'off' : 'on'), () => { state.mute = !state.mute; save(); score.sync(); if (!state.mute) sfx('ward'); fieldMenu(state.mute ? 'Sound is off.' : 'Sound is on.') }],
+  ['Mix',soundMix],['Close', close]]);
  panel.querySelector('button')?.focus({preventScroll: true});
 }
 

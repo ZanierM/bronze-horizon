@@ -411,6 +411,7 @@ function departure(){
  });
 }
 function showSaltEnding(){
+ score.theme('sailing');
  cancelAnimationFrame(raf);held.clear();mode='card';screen('salt-lighthouse');
  view.innerHTML='<div class="title end"><small>ACT I · SALTMERE COAST</small><h1>Into the channel</h1></div><img class="salt-ended-boat" src="'+art['salt-boat']+'" alt="Brine’s boat sailing out">';
  controls('The Answering Towers','Brine’s boat clears the breakwater','The lighthouse falls behind. Out past the shoal, a breath of air breaks the water under the black roof.',[['Sail to the station',()=>showWorldMap(enterDrowned,['saltmere','drowned'])],['Map',()=>showWorldMap(showSaltEnding,['saltmere','drowned'])],['Return to Saltmere',()=>openField('saltLight',85)],['Title screen',title]]);
