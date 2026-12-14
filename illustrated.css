@@ -1259,3 +1259,5 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
  .frame #view.city-gatebell img.unit#unit-cc3{left:55%!important;bottom:16%!important}
  .frame #view.city-gatebell img.unit#unit-cc4{left:90%!important;bottom:16%!important}
 }
+/* Concord's shift word beside the bell token: dark ink on the label, clear of the token. */
+.view .badge .drown-gauge+small{margin-left:.55em;color:#5a3a1e;font:700 .72em/1 Georgia,serif;letter-spacing:.12em;vertical-align:middle;opacity:1}
