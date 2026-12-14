@@ -40,6 +40,8 @@ Screenshots go to `tests/shots/` (not committed).
 | `keepsakes.js` | Each Saltmere side quest (Nessa's order, Ossin's fevers, Linn's sign, the store via Pell or Wenna) and each Drowned Station one (the damp lung, the voice in the pipes, the stores) ends naming its keepsake; Menu › Keepsakes lists them with hints for the rest, older saves included; and the battle effects work (the net catches one knockout a fight, willow bark +6 to Mend, the gull +3 on each hero's first hit, the bell restores half). |
 | `drowned-route.js [desk\|ip13L\|ip13] [grain\|family] [silence\|answer]` | Plays the Drowned Station from Saltmere's ending card to Brine's boat heading east, with every side quest, both tides and the bell choice. Fails unless it reaches every checkpoint: the arrival, Ione, the drained hall, the ledger with the Cantor and Wren's fourth mark, the engine, and the bell choice with the departure. The suite runs it on desktop (grain first, silence) and on a landscape iPhone (family first, answer). |
 | `drowned-fights.js` | Each station fight teaches its one thing and the answer works: tagging a latched hero out shakes the lamprey off; one sentry sleeps while the other wakes; the flare marks a hero for +8 and Ilyan's Gust or dropping its diver puts it out; the engine's Intake soaks the two nearest heroes, Mara drains it, Gust vents the Pressure, Brine's harpoon jams it, Dace down halves the Discharge, the governor breaks to Mara's skill, and the fed garrison sends two divers. |
+| `concord-route.js [grain family]` | Opens a completed station save, plays all six encounters via the battle commands, resolves every side quest and checks the saved ending. Checkpoint navigation is accelerated. |
+| `concord-layout.js` | Checks the five floor bands and six battle formations on four viewport sizes, including the Gate Bell with both extra wardens. |
 | `sim.js [runs]` | Balance simulator (below). |
 
 Each test prints `errors [...]` at the end: anything in it is a page error and a failure.
@@ -64,3 +66,5 @@ Targets to aim for when tuning:
 - No single strategy wins every fight with most HP left.
 - Fights with a trick (Gate Beetle, gulls, crabs, eel, cutters): using the trick leaves clearly more HP (10 points or
   more) than plain attacking. For the cutters the trick is focusing one, so compare `attack` (focused) with `spread`.
+
+Use `ONLY=Concord node tests/sim.js 5` for the six encounters at 1600 XP. Use `CONCORD_PARTIES=1 node tests/sim.js` for every legal four-hero opening party on both recruit branches, with normal bench replacements.

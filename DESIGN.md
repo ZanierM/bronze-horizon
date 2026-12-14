@@ -3,9 +3,7 @@
 A turn-based adventure in warm pixel art with a navy-and-gold interface. It runs as one static page on GitHub Pages.
 
 The story is told in a **Prologue** (three parts, in the Vale of Aster) and then **Acts**, each made of regions on a
-world map. The Prologue and Act I's first two regions, **Saltmere Coast** and **the Drowned Station**, are playable
-end to end. Act I's finale, **Concord**, is proposed in `docs/locations/03-concord.md`; everything after that is
-planned.
+world map. The Prologue leads into Saltmere Coast, the Drowned Station and Concord. The choice at Concord’s Gate Tower closes Act I. The western road beyond it belongs to Act II.
 
 ## Pillars
 
@@ -56,13 +54,7 @@ gate, the second on the Cliff Road milestone ("She didn't walk. She sailed."), t
 
 The party levels up together, so a reserve hero never falls behind.
 
-- **Party levels 1–6** at 0 / 100 / 260 / 520 / 760 / 1150 XP: about level 3 by the end of Part I, 4 in Part II, 5 at
-  Harrow and 6 at Quell. Health grows to level 3 and then holds, so the fights tuned there keep their balance;
-  later levels add skills instead.
-- **Planned (agreed in outline, December 2026):** the party reaches level 6 during the Drowned Station, so the cap
-  rises to **8** (1600 and 2150 XP) with a **capstone at level 7 in every branch**, and from Act II rewards are
-  techniques and keepsakes rather than XP. The proposed capstones and techniques are in
-  `docs/locations/03-concord.md`.
+- **Party levels 1–8** at 0 / 100 / 260 / 520 / 760 / 1150 / 1600 / 2150 XP. HP growth stops at level 3. Each of the fourteen branches has a level-7 capstone. Points are calculated from saved XP and skills, including XP earned before the cap rose. At level 8 the party can still earn techniques and keepsakes.
 - **Skill trees for every hero:** two branches each. Each level after the first gives a skill point, but every hero
   can learn all but one node, so each build leaves something out. Rowan's and Mara's trees have a third tier at
   level 5; Ilyan, Tessa, Brine, Pell and Wenna have tiers at levels 3 and 5. Their techniques are separate and still
@@ -241,14 +233,13 @@ say where the build differs. The code is `drowned.js`, the art `assets/drowned/`
 - Pair talks at the Mess: Mara and Brine on the sluice, Ilyan and Tessa on Abel, Brine and Pell or Wenna on the coast.
   Rowan and the Cantor talk over Wren's handwriting in the vaults.
 
-**Region 3 · Concord (proposed, Act I's finale).** The brief is `docs/locations/03-concord.md`, with six decisions to
-confirm. In short: the city where Voss's master bell was cast, where everyone is fed and nobody can leave; a day
-and curfew bell shift instead of a tide; Rowan finds Wren, who stays; the master bell has gone west to Aster; the
-boss is Provost Hale and the Gate Bell, whose low-low-high signal changes the turn order.
+**Region 3 · Concord.** Brine follows the causeway to the Water Stair. The party reads the shift schedule, investigates the empty casting pit and finds Wren tuning bells. She stays with the workers. The master bell has gone west to Aster.
+
+Ration Row, the Foundry and the Tuning Hall change between day and curfew. The Full Bowl offers party changes and conversations. The Gate Bell changes initiative on its first low note, summons wardens on the second and causes ringing on the high note. The player can silence it, break its clapper or defeat Hale to weaken the high note. Choosing who keeps the rope changes the departure and Marta’s report back in the city. Region progress is saved under `state.concord`. See `docs/locations/03-concord.md`.
 
 ### Later (planned, not designed in detail)
 - The world map already names the regions still to come once rumours reach them: Glasswind Steppe, Frostbell Peaks,
-  Concord, the Cinder Marches (seeded by the "OCHRE FOUNDRY" ingots in Saltmere's harbour) and the Mirewood.
+  the Cinder Marches (seeded by the "OCHRE FOUNDRY" ingots in Saltmere's harbour) and the Mirewood.
 - **The Master Bell:** Aster's own bridge is closed by garrison order, and the familiar town square has changed. A
   confrontation with Voss in the master tower, where his bell signal controls the fight's turn order and Ilyan can
   contest it.
@@ -362,8 +353,8 @@ has named is ever labelled, so the map shows how big the world is without giving
 
 | Playable now | Planned |
 |---|---|
-| Prologue Parts I–III end to end | Concord, where the causeway leads |
-| Act I, regions 1 and 2: Saltmere Coast and the Drowned Station end to end | The other regions on the world map |
+| Prologue Parts I–III end to end | Act II beyond the western road |
+| Act I, regions 1–3: Saltmere Coast, the Drowned Station and Concord | The other regions on the world map |
 | Six heroes (Pell or Wenna), party select, techniques with previews and respec | The Master Bell, the Voss fight and the ending |
 | Act I rotation: four fighters, bench, tag-ins and the bell | Aster's closed bridge (set up by Voss's line in Part III) |
 | Road wolf, Captain Harrow, Quell and the crane, the Tide Engine and Dace, mastery spar | More mastery fights (sentinel rematch with a changed pattern) |

@@ -90,12 +90,12 @@ const score=(()=>{
  }
  function theme(name){wanted=name;sync()}
  function field(area){
-  theme(area==='saltLight'||area==='sky'?'tower':DROWNED.includes(area)?'station':
+  theme(CONCORD.includes(area)?(area==='cStair'?'town':area==='cTower'?'boss':state.concord?.shift==='curfew'?'coast':area==='cFoundry'?'station':area==='cHall'?'tower':'town'):area==='saltLight'||area==='sky'?'tower':DROWNED.includes(area)?'station':
    SALTMERE.includes(area)?'coast':['village','riverside','tollhouse'].includes(area)?'town':'road');
  }
  function battle(c){
   theme(c.boss||['harrow','quell','engine'].includes(c.kind)?'boss':
-   c.warden||['wolf','sentry','divers','gate'].includes(c.kind)?'danger':'battle');
+   c.warden||['wolf','sentry','divers','gate','compact','chimes'].includes(c.kind)?'danger':'battle');
   if(ctx&&effectsVolume())for(const id of ['slash','smash','claw','ward','wind','guard','heal','throw','win'])sample(id);
   play('draw');
  }

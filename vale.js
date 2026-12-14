@@ -77,7 +77,7 @@ function migrateSave() {
 
 // ───────── Levels and experience ─────────
 // Party levels 1–6: about level 3 by the end of Part I, 4 in Part II, 5 at Harrow and 6 at Quell.
-const LEVELS = [0, 100, 260, 520, 760, 1150];
+const LEVELS = [0, 100, 260, 520, 760, 1150, 1600, 2150];
 const level = () => LEVELS.filter(x => state.xp >= x).length;
 // Health grows to level 3 and then holds, so the fights tuned there keep their balance; later levels add skills.
 const growth = () => Math.min(level(), 3) - 1;
@@ -228,7 +228,7 @@ function openSkills(h = null, camp = false, back = null, selection = null) {
     + '<div><dt>Cost</dt><dd>' + cost + (status === 'locked' ? '<small>' + why + '</small>' : '') + '</dd></div></dl></section>';
   }
   if (T.tech) {
-   const opts = Object.keys(TECH[h]);
+   const opts = techOptions(h);
    html += '<div class="sk-paths">' + opts.map(o => '<button type="button" data-tech="' + o + '" class="sk-node ' + (techOf(h) === o ? 'learned' : camp ? 'open' : 'locked') + '"><b>' + o + '</b><i>' + (techOf(h) === o ? 'In use' : camp ? 'Swap here' : 'Swap at a camp') + '</i></button>').join('') + '</div>';
    html += '<div class="sk-preview">' + opts.map(o => '<b>' + o + '</b>: ' + TECH[h][o]).join('<br>') + '<br><em>More branches open later in the journey.</em></div>';
   } else {
@@ -1129,7 +1129,7 @@ migrateSave(); save(); updateSkillBadge();
 panel.innerHTML = '<p>Loading…</p>';
 title();
 {
- const queue = [...new Set([...needs.village, ...needs.cartroad, ...needs.vfight, ...needs.riverside, ...needs.pond, ...needs.mill, ...needs.tollhouse, 'road', ...needs.sky, ...needs.bronze, ...Object.keys(art).filter(k=>!art[k]?.startsWith?.('assets/saltmere/'))])];
+ const queue = [...new Set([...needs.village, ...needs.cartroad, ...needs.vfight, ...needs.riverside, ...needs.pond, ...needs.mill, ...needs.tollhouse, 'road', ...needs.sky, ...needs.bronze, ...Object.keys(art).filter(k=>!['assets/saltmere/','assets/concord/'].some(prefix=>art[k]?.startsWith?.(prefix)))])];
  let next = 0; const worker = () => next < queue.length && load(queue[next++]).then(worker);
  load('opening').then(() => { for (let i = 0; i < 3; i++) worker() });
 }

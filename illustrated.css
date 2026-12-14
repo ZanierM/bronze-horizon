@@ -1233,3 +1233,29 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
  .frame #view.battlefield.arena-grounded.salt-eel-arena img#unit-sf0.unit:not(.pulled-forward){bottom:32%!important}
  .frame #view.battlefield.arena-grounded.salt-quell-arena #unit-sf2:not(.pulled-forward){bottom:28%!important}
 }
+
+/* Concord's flagstones sit below the parapet. Keep the bell's clapper inside
+   its mouth and give the two arriving wardens separate places on the stair. */
+.frame #view.city-gatebell img.unit#unit-cc0{
+ height:min(47%,30vw)!important;width:auto!important;max-width:29%!important;max-height:none!important;margin-bottom:0!important;
+}
+.frame #view.city-gatebell img.unit#unit-cc2{
+ width:auto!important;max-width:none!important;max-height:none!important;margin:0!important;z-index:36!important;
+}
+@media(orientation:landscape){
+ .frame #view.city-arena.arena-grounded.salt-battle #unit-1{bottom:29%!important}
+ .frame #view.city-arena.arena-grounded.salt-battle #unit-2{bottom:26%!important}
+ .frame #view.city-gatebell img.unit#unit-cc0,.frame #view.city-gatebell img.unit#unit-cc4{bottom:30%!important}
+}
+@media(orientation:portrait){
+ html body .frame #view.battlefield.city-arena.salt-battle img.unit.salt-hero:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(25%,21vw)!important}
+ html body .frame.frame #view.city-arena.salt-battle.salt-battle:has(#unit-3) img.unit#unit-0{left:10%!important;bottom:23%!important}
+ html body .frame.frame #view.city-arena.salt-battle.salt-battle:has(#unit-3) img.unit#unit-1{left:20%!important;bottom:16%!important}
+ html body .frame.frame #view.city-arena.salt-battle.salt-battle:has(#unit-3) img.unit#unit-2{left:30%!important;bottom:21%!important}
+ html body .frame.frame #view.city-arena.salt-battle.salt-battle:has(#unit-3) img.unit#unit-3{left:41%!important;bottom:14%!important}
+ .frame #view.city-gatebell img.unit[id^=unit-cc]{margin-bottom:0!important}
+ .frame #view.city-gatebell img.unit#unit-cc0{bottom:24%!important}
+ .frame #view.city-gatebell img.unit#unit-cc1{bottom:23%!important}
+ .frame #view.city-gatebell img.unit#unit-cc3{left:55%!important;bottom:16%!important}
+ .frame #view.city-gatebell img.unit#unit-cc4{left:90%!important;bottom:16%!important}
+}

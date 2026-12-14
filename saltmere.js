@@ -147,8 +147,8 @@ const KEEPSAKES=[
 const keepsake=id=>{const s=typeof salt==='function'&&salt();return !!s&&!!KEEPSAKES.find(k=>k.id===id)?.got(s)};
 // The line that hands a keepsake over, after the quest's own message.
 const keepsakeNote=id=>{const k=KEEPSAKES.find(k=>k.id===id),s=salt()||{};return ' Keepsake: '+k.name(s)+'. '+k.text+' (Menu › Keepsakes)'};
-function keepsakeMenu(back){const s=salt()||{},list=KEEPSAKES.filter(k=>k.region!=='drowned'||state.drowned?.arrived),got=list.filter(k=>k.got(s)).length;
- controls('Menu','Keepsakes',got+' of '+list.length+' from favours along the way.'+list.map((k,i)=>(list.some(x=>x.region==='drowned')&&(!i||k.region!==list[i-1].region)?'<strong class="keepsake-region">'+(k.region==='drowned'?'The Drowned Station':'Saltmere')+'</strong>':'')+(k.got(s)
+function keepsakeMenu(back){const s=salt()||{},list=KEEPSAKES.filter(k=>(!k.region||k.region==='saltmere'||(k.region==='drowned'?state.drowned?.arrived:state.concord?.arrived))),got=list.filter(k=>k.got(s)).length;
+ controls('Menu','Keepsakes',got+' of '+list.length+' from favours along the way.'+list.map((k,i)=>(list.some(x=>x.region==='drowned')&&(!i||k.region!==list[i-1].region)?'<strong class="keepsake-region">'+(k.region==='drowned'?'The Drowned Station':k.region==='concord'?'Concord':'Saltmere')+'</strong>':'')+(k.got(s)
   ?'<span class="skill-desc keepsake"><b>'+k.name(s)+'</b> · '+k.text+' <small>From '+(typeof k.from==='function'?k.from(s):k.from)+'.</small></span>'
   :'<span class="skill-desc keepsake missing"><b>Not yet found</b> · '+k.hint+'</span>')).join(''),[['Back',back]]);
  panel.querySelector('button')?.focus({preventScroll:true})}
@@ -507,7 +507,7 @@ function saltPlans(c){
  }
 }
 function saltDamageSkill(id){
- return id==='brine'||id==='pell'&&techOf(id)!=='Cart Shield'||id==='wenna'&&techOf(id)!=='Rally';
+ return id==='brine'||id==='pell'&&!['Ration Line','Cart Shield'].includes(techOf(id))||id==='wenna'&&!['Rally','Strike Call'].includes(techOf(id));
 }
 function saltSkillPower(id){
  if(id==='brine')return techOf('brine')==='Barbed Line'?20:16;
@@ -515,12 +515,12 @@ function saltSkillPower(id){
  if(id==='wenna')return 17;
 }
 function saltSupport(c,H,lines){
- if(H.id==='wenna'&&techOf('wenna')==='Rally'){
-  for(const i of aliveHeroes(c)){c.heroes[i].rally=4;spark(i,'#f7ce75','ward')}
-  lines.push('Wenna calls the crew together. Everyone’s next hit gains +4.');return true;
+ if(H.id==='wenna'&&['Rally','Strike Call'].includes(techOf('wenna'))){
+  for(const i of aliveHeroes(c)){c.heroes[i].rally=techOf('wenna')==='Strike Call'?6:4;if(hasSkill('wenna','Quay Call'))c.heroes[i].hp=Math.min(c.heroes[i].max,c.heroes[i].hp+6);spark(i,'#f7ce75','ward')}
+  c.strikeCall=techOf('wenna')==='Strike Call';lines.push('Wenna rallies the crew. Next hit +'+(c.strikeCall?6:4)+'.');return true;
  }
- if(H.id==='pell'&&techOf('pell')==='Cart Shield'){
-  for(const i of aliveHeroes(c)){c.heroes[i].cartShield=true;spark(i,'#adcef0','ward')}
+ if(H.id==='pell'&&['Cart Shield','Ration Line'].includes(techOf('pell'))){
+  for(const i of aliveHeroes(c)){c.heroes[i].cartShield=true;if(techOf('pell')==='Ration Line')c.heroes[i].hp=Math.min(c.heroes[i].max,c.heroes[i].hp+6);spark(i,'#adcef0','ward')}
   lines.push('Pell hauls the cart between the party and the enemy. Their next hits are halved.');return true;
  }
  return false;
@@ -588,7 +588,7 @@ function saltPull(foe,lines){
 function saltHeroAfterHit(H,foe,lines){
  if(H.id==='brine'){
   const target=document.getElementById('unit-'+foe.uid);
-  saltPull(foe,lines);
+  if(techOf('brine')!=='Sea Gate')saltPull(foe,lines);
   if(foe.plan.windup){foe.plan=saltWait('Wind-up interrupted');lines.push('The harpoon interrupts its wind-up.')}
   if(techOf('brine')==='Barbed Line')foe.exposed=true;
  }
@@ -647,6 +647,7 @@ async function saltFoeTurn(c,f,lines){
    return true;
   }
   // Lifted and dropped: the hero loses a turn and takes a hard fall, unless Cover or Brine stops the hook.
+  if(anchoredHero(hero)){lines.push('Brine anchors her line. The hook slips free.');return true}
   hero.down=1;
   await saltChain(c,t,true,()=>spark(t,'#f7ce75','ward'));
   await motion(t,[{transform:'none'},{transform:'translateY(-30px)'},{transform:'none'}],470);

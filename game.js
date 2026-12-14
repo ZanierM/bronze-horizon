@@ -16,7 +16,8 @@ const fresh=()=>({scene:'village',lessons:0,joined:false,x:4,y:7,upgrade:'',comp
 const CH3=['grain','roadwolf','harrow','ch3end'];
 const SALTMERE=['saltCliff','saltVillage','saltFlats','saltHarbour','saltLight'];
 const DROWNED=['dChannel','dGallery','dPipes','dVaults','dEngine'];
-const ACT1=[...SALTMERE,...DROWNED];
+const CONCORD=['cStair','cRow','cFoundry','cHall','cTower'];
+const ACT1=[...SALTMERE,...DROWNED,...CONCORD];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...ACT1].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
@@ -39,6 +40,7 @@ const needs={village:['plaza','townSteps','maraSteps','maraFace','rowanFace','br
 function gate(keys,fn){const miss=keys.filter(k=>!loaded[k]);if(!miss.length)return fn();cancelAnimationFrame(raf);held.clear();mode='loading';panel.className='';panel.innerHTML='<p>Loading…</p>';Promise.all(miss.map(load)).then(fn)}
 function title(){gate(['opening'],titleNow)}
 function titleChapter(){
+ if(CONCORD.includes(state.scene))return ['Act I · Concord',areas[state.scene]?.name||'Concord'];
  if(DROWNED.includes(state.scene))return ['Act I · The Answering Towers',state.drowned?.done?'East along the causeway':areas[state.scene].name];
  if(SALTMERE.includes(state.scene))return ['Act I · The Answering Towers',state.saltmere?.done?'The Drowned Station awaits':areas[state.scene].name];
  if(state.ch3||CH3.includes(state.scene))return ['Prologue · Part III','The Grain Road'];
@@ -82,13 +84,14 @@ function routeLinks(){const v=state.v||{},s=state.saltmere||{};return [
  ['saltHarbour','saltFlats','Head west to the Salt Flats',1],
  ['saltLight','saltHarbour','Head west back to the harbour',1],
  ['saltLight','dChannel','Sail with Brine from the end of the breakwater',s.done],
- ...(typeof drownRoutes==='function'?drownRoutes():[])].filter(l=>l[3])}
+ ...(typeof concordRoutes==='function'?concordRoutes():[]),...(typeof drownRoutes==='function'?drownRoutes():[])].filter(l=>l[3])}
 // The first step of the shortest open route between two areas (the main road first when routes tie).
 function routeStep(from,to){if(from===to)return null;const links=routeLinks(),seen=new Set([from]);let q=[[from,null]];
  while(q.length){const next=[];for(const [a,first] of q)for(const [x,y,text] of links)if(x===a&&!seen.has(y)){const step=first||text;if(y===to)return step;seen.add(y);next.push([y,step])}q=next}
  return null}
 // The current objective: the area it's in, what to do there (here), and the same in a few words for elsewhere (goal).
 function objective(){const v=state.v||{},s=state.saltmere||{};
+ if(state.concord?.arrived&&typeof concordObjective==='function')return concordObjective();
  if(state.drowned?.arrived&&typeof drownObjective==='function')return drownObjective();
  if(s.arrived){const here=saltGoal(),at=(area,goal,h=here)=>({area,goal,here:h});
   if(s.done)return at('saltLight','The Drowned Station lies across the water');
@@ -161,7 +164,7 @@ function titleNow(){
 function say(lines,done){
  cancelAnimationFrame(raf);held.clear();if(field){field.target=null;field.vx=field.vy=0;field.drag=null;if(field.banner)field.banner.hidden=true}
  mode='dialog';let i=0;
- const show=l=>{controls('Story',l.who||'',l.who?l.text:'<span class="narration">'+l.text+'</span>',[[l.end||'Continue',next]],speakerPortraits[l.who]||l.face);
+ const show=l=>{controls('Story',l.who||'',l.who?l.text:'<span class="narration">'+l.text+'</span>',[[l.end||'Continue',next]],l.face||speakerPortraits[l.who]);
   const advance=panel.querySelector('button');
   if(!l.end||l.end==='Continue'){
    panel.classList.add('advance-line');
@@ -338,6 +341,7 @@ function talkMarks(f=field){
 function fieldText(message=''){
  const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)useSpot(f,current)}]]:[];
  updateFieldPrompt(f);
+ if(CONCORD.includes(f.area))return concordFieldText(f,message,spot);
  if(DROWNED.includes(f.area))return drownFieldText(f,message,spot);
  if(SALTMERE.includes(f.area))return saltFieldText(f,message,spot);
  if(VALE.includes(f.area))return valeFieldText(f,message,spot);
@@ -374,6 +378,7 @@ function openFieldNow(area,edge=null,msg=''){
  if(state.joined)f.followers.push(walker('walker-mara','maraSteps',x-5,y,a.size));
  else if(area==='village')f.npc=walker('forge-smith','maraSteps',76,52,20);
  if(SALTMERE.includes(area))setupSalt(f);
+ if(CONCORD.includes(area))setupConcord(f);
  if(DROWNED.includes(area))setupDrowned(f);
  if(area==='grain')setupGrain(f);if(VALE.includes(area))setupVale(f);
  else if(area==='sky'&&!state.mage)f.npc=walker('gate-ilyan','ilyanSteps',52,55,a.size);
@@ -485,6 +490,9 @@ function solidBases(area){
  case 'saltLight':return s.cantor?[]:[[52,58,78,3]];
  case 'dChannel':return d.ione&&!d.stores&&s.recruit==='pell'?[[73,79,73,3]]:[];
  case 'dGallery':return d.ione&&!d.stores&&s.recruit==='wenna'?[[76,82,70,3]]:[];
+ case 'cRow':return [[30,35,79,2]];
+ case 'cFoundry':return [[43,56,83,2]];
+ case 'cHall':return [[40,46,78,2]];
  case 'dPipes':return d.tide==='low'?[]:[[38,44,56.5,2],[59,65,56.5,2]];
  case 'dVaults':return d.divers&&d.ledger&&d.tide==='low'?[[8,17,71,3],[40,47,71,3]]:[];
  default:return [];
@@ -517,7 +525,7 @@ function townFloor(x){
  return {back:39+left*13+right*3,front:91-left*13-right*27}
 }
 // Edges without an exit stop the party while the whole figure is still on the stage.
-function edgeOpen(f,side,y){if(SALTMERE.includes(f.area))return !!saltExit(f.area,side);if(DROWNED.includes(f.area))return !!drownExit(f.area,side);if(VALE.includes(f.area))return !!valeExit(f,side<0?0:100,y);if(f.area==='grain'||f.area==='sky')return side<0||(f.area==='sky'?!!state.ended:!!state.mark);return false}
+function edgeOpen(f,side,y){if(SALTMERE.includes(f.area))return !!saltExit(f.area,side);if(CONCORD.includes(f.area))return !!concordExit(f.area,side);if(DROWNED.includes(f.area))return !!drownExit(f.area,side);if(VALE.includes(f.area))return !!valeExit(f,side<0?0:100,y);if(f.area==='grain'||f.area==='sky')return side<0||(f.area==='sky'?!!state.ended:!!state.mark);return false}
 function keepOnStage(f,nx){
  const half=f.hero.offsetHeight*.32/view.clientWidth*100;
  if(nx<half&&nx<f.x&&!edgeOpen(f,-1,f.y))return Math.min(f.x,half);
@@ -627,6 +635,7 @@ function tick(now){
   if(state.mark&&nx>94.5)return state.ch3done?enterSaltmere():chapterThreeEnd();
  }
  if(SALTMERE.includes(f.area)&&saltTick(f,engage))return;
+ if(CONCORD.includes(f.area)&&concordTick(f,engage))return;
  if(DROWNED.includes(f.area)&&drownTick(f,engage))return;
  if(VALE.includes(f.area)&&valeTick(f,nx,ny,engage))return;
  if(alertWolf){
@@ -939,19 +948,19 @@ function showCampfire(){
 let menuFrom='camp';
 function camp(){cancelAnimationFrame(raf);held.clear();persistField();if(field.banner)field.banner.hidden=true;showCampfire();sfx('heal');campMenu()}
 function leaveCamp(){view.parentElement.querySelector('.camp-dim')?.remove();backToField()}
-function campMenu(msg=''){if(menuFrom==='field')return fieldMenu(msg);mode='camp';state.party??=['rowan','mara','tessa'];
+function campMenu(msg=''){if(menuFrom==='field')return fieldMenu(msg);if(field?.area==='cRow')return concordCamp(msg);mode='camp';state.party??=['rowan','mara','tessa'];
  const inn=field?.area==='saltVillage',mess=field?.area==='dGallery';
  controls('Camp',inn?'The Lantern & Gull':mess?'The Keepers’ Mess':'By the camp fire',msg||(typeof salt==='function'&&salt()?.arrived?saltFighting():'Fighting: '+nameList(state.party)+'.')+' Everyone rests to full here. Change the party, swap techniques, or talk.',[['Party',campParty],['Skills',()=>openSkills(null,true,()=>campMenu())],['Techniques',()=>campTech()],['Talk',inn?saltTalk:mess?drownTalk:campTalk],...(inn&&innHasNews()?[['Rumours',innRumour]]:[]),['Map',()=>showWorldMap(()=>campMenu())],...(inn||mess?[['Keepsakes',()=>keepsakeMenu(()=>campMenu())]]:[]),...(inn?(salt().brine?[['Crane rehearsal',saltSpar]]:[]):mess?(state.drowned?.engine?[['Engine rehearsal',drownSpar]]:[]):[['Mastery spar',campMastery]]),['Leave',leaveCamp]]);panel.querySelector('button').focus({preventScroll:true})}
 function campParty(){if(typeof salt==='function'&&salt()?.arrived)return saltCampParty();let pick=[...state.party];const order=partyIds();
  const draw=()=>controls('Camp · Party',pick.length===3?'Party of three':'Choose '+(3-pick.length)+' more',order.map(h=>'<span class="'+(pick.includes(h)?'pick':'')+'">'+HEROES[h].name+' '+HEROES[h].role+'</span>').join(' · '),[...order.map(h=>[(pick.includes(h)?'✓ ':'')+HEROES[h].name,()=>{pick=pick.includes(h)?pick.filter(x=>x!==h):pick.length<3?order.filter(x=>pick.includes(x)||x===h):pick;draw()}]),['Done',()=>{if(pick.length!==3)return;state.party=pick;save();campMenu('Fighting: '+nameList(pick)+'.')}]]);draw()}
 function campTech(h=null){
- if(!h)return controls('Camp · Techniques','Techniques','Each hero has one technique. Swap them freely here: the next screen previews what each one does.',[...partyIds().filter(k=>k!=='rowan').map(k=>[HEROES[k].name+': '+techOf(k),()=>campTech(k)]),['Back',()=>campMenu()]]);
- const opts=Object.keys(TECH[h]),active=techOf(h);
+ if(!h)return controls('Camp · Techniques','Techniques','Each hero has one technique. Swap them freely here: the next screen previews what each one does.',[...partyIds().filter(k=>k!=='rowan'||state.tech?.earned?.rowan).map(k=>[HEROES[k].name+': '+techOf(k),()=>campTech(k)]),['Back',()=>campMenu()]]);
+ const opts=techOptions(h),active=techOf(h);
  controls('Camp · Techniques',HEROES[h].name,TECH[h][active],[...opts.map(o=>[o,()=>{if(h==='mara')state.upgrade=o;else (state.tech??={})[h]=o;save();campTech(h);panel.querySelector('.equipped')?.focus({preventScroll:true})}]),['Back',()=>campTech()]],HEROES[h].face);
  panel.classList.add('technique-card');
  const list=panel.querySelector('.actions');
  const heading=document.createElement('strong');heading.className='tech-heading';heading.textContent='Techniques';list.before(heading);
- opts.forEach((o,i)=>{const button=list.children[i];button.classList.toggle('equipped',o===active);button.setAttribute('aria-pressed',String(o===active));button.dataset.icon=h==='mara'?['✦','◆'][i]:'✦'});
+ opts.forEach((o,i)=>{const button=list.children[i];button.classList.toggle('equipped',o===active);button.setAttribute('aria-pressed',String(o===active));button.dataset.icon=h==='mara'?['✦','◆','⚒'][i]:'✦'});
 }
 const TALKS=[
  ['Rowan and Mara',[{...ROWAN,text:'You fixed the tower key for her. Before the festival.'},{...MARA,text:'She brought it to the forge in pieces. Said if it stayed broken, the Warden’s men would take it.'},{...ROWAN,text:'And you didn’t tell me.'},{...MARA,text:'She asked me not to. I chose her over you that night, Rowan. I’d do it again, and I’m still sorry.'},{...ROWAN,text:'She does that. Makes people choose.'}]],

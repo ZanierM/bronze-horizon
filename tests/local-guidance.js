@@ -10,6 +10,7 @@ const salt=(flags,area,x)=>({scene:area,joined:true,mage:true,tessa:true,complet
 const SALT_DONE={arrived:1,mark2:1,gulls:1,recruit:'pell',brineMet:1,flats:1,cutters:1,quell:1,brine:1,cantor:1,mark3:1,done:1};
 const drown=(flags,area,x,tide='high')=>({...salt({},area,x),saltmere:SALT_DONE,drowned:{arrived:1,landed:1,tide,lampreys:1,...flags},position:{area,x,y:70},xp:1200});
 const CASES=[
+ ...[['cStair',{},'Water Gate'],['cRow',{wardens:1},'bell schedule'],['cFoundry',{wardens:1,schedule:1},'slag hounds'],['cHall',{wardens:1,schedule:1,pit:1,clerk:1},'tuning drones'],['cTower',{wardens:1,schedule:1,pit:1,clerk:1,drones:1,wren:1,cantor:1},'Provost Hale']].map(([a,f,goal])=>['Concord '+a,{...drown({done:1},a,6),concord:{arrived:1,landed:1,...f}},new RegExp(goal,'i'),new RegExp(goal,'i')]),
  ['after the Milljaw, saved on East Cart Road',vale({milljaw:1},'cartroad',40),/On East Cart Road\. Next: follow the cart road east to Mill Pond/,/^Follow the cart road east to Mill Pond\. Find Ada’s flour wagon/],
  ['after the Milljaw, back in Aster',vale({milljaw:1},'village',50),/In Aster\. Next: leave Aster by the east gate/,/^Leave Aster by the east gate onto the Cart Road\./],
  ['before the sluice, at Mill Pond',vale({milljaw:1,wagon:1,gate:1,wolf:1},'pond',50),/At Mill Pond\. Next: head east to the mill. Free the mill wheel/,/^Head east to the mill\. Free the mill wheel at the sluice\./],

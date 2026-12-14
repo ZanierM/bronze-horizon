@@ -1,44 +1,16 @@
 # Location brief 03 · Concord (Act I, third region and finale)
 
-**Status: proposed (December 2026).** Nothing here is built. The decisions below need confirming before work starts;
-everything else follows from them and can be adjusted. The levelling change at the top is agreed in outline (a mix:
-a raised cap, then techniques and keepsakes) and is the first thing to build.
+**Status: built.** Enter from the Drowned Station departure card or sail from the Channel on a completed station save.
 
-## Decisions to confirm
+## Story decisions
 
-Each has a recommendation; reply with the number and your choice.
+Rowan finds Wren in the Tuning Hall. She stays in Concord and gives him her dispatch mark. The master bell has already gone west to Aster. The Cantor helps with the archive before leaving for Frostbell. Hale and the Gate Bell fight at the Gate Tower. The party can ring the gates open or leave the bell to the city. Voss appears on the opposite tower at the departure.
 
-1. **Does Rowan find Wren in Concord?**
-   - Recommended: **yes**. She is working as a bell tuner in the foundry. She tells Rowan why she rang the First Bell,
-     and where the master bell has gone. Then she **stays** in Concord to help its people, and asks Rowan to carry on.
-     She joins the party later, at the end of Act II.
-   - Alternatives: she joins now, as an eighth hero; or the party just misses her and finds a fifth mark.
-2. **What is Concord?**
-   - Recommended: **the city where Voss's master bell is cast.** Workers come for full bowls and bell-shift wages, and
-     the city's gates open only to its Gate Bell, so nobody leaves without a convoy pass.
-   - The bell itself was cast weeks ago and has already gone west, "to be hung where the first road begins". That is
-     Aster, which sets up Act II and the finale.
-3. **The region's choice:**
-   - Recommended: **ring the gates open** (anyone can leave, but the convoys stop and the people who stay go hungry)
-     **or leave the Gate Bell to the city** (Concord keeps eating, and Wren stays to work against the bell from
-     inside).
-4. **The boss:**
-   - Recommended: **Provost Ilse Hale and the Gate Bell.** Hale is Concord's civic head, a true believer in full
-     bowls and order. The Gate Bell's low-low-high signal **changes the turn order**, and Ilyan can contest it.
-   - This introduces, in small, the mechanic of the final fight with Voss (see `DESIGN.md`, *The Master Bell*).
-5. **The Cantor:**
-   - Recommended: **a short, kind appearance** in the Tuning Hall's archive, copying the city's Compact "for the
-     Society". He helps the party read it, and leaves before the finale to visit "a friend in Frostbell", which seeds
-     Act II.
-   - Never hint that he is the villain (`DESIGN.md`, *The Cantor*).
-6. **Voss in person:**
-   - Recommended: **yes, once and briefly.** At the end he is seen on the gate tower against the evening sky. He rings
-     low-low-high, the gates do what he wants whatever the party chose, and he lets them go.
-   - This is his first appearance since Part III. He doesn't fight.
+## Implementation notes
 
----
+The sixth encounter is a two-warden rope guard before Hale. The Full Bowl and three signal posts can change the shift. Help at the sea gate, inspect the mould, reunite with Wren, treat the workers and visit the coast recruit to earn the new techniques. The Gate Tower uses a lower walking band to keep the patrol on the stone terrace. The region remains available for exploration after either ending.
 
-## Before building: how heroes keep growing (the mix)
+## How heroes keep growing
 
 The party reaches level 6 (the cap) during the Drowned Station, so XP after that does nothing. The plan:
 

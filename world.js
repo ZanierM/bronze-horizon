@@ -29,12 +29,13 @@ const RUMOURS = {
 const heard = id => !!state.heard?.[id];
 function visited(id) {
  const s = state.saltmere;
- return {vale: true, gate: !!state.ch2, grain: !!state.ch3, saltmere: !!s?.arrived, drowned: !!state.drowned?.arrived}[id] ?? false;
+ return {vale: true, concord: !!state.concord?.arrived, gate: !!state.ch2, grain: !!state.ch3, saltmere: !!s?.arrived, drowned: !!state.drowned?.arrived}[id] ?? false;
 }
 // Known without a rumour: Wren's chalk mark names the Drowned Station at the end of the Prologue.
 const known = id => visited(id) || heard(id) || (['saltmere', 'drowned'].includes(id) && !!(state.ended || state.saltmere?.arrived));
 function placeHere() {
  const a = field?.area || state.position?.area || state.scene || '';
+ if (CONCORD.includes(a)) return 'concord';
  if (typeof DROWNED !== 'undefined' && DROWNED.includes(a)) return 'drowned';
  if (a.startsWith('salt')) return 'saltmere';
  if (['grain', 'ch3end', 'roadwolf', 'harrow'].includes(a)) return 'grain';
@@ -139,7 +140,7 @@ function coastPlaceText(id) {
 
 function mapBody() {
  const here = PLACES[placeHere()].name;
- const next = state.drowned?.done ? 'The causeway runs east from the station to Concord.' :
+ const next = state.concord?.arrived ? concordObjective().here : state.drowned?.done ? 'The causeway runs east from the station to Concord.' :
   state.drowned?.arrived ? 'Wren’s trail runs through the Drowned Station.' :
   state.saltmere?.done ? 'Brine’s crossing is charted.' :
   state.saltmere?.mark3 ? 'Wren’s trail leads across the bay.' :
@@ -186,6 +187,10 @@ function showWorldMap(done, travel = null) {
    bindPlaces();
    panelFor();
    panel.querySelector('button')?.focus({preventScroll:true});
+  }]);
+  if(!travel&&visited('concord'))buttons.push(['City chart',()=>{
+   regional=false;layer.innerHTML='<img src="assets/concord/chart.webp" alt="Concord. Water Stair west, Ration Row and foundry below the Tuning Hall and Gate Tower." style="width:100%;height:100%;object-fit:contain">';
+   controls('City chart','Concord',concordObjective().here,[['World map',()=>{layer.innerHTML=mapSVG();bindPlaces();panelFor()}],['Back',close]]);fit();
   }]);
   buttons.push([travel ? 'Continue' : 'Back', close]);
   const title = id ? (regional ? COAST_PLACES[id].name : PLACES[id].name) : regional ? 'Saltmere Coast' : 'The Bronze Roads';

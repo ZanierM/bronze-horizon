@@ -498,7 +498,7 @@ function showDrownEnding(){
   view.innerHTML='<div class="title end"><small>ACT I · THE DROWNED STATION</small><h1>Along the causeway</h1></div><img class="salt-ended-boat drown-ended-boat" src="'+art['salt-boat']+'" alt="Brine’s boat sailing east">';
   const bell=stn().bell==='silence'?'Behind them the station is silent, and the garrison’s smoke still drifts from its vents.':'Behind them the station bell rings once more, and the lighthouse answers.';
   controls('The Answering Towers','East along the causeway','Brine’s boat follows the line of drowned posts east, towards Concord. '+bell,[
-   ['Map',()=>showWorldMap(showDrownEnding,['drowned','concord'])],['Return to the station',()=>openField('dChannel',60)],['Title screen',title]]);
+   ['Sail to Concord',enterConcord],['Map',()=>showWorldMap(showDrownEnding,['drowned','concord'])],['Return to the station',()=>openField('dChannel',60)],['Title screen',title]]);
  });
 }
 
@@ -715,7 +715,7 @@ async function drownFoeTurn(c,f,lines){
  if(p.act==='intake'){
   if(el)pose(el,0);
   const soaked=p.targets.filter(i=>c.heroes[i]?.hp>0);
-  for(const i of soaked){c.heroes[i].soaked=true;spark(i,'#7fd0e8','ward')}
+  for(const i of soaked){if(anchoredHero(c.heroes[i]))continue;c.heroes[i].soaked=true;spark(i,'#7fd0e8','ward')}
   await motion(f.uid,[{transform:'none'},{transform:'scale(1.02,.98)'},{transform:'none'}],420);
   if(soaked.length)lines.push('The intakes roar. Seawater floods the floor: '+soaked.map(i=>c.heroes[i].name).join(' and ')+(soaked.length>1?' are':' is')+' soaked, and the next Discharge hits them twice as hard.');
   return true;
@@ -855,4 +855,3 @@ FIGHTS.drowned={
 const DROWN_GOV_TIP='The governor wheel is exposed: break it and the engine can’t take in water, and every hit on the engine gains +6. Mara’s skill breaks it at once.';
 function drownSpar(){startBattle('drowned',{kind:'engine',practice:true})}
 function endDrownSpar(){openField('dGallery',47,'',()=>campMenu('Back at the Keepers’ Mess. Everyone rests to full.'))}
-bootGame();

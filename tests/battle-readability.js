@@ -12,7 +12,8 @@ const OUT=process.env.OUT||SHOTS+'readability-';
 const salt=(k,brine)=>`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:'grain',party:['rowan','mara','tessa'],xp:800,lineup:null});state.saltmere={arrived:1,mark2:1,recruit:'${k==='gulls'?'':'pell'}',brineMet:1,deepWet:1,northDry:1,brine:${brine?1:0}};save();startBattle('saltmere',{kind:'${k}'})`;
 // The Drowned Station: Brine and Pell or Wenna have joined; the engine fight with the well-fed garrison and the valve order.
 const drown=k=>`Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:'family',party:['rowan','mara','tessa'],xp:1200,lineup:null});state.saltmere={arrived:1,mark2:1,recruit:'wenna',wennaShown:1,brineMet:1,brine:1,quell:1,done:1};state.drowned={arrived:1,tide:'low',valveOrder:1,daceShown:1};save();startBattle('drowned',{kind:'${k}'})`;
-const FIGHTS={milljaw:'startValeNow("milljaw")',hounds:'state.joined=true;startValeNow("hounds")',gate:'state.joined=true;startValeNow("gate")',wolf:'state.joined=true;startValeNow("wolf")',
+const cityBattle=k=>drown(k).replace("startBattle('drowned'","startBattle('concord'");
+const FIGHTS={...Object.fromEntries(['stairward','slag','compact','chimes','towerward','gatebell'].map(k=>[k,cityBattle(k)])),milljaw:'startValeNow("milljaw")',hounds:'state.joined=true;startValeNow("hounds")',gate:'state.joined=true;startValeNow("gate")',wolf:'state.joined=true;startValeNow("wolf")',
  warden:'state.joined=true;state.mage=true;startEncounterNow(false,true)',sentinel:'state.joined=true;state.mage=true;startEncounterNow(true,false)',
  harrow:'Object.assign(state,{joined:true,mage:true,tessa:true,party:["rowan","mara","tessa"]});startRoadNow("harrow")',
  gulls:salt('gulls'),crabs:salt('crabs'),eel:salt('eel'),cutters:salt('cutters'),quell:salt('quell',1),
@@ -74,6 +75,7 @@ const measure=({label,fight})=>{const R=e=>{const b=e.getBoundingClientRect();re
    if(await press('Tag')){await shot('tag');await press('Back')}
    // The engine at its busiest: below half, with the governor out, the divers called and two heroes soaked.
    if(k==='engine'){await page.evaluate(()=>{const c=combat;c.foes[0].hp=c.foes[0].show=Math.floor(c.foes[0].max/2);drownSettle(c,[]);c.heroes[2].soaked=c.heroes[3].soaked=true;c.round=2;c.def.plans(c);renderBattle()});await page.waitForTimeout(500);await shot('busy')}
+   if(k==='gatebell'){await page.evaluate(()=>{const c=combat;c.foes[0].hp=c.foes[0].show=Math.floor(c.foes[0].max/2);citySettle(c);for(const i of [3,4])revealCityFoe(c,i);c.round=3;cityPlans(c);renderBattle()});await page.waitForTimeout(350);await shot('busy')}
    if(k==='quell'){await page.evaluate(()=>{const c=combat;c.round=2;c.def.plans(c);renderBattle()});await page.waitForTimeout(500);await shot('hook');
     await page.evaluate(()=>{const c=combat;c.round=3;c.foes[2].hp=0;c.def.plans(c);renderBattle()});await page.waitForTimeout(500);await shot('whistle')}
    if(errors.length){total+=errors.length;console.log('ERRORS',errors)}await browser.close()}}
