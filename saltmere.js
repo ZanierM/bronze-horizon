@@ -209,7 +209,7 @@ function aimAtFieldObject(f,e){
  const s=targets.sort((a,b)=>distance(a)-distance(b))[0];
  if(s){
   const y=s.y??areas[f.area].feet;
-  f.target={x:clamp(s.x+(f.x<s.x?-1:1)*(s.el.classList.contains('walker')?4:2.4),3,97),y};
+  f.target={x:clamp(s.x+(f.x<s.x?-1:1)*(CONCORD.includes(f.area)?(s.el.classList.contains('walker')?6:4):s.el.classList.contains('walker')?4:2.4),3,97),y};
   f.tapSpot={...s,y};
  }
 }

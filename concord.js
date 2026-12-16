@@ -5,7 +5,7 @@ const curfew=()=>city().shift==='curfew';
 const cityAreas={
  cStair:['The Water Stair','stair',74,72,79],
  cRow:['Ration Row','row',79,76,84],
- cFoundry:['The Foundry','foundry',83,80,88],
+ cFoundry:['The Foundry','foundry',85,83,89],
  cHall:['The Tuning Hall','hall',79,76,85],
  cTower:['The Gate Tower','tower',85,83,91]
 };
@@ -115,11 +115,11 @@ function setupConcord(f){
  f.foes=[];
  const actor=(id,x,side=-1)=>npc('city-n-'+id+'-'+x,'city-'+id+'-steps',x,y-2,side);
  const item=(id,x,w)=>prop('salt-object',x,y-5,w,sceneryImage('city-'+id));
- const spot=(x,label,act,el,hint)=>f.spots.push({x,y,r:5,label,el:el||fieldFeature(x,y-4),hint,act:()=>{persistField();act()}});
+ const spot=(x,label,act,el,hint)=>f.spots.push({x,y,r:el?.classList.contains("walker")?6.3:5,label,el:el||fieldFeature(x,y-4),hint,act:()=>{persistField();act()}});
  const scene=(lines,flag,val=true,xp=0,hero)=>()=>cityLines(lines,()=>cityReward(flag,val,xp,hero));
  const chat=lines=>()=>cityLines(lines,()=>backToField());
  const fight=(kind,x,sprite,name,hint)=>{
-  const el=unit('city-field-'+kind,'city-'+sprite,x,100-y,sprite==='gatebell'?29:16);el.classList.add('coast-foe');
+  const el=unit('city-field-'+kind,'city-'+sprite,x,100-y,sprite==='hale'?22:16);el.classList.add('coast-foe');
   fieldFoe(f,{kind,x,el,name,hint,warn:19,stop:11});
  };
  if(f.area==='cStair'){
@@ -128,22 +128,22 @@ function setupConcord(f){
   if(!s.wardens)fight('stairward',63,'bellward','Water Gate wardens','The hand bells move together.');
  }
  if(f.area==='cRow'){
-  const marta=actor('marta',29,1);
+  const marta=actor('marta',26,1);
   const burnLine=!s.burns&&!curfew()?['Tessa · Dress the workers’ burns',scene([['Marta','He’s been keeping his hand in his pocket. His shift token’s in there.'],['Tessa','Keep the token. Let me see the hand. I’ll need some kitchen fat to make a dressing that won’t stick.'],['Marta','After the lamps are lit. I’ll leave the kitchen latch up.']],'burns','dressed')]:
    s.burns==='dressed'&&curfew()?['Tessa · Mix burn salve',scene([['Marta','Goose fat. Clean tin. There’s enough for tomorrow’s crew too.'],['Tessa','Then we’ll show them how to mix the next batch themselves.']],'burns','done',35,'tessa')]:
    ['Talk to Marta',chat([['Marta','When my youngest came here his wrists were thinner than the ladle. He’s taller than me now. Remember that when you pull the rope.']])];
   if(s.burns==='done'&&s.done){
    burnLine[1]=chat([['Marta',s.choice==='open'?'The grain store burned. The first Saltmere boat is already unloading. Can you carry this bowl to the east stair?':'We fed every shift today. Now count the names on the gate list. They’re still waiting.']]);
   }
-  spot(29,...burnLine,marta);
+  spot(26,...burnLine,marta);
   if(!curfew()){
-   spot(38,'Talk to the shift worker',chat([['','She folds a hot ration token into her cuff. “They pay for the shift in advance. Ever tried to give back a meal?”']]),actor('worker',38,1));
+   spot(36,'Talk to the shift worker',chat([['','She folds a hot ration token into her cuff. “They pay for the shift in advance. Ever tried to give back a meal?”']]),actor('worker',36,1));
   }
-  const watchX=curfew()?66:94;
+  const watchX=curfew()?35:94;
   spot(watchX,'Ask the gate warden about curfew',chat([['',curfew()?'“Three knocks before I can go home. Two more nights until my girl forgets why she’s cross with me.”':'“Convoy pass for the main gate. Curfew crews use the foundry ladder. Watch your head on the second landing.”']]),actor('warden',watchX));
   spot(42,'Rest at the Full Bowl',()=>{cancelAnimationFrame(raf);held.clear();concordCamp()});
   spot(53,s.schedule?'Ilyan · Ring a false shift':'Rowan · Copy the shift schedule',s.schedule?changeShift:scene([['Rowan','Three entries for the kitchen crews. One for leaving the city. Look at the signature space: convoy captains only.'],['Ilyan','I can call either shift from these signal posts. Or we can wait out a shift at the Full Bowl.']],'schedule',true,25),item('schedule',53,4.4));
-  if(!s.bunk)spot(64,'Rowan · Read the bunk ledger',scene([['Rowan','There’s a letter from Saltmere for a lad called Jem. Same address here, with three shifts crossed out. The last says cooling rack.']],'bunk','ledger'),fieldFeature(64,y-6));
+  if(!s.bunk)spot(64,'Rowan · Read the bunk ledger',scene([['Rowan','There’s a letter from Saltmere for a lad called Jem. Same address here, with three shifts crossed out. The last says cooling rack.']],'bunk','ledger'),prop('salt-object city-desk',64,y-4,6,sceneryImage('drown-ledger')));
   if(s.schedule)spot(74,'Climb to the Tuning Hall',()=>openField('cHall',5));
   const recruit=salt().recruit|| (state.choice==='family'?'wenna':'pell');
   if(!s.ration&&!curfew())spot(16,recruit==='pell'?'Pell · Speak to the Hollin carter':'Wenna · Feed the late crew',recruit==='pell'?scene([['Pell','You took my run to Hollin. Did the sacks get there dry?'],['','The carter nods and makes room beside him for a dispatch bag.'],['Pell','Then take this west too. The next wagon can carry a warning.']],'ration',true,25,'pell'):scene([['Wenna','Nessa’s niece! I know those hands. Who feeds the late boat crew?'],['','She looks down the long row of empty bowls and opens the serving hatch again.'],['Wenna','Set six more places. We’ll take the next shift.']],'ration',true,25,'wenna'),recruit==='pell'?actor('carter',16):npc('city-niece','salt-netter-steps',16,y-2));
@@ -155,7 +155,7 @@ function setupConcord(f){
  if(f.area==='cFoundry'){
   spot(13,'Ilyan · Ring a false shift',changeShift,item('schedule',13,4));
   if(!curfew()&&!s.foundry)fight('slag',39,'slag','Slag hounds','Their ribs glow before they bite.');
-  if(s.foundry&&!s.pit&&!curfew())actor('smith',60);
+  if(s.foundry&&!s.pit&&!curfew())actor('smith',68);
   if(s.foundry&&!s.pit&&!curfew())spot(55,'Mara · Inspect the casting pit',scene([['Mara','The line up there is where the lip cooled. That bell was bigger than the mill.'],['Smith','A month since we broke the mould. Ochre bronze. You’re an Aster smith? Let me see that peen.'],['','He shows her the second, lighter stroke that leaves a casting ready to split.']],'pit',true,40,'mara'),item('fragment',55,4));
   if(s.pit&&curfew()&&!s.clerk)fight('compact',72,'clerk','Compact clerk','The clerk is marking names at the side door.');
   if(s.bunk==='ledger')spot(25,'Give Jem his letter',scene([['','The lad holds the envelope up to the furnace light, then sits down hard.'],['Rowan','Want me to carry something back?'],['','He writes on the reverse of his first wage slip: “Mum, I haven’t saved enough to come home. I still want to.” A red token holds it folded.']],'bunk','done',35),actor('worker',25));
@@ -225,7 +225,7 @@ const cityFights={
 const cityEnemies={
  bellward:['Bell warden','steel',55,24],slag:['Slag hound','forge',60,20],clerk:['Compact clerk','steel',63,24],
  low1:['First low','forge',38,15],low2:['Second low','forge',38,16],high:['High chime','forge',42,14],
- hale:['Provost Hale','steel',92,24],bell:['Gate Bell','forge',224,38],clapper:['Clapper','forge',31,10]
+ hale:['Provost Hale','steel',92,29],bell:['Gate Bell','forge',224,38],clapper:['Clapper','forge',31,10]
 };
 for(const id of [...Object.keys(cityEnemies).filter(k=>k!=='clapper'),'cooled']){
  const key='city-'+id;FRAMESETS[key]={n:3,top:.02};FRAME_OF[key]=key;
@@ -236,8 +236,8 @@ function cityFoes({kind}){
  const ids={stairward:['bellward','bellward'],slag:['slag','slag'],compact:['bellward','clerk','bellward'],chimes:['low1','low2','high'],towerward:['bellward','bellward'],gatebell:['bell','hale','clapper','bellward','bellward']}[kind];
  return ids.map((k,i)=>{
   const [name,aff,hp,h]=cityEnemies[k],boss=kind==='gatebell',hidden=boss&&i>1;
-  const x=boss?[76,56,76,48,92][i]:ids.length===2?[63,83][i]:[58,74,90][i];
-  return {k,name:ids.filter(v=>v===k).length>1?(i===0||i===3?'West ':'East ')+name:name,uid:'cc'+i,art:'city-'+k,aff,hp:hidden?0:hp,x,bottom:boss?[27,26,40,24,28][i]:[27,34,25][i],h,hidden,anchored:['bell','clapper'].includes(k),row:i%2?'back':'front'};
+  const x=boss?[78,61,78,50,93][i]:ids.length===2?[63,83][i]:[58,74,90][i];
+  return {k,name:ids.filter(v=>v===k).length>1?(i===0||i===3?'West ':'East ')+name:name,uid:'cc'+i,art:'city-'+k,aff,hp:hidden?0:hp,x,bottom:boss?[31,25,40,24,31][i]:[27,34,25][i],h,hidden,anchored:['bell','clapper'].includes(k),row:i%2?'back':'front'};
  });
 }
 function cityPlans(c){
@@ -256,7 +256,7 @@ function cityPlans(c){
   if(f.k==='clerk')f.plan=saltStrike(t,8,'Bind → '+name,{bind:true,windup:true});
   if(['low1','low2','high'].includes(f.k))f.plan=saltStrike(t,7,f.name+' → '+name);
   if(f.k==='clapper')f.plan=saltWait('Exposed clapper','');
-  if(f.k==='bell')f.plan=c.phase===0?{act:'signal',chip:c.clapperBroken?'Broken signal':'Low · foes first next',windup:true}:c.phase===1?{act:'summon',chip:'Low · call wardens',windup:true}:saltStrike(t,24,'High · ringing',{targets:up,ring:true,windup:true});
+  if(f.k==='bell')f.plan=c.phase===0?{act:'signal',chip:c.clapperBroken?'Broken signal':'Low note → foes act first next round',windup:true}:c.phase===1?{act:'summon',chip:'Low note → call wardens',windup:true}:saltStrike(t,24,'High note → hits everyone',{targets:up,ring:true,windup:true});
  }
 }
 function revealCityFoe(c,i){
@@ -310,6 +310,13 @@ function cityBellLayout(c){
  const bell=document.getElementById('unit-cc0'),clapper=document.getElementById('unit-cc2');
  if(!bell||!clapper)return;
  const box=bell.getBoundingClientRect(),stage=view.getBoundingClientRect();
+ // Expand the small part's touch area inside the bell without scaling the artwork.
+ bell.onclick=e=>{
+  const r=clapper.getBoundingClientRect(),part=c.foes[2];
+  const near=Math.abs(e.clientX-r.left-r.width/2)<=Math.max(22,r.width/2)&&
+   Math.abs(e.clientY-r.top-r.height/2)<=Math.max(22,r.height/2);
+  pickFoe(near&&!part.hidden&&part.hp>0?2:0);
+ };
  clapper.style.left=(box.left-stage.left+box.width*.52)+'px';
  clapper.style.bottom=(stage.bottom-box.bottom+box.height*.16)+'px';
  clapper.style.setProperty('height',box.height*.17+'px','important');
@@ -327,7 +334,8 @@ FIGHTS.concord={
  onMark(c,f,el){if(f.k==='slag'){el.dataset.set=f.hot?'city-slag':'city-cooled';pose(el,0)}},
  afterFoes(c,lines){for(const h of c.heroes)if(h.hp&&h.bound){takeHit(c,h,5);lines.push(h.name+' loses 5 to the binding stamp.')}citySettle(c)},
  intent:c=>visibleFoes(c).map(f=>f.plan?.chip).filter(Boolean).join(' · '),tip:c=>cityFights[c.kind][5],
- hint(c,H){if(c.kind==='gatebell')return c.foes[0].hp?(c.phase===0?'Gust contests the first low note.':c.phase===1?'Cover the stair or use a carter or fisher’s skill.':'Prepare for ringing or Guard.'): 'The bell is down. Finish the provost.';return cityFights[c.kind][5]},
+ hint(c,H){if(c.kind==='gatebell'&&c.earlyResolved)return 'The bell has sounded. Guard against the next high note.';
+ if(c.kind==='gatebell')return c.foes[0].hp?(c.phase===0?'Gust contests the first low note.':c.phase===1?'Cover the stair or use a carter or fisher’s skill.':'Prepare for ringing or Guard.'): 'The bell is down. Finish the provost.';return cityFights[c.kind][5]},
  heroTags:(c,h)=>h.bound?'<em class="tag bleed">Bound</em>':h.burn?'<em class="tag bleed">Burn</em>':'',
  enemyTitle:c=>cityFights[c.kind][4],
  opening(c){

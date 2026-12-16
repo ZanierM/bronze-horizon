@@ -1187,11 +1187,11 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
   right:calc(100px + env(safe-area-inset-right,0px))!important;max-width:49%;
  }
 }
-.field .walker:is([id^="n-"],[id^="salt-n-"],[id^="drown-n-"]):not(.voss){
+.field .walker:is([id^="n-"],[id^="salt-n-"],[id^="drown-n-"],[id^="city-"]):not(.voss){
  left:calc(var(--walk-x) + var(--aside,0%));
 }
 @media(prefers-reduced-motion:no-preference){
- .field .walker:is([id^="n-"],[id^="salt-n-"],[id^="drown-n-"]):not(.voss){transition:left .16s ease-out}
+ .field .walker:is([id^="n-"],[id^="salt-n-"],[id^="drown-n-"],[id^="city-"]):not(.voss){transition:left .16s ease-out}
 }
 .frame:has(.field .nearby:not([hidden])):has(#panel[data-kind=field]:not(.compact-field)) .toast{
  top:auto;bottom:calc(8px + var(--n,0)*36px);max-width:48%;left:25%;
@@ -1261,3 +1261,26 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
 }
 /* Concord's shift word beside the bell token: dark ink on the label, clear of the token. */
 .view .badge .drown-gauge+small{margin-left:.55em;color:#5a3a1e;font:700 .72em/1 Georgia,serif;letter-spacing:.12em;vertical-align:middle;opacity:1}
+
+/* Concord: reserve a clear walking lane in front of scenery. */
+#view.city-scene .badge small{display:inline-block;background:#242440;color:#ffe6a3;font:bold .76em Georgia,serif;letter-spacing:.04em;padding:.2em .48em;border-radius:.25em;vertical-align:middle}
+#view.city-scene .badge .drown-gauge{margin:-.3em .28em -.3em .44em;height:1.48em}
+#view.city-scene .walker{image-rendering:pixelated}
+@media(orientation:landscape){
+ .frame #view.battlefield.city-arena.arena-grounded.salt-battle #unit-0{left:28%!important;bottom:23%!important}
+ .frame #view.battlefield.city-arena.arena-grounded.salt-battle #unit-1{left:9%!important;bottom:31%!important}
+ .frame #view.battlefield.city-arena.arena-grounded.salt-battle #unit-2{left:17%!important;bottom:22%!important}
+ .frame #view.battlefield.city-arena.arena-grounded.salt-battle #unit-3{left:38%!important;bottom:31%!important;z-index:20!important}
+ .frame #view.battlefield.city-gatebell img.unit#unit-cc0{bottom:32%!important}
+ .frame #view.battlefield.city-gatebell img.unit#unit-cc4{bottom:32%!important}
+ .frame #view.battlefield.city-gatebell img.unit#unit-cc1{height:29%!important}
+}
+@media(orientation:landscape){
+ .frame #view.battlefield.city-gatebell{background-size:100% 138%!important;background-position:center bottom!important}
+ .frame #view.battlefield.city-gatebell.arena-grounded.salt-battle #unit-1{bottom:28%!important}
+ .frame #view.battlefield.city-gatebell.arena-grounded.salt-battle #unit-3{bottom:29%!important}
+}
+#view.city-scene .city-desk{padding-bottom:2.5%;background:linear-gradient(#704121,#704121) center bottom/18% 45% no-repeat}
+.city-desk::after,.city-desk::before{content:"";position:absolute;left:0;right:0;height:9%;background:#976338;border:1px solid #382013;box-shadow:inset 0 2px #eab866;z-index:-1}
+.city-desk::after{bottom:35%}
+.city-desk::before{bottom:0;left:15%;right:15%}

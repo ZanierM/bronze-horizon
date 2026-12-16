@@ -692,23 +692,37 @@ function giveSpeakerSpace(f,moving){
  const neighbours=f.npcs.map(node=>({
   node,x:parseFloat(node.style.getPropertyValue('--walk-x')),y:parseFloat(node.style.getPropertyValue('--walk-y'))
  }));
- const blocked=(x,y,skip)=>neighbours.some(n=>n.node!==skip&&Math.abs(n.x-x)<3.8&&Math.abs(n.y-y)<11);
- const speaker=neighbours.find(n=>n.node===el);
- if(speaker&&Math.abs(speaker.x-f.x)<4.6){
+ const blocked=(x,y,skip)=>neighbours.some(n=>n.node!==skip&&Math.abs(n.x-x)<(inCity?5.6:3.8)&&Math.abs(n.y-y)<11);
+ const inCity=CONCORD.includes(f.area);
+ const gap=inCity?6:4.6;
+ const speaker=neighbours.find(n=>n.node===el)||
+  (inCity&&neighbours.find(n=>Math.abs(n.x-f.x)<gap));
+ if(speaker&&inCity){
+  const face=f.x<speaker.x?1:f.x>speaker.x?-1:f.face;
+  f.face=face;f.heading=1;
+  place(f.hero,f.x,f.y,face,1,1);
+  speaker.node.style.setProperty('--walk-facing',-face);
+ }
+ if(speaker&&Math.abs(speaker.x-f.x)<gap){
   const dx=speaker.x-f.x,side=Math.abs(dx)<1?f.face:Math.sign(dx);
-  const choices=[side,-side].map(dir=>f.x+dir*4.6).filter(x=>x>3&&x<97&&!blocked(x,speaker.y,el));
-  const next=choices.find(x=>!track||Math.abs(track.x-x)>=3.6)??choices[0];
+  const choices=[side,-side].map(dir=>f.x+dir*gap).filter(x=>x>3&&x<97&&!blocked(x,speaker.y,speaker.node));
+  const next=(inCity?choices[0]:null)??choices.find(x=>!track||Math.abs(track.x-x)>=3.6)??choices[0];
   if(next!=null){
-   el.style.setProperty('--aside',(next-speaker.x)+'%');
+   speaker.node.style.setProperty('--aside',(next-speaker.x)+'%');
+   if(inCity){
+    f.face=Math.sign(next-f.x);
+    place(f.hero,f.x,f.y,f.face,1,1);
+    speaker.node.style.setProperty('--walk-facing',-f.face);
+   }
    speaker.x=next;
-   f.speaker=el;
+   f.speaker=speaker.node;
   }
  }
  // In crowded villages let Mara settle in the nearest free space along her trail.
- if(companion&&track&&blocked(track.x,track.y)&&['village','saltVillage','dGallery'].includes(f.area)){
-  for(const delta of [2,-2,3.8,-3.8,5,-5]){
+ if(companion&&track&&(blocked(track.x,track.y)||(inCity&&Math.abs(track.x-f.x)<5))&&(inCity||['village','saltVillage','dGallery'].includes(f.area))){
+  for(const delta of [2,-2,3.8,-3.8,5,-5,7,-7,10,-10,13,-13]){
    const x=track.x+delta;
-   if(x<3||x>97||Math.abs(f.x-x)<4.6||blocked(x,track.y))continue;
+   if(x<3||x>97||Math.abs(f.x-x)<(inCity?5.6:4.6)||blocked(x,track.y))continue;
    const lane=floorOf(f.area,x,track.y);
    if(track.y<lane.back||track.y>lane.front)continue;
    companion.style.setProperty('--aside',delta+'%');
