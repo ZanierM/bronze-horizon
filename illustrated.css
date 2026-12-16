@@ -1352,3 +1352,14 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
  .field[data-area=village] #n-ada:not(.interact-ready){animation:bakerTurn 9s steps(1) infinite}
  @keyframes bakerTurn{0%,69%{background-position:33.33% 33.33%}24%{background-position:33.33% 66.67%}}
 }
+
+#view .world-motion{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:5}
+#view .street-extra{pointer-events:none;transition:opacity .24s}
+@media(prefers-reduced-motion:no-preference){
+ #view.field .signpost:not(.near):not(.interact-ready) img{transform-origin:center 95%;animation:oakBreeze 6s steps(6) infinite}
+ @keyframes oakBreeze{0%,60%,100%{rotate:0deg}70%{rotate:1.3deg}83%{rotate:-.8deg}}
+ #view.field :is(#salt-n-netter,#salt-n-keeper,#drown-n-ione,[id^=city-n-marta]):not(.interact-ready){animation:shopTurn 13s steps(1) infinite}
+ #view.field :is(#salt-n-keeper,#drown-n-ione){animation-delay:-6s}
+ @keyframes shopTurn{0%,70%{background-position:33.333% 33.333%}28%{background-position:33.333% 0%}50%{background-position:33.333% 66.666%}}
+}
+@media(prefers-reduced-motion:reduce){#view :is(.world-motion,.street-extra){display:none}}
