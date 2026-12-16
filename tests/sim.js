@@ -10,6 +10,7 @@ const ONLY=process.env.ONLY;
 // SKILLS='{"ilyan":["Cutting Wind"]}' gives heroes learned skills; XP=800 sets the party's XP for every fight.
 const SKILLS=process.env.SKILLS?JSON.parse(process.env.SKILLS):null,XPALL=process.env.XP?+process.env.XP:null;
 const FIGHTS=[
+ ...['stairward','slag','compact','chimes','towerward','gatebell'].map(k=>['Concord '+k,1600,`Object.assign(state,{joined:true,mage:true,tessa:true,choice:'grain'});state.saltmere={arrived:1,brine:1,recruit:'pell'};state.concord={arrived:1};startBattleNow('concord',{kind:'${k}',practice:true})`]),
  ['Milljaw (Ch I)',80,'startValeNow("milljaw")'],['Towpath Milljaw',150,'startValeNow("patrol")'],['Briar Hounds',150,'startValeNow("hounds")'],
  ['Gate Beetle',280,'startValeNow("gate")'],['Thorn Wolf',320,'startValeNow("wolf")'],
  ['Warden (Ch II)',480,'startEncounterNow(false,true)'],['Sentinel',480,'startEncounterNow(true,false)'],
@@ -30,6 +31,18 @@ const FIGHTS=[
 // follows the tips: Sweep the gulls, Mara's skill on the crabs' shells, Guard while the eel is under, and against
 // Quell: Guard the chain sweep when it would hurt, Cover or Signal Brine on the hook, Gust the whistle, Mara's skill on the crane gear.
 const POLICIES=['attack','spread','skill-first','skill-guard','gimmick','random'];
+// Sweep starting parties separately so a hand-picked party cannot conceal a balance issue.
+if(process.env.CONCORD_PARTIES){
+ FIGHTS.length=0;POLICIES.splice(0,POLICIES.length,'gimmick');
+ for(const [recruit,choice] of [['pell','grain'],['wenna','family']]){
+  const roster=['rowan','mara','ilyan','tessa','brine',recruit];
+  for(let i=0;i<roster.length;i++)for(let j=i+1;j<roster.length;j++){
+   const four=roster.filter((_,n)=>n!==i&&n!==j);
+   const setup=`Object.assign(state,{joined:true,mage:true,tessa:true,choice:'${choice}',lineup:${JSON.stringify(four)}});state.saltmere={arrived:true,brine:true,recruit:'${recruit}'};state.concord={arrived:true};startBattleNow('concord',{kind:'gatebell',practice:true})`;
+   FIGHTS.push(['Gate Bell '+recruit+' '+four.join('/'),1600,setup]);
+  }
+ }
+}
 (async()=>{
  const browser=await chromium.launch(),ctx=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce'});
  await ctx.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,ms,...a)=>st(f,0,...a);
@@ -95,6 +108,12 @@ const POLICIES=['attack','spread','skill-first','skill-guard','gimmick','random'
       if(L('Confirm')){if(plan?.target!=null&&c.foes[plan.target]?.hp>0)c.sel=plan.target;plan=null;pick(L('Confirm'));continue}
       if(L('Back')){const opts=bs.filter(b=>b.textContent!=='Back');pick(plan?.sub&&L(plan.sub)||(pol==='random'?opts[Math.floor(Math.random()*opts.length)]:opts[0]));if(plan)plan.sub=null;continue}
       if(pol==='gimmick'&&c.key==='saltmere'){plan=salt(bs);pick(L(plan.first)||L('Attack')||bs[0]);await wait();continue}
+      if(pol==='gimmick'&&c.key==='concord'){
+       const h=c.heroes[c.actor],bell=c.foes[0],alive=visibleFoes(c);
+       const target=c.kind==='gatebell'?(h.id==='ilyan'&&bell.hp&&c.phase===0?bell:alive.find(f=>f.k==='hale')||alive.find(f=>f.k==='clapper')||alive[0]):alive.find(f=>f.k==='clerk')||alive[0];
+       const prepare=h.id==='tessa'&&c.kind==='gatebell'&&bell.hp&&c.phase===2;
+       plan={first:prepare||h.id==='tessa'&&c.heroes.some(a=>a.hp<a.max*.5)||['mara','ilyan','brine'].includes(h.id)&&!c.cd[c.actor]?'Skill':'Attack',sub:prepare?'Prepare':h.id==='tessa'?'Mend':null,target:target.i};
+       pick(L(plan.first)||L('Attack'));await wait();continue}
       if(pol==='gimmick'&&c.key==='drowned'){plan=drown(bs);pick(L(plan.first)||L('Attack')||bs[0]);await wait();continue}
       let b;if(pol==='attack')b=L('Attack');
       else if(pol==='spread'){b=L('Attack');const al=c.foes.filter(f=>f.hp>0&&!f.hidden);if(b&&al.length)plan={target:al[spreadN++%al.length].i}}
@@ -118,4 +137,4 @@ const POLICIES=['attack','spread','skill-first','skill-guard','gimmick','random'
  }
  console.log('errors',errors.slice(0,5));
  require('fs').writeFileSync(__dirname+'/sim-results.json',JSON.stringify(rows,null,1));
- await browser.close()})();
+ await browser.close();if(errors.length||process.env.CONCORD_PARTIES&&rows.some(r=>!r.gimmick.win))process.exitCode=1})();

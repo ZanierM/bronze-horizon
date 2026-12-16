@@ -1,5 +1,5 @@
-// Counters and outcomes. The Briar Hounds: the horse's label and the hound going for her say she bolts on the next
-// snap, and the victory card says whether she was saved or lost, apart from the win. Quell's hook: before acting the
+// Counters and outcomes. The Briar Hounds: the horse's panic meter, the hound going for her marked, and the intent line
+// saying she bolts on the next snap; and the victory card says whether she was saved or lost, apart from the win. Quell's hook: before acting the
 // short line names the counter this party still has (Rowan's Cover while he hasn't acted, else Signal Brine); once
 // set, his label says so; and his turn says whether it worked. Usage: node tests/counters.js
 const {devices}=require('playwright');const {boot}=require('./h.js');
@@ -7,9 +7,11 @@ const {devices}=require('playwright');const {boot}=require('./h.js');
  for(const saved of [true,false]){
   const {browser,page,errors}=await boot({save:null,device:{...devices['iPhone 13 landscape'],deviceScaleFactor:1}});
   await page.evaluate(()=>{state.joined=true;startValeNow("hounds")});await page.waitForFunction(()=>mode==='encounter'&&!busy&&combat?.step==='cmd',null,{timeout:20000});await page.waitForTimeout(400);
-  const w=await page.evaluate(()=>({horse:document.querySelector('.horse-status')?.textContent||'',hound:[...document.querySelectorAll('.intent')].map(e=>e.className+'|'+e.textContent).find(t=>/Snap → horse/.test(t))||'',short:document.querySelector('.sum-short')?.textContent||''}));
-  if(saved){check(/Next snap: she bolts/.test(w.horse),'hounds: the horse’s label warns: '+w.horse);
-   check(/danger\|Snap → horse · she bolts/.test(w.hound),'hounds: the hound going for her is marked and says what happens: '+w.hound);
+  const w=await page.evaluate(()=>({horse:document.querySelector('.horse-status')?.textContent||'',hound:[...document.querySelectorAll('.intent')].map(e=>e.className+'|'+e.textContent).find(t=>/→ Horse/.test(t))||'',short:document.querySelector('.sum-short')?.textContent||''}));
+  // The labels stay short (a panic meter on the horse, "→ Horse" on the hound); the intent line spells it out.
+  if(saved){check(/Panic ◆◇/.test(w.horse),'hounds: the horse’s label shows her panic one snap from bolting: '+w.horse);
+   check(/danger\|→ Horse/.test(w.hound),'hounds: the hound going for her is marked: '+w.hound);
+   check(/Snap → horse · she bolts/.test(w.short),'hounds: the intent line says what happens: '+w.short);
    check(/she bolts/.test(w.short),'hounds: the short line carries the warning: '+w.short)}
   await page.evaluate(s=>{const c=combat;if(!s)c.horse.bolted=true;c.foes.forEach(f=>f.hp=0);battleVictory(c)},saved);
   await page.waitForFunction(()=>mode==='victory',null,{timeout:8000});

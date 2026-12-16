@@ -103,4 +103,7 @@ const {devices}=require('playwright');const {boot}=require('./h.js');const {salt
   check(r.bench.every(h=>h===15),'hardtack: the bench recovers 5 HP a round: '+r.bench);
   check(r.prep.every(h=>h===26),'sea-lavender: Prepare also restores 6 HP: '+r.prep);
   check(!errors.length,'station battle errors '+errors);await browser.close()}
+ {const {browser,page}=await boot({save:null});
+  const items=await page.evaluate(()=>{state.concord={arrived:1,burns:'done',bunk:'done',crew:'done'};keepsakeMenu(()=>{});return panel.innerText});
+  check(/blackened salve tin/i.test(items)&&/crimson ration token/i.test(items)&&/amended crew list/i.test(items),'three Concord keepsakes in Menu');await browser.close()}
  console.log(fail.length?'FAILED '+fail.length:'all passed');process.exit(fail.length?1:0)})();

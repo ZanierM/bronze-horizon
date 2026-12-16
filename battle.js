@@ -6,9 +6,9 @@
 // ───────── Shared battle core ─────────
 // The rail follows the same order as advance() and enemies().
 const visibleFoes=c=>c.foes.filter(f=>f.hp>0&&!f.hidden);
-const pendingFoes=c=>visibleFoes(c).filter(f=>f.plan&&f.i>=(c.enemyIndex??0));
+const pendingFoes=c=>c.earlyResolved?[]:visibleFoes(c).filter(f=>f.plan&&f.i>=(c.enemyIndex??0));
 const isDanger=p=>p.danger??['charge','pounce','lunge','thrust','bell','sweep'].includes(p.act);
-const willAct=f=>f.k!=='governor'&&f.plan.act!=='none'&&!(f.plan.act==='discharge'&&!f.plan.dmg);
+const willAct=f=>!['governor','clapper'].includes(f.k)&&f.plan.act!=='none'&&!(f.plan.act==='discharge'&&!f.plan.dmg);
 function paintTurnOrder(c){
  let rail=view.querySelector('.turn-diamonds');
  if(!rail){rail=document.createElement('div');rail.className='turn-diamonds';rail.setAttribute('role','img');view.append(rail)}
@@ -98,6 +98,7 @@ function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();view.pa
  if(opening)opening.then(()=>{if(combat===c)newRound(c)});else newRound(c)}
 // Each round: the foes choose their plans, then a fight may play a beat (Brine's harpoon) before the heroes act.
 function newRound(c=combat){c.enemyIndex=null;c.def.plans(c);c.acted=c.def.chooseOrder?.(c)?new Set():null;c.actor=-1;busy=true;
+ if(c.foesFirst){c.foesFirst=false;return enemies(c,true)}
  const beat=c.def.roundStart?.(c);if(beat)beat.then(()=>{if(combat===c)advance(c)});else advance(c)}
 // A story beat inside a fight: one message with the speaker's portrait, held long enough to read (a tap skips it).
 async function battleBeat(c,face,title,text){busy=true;battleStats(c);battleMarks(c);controls('Battle',title,text,[],face);skipHint();await hold(clamp(1400+text.length*16,2400,4400))}
@@ -111,10 +112,11 @@ async function advance(c){
   if(h.hp>0)break;n++}
  if(combat!==c||mode!=='encounter')return; // the battle ended or was replaced while waiting
  if(n<c.heroes.length){c.actor=n;busy=false;c.step='cmd';renderBattle();return}
+ if(c.earlyResolved){c.earlyResolved=false;return finishRound(c)}
  await enemies(c)}
 const skillName=(c,id)=>({rowan:'Cover',mara:c.vale?'Hammerfall':c.def.techs?techOf('mara'):state.upgrade||'Hammerfall',ilyan:'Gust',tessa:'Mend'}[id]||(TECH[id]&&techOf(id)));
 const sunders=c=>!c.vale&&(c.def.techs?techOf('mara'):state.upgrade)==='Sunder';
-function skillBase(c,id){if(id==='mara')return c.vale?18:state.upgrade==='Fault Line'?27:19;if(id==='ilyan')return c.def.techs&&techOf('ilyan')==='Gale'?16:10;return 0}
+function skillBase(c,id){if(id==='mara'&&techOf('mara')==='Temper')return 22;if(id==='mara')return c.vale?18:state.upgrade==='Fault Line'?27:19;if(id==='ilyan')return c.def.techs&&techOf('ilyan')==='Gale'?16:10;return 0}
 const dealsDamage=(id,cmd)=>cmd==='attack'||id==='mara'||id==='ilyan'||saltDamageSkill(id);
 function skillDesc(c,H){
  const ally=c.heroes.length===2?c.heroes.find(h=>h!==H).name+'’s':'an ally’s';let t;
@@ -132,7 +134,10 @@ function heroDamage(c,H,cmd,foe){
  if(H.rally){dmg+=H.rally;bonus.push('rallied +'+H.rally)}
  if(H.charm){dmg+=H.charm;bonus.push('Linn’s gull +'+H.charm)}
  {const k=skill?'skill':'attack',add=perk(H.id,k);if(add){dmg+=add;bonus.push(perkNames(H.id,k).join(', ')+' +'+add)}}
- if(skill&&hammer&&['crane','governor'].includes(foe.k))return {dmg:foe.hp,bonus:['weak point'],shatter:true};
+ if(foe.brittle){dmg+=8;bonus.push('brittle +8')}
+ if(c.tailwind&&c.tailwind!==H.id){dmg+=6;bonus.push('tailwind +6')}
+ if(skill&&hammer&&hasSkill('mara','Shatter')&&(foe.aff==='forge'||['warden','sentinel','sentry'].includes(foe.k))){dmg+=10;bonus.push('bronze +10')}
+ if(skill&&hammer&&(['crane','governor'].includes(foe.k)||(foe.k==='clapper'&&hasSkill('mara','Shatter'))))return {dmg:foe.hp,bonus:['weak point'],shatter:true};
  if(foe.submerged)return {dmg:0,bonus:['underwater'],breaks:false,halved:false};
  if(c.vale){
   if(skill&&hammer&&foe.armour&&hasSkill('mara','Split Shell')){dmg+=6;bonus.push('Split Shell +6')}
@@ -141,7 +146,7 @@ function heroDamage(c,H,cmd,foe){
  }
  if(c.weak){dmg+=5;bonus.push('opening +5')}
  if(foe.crack){dmg+=3;bonus.push('cracked +3')}
- if(foe.exposed){const e=foe.openBonus?foe.openBonus(H):6;dmg+=e;bonus.push((foe.openLabel||'open')+' +'+e)}
+ if(foe.exposed||foe.openWound){const e=foe.openBonus?foe.openBonus(H):6;dmg+=e;bonus.push((foe.openLabel||'open')+' +'+e)}
  const breaks=!!foe.shell&&!foe.unbreakable&&hammer&&(skill||(c.vale&&hasSkill('mara','Split Shell')));
  const halved=!!foe.shell&&!breaks||!!c.def.halves?.(c,foe);if(halved)dmg=Math.ceil(dmg/2);
  const note=affNote(AFF[H.id],foe.aff);if(note)bonus.push(note);
@@ -150,7 +155,7 @@ function heroDamage(c,H,cmd,foe){
 function hitTag(H,foe,hit){if(hit.shatter)return 'broken!';if(hit.breaks)return foe.shellName==='Shield wall'?'shield broken!':'shell cracked!';if(hit.halved)return 'halved';const m=affMul(AFF[H.id],foe.aff);return m>1?'strong ×'+m:m<1?'weak ×'+m:''}
 // The short form fits one line on a phone: "24 dmg ×1.25 · 144 → 120 HP".
 const preview=(c,H,cmd,foe,short)=>{if(foe.submerged)return 'underwater: no damage, and it bites back';const hit=heroDamage(c,H,cmd,foe),skill=cmd==='skill';
- if(hit.shatter)return 'Breaks '+(foe.k==='crane'?'gear':'governor')+' · '+foe.hp+' → 0 HP';
+ if(hit.shatter)return 'Breaks '+(foe.k==='crane'?'gear':foe.short.toLowerCase())+' · '+foe.hp+' → 0 HP';
  const effect=hit.breaks?(foe.shellName==='Shield wall'?'Breaks shield':'Breaks shell'):skill&&foe.k==='engine'&&foe.plan?.act==='pressure'?({ilyan:'Halves discharge',brine:'Stops discharge'})[H.id]:'';
  if(effect)return hit.dmg+' dmg · '+effect+' · '+Math.max(0,foe.hp-hit.dmg)+' HP';
  const d=hit.dmg,n=affNote(AFF[H.id],foe.aff),m=affMul(AFF[H.id],foe.aff);return d+' dmg'+(short?(m!==1?' ×'+m:''):n?' ('+n+')':'')+' · '+(short?'':foe.short.replace(/^(Left|Right) /,'')+' ')+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
@@ -159,6 +164,7 @@ function renderBattle(){
  D.onRender?.(c);battleStats(c);battleMarks(c);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},120);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},600);
  if(c.step==='target')return renderTarget();
  if(c.step==='tag')return renderTag();
+ if(c.step==='courier')return courierTarget(c);
  const deaf=H.ring>0,skillOn=c.step==='skill',name=skillName(c,H.id),cd=c.cd[a];selectSkill=skillOn;
  const compact=compactCombat(),alive=c.foes.filter(f=>f.hp>0),one=alive.length===1?alive[0]:null;
  let body='';
@@ -174,9 +180,10 @@ function renderBattle(){
   if(H.id==='tessa')buttons=[[cd?'Mend ⟳'+cd:'Mend',cd?null:()=>act('skill')],['Prepare',()=>act('prepare')],back];
   else if(H.id==='rowan')buttons=[['Cover',()=>act('cover')],back];
   else buttons=[[name,()=>dealsDamage(H.id,'skill')?aimCommand('skill'):act('skill')],back];
+  if(courierAvailable(c,H))buttons.splice(-1,0,['Courier’s Mark',()=>{c.step='courier';renderBattle()}]);
  }else{
   const others=c.heroes.some((h,i)=>i!==a&&h.hp>0),skill=deaf||(H.id==='rowan'&&!others)?[]:H.id==='tessa'||!cd?[['Skill',()=>{c.step='skill';renderBattle()}]]:[['Skill ⟳'+cd,null]];
-  buttons=[...(D.preButtons?.(c,H)||[]),['Attack',()=>aimCommand('attack')],...skill,['Guard',()=>act('guard')],...(D.extraButtons?.(c,H)||[]),...(c.bench?.some(b=>b.hp>0)?[['Tag',()=>{c.step='tag';renderBattle()}]]:[])];
+  buttons=[...(D.preButtons?.(c,H)||[]),['Attack',()=>aimCommand('attack')],...skill,['Guard',()=>act('guard')],...(D.extraButtons?.(c,H)||[]),...(!H.bound&&c.bench?.some(b=>b.hp>0)?[['Tag',()=>{c.step='tag';renderBattle()}]]:[])];
  }
  controls('Round '+c.round,H.name+'’s turn',body,buttons);
  if(skillOn)panel.classList.add('battle-skill');
@@ -340,10 +347,13 @@ async function act(cmd,ti=null){
  const D=c.def,a=c.actor,H=c.heroes[a],face=HEROES[H.id].face,lines=[];c.step='cmd';
  view.querySelectorAll('.cursor').forEach(e=>e.remove());c.foes.forEach(f=>document.getElementById('unit-'+f.uid)?.classList.remove('targeted','dim'));
  let foe=null,dmg=0,free=false,hit=null;
- if(cmd==='guard'){c.guards[a]=true;animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('guard');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
+ if(c.kind==='gatebell'&&(cmd==='cover'||cmd==='skill'&&['pell','wenna'].includes(H.id)))c.stairHeld=true;
+ if(cmd==='guard'){if(c.key==='concord'&&keepsake('ration')&&!H.rationUsed){H.hp=Math.min(H.max,H.hp+3);H.rationUsed=true}c.guards[a]=true;animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('guard');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
  else if(cmd==='cover'){c.cover=a;c.guards[a]=true;animateUnit(a,'brace');spark(a,'#ffd25e','ward');sfx('ward');lines.push(c.heroes.length===2?'Rowan steps up beside '+c.heroes.find(h=>h!==H).name+', sword raised. He will take the next hit meant for her.':'Rowan moves to shield an ally. He will take the next single hit meant for one of them.')}
- else if(cmd==='prepare'){const lav=typeof keepsake==='function'&&keepsake('lavender');aliveHeroes(c).forEach(i=>{const h=c.heroes[i];h.prep=1;spark(i,'#a8f0b0','ward');if(lav){const was=h.hp;h.hp=Math.min(h.max,h.hp+6);if(h.hp>was)numberAt(i,'+'+(h.hp-was))}});sfx('heal');lines.push('Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.'+(lav?' The sea-lavender steam restores up to 6 HP each.':''))}
- else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');setTimeout(()=>{pose(a,3);setTimeout(()=>pose(a,0),220)},520);const heal=(i,n)=>{n+=perk('tessa','heal')+(typeof keepsake==='function'&&keepsake('bark')?6:0);const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
+ else if(cmd==='prepare'){const lav=typeof keepsake==='function'&&keepsake('lavender');aliveHeroes(c).forEach(i=>{const h=c.heroes[i];h.prep=hasSkill('tessa','Inoculate')?2:1;spark(i,'#a8f0b0','ward');if(lav){const was=h.hp;h.hp=Math.min(h.max,h.hp+6);if(h.hp>was)numberAt(i,'+'+(h.hp-was))}});sfx('heal');lines.push('Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.'+(lav?' The sea-lavender steam restores up to 6 HP each.':''))}
+ else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');setTimeout(()=>{pose(a,3);setTimeout(()=>pose(a,0),220)},520);const heal=(i,n)=>{n+=perk('tessa','heal')+(typeof keepsake==='function'&&keepsake('bark')?6:0);const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;if(techOf('tessa')==='Burn Salve'){h.burn=false;h.burnWard=c.round+2}const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
+  const fallen=c.heroes.findIndex(h=>h.hp===0);
+  if(fallen>=0&&!c.secondChance&&hasSkill('tessa','Second Chance')){const h=c.heroes[fallen];h.hp=Math.ceil(h.max/3);document.getElementById('unit-'+fallen).style.opacity='';numberAt(fallen,'+'+h.hp);c.secondChance=true;lines.push('Second Chance revives '+h.name+'.')}
   if(techOf('tessa')==='Poultice'){const i=c.heroes.map((_,k)=>k).sort((x,y)=>c.heroes[x].hp/c.heroes[x].max-c.heroes[y].hp/c.heroes[y].max)[0],[h,was]=heal(i,24);lines.push('Tessa’s poultice restores '+(h.hp-was)+' HP to '+h.name+(was?'':' and gets them back on their feet')+'.')}
   else{aliveHeroes(c).forEach(i=>heal(i,12));lines.push('Tessa’s field kit restores up to 12 HP to everyone standing and cures them.')}}
  else if(cmd.startsWith('tag:'))await tagIn(c,a,+cmd.slice(4),lines);
@@ -361,8 +371,12 @@ async function act(cmd,ti=null){
   lines.push(H.name+(skill?' uses '+skillName(c,H.id):' attacks')+': '+dmg+' damage to '+foe.the+(hit.bonus.length?' ('+hit.bonus.join(', ')+')':'')+'.'+(hit.breaks?(wall?' The shield wall splits!':' The shell cracks open!'):hit.halved?(wall?' The shield wall halves it.':' The shell turns half of it.'):''));
   if(skill&&H.id==='mara'&&sunders(c)){c.weak=2;if(foe.hp>0)lines.push((foe.k==='harrow'?'His':'Its')+' armour cracks: the next two hits deal +5.')}
   if(skill&&H.id==='ilyan'&&c.def.techs&&techOf('ilyan')==='Crosswind'){const j=aliveHeroes(c).filter(i=>i!==a).sort((x,y)=>c.cd[y]-c.cd[x])[0];if(j!=null&&c.cd[j]){c.cd[j]--;lines.push(c.heroes[j].name+'’s skill recharges a turn.')}}
+  const winding=!!foe.plan?.windup;
+  if(dmg){foe.brittle=false;if(c.tailwind!==H.id)c.tailwind=null}
+  if(skill)applyCapstoneHit(c,H,foe,dmg,lines);
   D.afterHit?.(c,H,cmd,foe,lines);
   if(cmd==='skill')saltHeroAfterHit(H,foe,lines);
+  if(c.strikeCall&&winding&&foe.plan?.act==='none'){foe.stunned=true;c.strikeCall=false}
   if(foe.hp<=0)lines.push(cap(foe.the)+' is beaten.');
  }
  const msg=lines.join(' ');
@@ -402,9 +416,9 @@ async function foeAttack(c,f,lines){
  const p=f.plan,D=c.def,up=i=>c.heroes[i]?.hp>0;
  let targets=(p.targets||[p.t]).filter(up);if(!targets.length){const k=c.heroes.findIndex(h=>h.hp>0);if(k<0)return;targets=[k]}
  const sweep=targets.length>1,t=targets[0],orig=c.heroes[t];
- const intercept=!p.noCover&&!sweep&&c.cover>=0&&c.cover!==t&&up(c.cover);
+ const intercept=(!c.markTarget||c.markTarget===orig.id)&&(!c.coverAlly||c.coverAlly===orig.id)&&!p.noCover&&!sweep&&c.cover>=0&&c.cover!==t&&up(c.cover);
  if(!sweep&&!intercept&&p.dodge&&c.guards[t]){await foeStrike(c,f,t,p,null,true);p.dodge(c,f,orig,lines);return}
- if(intercept){targets=[c.cover];D.onIntercept?.(c);c.cover=-1;await motion(targets[0],[{transform:'none'},{transform:'translateX(75%)'},{transform:'translateX(55%)'}],220);spark(targets[0],'#ffd25e','ward')}
+ if(intercept){targets=[c.cover];D.onIntercept?.(c);if(hasSkill('rowan','Shield of the Road'))c.coverAlly=orig.id;else c.cover=-1;await motion(targets[0],[{transform:'none'},{transform:'translateX(75%)'},{transform:'translateX(55%)'}],220);spark(targets[0],'#ffd25e','ward')}
  if(p.ring)bellRing(f.uid);
  let dazed=0;if(f.dazed){dazed=6;f.dazed--}
  const base=typeof p.dmg==='function'?p.dmg(c,f):p.dmg;
@@ -414,10 +428,11 @@ async function foeAttack(c,f,lines){
  let applied=false;const apply=()=>{if(applied)return;applied=true;for(const h of hits){h.caught=takeHit(c,h.H,h.d);numberAt(h.i,'−'+h.d);if(sweep&&h.i!==targets[0])spark(h.i,'#ffce78')}battleStats(c)};
  await foeStrike(c,f,targets[0],p,apply);apply();
  const braced=intercept&&hasSkill('rowan','Brace'),verb=p.verb||VERB[p.act]||'strikes',after=[];let ringing=false;
- const parts=hits.map(({i,H,d,ready,guarded,caught})=>{let note=(dazed?' (dazed, −6)':'')+(guarded?' (guarded)':'')+(caught?' (Nessa’s net catches them at 1 HP)':'');H.prep=0;H.cartShield=false;
+ const parts=hits.map(({i,H,d,ready,guarded,caught})=>{let note=(dazed?' (dazed, −6)':'')+(guarded?' (guarded)':'')+(caught?' (Nessa’s net catches them at 1 HP)':'');const statusWard=braced||(H.cartShield&&hasSkill('pell','Iron Axle'));H.prep=Math.max(0,(H.prep||0)-1);H.cartShield=false;
   if(H.hp>0){
-   if(p.bleed||p.ring){if(ready||braced)note+=p.bleed?' (no bleeding)':' (ears plugged)';else{if(p.bleed)H.bleed=2;if(p.ring){H.ring=2;ringing=true}}}
-   if(p.attach){if(braced)after.push('Brace: he keeps his feet.');else{H.down=1;after.push(H.name+' is '+(p.attach==='pinned'?'pinned':'knocked flat')+' and loses the next turn.')}}
+   if(p.bleed||p.ring){if(ready||statusWard)note+=p.bleed?' (no bleeding)':' (ears plugged)';else{if(p.bleed)H.bleed=2;if(p.ring){H.ring=2;ringing=true}}}
+   if(p.bind&&!statusWard)H.bound=true;
+   if(p.attach){if(statusWard||anchoredHero(H))after.push('Brace: he keeps his feet.');else{H.down=1;after.push(H.name+' is '+(p.attach==='pinned'?'pinned':'knocked flat')+' and loses the next turn.')}}
   }else{const el=document.getElementById('unit-'+i);if(el)el.style.opacity='.32';after.push(H.name+' falls.')}
   return H.name+' takes '+d+note});
  lines.push(intercept?cap(f.the)+' '+verb+' at '+orig.name+'. Rowan steps in and '+parts[0].slice(6)+'.':cap(f.the)+' '+verb+(sweep?' at everyone: ':': ')+parts.join(', ')+'.',...after);
@@ -427,10 +442,11 @@ async function foeAttack(c,f,lines){
  if(intercept&&R.hp>0&&!R.down){
   await pause(220);const r=hasSkill('rowan','Riposte')?14:8;
   await framed(targets[0],(hit,recover)=>strike(targets[0],f.uid,'slash',()=>{hit();f.hp=Math.max(0,f.hp-r);f.show=f.hp;numberAt(f.uid,'−'+r);battleStats(c)},recover));
+  if(hasSkill('rowan','Second Wind')){orig.hp=Math.min(orig.max,orig.hp+8);numberAt(t,'+8')}
   lines.push((r>8?'Riposte! ':'')+'Rowan strikes back for '+r+'.');
   if(hasSkill('rowan','Rebuke')&&f.hp>0){c.weak=Math.max(c.weak,1);lines.push('Rebuke: it is off balance, so the next hit deals +5.')}
   if(f.hp<=0)foeDown(f)}}
-async function enemies(c){
+async function enemies(c,early=false){
  const D=c.def,lines=[];busy=true;
  for(const f of c.foes){
   if(combat!==c)return;
@@ -440,6 +456,7 @@ async function enemies(c){
    controls('Enemy turn',f.short,'',[]);showBattleIntent(c);
   }
   battleStats(c);battleMarks(c);
+  if(f.stunned&&willAct(f)){f.stunned=false;lines.push(f.short+' loses its action.');continue}
   if(await D.foeTurn?.(c,f,lines))continue;
   if(f.plan.act==='none'){if(f.plan.line)lines.push(f.plan.line);continue}
   await foeAttack(c,f,lines);battleStats(c)}
@@ -458,7 +475,11 @@ async function enemies(c){
  if(c.foes.every(f=>f.hp<=0))return battleVictory(c);
  if(c.bench?.length)await stepInForFallen(c);
  if(c.heroes.every(h=>h.hp<=0))return battleDefeat(c);
- c.round++;c.guards=[];c.cover=-1;c.heroes.forEach(h=>h.ring=Math.max(0,h.ring-1));D.endRound?.(c);
+ if(early){c.earlyResolved=true;c.enemyIndex=null;return advance(c)}
+ return finishRound(c)
+}
+async function finishRound(c){
+ const D=c.def;c.round++;c.guards=[];c.cover=-1;c.coverAlly=null;c.markTarget=null;c.tailwind=null;c.heroes.forEach(h=>h.ring=Math.max(0,h.ring-1));D.endRound?.(c);
  benchMeal(c);
  if(c.bench?.length&&(c.round-1)%bellEvery()===0)await bellToll(c);
  if(combat!==c)return;
@@ -475,7 +496,7 @@ function victoryCard(title,rewards=[],outcome=null){
  const earned=state.xp-xp0,L=level(),lo=LEVELS[L-1],hi=LEVELS[L];
  const pct=hi?Math.round(100*(state.xp-lo)/(hi-lo)):100;
  let body=(outcome?'<span class="vc-outcome '+outcome[0]+'">'+outcome[1]+'</span>':'')+(earned?'<b class="vc-xp">+'+earned+' XP</b> · '+paid.join(' · '):'');
- body+='<span class="vc-level"><span>Level '+L+'</span><i aria-hidden="true"><u style="width:'+pct+'%"></u></i><span>'+(hi?state.xp+' / '+hi+' XP':'Highest level')+'</span></span>';
+ body+='<span class="vc-level"><span>Level '+L+'</span><i aria-hidden="true"><u style="width:'+pct+'%"></u></i><span>'+(hi?state.xp+' / '+hi+' XP':'max')+'</span></span>';
  const levelled=L>L0;
  const before=Object.fromEntries(partyIds().map(h=>[h,[...(state.skills?.[h]||[])]])),spent=[];
  const learnedSince=()=>{
@@ -621,7 +642,7 @@ function battleMarks(c){if(mode!=='encounter')return;
   d.style.top=(top+y-q.top)+'px';placed.push(d.getBoundingClientRect());return d;
  };
  // The horse's own label: one more snap and she bolts, in red while a hound is going for her.
- if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse'),hunted=c.foes.some(f=>f.hp>0&&f.plan?.act==='horse');if(horse)above(horse,'intent horse-status'+(c.horse.fear&&hunted?' danger':''),c.horse.fear?'Next snap: she bolts':'Calm')}
+ if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse'),hunted=c.foes.some(f=>f.hp>0&&f.plan?.act==='horse');if(horse)above(horse,'intent horse-status'+(c.horse.fear&&hunted?' danger':''),c.horse.fear?'Panic ◆◇':'Panic ◇◇')}
  c.foes.forEach(f=>{
   const el=document.getElementById('unit-'+f.uid);if(!el)return;el.classList.remove(...[...el.classList].filter(k=>k.startsWith('tell-')));
   const targetable=c.step==='target'&&!busy&&f.hp>0&&!f.hidden;
@@ -634,8 +655,10 @@ function battleMarks(c){if(mode!=='encounter')return;
   pose(el,FOE_POSE[el.dataset.set]?.(p)||0);
   c.def.onMark?.(c,f,el);
   const label=intentLabel(c,f);
-  if(!c.quietHUD){
-   const intent=above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':'')+(el.classList.contains('targeted')?' selected':''),label);
+  const solo=['gate','road','vale'].includes(c.key)&&c.foes.length===1&&!!panel.querySelector('.turn-intent');
+  const compactPond=c.kind==='hounds'&&c.step!=='target';
+  if(!c.quietHUD&&!solo&&(!compactPond||p.act==='horse')&&(c.kind!=='hounds'||c.step!=='target'||c.sel===f.i)){
+   const intent=above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':'')+(el.classList.contains('targeted')?' selected':''),compactPond?'→ Horse':label);
    intent.title=p.chip;
   }
   if(c.step==='target'&&c.sel===f.i&&!busy&&f.k!=='governor'){
@@ -760,7 +783,8 @@ FIGHTS.road={techs:true,
    else f.plan={act:'lunge',t:alive[0],dmg:10,chip:'Lunge → '+nm(alive[0]),text:'The wolf crouches to lunge at '+nm(alive[0])+'.',tip:'Guard halves the hit and recharges skills faster.'};
    return}
   const p=(c.round-1)%3;
-  if(p===0)f.plan={act:'bash',t:alive[0],dmg:12,chip:(f.shell?'Shield wall · ':'')+'Bash → '+nm(alive[0]),text:'Harrow sets his shield wall'+(f.shell?': your hits are halved until it breaks':'')+'. Then a shield bash at '+nm(alive[0])+'.',tip:f.shell?(standing(c,'mara')?'Mara’s skill breaks the wall.':'Without Mara, the wall stays up until Harrow is knocked off balance.'):''};
+  const front=alive[Math.floor((c.round-1)/3)%alive.length];
+  if(p===0)f.plan={act:'bash',t:front,dmg:12,chip:(f.shell?'Shield wall · ':'')+'Bash → '+nm(front),text:'Harrow sets his shield wall'+(f.shell?': your hits are halved until it breaks':'')+'. Then a shield bash at '+nm(front)+'.',tip:f.shell?(standing(c,'mara')?'Mara’s skill breaks the wall.':'Without Mara, the wall stays up until Harrow is knocked off balance.'):''};
   else if(p===1){const t=alive.at(-1);f.plan={act:'thrust',t,dmg:()=>fury()?28:24,chip:'Thrust → '+nm(t),text:'Harrow plants his rear foot and levels his halberd at '+nm(t)+': a heavy thrust.',tip:standing(c,'rowan')&&c.heroes[t].id!=='rowan'?'Rowan’s Cover can take it.':'Guard halves it.',
    dodge(c,f,H,lines){f.shell=false;c.weak=Math.max(1,c.weak);lines.push(H.name+' steps aside. Harrow overreaches. The next strike gains +5.')}}}
   else f.plan={act:'bell',targets:alive,dmg:()=>fury()?12:9,ring:true,windup:true,chip:'Bell → everyone',text:state.v.heardSignal?'Ilyan recognises the high note. Harrow is about to deafen the party.':'Harrow reaches for his signal bell. It will deafen everyone this round.',tip:[standing(c,'ilyan')?'Ilyan’s Gust can knock it away and drop his guard.':'',standing(c,'tessa')?'Tessa’s Prepare plugs ears.':''].filter(Boolean).join(' ')||'Guard softens it.'}},
@@ -807,7 +831,7 @@ function sentinelPose(c){
 }
 function wardenUnit(){const w=unit('warden','beetle',66,44,14);w.classList.add('small-foe','bronze-foe');w.animate([{transform:'translate(18%,-30%) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});return w}
 // The bronze warden keeps the size it has on the road beside the party, on every screen.
-function sizeWarden(){const h=document.querySelector('#unit-0'),w=document.querySelector('#unit-enemy.bronze-foe');if(!h||!w)return;if(!h.complete){h.addEventListener('load',sizeWarden,{once:true});return}w.style.setProperty('--fh',h.offsetHeight*.78+'px');w.classList.add('sized')}
+function sizeWarden(){const h=document.querySelector('#unit-0'),w=document.querySelector('#unit-enemy.bronze-foe');if(!h||!w)return;if(!h.complete){h.addEventListener('load',sizeWarden,{once:true});return}w.style.setProperty('--fh',h.offsetHeight*.85+'px');w.classList.add('sized')}
 const enraged=c=>{const f=c.foes[0];return c.boss&&f.show<=f.max/2&&f.show>0};
 function hammerText(c){
  const dmg=state.upgrade==='Fault Line'?27:19;
@@ -826,16 +850,18 @@ FIGHTS.gate={
  heroAt:(i,o)=>[[10,25,41][i],o?.boss?44+(i%2)*2:19+(i%2)*3,36],
  layout:c=>{if(c.warden)sizeWarden()},
  plans(c){const f=c.foes[0],fury=()=>c.boss&&f.hp<=f.max/2?4:0;f.exposed=c.staggered;
-  f.plan=c.round%2?{act:'sweep',targets:aliveHeroes(c),dmg:()=>(c.boss?20:16)+fury(),chip:'Sweep → everyone'}:{act:'strike',t:0,dmg:()=>(c.boss?24:14)+fury(),danger:c.boss,chip:(c.warden?'Snap':'Heavy strike')+' → Rowan'}},
+  const living=aliveHeroes(c),target=living[Math.floor((c.round-1)/2)%living.length];
+  f.plan=c.round%2?{act:'sweep',targets:aliveHeroes(c),dmg:()=>(c.boss?20:16)+fury(),chip:'Sweep → everyone'}:{act:'strike',t:target,dmg:()=>(c.boss?24:14)+fury(),danger:c.boss,chip:(c.warden?'Snap':'Heavy strike')+' → '+c.heroes[target].name}},
  intent(c){const odd=c.round%2,fury=enraged(c),f=c.foes[0];
   if(c.delayed)return f.plan.text;
   if(compactCombat()&&!selectSkill){
    if(c.loose)return 'The grip is loose. A sweep is coming.';
    if(c.warden&&c.round===1)return 'Mara can loosen its grip. Follow with Ilyan’s Gust to stop the sweep.';
    if(odd)return fury?'Blazing sweep at the whole party.':'Incoming sweep at the whole party.';
-   return (c.staggered?'Staggered (+6). ':'')+(c.warden?'Snap at Rowan.':'Heavy strike at Rowan.')}
+   return (c.staggered?'Staggered (+6). ':'')+f.plan.chip}
   let t=c.warden?(odd?'The warden rears up for a sweep at everyone.':'The warden snaps at Rowan.'):odd?(fury?'Its runes blaze: a stronger sweep at everyone!':'The sentinel anchors its hand for a sweep at everyone.'):(fury?'Its runes blaze: a stronger strike at Rowan!':'The sentinel sights Rowan for a heavy strike.');
   if(c.boss&&odd&&c.loose)t+=' Its fingers are slipping.';
+  if(!odd&&f.plan.t!=null)t=t.replace('Rowan',c.heroes[f.plan.t].name);
   if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';
   return t},
  hint(c,H){const odd=c.round%2,p=c.foes[0].plan;
@@ -864,7 +890,13 @@ FIGHTS.gate={
  stepBack:c=>retreat(c)};
 function startEncounter(boss=false,warden=false,retry=false){startBattle('gate',{boss,warden,retry})}
 function startEncounterNow(boss=false,warden=false,retry=false){startBattleNow('gate',{boss,warden,retry})}
-async function gateVictory(c){if(c.warden){await victoryCard('The warden is down',[['warden',40,'Bronze warden']]);state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');await pause(500);await victoryCard('The sentinel’s hand opens',[['sentinel',100,'The bronze sentinel']]);if(state.ended)return openField('sky',70,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}}
+async function gateVictory(c){if(c.warden){await victoryCard('The warden is down',[['warden',40,'Bronze warden']]);state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');
+ if(s&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  s.src=art.bronzeFalling;
+  s.animate([{scale:'1'},{scale:'1 .90'},{scale:'1 .94'}],{duration:620,fill:'forwards'});
+  spark('enemy','#ffca79','smash');
+ }
+ await pause(700);await victoryCard('The sentinel’s hand opens',[['sentinel',100,'The bronze sentinel']]);if(state.ended)return openField('sky',70,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}}
 function retreat(c){
  openField('sky',state.bossWon?90:60,'You fall back from the arch to catch your breath.')
 }
@@ -938,7 +970,13 @@ async function strike(from,to,type,onContact,onRecover){
  const ty=ranged||quiet?0:landing-(ar.bottom-vr.top);
  const go=ranged?fly:Math.max(B.go,Math.round(115+240*Math.abs(tx)/vr.width));
  const at=B.ant+go,total=at+B.hold+B.back,o=t=>t/total;
- const move=(x,y)=>'translate('+x+'px,'+y+'px)',hitAt=move(tx,ty+(B.plant||0));
+ const move=(x,y)=>{
+  if(actor.dataset.k==='sentinel'){
+   x=clamp(x,vr.left-ar.left+2,vr.right-ar.right-2);
+   y=clamp(y,vr.top-ar.top+2,vr.bottom-ar.bottom-2);
+  }
+  return 'translate('+x+'px,'+y+'px)';
+ },hitAt=move(tx,ty+(B.plant||0));
  const oldZ=actor.style.zIndex,priority=actor.style.getPropertyPriority('z-index');
  if(tx)actor.style.setProperty('z-index','900','important');
  const travel=motion(from,[{transform:'none',easing:'ease-out'},

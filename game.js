@@ -16,11 +16,12 @@ const fresh=()=>({scene:'village',lessons:0,joined:false,x:4,y:7,upgrade:'',comp
 const CH3=['grain','roadwolf','harrow','ch3end'];
 const SALTMERE=['saltCliff','saltVillage','saltFlats','saltHarbour','saltLight'];
 const DROWNED=['dChannel','dGallery','dPipes','dVaults','dEngine'];
-const ACT1=[...SALTMERE,...DROWNED];
+const CONCORD=['cStair','cRow','cFoundry','cHall','cTower'];
+const ACT1=[...SALTMERE,...DROWNED,...CONCORD];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...ACT1].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
-function screen(bg,label=''){clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=ACT1.includes(state.scene)?'ACT I':CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';delete view.dataset.area;view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
+function screen(bg,label=''){LivingWorld.stop();clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=ACT1.includes(state.scene)?'ACT I':CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';delete view.dataset.area;view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
 function controls(eyebrow,title,body,buttons,face=null){panel.className='';document.querySelectorAll('.intent-pop').forEach(e=>e.remove());if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=e=>{if(mode==='camp'&&!label.startsWith('Sound')&&!label.startsWith('Effects'))sfx('select');return fn.call(b,e)};else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=HEROES[combat.heroes[combat.actor]?.id]?.face;if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
  if(mode==='encounter'){if(turnLock?.c!==combat)turnLock={c:combat,h:0};turnLock.h=Math.max(turnLock.h,panel.offsetHeight);panel.style.minHeight=turnLock.h+'px'}}
 // In battle the command panel keeps the tallest size it has reached, so it never jumps between steps or heroes.
@@ -39,6 +40,7 @@ const needs={village:['plaza','townSteps','maraSteps','maraFace','rowanFace','br
 function gate(keys,fn){const miss=keys.filter(k=>!loaded[k]);if(!miss.length)return fn();cancelAnimationFrame(raf);held.clear();mode='loading';panel.className='';panel.innerHTML='<p>Loading…</p>';Promise.all(miss.map(load)).then(fn)}
 function title(){gate(['opening'],titleNow)}
 function titleChapter(){
+ if(CONCORD.includes(state.scene))return ['Act I · Concord',areas[state.scene]?.name||'Concord'];
  if(DROWNED.includes(state.scene))return ['Act I · The Answering Towers',state.drowned?.done?'East along the causeway':areas[state.scene].name];
  if(SALTMERE.includes(state.scene))return ['Act I · The Answering Towers',state.saltmere?.done?'The Drowned Station awaits':areas[state.scene].name];
  if(state.ch3||CH3.includes(state.scene))return ['Prologue · Part III','The Grain Road'];
@@ -82,13 +84,14 @@ function routeLinks(){const v=state.v||{},s=state.saltmere||{};return [
  ['saltHarbour','saltFlats','Head west to the Salt Flats',1],
  ['saltLight','saltHarbour','Head west back to the harbour',1],
  ['saltLight','dChannel','Sail with Brine from the end of the breakwater',s.done],
- ...(typeof drownRoutes==='function'?drownRoutes():[])].filter(l=>l[3])}
+ ...(typeof concordRoutes==='function'?concordRoutes():[]),...(typeof drownRoutes==='function'?drownRoutes():[])].filter(l=>l[3])}
 // The first step of the shortest open route between two areas (the main road first when routes tie).
 function routeStep(from,to){if(from===to)return null;const links=routeLinks(),seen=new Set([from]);let q=[[from,null]];
  while(q.length){const next=[];for(const [a,first] of q)for(const [x,y,text] of links)if(x===a&&!seen.has(y)){const step=first||text;if(y===to)return step;seen.add(y);next.push([y,step])}q=next}
  return null}
 // The current objective: the area it's in, what to do there (here), and the same in a few words for elsewhere (goal).
 function objective(){const v=state.v||{},s=state.saltmere||{};
+ if(state.concord?.arrived&&typeof concordObjective==='function')return concordObjective();
  if(state.drowned?.arrived&&typeof drownObjective==='function')return drownObjective();
  if(s.arrived){const here=saltGoal(),at=(area,goal,h=here)=>({area,goal,here:h});
   if(s.done)return at('saltLight','The Drowned Station lies across the water');
@@ -154,6 +157,14 @@ function titleNow(){
   ...(returning?[['New adventure',startOver]]:[])
  ]);
  panel.classList.add('opening-menu');
+ if(returning){
+  const summary=document.createElement('div');
+  summary.className='save-summary';
+  for(const node of panel.querySelectorAll('.kicker,p'))summary.append(node);
+  panel.prepend(summary);
+  const kicker=summary.querySelector('.kicker');
+  if(kicker)kicker.textContent+=' · Lv. '+level();
+ }
  panel.querySelector('.actions')?.setAttribute('aria-label','Title menu');
  panel.querySelector('button')?.focus({preventScroll:true});
 }
@@ -161,7 +172,7 @@ function titleNow(){
 function say(lines,done){
  cancelAnimationFrame(raf);held.clear();if(field){field.target=null;field.vx=field.vy=0;field.drag=null;if(field.banner)field.banner.hidden=true}
  mode='dialog';let i=0;
- const show=l=>{controls('Story',l.who||'',l.who?l.text:'<span class="narration">'+l.text+'</span>',[[l.end||'Continue',next]],speakerPortraits[l.who]||l.face);
+ const show=l=>{controls('Story',l.who||'',l.who?l.text:'<span class="narration">'+l.text+'</span>',[[l.end||'Continue',next]],l.face||speakerPortraits[l.who]);
   const advance=panel.querySelector('button');
   if(!l.end||l.end==='Continue'){
    panel.classList.add('advance-line');
@@ -238,7 +249,7 @@ function chapterTwoNow(){cancelAnimationFrame(raf);held.clear();mode='card';scre
  view.innerHTML='<div class="title"><small>PROLOGUE · PART II</small><h1>The Sky Road</h1><i>The eastern gate</i></div>';
  controls('Prologue · Part II','','Above the old mill, a bronze road climbs through the clouds to the eastern gate, where the First Bell hangs silent.',[['Begin Part II',()=>{state.ch2=true;save();openField('sky',4)}]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
 function chapterEnd(){state.ended=true;state.bossWon=true;state.scene='beacon';save();cancelAnimationFrame(raf);mode='card';screen('sky');
- unit('watcher','bronze',86,44,43).classList.add('dormant');
+ unit('watcher','bronze',81,44,39).classList.add('dormant');
  view.insertAdjacentHTML('beforeend','<div class="title end"><small>END OF PART II</small><h1>The First Bell</h1><i>Next: The Grain Road</i></div>');lights(false);
  controls('The Bronze Horizon','The First Bell','The festival procession crosses the sky road. Voss’s first convoy rolls east, and your sister goes with it.',[[state.ch3?'Continue Part III':'Begin Part III',()=>state.ch3?openField('grain',4):chapterThree()],['Walk the sky road',()=>openField('sky',70)],['Title screen',title]]);panel.dataset.kind='card';panel.querySelector('button').focus({preventScroll:true})}
 const areas={
@@ -294,6 +305,8 @@ function useSpot(f,s){
 function spotAnchor(s){return s.el||(s.sprite?document.getElementById(s.sprite):null)}
 function positionFieldPrompt(f){
  if(!f.prompt||f.prompt.hidden||mode!=='field')return;
+ const fallback=!ACT1.includes(f.area)&&touchLayout.matches&&panel.dataset.kind==='field'&&panel.querySelector('.actions button');
+ if(fallback&&fallback.textContent===f.spot.label)fallback.hidden=true;
  const stage=view.getBoundingClientRect(),frame=view.parentElement.getBoundingClientRect();
  const r=spotAnchor(f.spot)?.getBoundingClientRect();
  const x=r?r.left+r.width/2:stage.left+stage.width*f.spot.x/100;
@@ -319,9 +332,11 @@ function positionFieldPrompt(f){
   sign.style.visibility=q.left<b.right+4&&q.right>b.left-4&&q.top<b.bottom+4&&q.bottom>b.top-4?'hidden':'';
  }
  f.prompt.classList.toggle('under-panel',!panel.classList.contains('compact-field')&&!!panel.offsetParent&&q.left<P.right&&q.right>P.left&&q.top<P.bottom&&q.bottom>P.top);
+ if(fallback&&f.prompt.classList.contains('under-panel'))fallback.hidden=false;
 }
 function updateFieldPrompt(f){
- const text=f.spot&&(f.spot.prompt||f.spot.label);
+ const atStart=f.area==='village'&&!state.joined&&f.dist<1&&f.spot?.sprite==='n-bram';
+ const text=!atStart&&f.spot&&(f.spot.prompt||f.spot.label);
  f.prompt.hidden=!text;
  if(!text&&f.readingSign)f.readingSign.el.querySelector('b').style.visibility='';
  if(text){
@@ -338,8 +353,11 @@ function talkMarks(f=field){
 function fieldText(message=''){
  const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)useSpot(f,current)}]]:[];
  updateFieldPrompt(f);
+ if(CONCORD.includes(f.area))return concordFieldText(f,message,spot);
  if(DROWNED.includes(f.area))return drownFieldText(f,message,spot);
  if(SALTMERE.includes(f.area))return saltFieldText(f,message,spot);
+
+ if(f.area==='village'&&!state.joined&&f.dist<1&&current?.sprite==='n-bram')spot.length=0;
  if(VALE.includes(f.area))return valeFieldText(f,message,spot);
  if(f.area==='grain'){const [name,goal]=grainGoal();controls('Part III · The Grain Road',name,message||guide()?.text||goal,spot);return}
  let name=state.bramAtRail?'A hand on the rail':state.bossWon?'The light beyond the sea':state.mage?(state.warden?'Hold the eastern gate':'The gate’s warden'):'The eastern crossing';
@@ -372,8 +390,13 @@ function openFieldNow(area,edge=null,msg=''){
  // Only Rowan and Mara walk the field: a longer line crowds a phone screen and mixes with the townsfolk.
  // Everyone else is still in the party, in battle and in conversation.
  if(state.joined)f.followers.push(walker('walker-mara','maraSteps',x-5,y,a.size));
- else if(area==='village')f.npc=walker('forge-smith','maraSteps',76,52,20);
+ else if(area==='village'){
+  f.npc=walker('forge-smith','maraSteps',76,52,20);
+  place(f.npc,76,52,-1,1);
+  f.npc.insertAdjacentHTML('beforeend','<i class="parcel-star" aria-hidden="true">◆</i>');
+ }
  if(SALTMERE.includes(area))setupSalt(f);
+ if(CONCORD.includes(area))setupConcord(f);
  if(DROWNED.includes(area))setupDrowned(f);
  if(area==='grain')setupGrain(f);if(VALE.includes(area))setupVale(f);
  else if(area==='sky'&&!state.mage)f.npc=walker('gate-ilyan','ilyanSteps',52,55,a.size);
@@ -381,12 +404,12 @@ function openFieldNow(area,edge=null,msg=''){
   if(!state.mage||state.bramAtRail){
    const bram=npc('bridge-bram','bramSteps',33,55,1);
    if(state.bramAtRail){
-    npc('bridge-ilyan','ilyanSteps',39,55,-1);
+    npc('bridge-ilyan','ilyanSteps',44,54,-1);
     f.spots.push({x:33,y:56,r:6,el:bram,label:'Ilyan · Shelter Bram from the wind',act:shelterBram});
    }
   }else f.wolf=wardenUnit();
  }
- if(area==='sky'){const w=unit('watcher','bronze',86,44,43);if(state.bossWon)w.classList.add('dormant');if(state.ended)lights()}
+ if(area==='sky'){const w=unit('watcher','bronze',81,44,39);if(state.bossWon)w.classList.add('dormant');if(state.ended)lights()}
  fitStage();snapWalkers();
  setFollowerSpacing(f);
  const trailLength=Math.ceil(f.spacing*f.followers.length+2);
@@ -409,7 +432,7 @@ function openFieldNow(area,edge=null,msg=''){
   f.target=f.next=f.tapSpot=null;f.vx=f.vy=0;
   persistField();useSpot(f,f.spot);
  });
- view.append(prompt);
+ view.append(prompt);LivingWorld.start(f);
  setFieldSpot(f,spotAt(f,x,y));f.cam=null;camera(f);panelSide(f);updateRouteLabel(f);talkMarks(f);
  fieldText(msg||f.firstNote||'');controlsHint();persistField();
  function aim(e){const r=view.getBoundingClientRect(),x=clamp((e.clientX-r.left)*100/r.width,1,99),raw=(e.clientY-r.top)*100/r.height;if(area==='riverside')return riverAim(f,x,raw);const tx=keepOnStage(f,area==='grain'?Math.min(x,grainLimit()):x),floor=floorOf(area,tx,f.y);f.next=null;f.target={x:tx,y:clamp(raw,floor.back,floor.front)}}
@@ -434,8 +457,8 @@ function fitStage(){
  if(!touchLayout.matches){for(const k of ['--stage-w','--stage-h','--stage-top'])st.removeProperty(k);return}
  const W=view.parentElement.clientWidth,H=view.parentElement.clientHeight,ratio=ratios[field.area],front=fronts[field.area];
  const avail=Math.max(80,H-Math.min(96,H*.13));
- const h=Math.max(W/ratio,avail/front);
- st.setProperty('--stage-h',Math.round(h)+'px');st.setProperty('--stage-w',Math.round(h*ratio)+'px');st.setProperty('--stage-top',Math.round(Math.min(0,avail-front*h))+'px');
+ const h=Math.max(W/ratio,avail/front)*(field.area==='grain'&&W>H?1.17:1);
+ st.setProperty('--stage-h',Math.round(h)+'px');st.setProperty('--stage-w',Math.round(h*ratio)+'px');st.setProperty('--stage-top',Math.round(Math.max(H-h,Math.min(0,avail-front*h)))+'px'); // never lift the picture off the bottom edge
 }
 function setFollowerSpacing(f){
  f.spacing=clamp(f.hero.offsetWidth/view.clientWidth*78,6,15);
@@ -478,13 +501,16 @@ function solidBases(area){
   ...(!v.hounds?[[54,66,65,4]]:v.horse==='saved'&&!v.flourSent?[[7,18,70,5]]:[])];
  case 'mill':return [[46,51,73,3]];
  case 'tollhouse':return [[24,44,75,3],[46,58,75,3]];
- case 'grain':return [[6,20,71,5],[25,39,71,5],[42,56,71,5]];
+ case 'grain':return [[6,20,74,4],[25,39,74,4],[42,56,74,4]];
  case 'saltVillage':return [[65,72,76,3],...(state.choice==='family'?[]:[[72,85,76,3]])];
  case 'saltFlats':return [[39,55,78,4]];
  case 'saltHarbour':return [[13,20,78,3],...(s.recruit==='pell'?[[s.stores?26:23,s.stores?32:29,78,3]]:[])];
  case 'saltLight':return s.cantor?[]:[[52,58,78,3]];
  case 'dChannel':return d.ione&&!d.stores&&s.recruit==='pell'?[[73,79,73,3]]:[];
  case 'dGallery':return d.ione&&!d.stores&&s.recruit==='wenna'?[[76,82,70,3]]:[];
+ case 'cRow':return [[30,35,79,2]];
+ case 'cFoundry':return [[43,56,83,2]];
+ case 'cHall':return [[40,46,78,2]];
  case 'dPipes':return d.tide==='low'?[]:[[38,44,56.5,2],[59,65,56.5,2]];
  case 'dVaults':return d.divers&&d.ledger&&d.tide==='low'?[[8,17,71,3],[40,47,71,3]]:[];
  default:return [];
@@ -517,7 +543,7 @@ function townFloor(x){
  return {back:39+left*13+right*3,front:91-left*13-right*27}
 }
 // Edges without an exit stop the party while the whole figure is still on the stage.
-function edgeOpen(f,side,y){if(SALTMERE.includes(f.area))return !!saltExit(f.area,side);if(DROWNED.includes(f.area))return !!drownExit(f.area,side);if(VALE.includes(f.area))return !!valeExit(f,side<0?0:100,y);if(f.area==='grain'||f.area==='sky')return side<0||(f.area==='sky'?!!state.ended:!!state.mark);return false}
+function edgeOpen(f,side,y){if(SALTMERE.includes(f.area))return !!saltExit(f.area,side);if(CONCORD.includes(f.area))return !!concordExit(f.area,side);if(DROWNED.includes(f.area))return !!drownExit(f.area,side);if(VALE.includes(f.area))return !!valeExit(f,side<0?0:100,y);if(f.area==='grain'||f.area==='sky')return side<0||(f.area==='sky'?!!state.ended:!!state.mark);return false}
 function keepOnStage(f,nx){
  const half=f.hero.offsetHeight*.32/view.clientWidth*100;
  if(nx<half&&nx<f.x&&!edgeOpen(f,-1,f.y))return Math.min(f.x,half);
@@ -557,15 +583,15 @@ function tick(now){
  if(f.wolf&&(f.wolf.naturalWidth||f.wolf.classList.contains('walker'))){
   const box=view.getBoundingClientRect(),wolf=f.wolf.getBoundingClientRect(),body=f.hero.getBoundingClientRect();
   const stop=(wolf.left-box.left-body.width/2-Math.max(12,box.width*.035))*100/box.width;
-  warn(f,nx>=stop-28);if(nx>=stop&&f.vx>0){nx=Math.max(3,stop);f.target=null;f.vx=f.vy=0;alertWolf=true}
+  warn(f,f.area==='grain'?nx>=stop-9&&(state.metTessa||state.wolfDown)&&!spotAt(f,nx,ny):nx>=stop-28);if(nx>=stop&&f.vx>0){nx=Math.max(3,stop);f.target=null;f.vx=f.vy=0;alertWolf=true}
  }
- if(f.area==='sky'&&f.banner&&!f.wolf)warn(f,nx>66);
+ if(f.area==='sky'&&f.banner&&!f.wolf)warn(f,nx>66&&!state.bramAtRail);
  let engage=null;if(f.foes){const g=valeGuard(f,nx,ny);nx=g.x;ny=g.y;engage=g.engage}
  const endLane=floorOf(f.area,nx,ny);
  ny=clamp(ny,endLane.back,endLane.front);
  const travel=Math.hypot(nx-f.x,(ny-f.y)/ratio);if(Math.abs(f.vx)>1)f.face=Math.sign(f.vx);
  f.x=nx;f.y=ny;f.dist+=travel;updateRouteLabel(f);
- if(f.showGoal&&f.goalStart!==null&&f.dist-f.goalStart>5){showObjective(false);f.goalStart=null}
+ if(f.showGoal&&f.goalStart!==null&&f.dist-f.goalStart>(f.area==='village'?3:5)){showObjective(false);f.goalStart=null}
  const moving=travel>.004,ax=Math.abs(f.vx),ay=Math.abs(f.vy);
  if(moving)f.heading=ay>ax*1.35?(f.vy<0?2:0):f.vy>0&&ay>ax*.42?3:1;
  if(f.dist-f.trail.at(-1).d>.15){f.trail.push({x:nx,y:ny,face:f.face,heading:f.heading,d:f.dist});while(f.trail.length>2&&f.trail[1].d<f.dist-f.spacing*f.followers.length-2)f.trail.shift()}
@@ -619,14 +645,21 @@ function tick(now){
    persistField();useSpot(f,chosen);return;
   }
  }
- if(spot!==f.spot){setFieldSpot(f,spot);fieldText();controlsHint()}
+ if(spot!==f.spot||(f.area==='village'&&spot?.sprite==='n-bram'&&f.prompt.hidden&&f.dist>=1)){setFieldSpot(f,spot);fieldText();controlsHint()}
  if(f.area==='grain'){
+  const district=nx<48?'Waiting Wagons':nx>54?'Toll Approach':(f.district||'Waiting Wagons');
+  if(district&&f.district!==district){
+   f.district=district;
+   const badge=view.querySelector('.badge');
+   if(badge)badge.textContent='Grain Road · '+district;
+  }
   if(nx<2.5)return openField('sky',94);
-  if(!state.metTessa&&nx>23){place(f.hero,nx,ny,1,1,1);return say(tessaIntro(),()=>{state.metTessa=true;state.position={area:'grain',x:nx,y:ny};save();openField('grain')})}
+  if(!state.metTessa&&nx>22){place(f.hero,nx,ny,1,1,1);return say(tessaIntro(),()=>{state.metTessa=true;state.position={area:'grain',x:nx,y:ny};save();openField('grain')})}
   if(state.tessa&&!state.choice&&nx>55)return gateScene(nx,ny);
   if(state.mark&&nx>94.5)return state.ch3done?enterSaltmere():chapterThreeEnd();
  }
  if(SALTMERE.includes(f.area)&&saltTick(f,engage))return;
+ if(CONCORD.includes(f.area)&&concordTick(f,engage))return;
  if(DROWNED.includes(f.area)&&drownTick(f,engage))return;
  if(VALE.includes(f.area)&&valeTick(f,nx,ny,engage))return;
  if(alertWolf){
@@ -683,23 +716,37 @@ function giveSpeakerSpace(f,moving){
  const neighbours=f.npcs.map(node=>({
   node,x:parseFloat(node.style.getPropertyValue('--walk-x')),y:parseFloat(node.style.getPropertyValue('--walk-y'))
  }));
- const blocked=(x,y,skip)=>neighbours.some(n=>n.node!==skip&&Math.abs(n.x-x)<3.8&&Math.abs(n.y-y)<11);
- const speaker=neighbours.find(n=>n.node===el);
- if(speaker&&Math.abs(speaker.x-f.x)<4.6){
+ const blocked=(x,y,skip)=>neighbours.some(n=>n.node!==skip&&Math.abs(n.x-x)<(stageParty?5.6:3.8)&&Math.abs(n.y-y)<11);
+ const stageParty=CONCORD.includes(f.area)||VALE.includes(f.area)||['sky','grain'].includes(f.area);
+ const gap=stageParty?clamp(f.hero.offsetHeight/view.clientWidth*57,5.6,7):4.6;
+ const speaker=neighbours.find(n=>n.node===el)||
+  (stageParty&&neighbours.find(n=>!n.node.classList.contains('festival-guest')&&Math.abs(n.x-f.x)<gap&&Math.abs(n.y-f.y)<11));
+ if(speaker&&stageParty){
+  const face=f.x<speaker.x?1:f.x>speaker.x?-1:f.face;
+  f.face=face;f.heading=1;
+  place(f.hero,f.x,f.y,face,1,1);
+  speaker.node.style.setProperty('--walk-facing',-face);
+ }
+ if(speaker&&Math.abs(speaker.x-f.x)<gap){
   const dx=speaker.x-f.x,side=Math.abs(dx)<1?f.face:Math.sign(dx);
-  const choices=[side,-side].map(dir=>f.x+dir*4.6).filter(x=>x>3&&x<97&&!blocked(x,speaker.y,el));
-  const next=choices.find(x=>!track||Math.abs(track.x-x)>=3.6)??choices[0];
+  const choices=[side,-side].map(dir=>f.x+dir*gap).filter(x=>x>3&&x<97&&!blocked(x,speaker.y,speaker.node));
+  const next=(stageParty?choices[0]:null)??choices.find(x=>!track||Math.abs(track.x-x)>=3.6)??choices[0];
   if(next!=null){
-   el.style.setProperty('--aside',(next-speaker.x)+'%');
+   speaker.node.style.setProperty('--aside',(next-speaker.x)+'%');
+   if(stageParty){
+    f.face=Math.sign(next-f.x);
+    place(f.hero,f.x,f.y,f.face,1,1);
+    speaker.node.style.setProperty('--walk-facing',-f.face);
+   }
    speaker.x=next;
-   f.speaker=el;
+   f.speaker=speaker.node;
   }
  }
  // In crowded villages let Mara settle in the nearest free space along her trail.
- if(companion&&track&&blocked(track.x,track.y)&&['village','saltVillage','dGallery'].includes(f.area)){
-  for(const delta of [2,-2,3.8,-3.8,5,-5]){
+ if(companion&&track&&(blocked(track.x,track.y)||(stageParty&&Math.abs(track.x-f.x)<5))&&(stageParty||['village','saltVillage','dGallery'].includes(f.area))){
+  for(const delta of [2,-2,3.8,-3.8,5,-5,7,-7,10,-10,13,-13]){
    const x=track.x+delta;
-   if(x<3||x>97||Math.abs(f.x-x)<4.6||blocked(x,track.y))continue;
+   if(x<3||x>97||Math.abs(f.x-x)<(stageParty?5.6:4.6)||blocked(x,track.y))continue;
    const lane=floorOf(f.area,x,track.y);
    if(track.y<lane.back||track.y>lane.front)continue;
    companion.style.setProperty('--aside',delta+'%');
@@ -738,21 +785,27 @@ function setupGrain(f){
  view.insertAdjacentHTML('beforeend','<span class="notice" style="left:12%;top:63.5%"><i></i></span>');
  if(state.choice)view.insertAdjacentHTML('beforeend','<span class="fire" style="left:46%;top:64.5%"></span>');
  if(state.wagonAftermath==='fire')npc('fire-ilyan','ilyanSteps',47,67,-1);
- if(!state.metTessa)npc('n-tessa','tessaSteps',29,67,1);
- if(!state.choice||state.choice==='family')npc('n-pell','pellSteps',33,68,-1);
- if(!state.choice){npc('n-wenna','wennaSteps',state.wolfDown?42:38.5,65,1);npc('n-pip','pipSteps',state.tessa?47:54,73,-1,25,.68)}
- else if(state.choice==='grain'){npc('n-wenna','wennaSteps',20,68,1);npc('n-pip','pipSteps',22.5,69,-1,25,.68)}
+ if(!state.metTessa)npc('n-tessa','tessaSteps',29,70,-1);
+ if(!state.choice||state.choice==='family')npc('n-pell','pellSteps',state.metTessa?33:36,70,-1);
+ if(!state.choice){npc('n-wenna','wennaSteps',state.wolfDown?39:14,68,1);if(state.wolfDown)npc('n-pip','pipSteps',state.tessa?44:54,70,-1,25,.68)}
+ else if(state.choice==='grain'){npc('n-wenna','wennaSteps',20,68,1);npc('n-pip','pipSteps',25.5,69,-1,25,.68)}
+ if(state.wolfDown&&!state.tessa){
+  npc('n-medic','tessaSteps',60,72,-1);
+  const brake=prop('cart-pin',47,70,4.7,'<svg viewBox="0 0 40 42" aria-hidden="true"><g stroke="#301e16" stroke-width="2"><path fill="#67412b" d="M2 39V28L32 19L39 39Z"/><path fill="#ad7537" d="M8 32L22 4L27 6L15 35Z"/><path fill="#edaf47" d="M18 3H32V12H18Z"/><circle cx="12" cy="31" r="5" fill="#f6c165"/></g></svg>');
+  brake.dataset.locked='true';
+ }
  if(!state.wolfDown){f.wolf=unit('roadwolf','wolf',46.8,28,18);f.wolf.classList.add('road-wolf')}
  // Two toll guards keep the gate, one on each side of it.
  const stand=(id,sheet,x,y,size,face=1,heading=0)=>{const el=npc(id,sheet,x,y,face,size);el.classList.add('toll-guard');place(el,x,y,face,1,heading);return el};
- stand('n-guard1','guardSteps',58.5,66,19);stand('n-guard2','guardSteps',86,63,17,-1,1);
+ if(!state.wolfDown||state.tessa)stand('n-guard1','guardSteps',60,65,19);
+ stand('n-guard2','guardSteps',86,63,17,-1,1);
  if(state.harrowWon){stand('n-harrow','harrowSteps',64,63,21);view.insertAdjacentHTML('beforeend','<img class="chalk mark-img" src="assets/mark1.png" alt="" style="left:82.8%;top:41%">')}
  else{const h=stand('n-harrow','harrowSteps',68,72,21,-1,1);if(state.choice&&!state.wagonAftermath)f.wolf=h}
  f.spots=[
   {x:16,r:3,label:'Ilyan · Hear the signal',when:()=>state.mage,act:()=>say([{...ILYAN,text:'Two low notes before the high one. He has to lift his bell arm. That is when I can catch it.'}],()=>{vset('heardSignal');backToField()})},
   {x:33,r:4,label:'Tessa · Check Pell’s splint',when:()=>state.tessa && state.wagonAftermath!=='queue' && (!state.choice || state.choice==='family'),act:()=>say([{...TESSA,text:'See the bruise on the inside of his arm? He was holding the axle back. Pell was holding the cart back from the family behind him. His dressing is clean. I can keep one bandage in reserve.'}],()=>{if(!state.v.splint)award('splint',10,'Checked Pell’s splint');vset('splint');backToField('Tessa has a spare dressing. She starts the Harrow fight with 1 extra SP.')})},
   {x:12,r:5,label:'Rowan · Read the order',act:()=>say(orderLinesNow(),()=>{state.readOrder=true;save();backToField()})},
-  {x:47,r:7,label:'Mara · Release the brake',when:()=>state.wolfDown&&!state.tessa,act:brakeScene},
+  {x:47,y:74,r:7,el:view.querySelector('.cart-pin'),label:'Mara · Release the brake',when:()=>state.wolfDown&&!state.tessa,act:brakeScene},
   {x:state.choice==='grain'?20:33,y:70,r:6,el:view.querySelector(state.choice==='grain'?'#n-wenna':'#n-pell'),label:state.choice==='grain'?'Help Wenna pack for Aster':'Help Pell tally the seized grain',when:()=>state.wagonAftermath==='queue',act:helpAtQueue},
   {x:46,y:71,r:6,el:view.querySelector('#fire-ilyan'),label:'Talk to Ilyan by the fire',when:()=>state.wagonAftermath==='fire',act:roadFireTalk},
   {x:46,r:5,label:'Rest at the camp fire',when:()=>!!state.choice&&state.wagonAftermath!=='fire',act:camp},
@@ -803,9 +856,20 @@ const afterWolf=[
 ];
 function brakeScene(){
  say([
-  {text:'Mara taps the brake pin twice, listens, then strikes once. The shoe drops free and the cart rolls a hand’s width.',fx:()=>{sfx('smash');const p=document.createElement('i');p.className='ripple';p.style.cssText+=';left:47%;top:60%;color:#ffbc59';view.append(p);p.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(2.2)',opacity:0}],{duration:600}).onfinish=()=>p.remove()}},
+  {text:'Mara taps the brake pin twice, listens, then strikes once. The shoe drops free and the cart rolls a hand’s width.',fx:()=>{sfx('smash');
+   const brake=view.querySelector('.cart-pin');
+   if(brake){brake.dataset.locked='false';brake.animate([{rotate:'0deg'},{rotate:'65deg',opacity:0}],{duration:380,fill:'forwards'})}
+   const pip=view.querySelector('#n-pip');
+   if(pip&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pip.animate([{translate:'0'},{translate:'-80%'}],{duration:560,delay:300,fill:'forwards'});
+   const p=document.createElement('i');p.className='ripple';p.style.cssText+=';left:47%;top:68%;color:#ffbc59';view.append(p);p.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(2.2)',opacity:0}],{duration:600}).onfinish=()=>p.remove()}},
   {...TESSA,text:'That’s enough room. Pip? It’s Tessa. Let’s see that forehead.'},
-  {text:'Tessa kneels behind the cart: willow bark, cool water, a blanket from her pack. After a while the little girl stops shivering.',fx:()=>sfx('heal')},
+  {text:'Tessa kneels behind the cart: willow bark, cool water, a blanket from her pack. After a while the little girl stops shivering.',fx:()=>{
+    sfx('heal');
+    const medic=view.querySelector('#n-medic');
+    if(medic&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     medic.animate([{translate:'0'},{translate:'-42% 0',scale:'1'},{translate:'-42% 8%',scale:'1 .88'},{translate:'-42% 0',scale:'1'}],{duration:1250,fill:'forwards'});
+    }
+   }},
   {...WENNA,text:'Thank you. All of you.'},
   {...MARA,text:'You worked out that wolf faster than we did.'},
   {...TESSA,text:'Patients are like that. Watch what hurts twice.'},
@@ -939,19 +1003,19 @@ function showCampfire(){
 let menuFrom='camp';
 function camp(){cancelAnimationFrame(raf);held.clear();persistField();if(field.banner)field.banner.hidden=true;showCampfire();sfx('heal');campMenu()}
 function leaveCamp(){view.parentElement.querySelector('.camp-dim')?.remove();backToField()}
-function campMenu(msg=''){if(menuFrom==='field')return fieldMenu(msg);mode='camp';state.party??=['rowan','mara','tessa'];
+function campMenu(msg=''){if(menuFrom==='field')return fieldMenu(msg);if(field?.area==='cRow')return concordCamp(msg);mode='camp';state.party??=['rowan','mara','tessa'];
  const inn=field?.area==='saltVillage',mess=field?.area==='dGallery';
  controls('Camp',inn?'The Lantern & Gull':mess?'The Keepers’ Mess':'By the camp fire',msg||(typeof salt==='function'&&salt()?.arrived?saltFighting():'Fighting: '+nameList(state.party)+'.')+' Everyone rests to full here. Change the party, swap techniques, or talk.',[['Party',campParty],['Skills',()=>openSkills(null,true,()=>campMenu())],['Techniques',()=>campTech()],['Talk',inn?saltTalk:mess?drownTalk:campTalk],...(inn&&innHasNews()?[['Rumours',innRumour]]:[]),['Map',()=>showWorldMap(()=>campMenu())],...(inn||mess?[['Keepsakes',()=>keepsakeMenu(()=>campMenu())]]:[]),...(inn?(salt().brine?[['Crane rehearsal',saltSpar]]:[]):mess?(state.drowned?.engine?[['Engine rehearsal',drownSpar]]:[]):[['Mastery spar',campMastery]]),['Leave',leaveCamp]]);panel.querySelector('button').focus({preventScroll:true})}
 function campParty(){if(typeof salt==='function'&&salt()?.arrived)return saltCampParty();let pick=[...state.party];const order=partyIds();
  const draw=()=>controls('Camp · Party',pick.length===3?'Party of three':'Choose '+(3-pick.length)+' more',order.map(h=>'<span class="'+(pick.includes(h)?'pick':'')+'">'+HEROES[h].name+' '+HEROES[h].role+'</span>').join(' · '),[...order.map(h=>[(pick.includes(h)?'✓ ':'')+HEROES[h].name,()=>{pick=pick.includes(h)?pick.filter(x=>x!==h):pick.length<3?order.filter(x=>pick.includes(x)||x===h):pick;draw()}]),['Done',()=>{if(pick.length!==3)return;state.party=pick;save();campMenu('Fighting: '+nameList(pick)+'.')}]]);draw()}
 function campTech(h=null){
- if(!h)return controls('Camp · Techniques','Techniques','Each hero has one technique. Swap them freely here: the next screen previews what each one does.',[...partyIds().filter(k=>k!=='rowan').map(k=>[HEROES[k].name+': '+techOf(k),()=>campTech(k)]),['Back',()=>campMenu()]]);
- const opts=Object.keys(TECH[h]),active=techOf(h);
+ if(!h)return controls('Camp · Techniques','Techniques','Each hero has one technique. Swap them freely here: the next screen previews what each one does.',[...partyIds().filter(k=>k!=='rowan'||state.tech?.earned?.rowan).map(k=>[HEROES[k].name+': '+techOf(k),()=>campTech(k)]),['Back',()=>campMenu()]]);
+ const opts=techOptions(h),active=techOf(h);
  controls('Camp · Techniques',HEROES[h].name,TECH[h][active],[...opts.map(o=>[o,()=>{if(h==='mara')state.upgrade=o;else (state.tech??={})[h]=o;save();campTech(h);panel.querySelector('.equipped')?.focus({preventScroll:true})}]),['Back',()=>campTech()]],HEROES[h].face);
  panel.classList.add('technique-card');
  const list=panel.querySelector('.actions');
  const heading=document.createElement('strong');heading.className='tech-heading';heading.textContent='Techniques';list.before(heading);
- opts.forEach((o,i)=>{const button=list.children[i];button.classList.toggle('equipped',o===active);button.setAttribute('aria-pressed',String(o===active));button.dataset.icon=h==='mara'?['✦','◆'][i]:'✦'});
+ opts.forEach((o,i)=>{const button=list.children[i];button.classList.toggle('equipped',o===active);button.setAttribute('aria-pressed',String(o===active));button.dataset.icon=h==='mara'?['✦','◆','⚒'][i]:'✦'});
 }
 const TALKS=[
  ['Rowan and Mara',[{...ROWAN,text:'You fixed the tower key for her. Before the festival.'},{...MARA,text:'She brought it to the forge in pieces. Said if it stayed broken, the Warden’s men would take it.'},{...ROWAN,text:'And you didn’t tell me.'},{...MARA,text:'She asked me not to. I chose her over you that night, Rowan. I’d do it again, and I’m still sorry.'},{...ROWAN,text:'She does that. Makes people choose.'}]],
