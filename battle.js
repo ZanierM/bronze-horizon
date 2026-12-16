@@ -642,7 +642,7 @@ function battleMarks(c){if(mode!=='encounter')return;
   d.style.top=(top+y-q.top)+'px';placed.push(d.getBoundingClientRect());return d;
  };
  // The horse's own label: one more snap and she bolts, in red while a hound is going for her.
- if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse'),hunted=c.foes.some(f=>f.hp>0&&f.plan?.act==='horse');if(horse)above(horse,'intent horse-status'+(c.horse.fear&&hunted?' danger':''),c.horse.fear?'Next snap: she bolts':'Calm')}
+ if(c.horse && !c.horse.bolted){const horse=document.getElementById('unit-horse'),hunted=c.foes.some(f=>f.hp>0&&f.plan?.act==='horse');if(horse)above(horse,'intent horse-status'+(c.horse.fear&&hunted?' danger':''),c.horse.fear?'Panic ◆◇':'Panic ◇◇')}
  c.foes.forEach(f=>{
   const el=document.getElementById('unit-'+f.uid);if(!el)return;el.classList.remove(...[...el.classList].filter(k=>k.startsWith('tell-')));
   const targetable=c.step==='target'&&!busy&&f.hp>0&&!f.hidden;
@@ -655,8 +655,10 @@ function battleMarks(c){if(mode!=='encounter')return;
   pose(el,FOE_POSE[el.dataset.set]?.(p)||0);
   c.def.onMark?.(c,f,el);
   const label=intentLabel(c,f);
-  if(!c.quietHUD){
-   const intent=above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':'')+(el.classList.contains('targeted')?' selected':''),label);
+  const solo=['gate','road','vale'].includes(c.key)&&c.foes.length===1&&!!panel.querySelector('.turn-intent');
+  const compactPond=c.kind==='hounds'&&c.step!=='target';
+  if(!c.quietHUD&&!solo&&(!compactPond||p.act==='horse')&&(c.kind!=='hounds'||c.step!=='target'||c.sel===f.i)){
+   const intent=above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':'')+(el.classList.contains('targeted')?' selected':''),compactPond?'→ Horse':label);
    intent.title=p.chip;
   }
   if(c.step==='target'&&c.sel===f.i&&!busy&&f.k!=='governor'){
@@ -781,7 +783,8 @@ FIGHTS.road={techs:true,
    else f.plan={act:'lunge',t:alive[0],dmg:10,chip:'Lunge → '+nm(alive[0]),text:'The wolf crouches to lunge at '+nm(alive[0])+'.',tip:'Guard halves the hit and recharges skills faster.'};
    return}
   const p=(c.round-1)%3;
-  if(p===0)f.plan={act:'bash',t:alive[0],dmg:12,chip:(f.shell?'Shield wall · ':'')+'Bash → '+nm(alive[0]),text:'Harrow sets his shield wall'+(f.shell?': your hits are halved until it breaks':'')+'. Then a shield bash at '+nm(alive[0])+'.',tip:f.shell?(standing(c,'mara')?'Mara’s skill breaks the wall.':'Without Mara, the wall stays up until Harrow is knocked off balance.'):''};
+  const front=alive[Math.floor((c.round-1)/3)%alive.length];
+  if(p===0)f.plan={act:'bash',t:front,dmg:12,chip:(f.shell?'Shield wall · ':'')+'Bash → '+nm(front),text:'Harrow sets his shield wall'+(f.shell?': your hits are halved until it breaks':'')+'. Then a shield bash at '+nm(front)+'.',tip:f.shell?(standing(c,'mara')?'Mara’s skill breaks the wall.':'Without Mara, the wall stays up until Harrow is knocked off balance.'):''};
   else if(p===1){const t=alive.at(-1);f.plan={act:'thrust',t,dmg:()=>fury()?28:24,chip:'Thrust → '+nm(t),text:'Harrow plants his rear foot and levels his halberd at '+nm(t)+': a heavy thrust.',tip:standing(c,'rowan')&&c.heroes[t].id!=='rowan'?'Rowan’s Cover can take it.':'Guard halves it.',
    dodge(c,f,H,lines){f.shell=false;c.weak=Math.max(1,c.weak);lines.push(H.name+' steps aside. Harrow overreaches. The next strike gains +5.')}}}
   else f.plan={act:'bell',targets:alive,dmg:()=>fury()?12:9,ring:true,windup:true,chip:'Bell → everyone',text:state.v.heardSignal?'Ilyan recognises the high note. Harrow is about to deafen the party.':'Harrow reaches for his signal bell. It will deafen everyone this round.',tip:[standing(c,'ilyan')?'Ilyan’s Gust can knock it away and drop his guard.':'',standing(c,'tessa')?'Tessa’s Prepare plugs ears.':''].filter(Boolean).join(' ')||'Guard softens it.'}},
@@ -828,7 +831,7 @@ function sentinelPose(c){
 }
 function wardenUnit(){const w=unit('warden','beetle',66,44,14);w.classList.add('small-foe','bronze-foe');w.animate([{transform:'translate(18%,-30%) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});return w}
 // The bronze warden keeps the size it has on the road beside the party, on every screen.
-function sizeWarden(){const h=document.querySelector('#unit-0'),w=document.querySelector('#unit-enemy.bronze-foe');if(!h||!w)return;if(!h.complete){h.addEventListener('load',sizeWarden,{once:true});return}w.style.setProperty('--fh',h.offsetHeight*.78+'px');w.classList.add('sized')}
+function sizeWarden(){const h=document.querySelector('#unit-0'),w=document.querySelector('#unit-enemy.bronze-foe');if(!h||!w)return;if(!h.complete){h.addEventListener('load',sizeWarden,{once:true});return}w.style.setProperty('--fh',h.offsetHeight*.85+'px');w.classList.add('sized')}
 const enraged=c=>{const f=c.foes[0];return c.boss&&f.show<=f.max/2&&f.show>0};
 function hammerText(c){
  const dmg=state.upgrade==='Fault Line'?27:19;
@@ -847,16 +850,18 @@ FIGHTS.gate={
  heroAt:(i,o)=>[[10,25,41][i],o?.boss?44+(i%2)*2:19+(i%2)*3,36],
  layout:c=>{if(c.warden)sizeWarden()},
  plans(c){const f=c.foes[0],fury=()=>c.boss&&f.hp<=f.max/2?4:0;f.exposed=c.staggered;
-  f.plan=c.round%2?{act:'sweep',targets:aliveHeroes(c),dmg:()=>(c.boss?20:16)+fury(),chip:'Sweep → everyone'}:{act:'strike',t:0,dmg:()=>(c.boss?24:14)+fury(),danger:c.boss,chip:(c.warden?'Snap':'Heavy strike')+' → Rowan'}},
+  const living=aliveHeroes(c),target=living[Math.floor((c.round-1)/2)%living.length];
+  f.plan=c.round%2?{act:'sweep',targets:aliveHeroes(c),dmg:()=>(c.boss?20:16)+fury(),chip:'Sweep → everyone'}:{act:'strike',t:target,dmg:()=>(c.boss?24:14)+fury(),danger:c.boss,chip:(c.warden?'Snap':'Heavy strike')+' → '+c.heroes[target].name}},
  intent(c){const odd=c.round%2,fury=enraged(c),f=c.foes[0];
   if(c.delayed)return f.plan.text;
   if(compactCombat()&&!selectSkill){
    if(c.loose)return 'The grip is loose. A sweep is coming.';
    if(c.warden&&c.round===1)return 'Mara can loosen its grip. Follow with Ilyan’s Gust to stop the sweep.';
    if(odd)return fury?'Blazing sweep at the whole party.':'Incoming sweep at the whole party.';
-   return (c.staggered?'Staggered (+6). ':'')+(c.warden?'Snap at Rowan.':'Heavy strike at Rowan.')}
+   return (c.staggered?'Staggered (+6). ':'')+f.plan.chip}
   let t=c.warden?(odd?'The warden rears up for a sweep at everyone.':'The warden snaps at Rowan.'):odd?(fury?'Its runes blaze: a stronger sweep at everyone!':'The sentinel anchors its hand for a sweep at everyone.'):(fury?'Its runes blaze: a stronger strike at Rowan!':'The sentinel sights Rowan for a heavy strike.');
   if(c.boss&&odd&&c.loose)t+=' Its fingers are slipping.';
+  if(!odd&&f.plan.t!=null)t=t.replace('Rowan',c.heroes[f.plan.t].name);
   if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';
   return t},
  hint(c,H){const odd=c.round%2,p=c.foes[0].plan;
@@ -885,7 +890,13 @@ FIGHTS.gate={
  stepBack:c=>retreat(c)};
 function startEncounter(boss=false,warden=false,retry=false){startBattle('gate',{boss,warden,retry})}
 function startEncounterNow(boss=false,warden=false,retry=false){startBattleNow('gate',{boss,warden,retry})}
-async function gateVictory(c){if(c.warden){await victoryCard('The warden is down',[['warden',40,'Bronze warden']]);state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');await pause(500);await victoryCard('The sentinel’s hand opens',[['sentinel',100,'The bronze sentinel']]);if(state.ended)return openField('sky',70,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}}
+async function gateVictory(c){if(c.warden){await victoryCard('The warden is down',[['warden',40,'Bronze warden']]);state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');
+ if(s&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  s.src=art.bronzeFalling;
+  s.animate([{scale:'1'},{scale:'1 .90'},{scale:'1 .94'}],{duration:620,fill:'forwards'});
+  spark('enemy','#ffca79','smash');
+ }
+ await pause(700);await victoryCard('The sentinel’s hand opens',[['sentinel',100,'The bronze sentinel']]);if(state.ended)return openField('sky',70,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}}
 function retreat(c){
  openField('sky',state.bossWon?90:60,'You fall back from the arch to catch your breath.')
 }
@@ -959,7 +970,13 @@ async function strike(from,to,type,onContact,onRecover){
  const ty=ranged||quiet?0:landing-(ar.bottom-vr.top);
  const go=ranged?fly:Math.max(B.go,Math.round(115+240*Math.abs(tx)/vr.width));
  const at=B.ant+go,total=at+B.hold+B.back,o=t=>t/total;
- const move=(x,y)=>'translate('+x+'px,'+y+'px)',hitAt=move(tx,ty+(B.plant||0));
+ const move=(x,y)=>{
+  if(actor.dataset.k==='sentinel'){
+   x=clamp(x,vr.left-ar.left+2,vr.right-ar.right-2);
+   y=clamp(y,vr.top-ar.top+2,vr.bottom-ar.bottom-2);
+  }
+  return 'translate('+x+'px,'+y+'px)';
+ },hitAt=move(tx,ty+(B.plant||0));
  const oldZ=actor.style.zIndex,priority=actor.style.getPropertyPriority('z-index');
  if(tx)actor.style.setProperty('z-index','900','important');
  const travel=motion(from,[{transform:'none',easing:'ease-out'},

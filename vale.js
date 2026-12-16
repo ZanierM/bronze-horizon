@@ -28,7 +28,7 @@ areas.mill.name = 'THE OLD MILL · SLUICE';
 Object.assign(ratios, {cartroad: 2, riverside: 2, tollhouse: 2, pond: 2});
 Object.assign(fronts, {cartroad: .92, riverside: .97, tollhouse: .92, pond: .9});
 Object.assign(needs, {
- village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'adaSteps', 'adaFace', 'orenSteps', 'orenFace', 'wagon', 'horse', 'bridgeLanding','bridgeSill'],
+ village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'eddaSteps', 'adaSteps', 'adaFace', 'orenSteps', 'orenFace', 'wagon', 'horse', 'bridgeLanding','bridgeSill'],
  cartroad: ['lane', 'ruts', 'harness', 'townSteps', 'maraSteps', 'milljaw', 'mouse'],
  riverside: ['nellWashing','riverside', 'riverDoorShut', 'riverDoorOpen', 'townSteps', 'maraSteps', 'nellSteps', 'nellFace', 'milljaw'],
  tollhouse: ['tollhouse', 'tollDoorOpen', 'townSteps', 'maraSteps'],
@@ -509,7 +509,7 @@ function aimAtVillager(f, event) {
   }
  }
  if (!spot) return;
- const x = spot.x + (f.x < spot.x ? -1 : 1)*Math.min(spot.r*.9,4.6);
+ const x = spot.x + (f.x < spot.x ? -1 : 1)*Math.min(spot.r*.94,5.6);
  const floor = townFloor(x);
  f.target = {x,y:clamp(spot.y+2,floor.back,floor.front)};
  f.tapSpot = spot.act ? spot : null;
@@ -529,6 +529,11 @@ function setupVillage(f) {
   prop('smoke', 47.5, 8, 2.6, '<i></i><i></i><i></i>', 300);
   prop('wagon grounded-prop', 56, 46, 15, '<img src="assets/bakeryWagon.webp" alt="">');
   if (v.horse === 'saved' || v.horse === 'bolted') prop('horse grounded-prop', 66, 46.5, 10.6, '<img src="' + art.horse + '" alt="">');
+ }
+ if(!state.ch3done){
+  const guest=walker('festival-guest','eddaSteps',57,37,15);
+  place(guest,57,37,-1,1,1);
+  guest.classList.add('festival-guest');
  }
  npc('n-ada', 'adaSteps', 47, 38.5, -1, 20).classList.add('ada');
  npc('n-oren', 'orenSteps', 30, 47, 1, 20).classList.add('oren');
@@ -935,14 +940,18 @@ function vPlans(c) {
  }
  if (c.kind === 'wolf') {
   const f = alive[0], p2 = f.hp <= f.max / 2, name = i => H[i].name;
-  if (p2 && !c.p2) { c.p2 = true; c.wseq = 0 }
+  if (p2 && !c.p2) {
+   c.p2 = true; c.wseq = 0;
+   view.classList.add('thorn-fury');
+   spark(f.uid,'#ffca79','ward');
+  }
   if (c.forceRecover) { c.forceRecover = false; f.exposed = true; f.plan = {act: 'none', tell: 'recover', chip: 'Recovering · open', text: 'The wolf struggles to regain its footing, flank open: every hit deals +6.'} }
   else if (c.round === 1 && state.v.den) { f.exposed = true; f.plan = {act: 'none', tell: 'recover', chip: 'Caught unaware', text: 'You came from the orchard side, downwind. The wolf is still turned towards its den: it is open, and every hit deals +6.'} }
   else {
    const seq = p2 ? ['brace', 'brace', 'recover'] : ['stalk', 'brace', 'recover'], s = seq[c.wseq % seq.length]; c.wseq++;
    f.exposed = s === 'recover';
    if (s === 'stalk') { const t = up(c.round % 2 ? 1 : 0); f.plan = {act: 'claw', t, dmg: 12, tell: 'stalk', chip: 'Stalking → ' + name(t), text: 'The Thorn Wolf stalks low along the boards, eyes on ' + name(t) + '. A raking claw is coming; a leap will follow.'} }
-   else if (s === 'brace') { const t = up((c.pounces = (c.pounces || 0) + 1) % 2 ? 1 : 0); f.plan = {act: 'pounce', t, dmg: p2 ? 30 : 26, attach: 'pinned', tell: 'brace', dodge: valeDodge, chip: 'POUNCE → ' + name(t), text: (p2 ? 'Thorns raised, the wolf no longer waits between leaps. ' : '') + 'It plants its back feet and braces, haunches trembling, fixed on ' + name(t) + '. It will pounce this turn.'} }
+   else if (s === 'brace') { const t = up((c.pounces = (c.pounces || 0) + 1) % 2 ? 1 : 0); f.plan = {act: 'pounce', t, dmg: p2 ? 30 : 26, attach: 'pinned', tell: 'brace', dodge: valeDodge, chip: (p2?'Fury · Pounce → ':'Pounce → ') + name(t), text: (p2 ? 'Thorns raised, the wolf no longer waits between leaps. ' : '') + 'It plants its back feet and braces, haunches trembling, fixed on ' + name(t) + '. It will pounce this turn.'} }
    else f.plan = {act: 'none', tell: 'recover', chip: 'Recovering · open', text: 'The wolf lands heavily and shakes itself, flank open: every hit deals +6.'};
   }
  }
@@ -1008,6 +1017,8 @@ function houndPreview(c, f) {
 function vSlip(c, lead, lines) {
  const f = c.foes[0]; c.wheel.shown = true; sfx('smash'); wheelJolt();
  if (f.hp > 0 && f.plan?.act === 'pounce') {
+  const wolf=document.getElementById('unit-'+f.uid);
+  if(wolf&&!matchMedia('(prefers-reduced-motion: reduce)').matches)wolf.animate([{translate:'0'},{translate:'6% -4%'},{translate:'2% 3%'},{translate:'0'}],{duration:390});
   if (lead) c.wheel.brokePounce = true;
   f.plan = {act: 'none', tell: 'recoil', chip: 'Recoiling · open', text: 'The wolf recoils from the jumping boards, flank open: every hit deals +6.'}; f.exposed = true; c.forceRecover = true; c.wseq = 0;
   lines.push(lead + 'The wheel slips with a bang and the boards jump. The braced wolf recoils: its pounce is lost, and it stays open (+6) into next round.');

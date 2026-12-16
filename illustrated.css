@@ -1284,3 +1284,71 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
 .city-desk::after,.city-desk::before{content:"";position:absolute;left:0;right:0;height:9%;background:#976338;border:1px solid #382013;box-shadow:inset 0 2px #eab866;z-index:-1}
 .city-desk::after{bottom:35%}
 .city-desk::before{bottom:0;left:15%;right:15%}
+
+/* Prologue: title summary, field cues and combat lanes. */
+.frame #panel.opening-menu{width:min(78%,316px);bottom:5%}
+.frame #panel.opening-menu .save-summary{background:#161a35f5;padding:8px 11px;border:1px solid #dbb476;border-radius:5px;margin-bottom:7px;box-shadow:0 2px 0 #180f19}
+.frame #panel.opening-menu .save-summary p{margin:3px 0 0;line-height:1.2}
+.frame #panel.opening-menu .save-summary .opening-next{font:normal clamp(12px,1.54vw,15px)/1.2 Georgia,serif}
+.frame #panel.opening-menu .actions button:nth-child(2):last-child{width:100%;justify-self:stretch}
+@media(orientation:landscape) and (max-height:460px){
+ .frame #panel.opening-menu:has(.save-summary){width:min(68%,416px);bottom:5%}
+ .frame #panel.opening-menu:has(.save-summary) .actions button:not(.dialog-advance){grid-column:auto;min-height:43px}
+}
+.field .walker[id^=bridge-],.field #fire-ilyan{left:calc(var(--walk-x) + var(--aside,0%))}
+#view.field .parcel-star{position:absolute;top:-14%;left:39%;color:#ffdf8b;font:700 16px Georgia;text-shadow:1px 1px #432211,-1px -1px #432211}
+#view.field .cart-pin{transform-origin:30% 85%;pointer-events:none}
+.cart-pin svg{display:block;width:100%}
+#view.field:is([data-area=sky],[data-area=grain],[data-area=village]) .walker{image-rendering:pixelated}
+#view .festival-guest{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .field .parcel-star{animation:parcelBeat 1.6s ease-in-out infinite alternate}
+ @keyframes parcelBeat{to{translate:0 -4px}}
+ .opening-rule span{animation:parcelBeat 3s ease-in-out infinite alternate}
+ #view .cart-pin[data-locked=true]{animation:pinLight 1.5s steps(3) infinite alternate}
+ @keyframes pinLight{to{filter:brightness(1.35)}}
+}
+@media(orientation:landscape){
+ html body .frame #view.battlefield.sentinel-stage img.unit#unit-enemy.sentinel{left:74%!important;bottom:30%!important;height:61%!important;max-height:61%!important;max-width:43%!important;transform-origin:center bottom}
+ html body .frame #view.battlefield.warden-stage #unit-1{bottom:29%!important}
+ html body .frame #view.battlefield.vb-hounds img.unit#unit-horse{bottom:43%!important;left:85%!important;max-width:19%!important}
+ html body .frame #view.battlefield.vb-hounds img.unit#unit-f0{left:56%!important;bottom:33%!important}
+ html body .frame #view.battlefield.vb-hounds img.unit#unit-f1{left:74%!important;bottom:22%!important}
+}
+#view.battlefield.thorn-fury img.wolf-foe:not(.hurt){filter:saturate(1.32) contrast(1.07) drop-shadow(0 1px 0 #e49b49)}
+#view.battlefield.thorn-fury img.wolf-foe:is(.tell-recover,.tell-recoil){filter:saturate(.69) brightness(.95)}
+.frame #panel[data-kind=field] .actions button[hidden]{display:none!important}
+.frame #panel[data-kind=field] .actions:has(>button[hidden]:only-child){display:none}
+.frame #view.field[data-area=sky] #unit-watcher{left:77%!important;max-height:33%!important;max-width:26%!important}
+#view.field .walker#forge-smith .parcel-star{top:1%;left:28%;line-height:1;color:#ffcf64}
+#view.field .walker#forge-smith{overflow:visible}
+#view.field .walker#forge-smith .parcel-star{top:-19%}
+#view.field .walker#n-medic{transform-origin:center bottom}
+#view.battlefield .horse-status{white-space:nowrap;max-width:none}
+@media(orientation:landscape){
+ html body .frame #view.battlefield.vb-hounds img.unit#unit-f1{bottom:25%!important}
+ #view.field[data-area=grain] .badge{font-size:clamp(12px,1.8vw,22px)}
+}
+@media(orientation:landscape){
+ .frame #panel[data-kind=dialog] h2:not(:empty){font-size:clamp(15px,1.95vw,20px)}
+ .frame #panel.advance-line button.dialog-advance::after{width:17px;height:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+ /* A passer-by walks the short stretch behind the bakery, clear of the interaction lane. */
+ #view.field[data-area=village] .festival-guest{animation:festivalPass 12s linear infinite,festivalFeet 12s steps(1) infinite}
+ @keyframes festivalPass{
+  0%,30%{left:55%;--walk-facing:1}
+  30.01%,43%{--walk-facing:1}
+  43%,72%{left:62%}
+  54%,100%{--walk-facing:-1}
+  85%,100%{left:55%}
+ }
+ @keyframes festivalFeet{
+  0%,43%,85%{background-position:33.333% 0}
+  30%,36.5%,72%,78.5%{background-position:0 33.333%}
+  31.6%,34.9%,38.1%,41.4%,73.6%,76.9%,80.1%,83.4%{background-position:33.333% 33.333%}
+  33.25%,39.75%,75.25%,81.75%{background-position:66.667% 33.333%}
+ }
+ .field[data-area=village] #n-ada:not(.interact-ready){animation:bakerTurn 9s steps(1) infinite}
+ @keyframes bakerTurn{0%,69%{background-position:33.33% 33.33%}24%{background-position:33.33% 66.67%}}
+}
