@@ -1344,13 +1344,18 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
   85%,100%{left:55%}
  }
  @keyframes festivalFeet{
-  0%,43%,85%{background-position:33.333% 0}
-  30%,36.5%,72%,78.5%{background-position:0 33.333%}
-  31.6%,34.9%,38.1%,41.4%,73.6%,76.9%,80.1%,83.4%{background-position:33.333% 33.333%}
-  33.25%,39.75%,75.25%,81.75%{background-position:66.667% 33.333%}
+  0%,43%,85%{background-position:28.571429% 0}
+  30%,36.5%,72%,78.5%{background-position:0% 33.333%}
+  30.8125%,37.3125%,72.8125%,79.3125%{background-position:14.285714285714286% 33.333%}
+  31.625%,38.125%,73.625%,80.125%{background-position:28.571428571428573% 33.333%}
+  32.4375%,38.9375%,74.4375%,80.9375%{background-position:42.857142857142854% 33.333%}
+  33.25%,39.75%,75.25%,81.75%{background-position:57.142857142857146% 33.333%}
+  34.0625%,40.5625%,76.0625%,82.5625%{background-position:71.42857142857143% 33.333%}
+  34.875%,41.375%,76.875%,83.375%{background-position:85.71428571428571% 33.333%}
+  35.6875%,42.1875%,77.6875%,84.1875%{background-position:100% 33.333%}
  }
- .field[data-area=village] #n-ada:not(.interact-ready){animation:bakerTurn 9s steps(1) infinite}
- @keyframes bakerTurn{0%,69%{background-position:33.33% 33.33%}24%{background-position:33.33% 66.67%}}
+ .field[data-area=village] #n-ada:not(.interact-ready,.listening){animation:bakerTurn 9s steps(1) infinite}
+ @keyframes bakerTurn{0%,69%{background-position:28.571429% 33.33%}24%{background-position:28.571429% 66.67%}}
 }
 
 #view .world-motion{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:5}
@@ -1358,9 +1363,9 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
 @media(prefers-reduced-motion:no-preference){
  #view.field .signpost:not(.near):not(.interact-ready) img{transform-origin:center 95%;animation:oakBreeze 6s steps(6) infinite}
  @keyframes oakBreeze{0%,60%,100%{rotate:0deg}70%{rotate:1.3deg}83%{rotate:-.8deg}}
- #view.field :is(#salt-n-netter,#salt-n-keeper,#drown-n-ione,[id^=city-n-marta]):not(.interact-ready){animation:shopTurn 13s steps(1) infinite}
+ #view.field :is(#salt-n-netter,#salt-n-keeper,#drown-n-ione,[id^=city-n-marta]):not(.interact-ready,.listening){animation:shopTurn 13s steps(1) infinite}
  #view.field :is(#salt-n-keeper,#drown-n-ione){animation-delay:-6s}
- @keyframes shopTurn{0%,70%{background-position:33.333% 33.333%}28%{background-position:33.333% 0%}50%{background-position:33.333% 66.666%}}
+ @keyframes shopTurn{0%,70%{background-position:28.571429% 33.333%}28%{background-position:28.571429% 0%}50%{background-position:28.571429% 66.666%}}
 }
 @media(prefers-reduced-motion:reduce){#view :is(.world-motion,.street-extra){display:none}}
 
@@ -1404,3 +1409,10 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
 #view.field .signpost.near b{background:#191d37;color:#fff1ca;border:1px solid #e3b45e;padding:4px 7px;bottom:103%}
 #view.field .street-extra{transition:none}
 #view.field .street-extra.resting-child{display:block}
+
+/* Keep movement and warning cues in control of their own timing. */
+@media(prefers-reduced-motion:no-preference){
+ #view .local-cast:not(.in-motion,.festival-guest,.voss,.warning){
+  animation:roadBreath var(--breath-time) var(--breath-delay) ease-in-out infinite;
+ }
+}

@@ -286,8 +286,14 @@ function resume(){if(ACT1.includes(state.scene))return openField(state.scene);if
 }
 function walker(id,sheet,x,y,size){
  const el=document.createElement('span');el.className='walker';el.id=id;el.dataset.travelSheet=sheet;
- if(sheet==='townSteps'||sheet==='maraSteps'){
+ if(/steps$/i.test(sheet)){
   el.classList.add('party-walk');el.style.backgroundSize='800% 400%';
+ }
+ if(!id.startsWith('walker-')){
+  el.classList.add('local-cast');
+  const seed=[...id].reduce((v,c)=>(v*31+c.charCodeAt(0))%997,0);
+  el.style.setProperty('--breath-time',(3+seed%17/10)+'s');
+  el.style.setProperty('--breath-delay',-seed/220+'s');
  }
  el.style.backgroundImage='url('+art[sheet]+')';
  el.style.setProperty('--walk-height',size+'%');
@@ -314,6 +320,7 @@ function partyStep(el,pace,moving,face,heading){
  return [turn?1:moving?Math.floor(pace*8)%8/2:now<el.settleUntil?3:1,turn?3:heading];
 }
 function place(el,x,y,face,step,heading=1){
+ el.homePose={x,y,face,heading};
  el.style.setProperty('--walk-x',x+'%');
  el.style.setProperty('--walk-y',y+'%');
  el.style.setProperty('--walk-facing',[1,3].includes(heading)?face:1);
@@ -685,6 +692,11 @@ function tick(now){
   giveSpeakerSpace(f,moving);
   f.settled=true;
  }
+ if(!f.nextLook||now>=f.nextLook||moving!==f.wasMoving){
+  f.nextLook=now+80;
+  for(const actor of f.npcs)noticeTraveller(actor,f,now,ratio);
+  if(f.npc)noticeTraveller(f.npc,f,now,ratio);
+ }
  f.wasMoving=moving;
  if(now-f.lastSave>850&&travel>.008){persistField();f.lastSave=now}
  const spot=spotAt(f,nx,ny);
@@ -752,9 +764,39 @@ function bellSignal(){sfx('bell');const fr=view.parentElement;fr.querySelector('
  ['DONG','DONG','DING'].forEach((w,i,all)=>setTimeout(()=>{cap.textContent=all.slice(0,i+1).join(' · ');const r=document.createElement('i');r.className='bellring';r.style.left='90.8%';r.style.top='21%';view.append(r);r.animate([{transform:'scale(.3)',opacity:1},{transform:'scale('+(i===2?5:3.5)+')',opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>r.remove()},i*750));
  setTimeout(()=>cap.remove(),3700)}
 function showVoss(on=true){let v=view.querySelector('.voss');if(!on){v?.animate([{opacity:1},{opacity:0}],{duration:900}).finished.then(()=>v.remove());return}
- if(v)return;v=walker('n-voss','vossSteps',103,62.5,21);v.classList.add('voss');let x=103,step=0;const t=setInterval(()=>{if(!v.isConnected)return clearInterval(t);x=Math.max(90.5,x-.8);step++;if(x<=90.5){clearInterval(t);place(v,x,62.5,1,0,0)}else place(v,x,62.5,-1,step,1)},90)}
+ if(v)return;v=walker('n-voss','vossSteps',103,62.5,21);v.classList.add('voss');let x=103,step=0;const t=setInterval(()=>{if(!v.isConnected)return clearInterval(t);x=Math.max(90.5,x-.4);step+=.5;if(x<=90.5){clearInterval(t);place(v,x,62.5,1,1,0)}else place(v,x,62.5,-1,step,1)},45)}
 // At rest a speaker takes a half-step to the open side. Leave their interaction
 // coordinates fixed so walking past, approaching by tap and save/resume agree.
+// Keep reactions cosmetic. Quest anchors, pathing and script poses stay fixed.
+const quietCast=matchMedia('(prefers-reduced-motion: reduce)');
+function noticeTraveller(el,f,now,ratio){
+ const home=el.homePose;
+ if(!home||!el.isConnected||el.classList.contains('warning'))return;
+ const dx=f.x-home.x-(parseFloat(el.style.getPropertyValue('--aside'))||0);
+ const dy=(f.y-home.y)/ratio,dist=Math.hypot(dx,dy);
+ const guard=/guard|warden|harrow/.test(el.dataset.travelSheet);
+ const nearby=el.classList.contains('interact-ready')||dist<(guard?12:9)+(el.attentive?2:0);
+ if(!nearby&&!el.attentive){el.noticeAt=0;return}
+ if(nearby&&!el.attentive){
+  if(!el.noticeAt)el.noticeAt=now+(guard?75:145);
+  if(now<el.noticeAt&&!el.classList.contains('interact-ready'))return;
+ }
+ let face=home.face,row=home.heading;
+ if(nearby){
+  face=Math.abs(dx)<.9?(el.lookFace||face):Math.sign(dx);
+  row=dy>Math.abs(dx)*1.45?0:dy>Math.abs(dx)*.38?3:1;
+  if(el.attentive&&now<el.holdPose)return;
+ }else el.noticeAt=0;
+ if(el.attentive!==nearby||face!==el.lookFace||row!==el.lookRow){
+  el.holdPose=now+260;
+  el.classList.toggle('listening',nearby);
+  if(nearby&&!el.attentive&&!guard&&!quietCast.matches)
+   el.animate([{scale:'1 1'},{scale:'1.01 .975',offset:.38},{scale:'1 1'}],{duration:320});
+  el.attentive=nearby;el.lookFace=face;el.lookRow=row;
+  el.style.backgroundPosition='28.571429% '+row*100/3+'%';
+ }
+ el.style.setProperty('--walk-facing',row===1||row===3?face:1);
+}
 function giveSpeakerSpace(f,moving){
  const companion=f.followers[0],track=f.partyMotion[0];
  f.speaker?.style.removeProperty('--aside');

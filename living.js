@@ -194,7 +194,7 @@ const LivingWorld=(()=>{
    const node=walker(id,sheet,x,y,size);node.classList.add('street-extra');
    node.setAttribute('aria-hidden','true');
    node.style.setProperty('--walk-height',size+'%');snapWalker(node);
-   let clock=offset,pass=0,feet=y;
+   let clock=offset,pass=0,feet=y,lastX,pace=0;
    if(a==='village')node.dataset.scale=String(size/(17.8+(y-40)*.105));
    people.push((dt)=>{
     if(mode==='field')clock+=dt;
@@ -215,8 +215,13 @@ const LivingWorld=(()=>{
     node.style.setProperty('--walk-y',feet+'%');
     node.style.zIndex=String(Math.round(feet*10));
     node.style.setProperty('--walk-x',pos+'%');
-    node.style.setProperty('--walk-facing',dir);
-    node.style.backgroundPosition=q<1?(Math.floor(clock*9)%4*100/3)+'% 33.333%':'33.333% 0';
+    const distance=Math.hypot(pos-(lastX??pos),(feet-(node.lastFeet??feet))*.5);
+    lastX=pos;node.lastFeet=feet;
+    pace+=distance/(size*.245);
+    const moving=distance>.001,watch=!moving&&Math.abs(f.x-pos)<8&&Math.abs(f.y-feet)<14;
+    node.classList.toggle('in-motion',moving);
+    node.style.setProperty('--walk-facing',watch?Math.sign(f.x-pos)||dir:dir);
+    node.style.backgroundPosition=(moving?Math.floor(pace*8)%8:2)*100/7+'% '+(moving?'33.333%':watch?'100%':'0%');
    });
   }
   switch(a){
@@ -255,7 +260,7 @@ const LivingWorld=(()=>{
   function paint(now){
    if(!canvas.isConnected||active?.f!==f||reduced.matches)return;
    frame=requestAnimationFrame(paint);
-   if(document.hidden||now-last<75)return;
+   if(document.hidden||now-last<40)return;
    const dt=Math.min(.14,(now-last)/1000);last=now;
    ctx.clearRect(0,0,W,H);
    for(const effect of effects)effect(now/1000);

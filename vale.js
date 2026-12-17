@@ -1148,6 +1148,9 @@ async function valeVictory(c) {
 
 // ───────── Start ─────────
 function bootGame(){
+// All regional keys are registered before the preload queue starts.
+for(const k of Object.keys(art))if(/steps$/i.test(k))
+ art[k]=art[k].replace(/steps\.webp$/i,m=>m.slice(0,-5)+'-10.webp');
 migrateSave(); save(); updateSkillBadge();
 panel.innerHTML = '<p>Loading…</p>';
 title();
