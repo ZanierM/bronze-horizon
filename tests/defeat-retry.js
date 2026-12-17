@@ -1,7 +1,7 @@
 // Warden: lose -> retry; retreat; sentinel practice path. Checks the paths the cleanup touched.
 const {boot,talk}=require('./h.js');
 (async()=>{const {browser,page,errors}=await boot({save:{scene:'warden',lessons:2,joined:true,upgrade:'Sunder',complete:true,mage:true,v:{}}});
- await page.locator('#panel button').first().click();await page.waitForTimeout(2000);
+ await page.locator('#panel .actions button',{hasText:'Continue'}).first().click();await page.waitForTimeout(2000);
  const btns=()=>page.evaluate(()=>[...document.querySelectorAll('#panel button')].map(b=>b.textContent));
  console.log('start',await page.evaluate(()=>[mode,combat.foes[0].name,combat.foes[0].hp,combat.heroes.map(h=>h.hp)]));
  console.log('actions',await btns());
