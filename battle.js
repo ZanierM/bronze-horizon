@@ -155,6 +155,7 @@ function heroDamage(c,H,cmd,foe){
 function hitTag(H,foe,hit){if(hit.shatter)return 'broken!';if(hit.breaks)return foe.shellName==='Shield wall'?'shield broken!':'shell cracked!';if(hit.halved)return 'halved';const m=affMul(AFF[H.id],foe.aff);return m>1?'strong ×'+m:m<1?'weak ×'+m:''}
 // The short form fits one line on a phone: "24 dmg ×1.25 · 144 → 120 HP".
 const preview=(c,H,cmd,foe,short)=>{if(foe.submerged)return 'underwater: no damage, and it bites back';const hit=heroDamage(c,H,cmd,foe),skill=cmd==='skill';
+ if(hit.halved)return hit.dmg+' dmg · halved · '+Math.max(0,foe.hp-hit.dmg)+' HP';
  if(hit.shatter)return 'Breaks '+(foe.k==='crane'?'gear':foe.short.toLowerCase())+' · '+foe.hp+' → 0 HP';
  const effect=hit.breaks?(foe.shellName==='Shield wall'?'Breaks shield':'Breaks shell'):skill&&foe.k==='engine'&&foe.plan?.act==='pressure'?({ilyan:'Halves discharge',brine:'Stops discharge'})[H.id]:'';
  if(effect)return hit.dmg+' dmg · '+effect+' · '+Math.max(0,foe.hp-hit.dmg)+' HP';
@@ -230,6 +231,11 @@ function fitCommandBar(){const c=combat,frame=view.parentElement,row=panel.query
 const intentLabel=(c,f)=>c.def.markText?.(c,f)||f.plan.chip;
 const counterResult=p=>/^(Sweep broken|Pressure vented|Valve jammed|Flare blown out|Shaken off)$/.test(p.chip||'');
 function threatLine(c,hint){
+ if(c.step==='target'&&c.foes[c.sel]?.hp&&c.enemyIndex==null){
+  const f=c.foes[c.sel],note=c.def.targetNote?.(c,f);
+  if(note&&c.key==='concord')return f.short+' · '+note;
+ }
+
  const foes=pendingFoes(c).filter(f=>f.plan.chip&&f.k!=='governor');
  const first=foes.find(f=>f.i===c.enemyIndex)||foes.find(f=>counterResult(f.plan))||foes.find(f=>f.plan.act==='horse'&&isDanger(f.plan))||
   foes.find(f=>isDanger(f.plan)&&(f.plan.targets?.length>1||f.plan.windup))||
@@ -348,7 +354,12 @@ async function act(cmd,ti=null){
  view.querySelectorAll('.cursor').forEach(e=>e.remove());c.foes.forEach(f=>document.getElementById('unit-'+f.uid)?.classList.remove('targeted','dim'));
  let foe=null,dmg=0,free=false,hit=null;
  if(c.kind==='gatebell'&&(cmd==='cover'||cmd==='skill'&&['pell','wenna'].includes(H.id)))c.stairHeld=true;
- if(cmd==='guard'){if(c.key==='concord'&&keepsake('ration')&&!H.rationUsed){H.hp=Math.min(H.max,H.hp+3);H.rationUsed=true}c.guards[a]=true;animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('guard');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
+ if(cmd==='guard'){
+  if(level()>=8&&!H.resolveUsed&&H.hp<H.max){
+   const restored=Math.min(8,H.max-H.hp);H.hp+=restored;H.resolveUsed=true;
+   numberAt(a,'+'+restored);lines.push('Resolve restores '+restored+' HP.');
+  }
+  if(c.key==='concord'&&keepsake('ration')&&!H.rationUsed){H.hp=Math.min(H.max,H.hp+3);H.rationUsed=true}c.guards[a]=true;animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('guard');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
  else if(cmd==='cover'){c.cover=a;c.guards[a]=true;animateUnit(a,'brace');spark(a,'#ffd25e','ward');sfx('ward');lines.push(c.heroes.length===2?'Rowan steps up beside '+c.heroes.find(h=>h!==H).name+', sword raised. He will take the next hit meant for her.':'Rowan moves to shield an ally. He will take the next single hit meant for one of them.')}
  else if(cmd==='prepare'){const lav=typeof keepsake==='function'&&keepsake('lavender');aliveHeroes(c).forEach(i=>{const h=c.heroes[i];h.prep=hasSkill('tessa','Inoculate')?2:1;spark(i,'#a8f0b0','ward');if(lav){const was=h.hp;h.hp=Math.min(h.max,h.hp+6);if(h.hp>was)numberAt(i,'+'+(h.hp-was))}});sfx('heal');lines.push('Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.'+(lav?' The sea-lavender steam restores up to 6 HP each.':''))}
  else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');{const caster=document.getElementById('unit-'+a);setTimeout(()=>{pose(caster,3);setTimeout(()=>pose(caster,0),220)},520)};const heal=(i,n)=>{n+=perk('tessa','heal')+(typeof keepsake==='function'&&keepsake('bark')?6:0);const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;if(techOf('tessa')==='Burn Salve'){h.burn=false;h.burnWard=c.round+2}const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
@@ -496,7 +507,7 @@ function victoryCard(title,rewards=[],outcome=null){
  const earned=state.xp-xp0,L=level(),lo=LEVELS[L-1],hi=LEVELS[L];
  const pct=hi?Math.round(100*(state.xp-lo)/(hi-lo)):100;
  let body=(outcome?'<span class="vc-outcome '+outcome[0]+'">'+outcome[1]+'</span>':'')+(earned?'<b class="vc-xp">+'+earned+' XP</b> · '+paid.join(' · '):'');
- body+='<span class="vc-level"><span>Level '+L+'</span><i aria-hidden="true"><u style="width:'+pct+'%"></u></i><span>'+(hi?state.xp+' / '+hi+' XP':'max')+'</span></span>';
+ body+='<span class="vc-level"><span>Level '+L+'</span><i aria-hidden="true"><u style="width:'+pct+'%"></u></i><span>'+(hi?state.xp+' / '+hi+' XP ('+(hi-state.xp)+' left)':'max')+'</span></span>';
  const levelled=L>L0;
  const before=Object.fromEntries(partyIds().map(h=>[h,[...(state.skills?.[h]||[])]])),spent=[];
  const learnedSince=()=>{
@@ -509,10 +520,11 @@ function victoryCard(title,rewards=[],outcome=null){
    // The card offers one upgrade at a time: after one is learned, the next hero with a point to spend (if any).
    const offer=levelled?affordableUpgrade():null;
    const summary=[
-    spent.length?'Learned: '+spent.join(', ')+'.':'',
-    offer?'<strong>'+HEROES[offer.hero].name+' can learn '+offer.node.name+'.</strong> '+offer.node.text:'',
-   ].filter(Boolean).join(' ')||'Every hero grows stronger.';
-   const up=levelled?'<span class="vc-up"><b>Level '+L+'!</b> '+summary+'</span>':'';
+    L===8?'Resolve · Each hero’s first Guard while hurt heals up to 8 HP per fight.':'',
+    spent.length?'Learned: '+spent.slice(-1)[0]+'.':'',
+    offer?'<strong>'+HEROES[offer.hero].name+' can learn '+offer.node.name+'.</strong> '+(L===8?'':offer.node.text):'',
+   ].filter(Boolean).join(' ')||'Check your skill trees at camp.';
+   const up=levelled?'<span class="vc-up"><b>Level up!</b> '+summary+'</span>':'';
    const actions=[['Continue',done]];
    if(offer)actions.unshift(['View '+offer.node.name,()=>openSkills(offer.hero,false,()=>{
     mode='victory';learnedSince();render();

@@ -113,6 +113,7 @@ function levelUp(L) {
  const b = document.createElement('div'); b.className = 'levelup'; b.setAttribute('role', 'status');
  b.innerHTML = '<small>Party level</small><b>' + L + '</b>';
  const offer = affordableUpgrade();
+ if(L===8)b.insertAdjacentHTML('beforeend','<span>Resolve · First Guard while hurt heals up to 8 HP per fight.</span>');
  if (offer) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -121,7 +122,7 @@ function levelUp(L) {
    if (mode === 'field') openSkills(offer.hero, false, null, offer);
   };
   b.append(button);
- } else b.insertAdjacentHTML('beforeend', '<span>Every hero grows stronger.</span>');
+ } else if(L!==8)b.insertAdjacentHTML('beforeend', '<span>Check your skill trees at camp.</span>');
  fr.append(b);
  setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 600) }, offer ? 7000 : 4300);
 }
@@ -164,13 +165,14 @@ const TREE = {
 function nodeState(h, tier, t, path) {
  const mine = state.skills[h] || [];
  if (mine.includes(t.name)) return ['learned', 'Learned'];
- if (level() < t.lv) return ['locked', 'Needs party level ' + t.lv];
+ if (level() < t.lv) return ['locked', 'Needs party level ' + t.lv+' · '+(LEVELS[t.lv-1]-state.xp)+' XP to go'];
  if (tier > 0 && !mine.includes(path.tiers[tier - 1].name)) return ['locked', 'Learn ' + path.tiers[tier - 1].name + ' first'];
- if (!points(h)) return ['locked', 'No skill point free'];
+ if (!points(h)) return ['locked', mine.length>=treeSize(h)-1?'Branch limit · reset at camp':LEVELS[level()]?(LEVELS[level()]-state.xp)+' XP to next point':'No skill point free'];
  return ['open', '1 skill point'];
 }
 function affordableUpgrade() {
- for (const hero of partyIds()) {
+ // Put heroes with the most unspent points first. Keep roster order on ties.
+ for (const hero of partyIds().sort((a,b)=>points(b)-points(a))) {
   const paths = TREE[hero]?.paths || [];
   for (const [pathIndex, path] of paths.entries()) {
    const tierIndex = path.tiers.findIndex((node, i) => nodeState(hero, i, node, path)[0] === 'open');
@@ -213,7 +215,7 @@ function openSkills(h = null, camp = false, back = null, selection = null) {
   const T = TREE[h], next = LEVELS[level()] ?? null;
   let html = '<div class="sk-head"><img class="skill-portrait" src="'+art[HEROES[h].face]+'" alt=""><b>'+HEROES[h].name+'</b><span>Party level ' + level() + ' · ' + state.xp + (next ? ' / ' + next : '') + ' XP</span><button type="button" class="sk-close">Close</button></div><nav>' +
    ids.map(x => '<button type="button" data-h="' + x + '" class="' + (x === h ? 'on' : '') + '">' + HEROES[x].name + (points(x) ? ' <i>' + points(x) + '</i>' : '') + '</button>').join('') + '</nav>';
-  if (!pick) html += '<h2 class="skill-heading">Skills</h2><div class="sk-base"><small>Current skill</small><b>' + T.base[0] + '</b> · ' + T.base[1] + '</div>';
+  if (!pick) html += '<h2 class="skill-heading">Skills</h2><div class="sk-base"><small>Current skill</small><b>' + T.base[0] + '</b> · ' + T.base[1] + (level()>=8?' · Resolve heals up to 8 HP on the first Guard while hurt each fight.':'') + '</div>';
   else {
    const path = T.paths[pick[0]], node = path.tiers[pick[1]];
    const [status, why] = nodeState(h, pick[1], node, path);
