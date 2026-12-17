@@ -288,7 +288,7 @@ function setupSalt(f){
  }
  if(f.area==='saltHarbour'){
   if(s.recruit==='pell'&&s.stores)item('cargo-crate',29,5.3,y-4.3,'grounded-prop');
-  if(s.recruit==='pell'&&!s.stores)spot(25,'Pell · Move the heavy crate',()=>say([{...PELL,text:'Lean it against my knee. Good. There’s a bundle of dry rope under here.'},{...PELL,text:'Keep it. Anyone resting at the back can lash a sling and get their breath properly.'}],()=>saltReturn({stores:true},'Pell cleared the quay steps and found rope.'+keepsakeNote('stores'),15)),item('cargo-crate',25.8,5.3,y-3.5,'grounded-prop'));
+  if(s.recruit==='pell'&&!s.stores)spot(25,'Pell · Move the heavy crate',()=>say([{...PELL,fx:()=>{const box=view.querySelector('.pell-cargo');sceneryMotion(box,[{left:'25.8%'},{left:'29%'}],420);if(box)box.style.left='29%'},text:'Lean it against my knee. Good. There’s a bundle of dry rope under here.'},{...PELL,text:'Keep it. Anyone resting at the back can lash a sling and get their breath properly.'}],()=>saltReturn({stores:true},'Pell cleared the quay steps and found rope.'+keepsakeNote('stores'),15)),item('cargo-crate',25.8,5.3,y-3.5,'grounded-prop pell-cargo'));
   if(!s.cutters)spawn('cutters',45,'cutter','Toll cutters','A pair is guarding the quay.',true);
   if(s.cutters&&!s.quell)spawn('quell',72,'quell','Harbourmaster Quell','The crane hook is moving.',true);
   if(s.quell)spot(43,'Stairs to the village',()=>openField('saltVillage',87),fieldFeature(43,68,7,14),null,'Climb the stairs to the village');
