@@ -1,4 +1,4 @@
-const art={"gateCourt":"assets/gateCourt.webp","townSteps": "assets/townSteps.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/frames/rowan-0.webp", "hammer": "assets/frames/mara-0.webp", "wolf": "assets/frames/wolf-0.webp", "wind": "assets/frames/ilyan-0.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/maraSteps.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/frames/tessa-0.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/frames/harrow-0.webp","guard": "assets/guard.webp","voss": "assets/voss.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp","vossSteps":"assets/vossSteps.webp","harrowSteps":"assets/harrowSteps.webp","guardSteps":"assets/guardSteps.webp"};
+const art={"gateCourt":"assets/gateCourt.webp","townSteps": "assets/rowan-walk9.webp", "ruts": "assets/ruts.webp", "harness": "assets/harness.webp", "thorns": "assets/thorns.webp", "mouse": "assets/mouse.webp", "beetle": "assets/beetle.webp", "lane": "assets/lane.webp", "blade": "assets/frames/rowan-0.webp", "hammer": "assets/frames/mara-0.webp", "wolf": "assets/frames/wolf-0.webp", "wind": "assets/frames/ilyan-0.webp", "bronze": "assets/bronze.webp", "sky": "assets/sky.webp", "mill": "assets/mill.webp", "plaza": "assets/plaza.webp", "road": "assets/road.webp", "village": "assets/village.webp", "swordFrames": {"src": "assets/swordFrames.webp", "scale": 1.2258064516129032, "ratio": 0.9368421052631579}, "rowanFace": "assets/rowanFace.webp", "hammerFrames": {"src": "assets/hammerFrames.webp", "scale": 1.3013698630136987, "ratio": 0.8052631578947368}, "ilyanFace": "assets/ilyanFace.webp", "maraFace": "assets/maraFace.webp", "maraSteps": "assets/mara-walk9.webp", "ilyanSteps": "assets/ilyanSteps.webp", "tessa": "assets/frames/tessa-0.webp", "tessaFace": "assets/tessaFace.webp", "tessaSteps": "assets/tessaSteps.webp", "grain": "assets/grain.webp", "grainOpen": "assets/grainOpen.webp", "harrow": "assets/frames/harrow-0.webp","guard": "assets/guard.webp","voss": "assets/voss.webp", "pellSteps": "assets/pellSteps.webp", "bramSteps": "assets/bramSteps.webp", "wennaSteps": "assets/wennaSteps.webp", "pipSteps": "assets/pipSteps.webp","vossSteps":"assets/vossSteps.webp","harrowSteps":"assets/harrowSteps.webp","guardSteps":"assets/guardSteps.webp"};
 // First Warden Elian Voss: a tall bell-shaped mantle, a bell-crested helm and a bell staff, rim-lit in gold.
 const VOSS_SVG='<svg viewBox="0 0 60 150" xmlns="http://www.w3.org/2000/svg"><path d="M51 20v128" stroke="#e8b45a" stroke-width="4"/><path d="M51 20v128" stroke="#16121c" stroke-width="2"/><g fill="#16121c" stroke="#f0c063" stroke-width="2" stroke-linejoin="round"><path d="M46 21q5-11 10 0l1 6h-12z"/><path d="M17 44q11-10 22 0q5 42 15 98q-24 9-48 0q8-56 11-98z"/><path d="M19 32q0-14 9-14t9 14v9h-18z"/><path d="M24.5 18q3.5-10 7 0l1 3h-9z"/></g><path d="M22 31h12" stroke="#ffd47a" stroke-width="1.8"/><path d="M8 137q22 8 44 0" stroke="#e8b45a" stroke-width="2" fill="none"/><circle cx="51" cy="29" r="1.6" fill="#ffd47a"/></svg>';
 art.forge='assets/forge.webp';
@@ -286,6 +286,9 @@ function resume(){if(ACT1.includes(state.scene))return openField(state.scene);if
 }
 function walker(id,sheet,x,y,size){
  const el=document.createElement('span');el.className='walker';el.id=id;el.dataset.travelSheet=sheet;
+ if(sheet==='townSteps'||sheet==='maraSteps'){
+  el.classList.add('party-walk');el.style.backgroundSize='800% 400%';
+ }
  el.style.backgroundImage='url('+art[sheet]+')';
  el.style.setProperty('--walk-height',size+'%');
  view.append(el);place(el,x,y,1,1,1);snapWalker(el);return el
@@ -297,12 +300,26 @@ function snapWalker(el){
  el.style.height=height+'px';el.classList.toggle('walker-small',height*d<112);
 }
 const snapWalkers=()=>document.querySelectorAll('.walker').forEach(snapWalker);
+// Half steps select the in-between poses. Existing scripted pose 1 is still idle.
+function partyStep(el,pace,moving,face,heading){
+ const now=performance.now();
+ if(el.lastFace&&el.lastFace!==face&&heading===1)el.turnUntil=now+70;
+ el.lastFace=face;
+ if(el.walking!==moving){
+  el.walking=moving;
+  el.classList.toggle('at-rest',!moving);
+  if(!moving)el.settleUntil=now+85;
+ }
+ const turn=now<el.turnUntil;
+ return [turn?1:moving?Math.floor(pace*8)%8/2:now<el.settleUntil?3:1,turn?3:heading];
+}
 function place(el,x,y,face,step,heading=1){
  el.style.setProperty('--walk-x',x+'%');
  el.style.setProperty('--walk-y',y+'%');
  el.style.setProperty('--walk-facing',[1,3].includes(heading)?face:1);
  el.style.zIndex=String(Math.round(y*10));
- el.style.backgroundPosition=(step%4*100/3)+'% '+(heading*100/3)+'%';
+ const party=el.classList.contains('party-walk');
+ el.style.backgroundPosition=(party?Math.round(step*2)%8*100/7:step%4*100/3)+'% '+(heading*100/3)+'%';
  if(field?.area==='village'){el.style.setProperty('--walk-height',(17.8+(y-40)*.105)*(el.dataset.scale||1)+'%');if(el.isConnected)snapWalker(el)}
 }
 const skyGoal=()=>state.bramAtRail?'Walk west to Bram at the bridge rail. Ilyan can shelter him from the wind.':state.bossWon?'The gate is open. East lies the Grain Road; west is home. You can also practise with the sentinel.':state.mage?(state.warden?'Approach the eastern arch to face the sentinel.':'Approach the bronze warden by the sentinel’s hand.'):'Walk to Ilyan on the bridge.';
@@ -631,8 +648,8 @@ function tick(now){
  const stride=Math.max(1,f.hero.offsetHeight/view.clientWidth*100*.49);
  const oldBeat=Math.floor(f.pace*2);f.pace+=travel/stride;
  if(moving&&oldBeat!==Math.floor(f.pace*2))sfx(oldBeat%2?'step2':'step');
- const step=moving?Math.floor(f.pace*4)%4:1;
- place(f.hero,nx,ny,f.face,step,f.heading);camera(f,dt);panelSide(f);
+ const [step,poseHeading]=partyStep(f.hero,f.pace,moving,f.face,f.heading);
+ place(f.hero,nx,ny,f.face,step,poseHeading);camera(f,dt);panelSide(f);
  const ahead=[{x:nx,y:ny}];
  f.followers.forEach((el,i)=>{
   const want=f.dist-(i+1)*f.spacing;
@@ -660,7 +677,7 @@ function tick(now){
    track.heading=Math.abs(vy)>Math.abs(vx)*1.35?(vy<0?2:0):vy>Math.abs(vx)*.42?3:1;
    track.pace+=ds/Math.max(1,el.offsetHeight/view.clientWidth*100*.49)
   }
-  place(el,x,y,track.face,ds>.003?Math.floor(track.pace*4)%4:1,track.heading);
+  place(el,x,y,track.face,...partyStep(el,track.pace,ds>.003,track.face,track.heading));
   track.x=x;track.y=y;ahead.push({x,y});
  });
  if(!moving&&f.wasMoving)persistField();

@@ -12,7 +12,16 @@ const LivingWorld=(()=>{
   const W=canvas.width=a==='mill'?680:600,H=canvas.height=a==='mill'?363:300;
   const ctx=canvas.getContext('2d');if(!ctx)return;
   view.prepend(canvas);active={f,canvas};
-  if(reduced.matches)return;
+  if(reduced.matches){
+   if(a==='village'&&!state.ch3done&&!state.ch3){
+    for(const [id,key,x,dir] of [['festival-runner','salt-child-steps',36,1],['festival-friend','pipSteps',42,-1]]){
+     const child=walker(id,key,x,60,12);
+     child.dataset.scale='.6';child.classList.add('street-extra','resting-child');
+     child.setAttribute('aria-hidden','true');place(child,x,60,dir,1,1);
+    }
+   }
+   return;
+  }
   const effects=[],people=[];
   const X=x=>Math.round(x*W/100),Y=y=>Math.round(y*H/100);
   const rect=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -185,13 +194,26 @@ const LivingWorld=(()=>{
    const node=walker(id,sheet,x,y,size);node.classList.add('street-extra');
    node.setAttribute('aria-hidden','true');
    node.style.setProperty('--walk-height',size+'%');snapWalker(node);
-   let clock=offset;
+   let clock=offset,pass=0,feet=y;
+   if(a==='village')node.dataset.scale=String(size/(17.8+(y-40)*.105));
    people.push((dt)=>{
     if(mode==='field')clock+=dt;
     const p=clock%period/period,dir=p<.5?1:-1,k=p% .5;
     const q=Math.min(1,k/.32),pos=x+(end-x)*(dir===1?q:1-q);
-    const close=[f,...f.partyMotion].some(h=>h&&Math.abs(h.x-pos)<5&&Math.abs(h.y-y)<12);
-    node.style.opacity=close?'0':'1';
+    // Choose a passing lane once and keep it until both heroes have cleared us.
+    const party=[f,...f.partyMotion].filter(h=>h&&Math.abs(h.x-pos)<10);
+    if(!party.length)pass=0;
+    if(!pass&&party.some(h=>Math.abs(h.y-y)<13)){
+     const candidates=[y+14,y-13,y+23];
+     const clearance=n=>Math.min(...party.map(h=>Math.abs(n-h.y)));
+     const lane=floorOf(f.area,pos,y);
+     pass=candidates.filter(n=>n>=lane.back&&n<=lane.front)
+      .sort((l,r)=>Math.min(15,clearance(r))-Math.min(15,clearance(l)))[0]||y;
+    }
+    const lane=floorOf(f.area,pos,y),goal=Math.max(lane.back,Math.min(lane.front,pass||y));
+    feet+=Math.sign(goal-feet)*Math.min(Math.abs(goal-feet),dt*32);
+    node.style.setProperty('--walk-y',feet+'%');
+    node.style.zIndex=String(Math.round(feet*10));
     node.style.setProperty('--walk-x',pos+'%');
     node.style.setProperty('--walk-facing',dir);
     node.style.backgroundPosition=q<1?(Math.floor(clock*9)%4*100/3)+'% 33.333%':'33.333% 0';
@@ -202,7 +224,7 @@ const LivingWorld=(()=>{
     flame(72,22,4);butterfly(7,68);leaves(82,12,13,25);
     if(!state.ch3done&&!state.ch3){
      stroll('festival-runner','salt-child-steps',31,56,56,12,13,1.2);
-     stroll('festival-friend','pipSteps',31,56,59,12,13,.51);
+     stroll('festival-friend','pipSteps',34,59,60,12,13,.22);
     }
     break;
    case 'cartroad':cloud(28,10,39);birds(23,22,45);leaves(3,17,24,46);butterfly(61,67);break;

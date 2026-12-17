@@ -326,17 +326,21 @@ const signMarks = {
 function signpost(x, y, text, mark) {
  const pic = {raised:'signLock', reed:'signReed', pond:'signReed'}[mark] || 'sign';
  const wood = '<img src="assets/prop-' + pic + '.webp" alt="" style="display:block;width:100%">';
- const icon='<svg aria-hidden="true" viewBox="7 2 10 9" class="route-symbol"><path fill-rule="evenodd" d="'+signMarks[mark]+'"/></svg>';
+ const arrow=text.includes('←')?'M8 6l4-3v2h4v2h-4v2z':text.includes('→')?'M16 6l-4-3v2H8v2h4v2z':'';
+ const icon='<svg aria-hidden="true" viewBox="7 2 10 9" class="route-symbol"><path fill-rule="evenodd" d="'+(arrow||signMarks[mark])+'"/></svg>';
  const el = prop('signpost', x, y, 0, wood + icon + '<b>' + text + '</b>');
  if (x < 12) el.classList.add('edge-l');
  if (x > 88) el.classList.add('edge-r');
+ el.setAttribute('aria-label',text);el.setAttribute('role','img');
  field.signs.push({x, y, el});
  return el;
 }
 function updateRouteLabel(f) {
  let nearest = null, best = 1;
  for (const sign of f.signs) {
-  const distance = ((f.x-sign.x)/9)**2 + ((f.y-sign.y)/14)**2;
+  const nearLane=f.area==='pond'&&sign.x<10?(f.y<72)===(sign.y<72):true;
+  if(!nearLane||(f.area==='riverside'&&sign.x<10&&f.y>=80))continue;
+  const distance = ((f.x-sign.x)/10)**2 + ((f.y-sign.y)/24)**2;
   if (distance < best) { best = distance; nearest = sign }
  }
  if (nearest === f.readingSign) return;
@@ -520,11 +524,11 @@ function setupVillage(f) {
  const v = state.v;
  prop('forge-chimney',80,12,3.9,'<img src="assets/forgeChimney.webp" alt=""><i></i>',140);
  prop('bakery-awning',44.6,29,9,'<img src="assets/bakeryAwning.webp" alt="">',230);
- if (state.joined) { signpost(91, 49, 'East gate · Cart Road →', 'gate'); signpost(7, 60, '↓ Riverside steps', 'reed') }
+ if (state.joined) { signpost(91, 49, 'East gate · Cart Road →', 'gate'); signpost(7, 60, '← Riverside Steps', 'reed') }
  // The landing runs out of the lane beside the bakery, behind Oren.
  const bridgeLanding = prop('bridge-landing grounded-prop', 35, 36, 9.5,
   sceneryImage(v.bridge?'bridgeLanding':'bridgeSill'), 355);
- signpost(27, 35, v.bridge ? 'Miller’s footbridge ↑' : 'Footbridge · raised', v.bridge ? 'open' : 'raised');
+ signpost(27, 35, v.bridge ? 'Footbridge →' : 'Footbridge · raised', v.bridge ? 'open' : 'raised');
  const sacks=prop('sacks', 43, 35.5, v.flour ? 4.5 : 4.2, v.flour ? propImage('sacksFull') : propImage('sacksEmpty'));
  if (v.flour) {
   prop('loaves', 44.5, 28.5, 3.6, propImage('loaves'), 300);
@@ -556,7 +560,7 @@ function setupVillage(f) {
 function setupCartroad(f) {
  const v = state.v;
  prop('ruts', 50, 92, 100, '<img src="' + art.ruts + '" alt="">', 5, 13);
- signpost(5, 73.5, '← Aster', 'aster'); signpost(94, 73.5, 'Mill →', 'mill'); signpost(39.5, 74, 'Old tollhouse', 'toll');
+ signpost(5, 73.5, '← Aster', 'aster'); signpost(94, 73.5, 'Mill Pond →', 'pond'); signpost(35.5, 74, '← Old Tollhouse', 'toll');
  const sack=findable(prop('sack', 15.5, 80, 5.6, propImage('splitSack')), () => !state.v.mouse); prop('grain', 19.5, 82, 7, SVG.grain, 6);
  const harness=findable(prop('harness', 57, 87, 7, '<img src="' + art.harness + '" alt="">', 7), () => state.v.milljaw && !state.v.harness);
  if (v.mouse || v.routeRead) prop('glint gap', 29, 74, 2.4, '');
@@ -579,7 +583,7 @@ function mouseDash() {
 }
 function setupRiverside(f) {
  const v = state.v;
- signpost(6.5, 66, '↑ Aster', 'aster'); signpost(95, 66, 'Mill pond →', 'pond');
+ signpost(6.5, 66, '← Aster', 'aster'); signpost(95, 66, 'Mill Pond →', 'pond');
  if (v.wheel) prop('highwater', 50, 100, 100, '<img src="assets/riverside-highwater.webp" alt="" draggable="false">', 860);
  else { prop('stones', 59, 97, 62, '<img src="assets/stones.png" alt="" draggable="false">', 870); if (v.nell || v.waterline) prop('glint steps', 25, 79, 2.4, '') }
  const passage=prop('sidedoor', 46, 69, 6.7, '<img src="' + (v.door ? art.riverDoorOpen : art.riverDoorShut) + '" alt="">', 690);
@@ -612,7 +616,7 @@ function setupTollhouse(f) {
 }
 function setupPond(f) {
  const v = state.v;
- signpost(5, 59.5, '← Cart road', 'road'); signpost(5, 78, '← Reedbank', 'reed'); signpost(95, 60, 'Mill →', 'mill');
+ signpost(5, 59.5, '← Cart Road', 'road'); signpost(5, 78, '← Reedbank', 'reed'); signpost(95, 60, 'Mill →', 'mill');
  if (!v.flourSent) prop('wagon grounded-prop', 24, 66, 17.6, '<img src="assets/bakeryWagon.webp" alt="">');
  if (!v.wagon) { vset('wagon'); setTimeout(() => award('wagon', 20, 'Found the flour wagon'), 700) }
  if (!v.wheel) npc('n-edda', 'eddaSteps', 37.5, 69, -1, 22).classList.add('edda');
@@ -637,7 +641,8 @@ function paintMillWheel(running) {
 }
 function setupMill(f) {
  const v = state.v;
- signpost(4.5, 63.5, '← Mill pond', 'pond');
+ signpost(4.5, 63.5, '← Mill Pond', 'pond');
+ if(state.complete)signpost(94,64,'Sky Road →','gate');
  prop('bridge-sill', 4, 81, 8, sceneryImage('bridgeSill'), 805);
  // The painted boardwalk is already level with the hinge. Keep its walking lane clear.
  const bridge = prop('footbridge' + (v.bridge ? ' bridge-lowered' : ''), 15, 80, 13, sceneryImage('bridgeDeck'), v.bridge?650:810);

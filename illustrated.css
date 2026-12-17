@@ -1392,3 +1392,15 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
 .road-book header,.road-book nav{flex-shrink:0}
 .road-book section{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .frame #panel.opening-menu .save-summary{display:flow-root}
+
+/* Eight poses for the travelling pair. Keep the sole anchored during idle. */
+#view .party-walk{transform-origin:50% 92.86%;background-repeat:no-repeat}
+@media(prefers-reduced-motion:no-preference){
+ #view .party-walk.at-rest,#view #forge-smith.party-walk{animation:roadBreath 3.2s steps(2) infinite}
+ #view #walker-mara.at-rest{animation-delay:-1.1s}
+ @keyframes roadBreath{0%,65%,100%{scale:1 1}82%{scale:1 1.012}}
+}
+#view.field .signpost .route-symbol{position:absolute;left:22%;top:27%;width:56%;height:31%;fill:#4d2b14;pointer-events:none}
+#view.field .signpost.near b{background:#191d37;color:#fff1ca;border:1px solid #e3b45e;padding:4px 7px;bottom:103%}
+#view.field .street-extra{transition:none}
+#view.field .street-extra.resting-child{display:block}
