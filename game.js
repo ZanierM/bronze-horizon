@@ -156,10 +156,11 @@ function titleNow(){
   const {mute,musicVolume,effectsVolume,fast}=state;
   pendingLevelUp=null;
   state=fresh();
-  Object.assign(state,{mute,musicVolume,effectsVolume,fast});updateSkillBadge();
+  Object.assign(state,{mute,musicVolume,effectsVolume,fast});
   migrateSave();
   save();
   newGame();
+  updateSkillBadge();
  };
  controls(returning?chapter:'','',returning?(AT[partyArea()]||destination)+'<span class="opening-next">'+nextStep()+'</span>':'',[
   [returning?'Continue':'Begin adventure',()=>{sfx('ring');resume()}],
