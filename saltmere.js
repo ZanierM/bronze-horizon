@@ -184,7 +184,7 @@ function saltTick(f,foe){
  // On an upright phone the camera looks out to sea, then at the milestone, as each line is spoken.
  if(f.area==='saltCliff'&&!salt().arrived&&!f.arrive&&f.x>12){
   persistField();
-  say([{...MARA,text:'It doesn’t end.',fx:()=>look(84)},{...ILYAN,text:'That’s a sea wind. It tastes different because it’s carried nothing but water all morning.'},{...ROWAN,text:'Look at the milestone. Someone’s written on the seaward face.',fx:()=>look(66)}],()=>{saltCommit({arrived:true});backToField()});
+  say([{...MARA,beat:'quiet',text:'It doesn’t end.',fx:()=>look(84)},{...ILYAN,text:'A sea wind. We used to practise it in the cloister. We never got the taste right.'},{...ROWAN,text:'Look at the milestone. Someone’s written on the seaward face.',fx:()=>look(66)}],()=>{saltCommit({arrived:true});backToField()});
   return true;
  }
  if(foe){
@@ -235,7 +235,7 @@ function setupSalt(f){
  if(f.area==='saltCliff'){
   const chalk=findable(item('mark2',65.7,3.6,69),()=>!salt().mark2);
   prop('salt-milestone salt-plaque',65.7,62.4,7,'<small>Saltmere 1</small>');
-  spot(66,'Read the milestone',()=>say([{...ROWAN,text:'A wave and a boat. Wren always draws the sail before the hull.'},{...ROWAN,text:'She didn’t walk. She sailed.'}],()=>saltReturn({mark2:true},'Wren boarded the convoy.',20)),chalk,null,'Read the chalk mark on the milestone');
+  spot(66,'Read the milestone',()=>say([{...ROWAN,text:'A wave and a boat. Wren always draws the sail before the hull.'},{...ROWAN,beat:'quiet',text:'She didn’t walk. She sailed.'}],()=>saltReturn({mark2:true},'Wren boarded the convoy.',20)),chalk,null,'Read the chalk mark on the milestone');
   if(s.mark2&&!s.gulls)spawn('gulls',86,'gulls','Saltgulls','Three wingsets over the fish basket.');
  }
  if(f.area==='saltVillage'){
@@ -423,11 +423,24 @@ function showSaltEnding(){
 function saltTalk(){
  // Pair talks first (the Prologue's and the inn's), then a word at the table.
  const seen=state.talks??=[];if(TALKS.some((t,k)=>!seen.includes(k)&&(!t[2]||t[2]())))return campTalk();
- const s=salt(),speaker=s.brine?BRINE:s.recruit==='wenna'?WENNA:PELL;
- const id=s.brine?'brineTalk':'recruitTalk';
- say(s[id]?[{...speaker,text:'It’s good to take the weight off, even for a minute.'}]:[
-  {...TESSA,text:'Do people here always count the boats at dusk?'},{...speaker,text:s.brine?'Every lantern you can count is someone you don’t have to go looking for.':'You learn which light belongs to whom. The first night the boats were chained, I kept counting anyway.'}
- ],()=>{saltCommit({[id]:true});campMenu()});
+ const s=salt();
+ const talks=[
+  [s.recruit==='wenna','netMending',[
+   {...ROWAN,text:'How did you know that was your boat? I could barely see the mast.'},
+   {...WENNA,text:'See the three green stitches? Pip picked the thread. Her dad said it would scare the fish.'},
+   {...WENNA,beat:'quiet',text:'He made me sew the same three on his coat.'}]],
+  [s.recruit==='pell','wheelSong',[
+   {...ILYAN,text:'You hum a different note every time the wagon turns.'},
+   {...PELL,text:'Left wheel sings in G. If I can hear myself over it, she needs grease.'},
+   {...ILYAN,text:'G flat.'},{...PELL,text:'Already? Pass the tin.'}]],
+  [s.brine,'lanternWatch',[
+   {...TESSA,text:'Do people here always count the boats at dusk?'},
+   {...BRINE,text:'Every lantern you can count is someone you don’t have to go looking for.'},
+   {...TESSA,text:'How many tonight?'},{...BRINE,beat:'quiet',text:'All of them. Count again with me, will you?'}]]
+ ];
+ const next=talks.find(([available,key])=>available&&!s[key]);
+ if(next)return say(next[2],()=>{saltCommit({[next[1]]:true});campMenu()});
+ say([s.brine?{...BRINE,text:'All lights home. You can let the fire go down.'}:s.recruit==='wenna'?{...WENNA,text:'Pip left me half a biscuit. The half with the teeth marks.'}:s.recruit==='pell'?{...PELL,text:'Hear that? Neither do I. Good grease.'}:{...TESSA,text:'There’s room by the fire. I saved you a seat.'}],()=>campMenu());
 }
 
 const SALT_BENCH_TIP='Your bench: Tag swaps a rested hero in, with a move of their own. The bell every fourth round restores the bench.';

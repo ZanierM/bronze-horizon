@@ -183,7 +183,7 @@ function crewScene(){
 }
 function wrenScene(){cityLines([
  ['Rowan','There’s chalk behind your ear.'],['Wren','There’s always chalk behind my ear. Come here, you idiot.'],
- ['','She pulls him close, one hand still on the bell to keep it quiet.'],
+ ['','She pulls him close. Rowan counts three familiar taps against his back. His hand answers before he can speak.'],
  ['Rowan','You could have told me about the key.'],['Wren','And you’d have come running. The harvest was failing, Rowan. I knew those roads could carry grain. I didn’t know who would get to hold the rope.'],
  ['Mara','We saw the mould. Where did they take it?'],['Wren','West. The docket said “where the first road begins”. He’s hanging the master bell in Aster.'],
  ['Rowan','Then come home.'],['Wren','Marta has two hundred people on her supper list. If I leave tonight, nobody here knows how to uncouple their gates. Give me your dispatch stamp.'],

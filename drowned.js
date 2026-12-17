@@ -840,7 +840,7 @@ FIGHTS.drowned={
   openField(B.area,null,'',()=>say([
    {text:'The pistons slow. The governor wheel spins down and stops. For the first time in weeks, the Engine Deep is quiet.'},
    {...DACE,text:'Do you know how long it took to get her breathing again? Eleven weeks. Eleven weeks of pumping by hand.'},
-   {...MARA,text:'It’s good work. I can see that. It’s also flooding the keepers’ floors every night.'},
+   {...MARA,text:'You filed every tooth by hand. I’d be proud of her too. Have you seen where the keepers sleep?'},
    {...DACE,text:'The Warden wanted a road. I wanted to see her run. Neither of us asked what she was for.'},
    {text:'Far off, through the walls, something heavy settles. Out in the bay, the causeway slides back under the water.'},
    fed?{...DACE,text:'My divers will row me to the supply boat. Tell your head keeper the engine’s hers again.'}

@@ -838,7 +838,7 @@ function eddaMill() {
 }
 
 // ───────── Camp in the Vale: rest, skills and a word between Rowan and Mara ─────────
-const VALE_TALK = [{...ROWAN, text: 'You knew she was going, didn’t you.'}, {...MARA, text: 'I knew she was planning something. I didn’t know it was today.'}, {...ROWAN, text: 'That’s not quite an answer.'}, {...MARA, text: 'No. Ask me again when we’ve found her.'}];
+const VALE_TALK = [{...ROWAN, text: 'You knew she was going, didn’t you.'}, {...MARA, text: 'She asked how long the forge stays hot after I shut up shop. I thought she wanted to mend something.'}, {...ROWAN, text: 'Mara. You’re polishing the same rivet again.'}, {...MARA, beat:'quiet', text: 'I knew she meant to go. I didn’t know it was today.'}];
 function valeCamp(msg = '') {
  cancelAnimationFrame(raf); held.clear(); persistField(); if (field?.banner) field.banner.hidden = true;
  showCampfire();
