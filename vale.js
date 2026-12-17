@@ -205,11 +205,19 @@ function openSkills(h = null, camp = false, back = null, selection = null) {
  cancelAnimationFrame(raf); held.clear(); if (field) { field.target = null; field.vx = field.vy = 0 }
  const was = mode; mode = 'skills';
  const fr = view.parentElement; fr.querySelector('.skills')?.remove(); fr.querySelector('.levelup')?.remove();
- const box = document.createElement('section'); box.className = 'skills'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Skills'); fr.append(box);
+ const box = document.createElement('section'); box.className = 'skills'; box.setAttribute('aria-modal','true');panel.inert=true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Skills'); fr.append(box);
  let pick = selection?.hero === h && TREE[h].paths?.[selection.pathIndex]?.tiers[selection.tierIndex]
   ? [selection.pathIndex, selection.tierIndex] : null;
- const close = () => { box.remove(); document.removeEventListener('keydown', esc, true); updateSkillBadge(); mode = was === 'skills' ? 'field' : was; back ? back() : backToField() };
- const esc = e => { if (e.key === 'Escape') { e.preventDefault(); close() } };
+ const close = () => { panel.inert=false;box.remove(); document.removeEventListener('keydown', esc, true); updateSkillBadge(); mode = was === 'skills' ? 'field' : was; back ? back() : backToField() };
+ const esc = e => {
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
+  if(e.key==='Tab'){
+   const buttons=[...box.querySelectorAll('button:enabled')].filter(b=>b.offsetWidth);
+   if(document.activeElement===(e.shiftKey?buttons[0]:buttons.at(-1))){
+    e.preventDefault();(e.shiftKey?buttons.at(-1):buttons[0])?.focus()
+   }
+  }
+ };
  document.addEventListener('keydown', esc, true);
  const draw = () => {
   const T = TREE[h], next = LEVELS[level()] ?? null;
@@ -250,6 +258,7 @@ function openSkills(h = null, camp = false, back = null, selection = null) {
    if (camp && state.skills[h]?.length) html += '<div class="sk-foot"><button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button></div>';
   }
   box.innerHTML = html;
+  box.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.h===h)));
   box.scrollTop = 0;
   box.querySelector('.sk-close').onclick = close;
   box.querySelectorAll('nav button').forEach(b => b.onclick = () => { h = b.dataset.h; pick = null; draw() });
@@ -278,19 +287,23 @@ function fieldMenu(msg = '') {
  persistField(); mode = 'camp'; menuFrom = 'field';
  const coast = typeof salt === 'function' && !!salt()?.arrived, ids = partyIds();
  const canPick = ids.length > (coast ? 4 : 3), hasTech = !!(state.ch3 || coast), hasMap = !!(state.ended || coast);
- const close = () => { menuFrom = 'camp'; backToField() };
+ const close = () => { menuFrom = 'camp'; backToField();skillsToggle.focus({preventScroll:true}) };
  if (canPick && !coast) state.party ??= ['rowan', 'mara', 'tessa'];
- const lineup = coast ? saltFighting() : canPick ? 'Fighting: ' + nameList(state.party) + '.' : state.joined ? 'Spend skill points, or change the battle speed and sound.' : 'Change the battle speed and sound.';
- controls('Menu', areas[field?.area]?.name || 'On the road', msg || lineup, [
+ const lineup=coast?saltFighting():canPick?'In battle · '+nameList(state.party):nameList(ids);
+ controls('', 'Party menu',msg||lineup,[
   ...(state.joined ? [['Skills' + (freePoints() ? ' ●' : ''), () => openSkills(null, false, () => fieldMenu())]] : []),
-  ...(canPick ? [['Party', campParty]] : []),
+  ...(canPick ? [['Party', fieldFormation]] : []),
   ...(hasTech ? [['Techniques', () => campTech()]] : []),
   ...(hasMap ? [['Map', () => showWorldMap(() => fieldMenu())]] : []),
-  ...(coast ? [['Keepsakes', () => keepsakeMenu(() => fieldMenu())]] : []),
-  ['Battle speed: ' + (state.fast ? 'Fast' : 'Normal'), () => { state.fast = !state.fast; save(); fieldMenu(state.fast ? 'Battles now play at double speed.' : 'Battles now play at normal speed.') }],
-  ['Sound: ' + (state.mute ? 'off' : 'on'), () => { state.mute = !state.mute; save(); score.sync(); if (!state.mute) sfx('ward'); fieldMenu(state.mute ? 'Sound is off.' : 'Sound is on.') }],
-  ['Journal',()=>openRoadBook()],['Mix',soundMix],['Close', close]]);
- panel.querySelector('button')?.focus({preventScroll: true});
+  ...(coast ? [['Keepsakes', () => {keepsakeMenu(() => fieldMenu());panel.classList.add('party-menu','keepsake-menu')}]] : []),
+  ['Journal',()=>openRoadBook()],['Settings',soundMix],['Close',close]]);
+ panel.classList.add('party-menu');
+ const levelText=document.createElement('span');levelText.className='menu-level';levelText.textContent='Level '+level();
+ panel.querySelector('h2').append(levelText);
+ const portraits=document.createElement('div');portraits.className='menu-party';
+ for(const id of (coast?saltLineup():canPick?[...state.party,...ids.filter(id=>!state.party.includes(id))]:ids)){const img=new Image();img.src=art[HEROES[id].face];img.alt='';img.title=HEROES[id].name;portraits.append(img)}
+ panel.querySelector('p').before(portraits);
+ panel.querySelector('button')?.focus({preventScroll:true});
 }
 
 // ───────── Scenery: props, signs and small pictures drawn on the 2-pixel grid ─────────
@@ -1160,4 +1173,46 @@ title();
  load('opening').then(() => { for (let i = 0; i < 3; i++) worker() });
 }
 
+}
+
+// The field shortcuts yield to dialogue, maps, native dialogs and combat.
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.repeat||document.querySelector('dialog[open],.world-map'))return;
+ if(mode==='field'&&(e.code==='KeyM'||e.key==='Escape')){e.preventDefault();fieldMenu();return}
+ if(mode==='field'&&e.code==='KeyQ'){e.preventDefault();questToggle.click();return}
+ if(mode!=='camp'||!panel.classList.contains('party-menu')||e.key!=='Escape')return;
+ e.preventDefault();panel.querySelector('.actions button:last-child')?.click()
+});
+
+// Keep the saved formation intact until the player accepts the swaps.
+function fieldFormation(){
+ const coast=!!salt()?.arrived, roster=partyIds();
+ const active=coast?saltParty():[...state.party];
+ let selected=null;
+ function draw(focus=0){
+  const reserve=roster.filter(id=>!active.includes(id));
+  const list=[...active,...reserve];
+  const choices=list.map(id=>[HEROES[id].name,()=>{
+   if(active.includes(id))selected=selected===id?null:id;
+   else if(selected){active[active.indexOf(selected)]=id;selected=null}
+   draw(list.indexOf(id))
+  }]);
+  controls('','Battle party',selected?'Choose a reserve to replace '+HEROES[selected].name+'.':'Select a fighter, then choose a reserve to swap in.',[
+   ...choices,['Done',()=>{
+    if(coast)state.lineup=[...active,...reserve];else state.party=[...active];
+    save();fieldMenu()
+   }],['Cancel',()=>fieldMenu()]]);
+  panel.classList.add('party-menu','formation');
+  const bs=panel.querySelectorAll('button');
+  list.forEach((id,i)=>{
+   const btn=bs[i],hero=HEROES[id],playing=active.includes(id);
+   btn.setAttribute('aria-pressed',String(selected===id));btn.disabled=!playing&&!selected;
+   const img=new Image();img.src=art[hero.face];img.alt='';
+   const text=document.createElement('span');text.textContent=hero.name;
+   const role=document.createElement('small');role.textContent=playing?'Fighting':'Reserve';
+   text.append(role);btn.replaceChildren(img,text);btn.title=hero.name+' '+hero.role;
+  });
+  (bs[focus]?.disabled?bs[0]:bs[focus])?.focus({preventScroll:true});
+ }
+ draw()
 }

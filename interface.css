@@ -1,0 +1,155 @@
+/* Bronze Horizon • shared interface finish */
+:root{--ink:#151b32;--deck:#242e4b;--gold:#edc47b;--paper:#fff3dc;--fine:#77654f;--ui:Spectral,Georgia,serif}
+::selection{background:#e7bc70;color:#20182a}
+:where(.frame,dialog) *{scrollbar-width:thin;scrollbar-color:#bf995d #1a213b}
+.frame :is(button,summary,input),.road-book button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.frame :is(button,summary,input):focus-visible,.road-book button:focus-visible{outline:2px solid #ffe496;outline-offset:-4px}
+.frame #panel .actions button:not(.dialog-advance){overflow-wrap:normal;word-break:normal;text-wrap:balance}
+.frame #panel .actions button[hidden]{display:none!important}
+.frame #panel[data-kind=field] .actions:not(:has(button:not([hidden]))){display:none}
+.frame #panel[data-kind=field] h2{font-family:var(--ui);color:#ffdc96}
+.frame #panel[data-kind=field] p{font:600 clamp(14px,1.34vw,18px)/1.26 var(--ui);text-wrap:pretty}
+.frame #panel[data-kind=field] .controls-hint{display:block;font:600 12px/1.25 var(--ui);letter-spacing:0;text-transform:none;color:#eed19a}
+.frame #panel[data-kind=dialog] p{font-weight:600;text-shadow:none}
+.frame button:is(#skills-toggle,#quest-toggle){
+ right:max(10px,env(safe-area-inset-right));width:76px;min-height:43px;
+ border:1px solid #dfba77;border-radius:4px;background:var(--ink);
+ box-shadow:inset 0 0 0 2px #363751;color:var(--paper);padding:4px 6px;font:600 16px var(--ui)
+}
+.frame #quest-toggle{top:9px}
+.frame #skills-toggle{top:58px}
+.frame #quest-toggle[aria-expanded=true]{background:#ffebbd;color:#342631;box-shadow:inset 0 0 0 2px #d8aa61;text-shadow:none}
+.frame #skills-toggle i{font-size:10px;animation:none}
+.frame .field .badge{max-width:calc(100% - 106px);text-wrap:balance;font:600 clamp(13px,1.5vw,19px)/1.2 var(--ui)}
+.frame .field .field-prompt{font:600 clamp(15px,1.5vw,19px)/1.13 var(--ui)}
+/* Title and save selection */
+.frame #panel.opening-menu:has(.save-summary){width:min(89%,460px)}
+.frame #panel.opening-menu .save-summary{padding:11px 14px;text-align:left;background:#141a31fa;border-color:var(--gold)}
+.frame #panel.opening-menu .save-summary .kicker{font:600 12px/1.25 var(--ui);letter-spacing:.08em;text-align:left;color:var(--gold)}
+.frame #panel.opening-menu .save-summary p{font:600 clamp(16px,1.65vw,21px)/1.18 var(--ui);text-align:left}
+.frame #panel.opening-menu .save-summary .opening-next{display:block;font:400 clamp(14px,1.36vw,17px)/1.25 Georgia,serif;color:var(--paper);text-wrap:pretty}
+.frame #panel.opening-menu .save-summary .road-recap{margin:0 0 4px 12px;font:600 15px var(--ui);padding:6px 11px}
+.frame #panel.opening-menu .actions{display:flex;gap:8px}
+.frame #panel.opening-menu .actions button:not(.dialog-advance){flex:1;min-height:46px;border:1px solid #d5aa68;background:#161e37;color:var(--paper);font:600 clamp(16px,1.5vw,20px) var(--ui);text-shadow:none}
+.frame #panel.opening-menu .actions button:first-child:not(.dialog-advance),.road-book.restart nav button:first-child{background:#f6d59a;color:#312131;box-shadow:inset 0 0 0 2px #ffebbf,inset 0 0 0 3px #a3763d}
+.frame #panel.opening-menu .actions button:not(.dialog-advance):focus-visible{outline-offset:2px}
+.road-book.restart{width:min(90vw,420px);height:auto;padding:20px;gap:16px}
+.road-book.restart p{border:0;padding:0}
+.road-book.restart button{font-size:16px;min-height:44px}
+/* Party and options */
+.frame:has(#panel.party-menu) #view{filter:brightness(.58)}
+html body .frame #panel.party-menu[data-kind=camp]{
+ position:absolute;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;
+ width:min(92%,540px)!important;max-width:none;max-height:94%;height:auto;
+ display:grid;grid-template-columns:1fr;gap:10px;overflow:auto;padding:18px 20px;
+ background:#151c34;border:2px solid var(--gold);border-radius:6px;
+ box-shadow:inset 0 0 0 3px #4f4150;text-align:left
+}
+.frame #panel.party-menu .kicker,.frame #panel.party-menu p:empty,.frame #panel.party-menu::before,.frame #panel.party-menu::after{display:none}
+html .frame #panel.party-menu h2{display:flex;align-items:center;justify-content:space-between;margin:0;font:600 24px/1.1 var(--ui);color:#ffdf9b;text-transform:none;text-align:left}
+.menu-level{font:600 16px var(--ui);color:var(--paper)}
+.menu-party{display:flex;gap:8px;border-bottom:1px solid #897156;align-items:end}
+.menu-party img{width:min(13%,64px);height:clamp(42px,12vh,64px);object-fit:contain;object-position:center bottom}
+html body .frame #panel.party-menu p{margin:0;color:#ffefd5;font:600 16px/1.25 var(--ui);text-align:left}
+html body .frame #panel.party-menu .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
+html body .frame #panel.party-menu .actions:has(:nth-child(4)):not(:has(:nth-child(7))){grid-template-columns:repeat(2,minmax(0,1fr))}
+html body .frame #panel.party-menu .actions button:not(.dialog-advance),.road-book button,.frame .skills nav button{
+ min-height:44px;min-width:0;width:auto;margin:0;padding:6px;border:1px solid #a48b66;background:#263151;
+ color:var(--paper);border-radius:4px;box-shadow:none;text-shadow:none;font:600 16px/1.15 var(--ui)
+}
+html body .frame #panel.party-menu .actions button:last-child{background:#182039;color:#f6cf89}
+html body .frame #panel.party-menu .actions button:is(:hover,:focus-visible,:active),.frame .skills nav button.on,.road-book button[aria-pressed=true]{background:#f6d490;color:#332434;border-color:#ffe1a4;outline-offset:-3px}
+html body .frame #panel.party-menu .actions button:last-child:nth-child(3n+1):not(:nth-child(4)){grid-column:1/-1}
+html body .frame #panel.party-menu .actions:has(:nth-child(8)) {grid-template-columns:repeat(4,minmax(0,1fr))}
+html body .frame #panel.settings-menu .actions{grid-template-columns:1.7fr 1fr .72fr}
+.frame #panel.settings-menu label{display:grid;grid-template-columns:65px minmax(0,1fr) 48px;align-items:center;gap:10px;font:600 16px var(--ui)}
+.settings-menu input{accent-color:#f3cb82;margin:0;width:100%;height:40px;touch-action:pan-y}
+.settings-menu output{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:540px){
+ html body .frame #panel.party-menu[data-kind=camp]{padding:16px}
+ html body .frame #panel.party-menu .actions,html body .frame #panel.party-menu .actions:has(:nth-child(8)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body .frame #panel.party-menu .actions button:last-child:nth-child(odd){grid-column:1/-1}
+ html body .frame #panel.settings-menu .actions button:first-child{grid-column:1/-1}
+ html body .frame #panel.settings-menu .actions button:last-child:nth-child(3){grid-column:auto}
+}
+@media(max-height:420px){
+ html body .frame #panel.party-menu[data-kind=camp]{gap:7px;padding:12px 16px}
+ .frame #panel.party-menu .menu-party img{height:38px}
+}
+@media(orientation:landscape){
+ html .frame .skills{width:min(640px,84%);inset:3% 2% 3% auto;padding:10px 16px}
+}
+.frame .skills .sk-head{position:sticky;top:-11px;z-index:4;background:#1b203b;padding:6px 0}
+.frame .skills .sk-head span{font:600 14px/1.2 var(--ui);color:var(--paper);opacity:1}
+.frame .skills nav{display:flex;gap:5px;flex-wrap:wrap}
+.frame .skills nav button{flex:1 0 fit-content;padding:5px 9px;font-size:15px}
+.frame .skills nav button i{display:inline-grid;place-items:center;min-width:18px;height:18px;line-height:1;font-size:13px;text-shadow:none}
+.frame .skills .sk-node{scroll-margin-top:72px}
+.road-book section{padding-inline:3px;scrollbar-gutter:stable}
+.road-book p{line-height:1.4;padding-block:12px}
+.road-book b{font:600 16px/1.25 var(--ui);margin-bottom:3px}
+/* Combat */
+.frame #view .turn-diamonds .turn-label{
+ position:absolute;right:0;top:calc(100% + 8px);white-space:nowrap;
+ border:1px solid #bd995d;border-radius:3px;background:#151c34f7;color:#ffdfa0;
+ font:600 clamp(13px,1.36vw,18px)/1.15 var(--ui);padding:3px 9px;font-variant-numeric:tabular-nums
+}
+.frame .battlefield .enemy-plate,.frame .stats{font-variant-numeric:tabular-nums}
+html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary{align-items:center;min-height:30px;padding:4px 7px;color:var(--paper);background:#161e37;border-color:#c39d61}
+html body .frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-short{font:600 clamp(13px,1.27vw,17px)/1.15 var(--ui)}
+html body .frame .battlefield~#panel[data-kind=turn] .actions button:not(.dialog-advance){font-family:var(--ui);min-height:42px}
+.frame .battlefield~#panel[data-kind=turn] .actions button:not(.dialog-advance)+button:not(.dialog-advance){border-left:1px solid #655b53}
+.frame .battlefield~#panel[data-kind=turn] .actions:not(:focus-within) button.default:not(.dialog-advance){background:#403953;color:#ffdc90}
+.frame .battlefield~#panel[data-kind=turn] .actions:focus-within button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+html body .frame .intent-pop:not([hidden]),.frame .battlefield~#panel .turn-intent[open] p{font:600 clamp(14px,1.3vw,17px)/1.25 var(--ui)}
+.frame .turn-intent .intent-entry,.frame .intent-pop .intent-entry{display:block}
+.frame .turn-intent .intent-counter,.frame .intent-pop .intent-counter{display:block;color:#aee9da}
+@media(orientation:landscape){
+ html body .frame>.battlefield~#stats#stats#stats.stats>span:has(.hud-face){font-size:clamp(12px,1.27vw,16px);padding-block:3px!important}
+ html body .frame>.battlefield~#stats#stats#stats.stats .hud-stack-skill{font:600 clamp(11px,1.08vw,14px)/1 var(--ui)}
+ html body .frame>.battlefield~#stats#stats#stats.stats>span.active:has(.hud-face){background:#3d3750;color:#ffdc94}
+ html body .frame>.battlefield~#stats#stats#stats.stats .hud-gauge i{height:5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .frame *,.frame *::before,.frame *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important}
+}
+@media(max-width:540px){
+ .frame .skills nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .frame .skills nav button{padding-inline:3px}
+}
+.frame #panel.party-menu .actions button:focus-visible{outline-color:#fff3ce}
+.frame #panel[data-kind=camp]:not(.party-menu,.technique-card) .actions{flex-wrap:wrap}
+.frame:not(:has(.camp-dim)) #panel[data-kind=camp]:not(.party-menu,.technique-card) .actions{display:flex;flex-wrap:wrap;gap:6px}
+.frame:not(:has(.camp-dim)) #panel[data-kind=camp]:not(.party-menu,.technique-card) .actions button:not(.dialog-advance){flex:1 1 auto;min-width:min(104px,100%);min-height:42px}
+/* Space the ranks by the width of the arena, even on a letterboxed display. */
+@media(orientation:landscape) and (min-height:501px){
+ html body .frame #view.battlefield.arena-grounded.salt-battle:not(.city-arena) img.salt-hero.unit:is(#unit-0,#unit-1,#unit-2,#unit-3),
+ html body .frame #view.battlefield.salt-battle.drown-engine img.salt-hero.unit:is(#unit-0,#unit-1,#unit-2,#unit-3){height:min(27%,14.5vw)!important}
+ .frame #view.battlefield.arena-grounded.salt-battle:not(.city-arena) #unit-0{left:8%!important}
+ .frame #view.battlefield.arena-grounded.salt-battle:not(.city-arena) #unit-3{left:40%!important}
+}
+@media(orientation:portrait){
+ html body .frame #stats#stats.stats:has(>span:nth-child(4) .hud-face) .hud-gauge:has(>i):not(.hud-gauge+.hud-gauge){grid-template-columns:auto minmax(9px,1fr) auto!important;gap:2px}
+ html body .frame #stats#stats.stats:has(>span:nth-child(4) .hud-face) .hud-gauge:not(.hud-gauge+.hud-gauge) small{display:block;font:600 10px/1.15 var(--ui);letter-spacing:0}
+}
+.frame #view .turn-label{max-width:50vw;overflow:hidden;text-overflow:ellipsis}
+html body .frame #panel[data-kind=camp].formation .actions,
+html body .frame #panel[data-kind=camp].tech-list .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+html body .frame #panel[data-kind=camp].formation .actions button[aria-pressed]{display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:2px 10px;text-align:left}
+.formation .actions img{width:40px;height:40px;object-fit:contain;object-position:bottom}
+.formation .actions small{display:block;font:600 13px/1.1 var(--ui);text-transform:none;letter-spacing:0;color:inherit}
+html body .frame #panel.formation .actions button[aria-pressed=true]{background:#f6d490;color:#332434}
+html body .frame #panel.formation .actions button[disabled]{background:#1c253e;color:#c1c4d1;opacity:1;border-color:#555b70;cursor:default}
+html body .frame #panel.formation .actions button[aria-pressed=false]:focus-visible:not(:hover){background:#35466a;color:var(--paper)}
+html body .frame #panel.party-menu.keepsake-menu p{overflow:auto;min-height:0;max-height:54dvh;touch-action:pan-y}
+html body .frame #panel.party-menu.keepsake-menu .actions{grid-template-columns:1fr}
+.frame #panel.party-menu.keepsake-menu .keepsake{display:block;font:600 15px/1.3 var(--ui);padding:7px 0;border-top:1px solid #575370}
+.frame #panel.party-menu.keepsake-menu .keepsake.missing{color:#e0d7cc;opacity:1}
+html body .frame .battlefield~#panel[data-kind=turn]:has(.turn-intent).battle-skill>p{max-height:min(24dvh,118px);line-height:1.25;padding:5px 8px;font:600 clamp(13px,1.2vw,16px)/1.25 var(--ui);border:1px solid #b2996b}
+html body .frame .battlefield~#panel[data-kind=turn] .actions:has(button:nth-child(4)) button.target-arrow:not(.dialog-advance)::before{position:static;translate:none;width:11px;height:13px}
+html body .frame .battlefield~#panel[data-kind=turn] .actions button.target-arrow:not(.dialog-advance){padding-inline:5px}
+@media(max-height:365px){
+ html body .frame #panel.party-menu.formation[data-kind=camp]{gap:4px;padding-block:7px}
+ .formation .actions img{height:31px}
+}
+.road-book.restart[open]{height:fit-content;max-height:92dvh}
