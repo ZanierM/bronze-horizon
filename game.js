@@ -169,6 +169,17 @@ function titleNow(){
  panel.querySelector('button')?.focus({preventScroll:true});
 }
 // Story scenes: one line at a time over the current screen. Movement waits until the scene ends.
+// Gestures run only on presented lines, never during measurement or rotation.
+function speakerBeat(l,previous){
+ const face=panel.querySelector('.face');
+ if(!face||!l.who||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const [distance,rise,ms]=({Rowan:[3,1,190],Mara:[2,3,210],Tessa:[1,1,320],
+  Ilyan:[1,2,360],Brine:[3,0,230],Pell:[2,2,280],Wenna:[2,1,260],Wren:[3,2,210]})[l.who]||[1,1,260];
+ const soft=l.beat==='quiet',question=l.text?.endsWith('?');
+ if(previous===l.who&&!question&&!l.beat)return;
+ face.animate([{translate:'0 0'},{offset:.4,translate:(soft?0:distance)+'px '+(soft?2:question?-2:-rise)+'px'},{translate:'0 0'}],
+  {duration:soft?420:ms,easing:'ease-in-out'});
+}
 function say(lines,done){
  cancelAnimationFrame(raf);held.clear();if(field){field.target=null;field.vx=field.vy=0;field.drag=null;if(field.banner)field.banner.hidden=true}
  mode='dialog';let i=0;
@@ -185,7 +196,7 @@ function say(lines,done){
  const lock=()=>{panel.style.minHeight='';let tall=0;for(const l of [DIALOG_REFERENCE,...lines]){show(l);tall=Math.max(tall,panel.getBoundingClientRect().height)}
   const cs=getComputedStyle(panel),extra=cs.boxSizing==='border-box'?0:parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);
   panel.style.minHeight=Math.ceil(Math.max(0,tall-extra))+'px'};
- const next=()=>{const l=lines[i++];if(!l){dialogLock=null;return done()}l.fx?.();show(l).focus({preventScroll:true})};
+ const next=()=>{const l=lines[i++];if(!l){dialogLock=null;return done()}l.fx?.();show(l).focus({preventScroll:true});speakerBeat(l,lines[i-2]?.who)};
  lock();dialogLock=()=>{lock();show(lines[Math.max(0,i-1)])};
  next()
 }
@@ -863,9 +874,9 @@ const orderLines=[
 ];
 function tessaIntro(){return [
  {text:'A woman in a wide straw hat, a medic’s satchel at her hip, kneels by the second cart, binding a carter’s forearm.'},
- {...TESSA,text:'Hold still, Pell. The guards shoved the cart line and your arm took the axle. Cracked, not broken.'},
- {...PELL,text:'I can still drive.'},
- {...TESSA,text:'One-handed, after I splint it. You, courier: steady hands. Hold this end.'},
+ {...TESSA,text:'Pell, stop trying to hitch the cart with that arm. The axle cracked the bone when the guards shoved you.'},
+ {...PELL,text:'I steer with my knees half the time anyway.'},
+ {...TESSA,text:'That explains the state of the fence. Courier, hold this end while I splint it.'},
  {...ROWAN,text:'I’m Rowan. This is Mara, and Ilyan.'},
  {...TESSA,text:'Tessa. Field medic, when there’s a field. Today there’s a road.'},
  ...(state.honey?[{...PELL,text:'Rowan from Aster? Is that… a festival honey cake? Da sent it! He never forgets.'},{...TESSA,text:'Honey. Good, that’s a salve. I’ll keep a little back for later.',fx:()=>{state.salve=true}}]:[]),

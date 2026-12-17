@@ -1363,3 +1363,13 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
  @keyframes shopTurn{0%,70%{background-position:33.333% 33.333%}28%{background-position:33.333% 0%}50%{background-position:33.333% 66.666%}}
 }
 @media(prefers-reduced-motion:reduce){#view :is(.world-motion,.street-extra){display:none}}
+
+/* Keep the XP total and distance to the next level legible on short screens. */
+@media (orientation:landscape) and (max-height:430px){
+ #panel.victory-card .vc-level{grid-template-columns:auto 1fr;gap:4px 8px;letter-spacing:0}
+ #panel.victory-card .vc-level i{grid-row:2;grid-column:1/-1;height:6px}
+ #panel.victory-card .vc-level span:last-child{text-align:right}
+ #panel.victory-card .vc-up{line-height:1.22;margin-top:5px}
+ .skills .sk-compare dd,.skills .sk-compare dt{overflow-wrap:anywhere}
+ .skills .sk-compare dl{grid-template-columns:1fr 1.2fr 1fr}
+}

@@ -155,6 +155,7 @@ function heroDamage(c,H,cmd,foe){
 function hitTag(H,foe,hit){if(hit.shatter)return 'broken!';if(hit.breaks)return foe.shellName==='Shield wall'?'shield broken!':'shell cracked!';if(hit.halved)return 'halved';const m=affMul(AFF[H.id],foe.aff);return m>1?'strong ×'+m:m<1?'weak ×'+m:''}
 // The short form fits one line on a phone: "24 dmg ×1.25 · 144 → 120 HP".
 const preview=(c,H,cmd,foe,short)=>{if(foe.submerged)return 'underwater: no damage, and it bites back';const hit=heroDamage(c,H,cmd,foe),skill=cmd==='skill';
+ if(hit.halved)return hit.dmg+' dmg · halved · '+Math.max(0,foe.hp-hit.dmg)+' HP';
  if(hit.shatter)return 'Breaks '+(foe.k==='crane'?'gear':foe.short.toLowerCase())+' · '+foe.hp+' → 0 HP';
  const effect=hit.breaks?(foe.shellName==='Shield wall'?'Breaks shield':'Breaks shell'):skill&&foe.k==='engine'&&foe.plan?.act==='pressure'?({ilyan:'Halves discharge',brine:'Stops discharge'})[H.id]:'';
  if(effect)return hit.dmg+' dmg · '+effect+' · '+Math.max(0,foe.hp-hit.dmg)+' HP';
@@ -230,6 +231,11 @@ function fitCommandBar(){const c=combat,frame=view.parentElement,row=panel.query
 const intentLabel=(c,f)=>c.def.markText?.(c,f)||f.plan.chip;
 const counterResult=p=>/^(Sweep broken|Pressure vented|Valve jammed|Flare blown out|Shaken off)$/.test(p.chip||'');
 function threatLine(c,hint){
+ if(c.step==='target'&&c.foes[c.sel]?.hp&&c.enemyIndex==null){
+  const f=c.foes[c.sel],note=c.def.targetNote?.(c,f);
+  if(note&&c.key==='concord')return f.short+' · '+note;
+ }
+
  const foes=pendingFoes(c).filter(f=>f.plan.chip&&f.k!=='governor');
  const first=foes.find(f=>f.i===c.enemyIndex)||foes.find(f=>counterResult(f.plan))||foes.find(f=>f.plan.act==='horse'&&isDanger(f.plan))||
   foes.find(f=>isDanger(f.plan)&&(f.plan.targets?.length>1||f.plan.windup))||
@@ -348,10 +354,15 @@ async function act(cmd,ti=null){
  view.querySelectorAll('.cursor').forEach(e=>e.remove());c.foes.forEach(f=>document.getElementById('unit-'+f.uid)?.classList.remove('targeted','dim'));
  let foe=null,dmg=0,free=false,hit=null;
  if(c.kind==='gatebell'&&(cmd==='cover'||cmd==='skill'&&['pell','wenna'].includes(H.id)))c.stairHeld=true;
- if(cmd==='guard'){if(c.key==='concord'&&keepsake('ration')&&!H.rationUsed){H.hp=Math.min(H.max,H.hp+3);H.rationUsed=true}c.guards[a]=true;animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('guard');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
+ if(cmd==='guard'){
+  if(level()>=8&&!H.resolveUsed&&H.hp<H.max){
+   const restored=Math.min(8,H.max-H.hp);H.hp+=restored;H.resolveUsed=true;
+   numberAt(a,'+'+restored);lines.push('Resolve restores '+restored+' HP.');
+  }
+  if(c.key==='concord'&&keepsake('ration')&&!H.rationUsed){H.hp=Math.min(H.max,H.hp+3);H.rationUsed=true}c.guards[a]=true;animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('guard');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
  else if(cmd==='cover'){c.cover=a;c.guards[a]=true;animateUnit(a,'brace');spark(a,'#ffd25e','ward');sfx('ward');lines.push(c.heroes.length===2?'Rowan steps up beside '+c.heroes.find(h=>h!==H).name+', sword raised. He will take the next hit meant for her.':'Rowan moves to shield an ally. He will take the next single hit meant for one of them.')}
  else if(cmd==='prepare'){const lav=typeof keepsake==='function'&&keepsake('lavender');aliveHeroes(c).forEach(i=>{const h=c.heroes[i];h.prep=hasSkill('tessa','Inoculate')?2:1;spark(i,'#a8f0b0','ward');if(lav){const was=h.hp;h.hp=Math.min(h.max,h.hp+6);if(h.hp>was)numberAt(i,'+'+(h.hp-was))}});sfx('heal');lines.push('Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.'+(lav?' The sea-lavender steam restores up to 6 HP each.':''))}
- else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');setTimeout(()=>{pose(a,3);setTimeout(()=>pose(a,0),220)},520);const heal=(i,n)=>{n+=perk('tessa','heal')+(typeof keepsake==='function'&&keepsake('bark')?6:0);const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;if(techOf('tessa')==='Burn Salve'){h.burn=false;h.burnWard=c.round+2}const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
+ else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');{const caster=document.getElementById('unit-'+a);setTimeout(()=>{pose(caster,3);setTimeout(()=>pose(caster,0),220)},520)};const heal=(i,n)=>{n+=perk('tessa','heal')+(typeof keepsake==='function'&&keepsake('bark')?6:0);const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;if(techOf('tessa')==='Burn Salve'){h.burn=false;h.burnWard=c.round+2}const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
   const fallen=c.heroes.findIndex(h=>h.hp===0);
   if(fallen>=0&&!c.secondChance&&hasSkill('tessa','Second Chance')){const h=c.heroes[fallen];h.hp=Math.ceil(h.max/3);document.getElementById('unit-'+fallen).style.opacity='';numberAt(fallen,'+'+h.hp);c.secondChance=true;lines.push('Second Chance revives '+h.name+'.')}
   if(techOf('tessa')==='Poultice'){const i=c.heroes.map((_,k)=>k).sort((x,y)=>c.heroes[x].hp/c.heroes[x].max-c.heroes[y].hp/c.heroes[y].max)[0],[h,was]=heal(i,24);lines.push('Tessa’s poultice restores '+(h.hp-was)+' HP to '+h.name+(was?'':' and gets them back on their feet')+'.')}
@@ -496,7 +507,7 @@ function victoryCard(title,rewards=[],outcome=null){
  const earned=state.xp-xp0,L=level(),lo=LEVELS[L-1],hi=LEVELS[L];
  const pct=hi?Math.round(100*(state.xp-lo)/(hi-lo)):100;
  let body=(outcome?'<span class="vc-outcome '+outcome[0]+'">'+outcome[1]+'</span>':'')+(earned?'<b class="vc-xp">+'+earned+' XP</b> · '+paid.join(' · '):'');
- body+='<span class="vc-level"><span>Level '+L+'</span><i aria-hidden="true"><u style="width:'+pct+'%"></u></i><span>'+(hi?state.xp+' / '+hi+' XP':'max')+'</span></span>';
+ body+='<span class="vc-level"><span>Level '+L+'</span><i aria-hidden="true"><u style="width:'+pct+'%"></u></i><span>'+(hi?state.xp+' / '+hi+' XP ('+(hi-state.xp)+' left)':'max')+'</span></span>';
  const levelled=L>L0;
  const before=Object.fromEntries(partyIds().map(h=>[h,[...(state.skills?.[h]||[])]])),spent=[];
  const learnedSince=()=>{
@@ -509,10 +520,11 @@ function victoryCard(title,rewards=[],outcome=null){
    // The card offers one upgrade at a time: after one is learned, the next hero with a point to spend (if any).
    const offer=levelled?affordableUpgrade():null;
    const summary=[
-    spent.length?'Learned: '+spent.join(', ')+'.':'',
-    offer?'<strong>'+HEROES[offer.hero].name+' can learn '+offer.node.name+'.</strong> '+offer.node.text:'',
-   ].filter(Boolean).join(' ')||'Every hero grows stronger.';
-   const up=levelled?'<span class="vc-up"><b>Level '+L+'!</b> '+summary+'</span>':'';
+    L===8?'Resolve · Each hero’s first Guard while hurt heals up to 8 HP per fight.':'',
+    spent.length?'Learned: '+spent.slice(-1)[0]+'.':'',
+    offer?'<strong>'+HEROES[offer.hero].name+' can learn '+offer.node.name+'.</strong> '+(L===8?'':offer.node.text):'',
+   ].filter(Boolean).join(' ')||'Check your skill trees at camp.';
+   const up=levelled?'<span class="vc-up"><b>Level up!</b> '+summary+'</span>':'';
    const actions=[['Continue',done]];
    if(offer)actions.unshift(['View '+offer.node.name,()=>openSkills(offer.hero,false,()=>{
     mode='victory';learnedSince();render();
@@ -927,7 +939,11 @@ function centre(id){const el=document.getElementById('unit-'+id),r=el.getBoundin
 function pose(id,i){const el=typeof id==='object'?id:document.getElementById('unit-'+id),k=el?.dataset.set&&el.dataset.set+'-'+i;if(k&&art[k]&&el.getAttribute('src')!==art[k])el.src=art[k]}
 // Ready → anticipation → action (on contact) → recovery → ready.
 // Ready → anticipation (frame 1) → strike on contact (2) → recovery as the attacker steps back (3) → ready (0).
-async function framed(id,run){pose(id,1);await run(()=>pose(id,2),()=>pose(id,3));pose(id,0)}
+async function framed(id,run){
+ const el=document.getElementById('unit-'+id);
+ pose(el,1);
+ try{await run(()=>pose(el,2),()=>pose(el,3))}finally{pose(el,0)}
+}
 function spark(id,colour,kind='hit',p=centre(id)){
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
  for(let i=0;i<(quiet?1:9);i++){
@@ -954,6 +970,54 @@ const ATTACK_BEATS={
  sweep:{ant:150,go:110,hold:100,back:240,lean:6},
  claw:{ant:150,go:190,hold:90,back:280,lean:6},
  foesmash:{ant:200,go:200,hold:140,back:300,lean:6,lift:4,plant:3,shake:3}};
+// Draw in stage-local pixel coordinates, sharing the attack clock with the actor.
+function weaponTrace(kind,start,end,dir,ms,ranged){
+ const layer=document.createElement('canvas'),scale=Math.max(1,view.clientHeight/225);
+ layer.width=Math.round(view.clientWidth/scale);layer.height=Math.round(view.clientHeight/scale);
+ layer.className='weapon-trace';layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:905';
+ view.append(layer);
+ const g=layer.getContext('2d'),dot=(x,y,c,w=1,h=w)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+ const line=(x,y,u,v,c,w=1)=>{const n=Math.ceil(Math.hypot(u-x,v-y))||1;for(let i=0;i<=n;i++)dot(x+(u-x)*i/n,y+(v-y)*i/n,c,w)};
+ const ax=start.x/scale,ay=start.y/scale,bx=end.x/scale,by=end.y/scale;
+ const clock=layer.animate([{opacity:1},{opacity:1}],{duration:ms,fill:'both'});
+ function paint(){
+  if(!layer.isConnected)return;
+  const t=clamp(clock.currentTime/ms,0,1),x=ax+(bx-ax)*t,y=ay+(by-ay)*t;
+  g.clearRect(0,0,layer.width,layer.height);
+  if(kind==='pell'){
+   const h=y-24*Math.sin(t*Math.PI);
+   for(let j=-6;j<=6;j++){
+    const r=Math.round(Math.sqrt(36-j*j)*(1+j*.045));
+    line(x-r,h+j,x+r,h+j,'#492d1c');
+    if(r>1){line(x-r+1,h+j,x+r-1,h+j,j>3?'#ae703c':'#dfad66');dot(x-r+1,h+j,'#ffe7a5',2,1)}
+   }
+   dot(x-2,h-9,'#9d5d31',5,3);dot(x-1,h-7,'#563522',3,1);
+  }else if(kind==='brine'){
+   const a=Math.atan2(by-ay,bx-ax),u=Math.cos(a),v=Math.sin(a);
+   const shaft=(d,k)=>[x-d*u-k*v,y-d*v+k*u];
+   const [l,m]=shaft(26,0);
+   if(t>.24)for(let j=0;j<120;j++){const q=j/120;dot(ax+(l-ax)*q,ay+(m-ay)*q+Math.sin(q*Math.PI)*6,'#dda052')}
+   line(l,m,x,y,'#472c19',2);line(l,m,x,y,'#f6c164');
+   for(const k of [-3,3])line(x,y,...shaft(7,k),'#d9ffff',2);
+  }else if(ranged){
+   const mint=kind==='ilyan',light=mint?'#abffe9':kind==='tessa'?'#fff3ad':'#ffd18b';
+   for(let i=0;i<3;i++)for(let n=0;n<25;n++){
+    const a=n*.11+t*7+i*2.09;
+    dot(x-dir*n*.72,y+Math.sin(a)*(3+n*.23),n<8?'#ffffee':light,n<13?2:1);
+   }
+  }else{
+   const hammer=kind==='smash',claw=kind==='claw',r=kind==='wenna'?12:hammer?23:18;
+   for(let j=0;j<(claw?3:1);j++)for(let i=0;i<36;i++){
+    const q=t*1.55-i/64;if(q<0||q>1)continue;
+    const angle=(q-.5)*2.7;
+    dot(bx+dir*(r*(Math.cos(angle)-1)+j*4),by+(hammer||claw?1:-1)*r*Math.sin(angle)+j*2,
+      i<9?'#fffbe0':hammer?'#ffaf47':claw?'#ffac85':'#ffe395',i<12?(hammer?4:2):1);
+   }
+  }
+  if(t<1)requestAnimationFrame(paint);else layer.remove();
+ }
+ paint();
+}
 async function strike(from,to,type,onContact,onRecover){
  const hero=typeof from==='number',B=ATTACK_BEATS[!hero&&type==='smash'?'foesmash':type]||ATTACK_BEATS.slash,ranged=B.fly>0||(from==='enemy'&&combat.boss),fly=B.fly||(ranged?180:0);
  const a=centre(from),b=centre(to),dx=b.x-a.x,dir=Math.sign(dx)||1;
@@ -979,25 +1043,25 @@ async function strike(from,to,type,onContact,onRecover){
  },hitAt=move(tx,ty+(B.plant||0));
  const oldZ=actor.style.zIndex,priority=actor.style.getPropertyPriority('z-index');
  if(tx)actor.style.setProperty('z-index','900','important');
- const travel=motion(from,[{transform:'none',easing:'ease-out'},
+ const travel=motion(from,quiet?[{opacity:1},{opacity:1}]:[{transform:'none',easing:'ease-out'},
   {offset:o(B.ant),transform:move(-dir*B.lean,-(B.lift||0)),easing:'ease-in'},
   {offset:o(B.ant+go*.58),transform:move(tx*.56,ty*.56-Math.abs(tx)*(raised?.10:.036)),easing:'ease-out'},
   {offset:o(at),transform:hitAt},{offset:o(at+B.hold),transform:hitAt,easing:'ease-in-out'},
   {transform:'none'}],total,'linear').finally(()=>actor.style.setProperty('z-index',oldZ,priority));
  const contact=ranged||quiet?b:{x:b.x-dir*depth,y:clamp(b.y,a.y+ty-ar.height*.19,a.y+ty+ar.height*.23)};
  const colour={slash:'#fff0a8',smash:'#ffa548',wind:'#91ffe8',throw:'#e7d6b0',claw:'#ffc4aa',sweep:'#ffce78'}[type]||'#fff0a8';
- await pause(ranged?B.ant:at-60);
- const trail=document.createElement('i');trail.className='streak';
- const len=clamp(vr.height*.095,26,65),sx=ranged?a.x+dir*ar.width*.25:contact.x-dir*len*.55,sy=ranged?a.y:contact.y+len*.48;
- trail.style.left=sx+'px';trail.style.top=sy+'px';trail.style.width=len+'px';trail.style.background=colour;view.append(trail);
- if(ranged)pose(from,2);
- const ang=ranged?Math.atan2(b.y-sy,b.x-sx):dir>0?-.75:-Math.PI+.75;
- const end=ranged?move(b.x-sx-len*1.4*Math.cos(ang),b.y-sy-len*1.4*Math.sin(ang)):move(dir*len*.25,-len*.18),dur=ranged?fly:200;
- const t=trail.animate([{transform:'rotate('+ang+'rad) scaleX(.25)',opacity:0},{offset:.22,opacity:1},{transform:end+'rotate('+ang+'rad) scaleX(1.4)',opacity:ranged?.6:.1}],{duration:dur});t.onfinish=()=>trail.remove();
- await pause(ranged?fly:60);
+ await pause(quiet?25:ranged?B.ant:at-60);
+ const identity=hero?combat?.heroes?.[from]?.id:null;
+ const style=ranged?(identity||type):identity==='wenna'?'wenna':type;
+ if(ranged)pose(actor,2);
+ if(!quiet)weaponTrace(style,{x:a.x+dir*ar.width*.24,y:a.y},contact,dir,ranged?fly:155,ranged);
+ await pause(quiet?20:ranged?fly:60);
+ if(!actor.isConnected||!target.isConnected)return;
  onContact?.();spark(to,colour,type==='throw'?'slash':type,contact);sfx(type);
  // The target flinches away from the blow; a heavy one shakes the ground.
- motion(to,[{filter:'brightness(1.55)'},{offset:.35,transform:'translateX('+dir*6+'px)'},{transform:'none'}],260);
+ const blocked=!hero&&combat?.guards?.[to],heavy=type==='smash';
+ const recoil=dir*clamp(vr.height*.018,4,12)*(blocked?.25:heavy?1.55:1)*(tr.width>vr.width*.28?.35:1);
+ if(!quiet)motion(to,[{filter:'brightness(1.32)'},{offset:.28,transform:move(recoil,heavy?2:0)},{offset:.72,transform:move(-recoil*.12,0)},{transform:'none'}],blocked?145:heavy?265:195,'ease-out');
  if(B.shake&&!matchMedia('(prefers-reduced-motion: reduce)').matches)view.animate([{translate:'0 0'},{translate:'0 '+B.shake+'px'},{translate:'0 -'+Math.round(B.shake/2)+'px'},{translate:'0 0'}],{duration:170});
  await pause(B.hold);onRecover?.();
  await travel}
@@ -1026,7 +1090,7 @@ async function valeEnemyStrike(id, target, action, onContact, miss = false) {
  ], {duration,easing:'linear'});
  await pause(duration*.22);if(spring)pose(el,2);
  await pause(duration*.43);
- if (!miss) { onContact?.(); spark(target, charge?'#edb875':'#ffc4aa','claw'); sfx('claw'); motion(target,[{filter:'brightness(1.65)',transform:'translateX('+direction*5+'px)'},{transform:'none'}],180) }
+ if (!miss) { onContact?.(); spark(target, charge?'#edb875':'#ffc4aa','claw'); sfx('claw'); if(!quiet)motion(target,[{filter:'brightness(1.65)',transform:'translateX('+direction*5+'px)'},{transform:'none'}],180) }
  else numberAt(target,'Miss');
  await pause(duration*.11);if(set==='wolf'&&leap)pose(el,3);
  await travel.finished.catch(()=>{});

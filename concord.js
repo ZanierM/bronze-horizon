@@ -183,7 +183,7 @@ function crewScene(){
 }
 function wrenScene(){cityLines([
  ['Rowan','There’s chalk behind your ear.'],['Wren','There’s always chalk behind my ear. Come here, you idiot.'],
- ['','She pulls him close, one hand still on the bell to keep it quiet.'],
+ ['','She pulls him close. Rowan counts three familiar taps against his back. His hand answers before he can speak.'],
  ['Rowan','You could have told me about the key.'],['Wren','And you’d have come running. The harvest was failing, Rowan. I knew those roads could carry grain. I didn’t know who would get to hold the rope.'],
  ['Mara','We saw the mould. Where did they take it?'],['Wren','West. The docket said “where the first road begins”. He’s hanging the master bell in Aster.'],
  ['Rowan','Then come home.'],['Wren','Marta has two hundred people on her supper list. If I leave tonight, nobody here knows how to uncouple their gates. Give me your dispatch stamp.'],
@@ -218,8 +218,8 @@ const cityFights={
  stairward:['cStair','wardens',70,63,'Water Gate wardens','Every third bell the wardens strike twice. Guard, Prepare, or silence a hand bell.'],
  slag:['cFoundry','foundry',75,39,'Slag hounds','Hot ribs burn whoever hits them. Wait for the dark ribs or cool one with Brine’s line.'],
  compact:['cFoundry','clerk',85,72,'Compact inspection','The stamp binds a hero to the field. Tag early or take out the clerk.'],
- chimes:['cHall','drones',70,42,'Tuning drones','Follow the rehearsal marks. First low, second low, then high.'],
- towerward:['cTower','towerward',55,40,'The rope guard','The front guard protects the rope. The rear guard winds up a heavy strike.'],
+ chimes:['cHall','drones',70,42,'Tuning drones','First low, then second low silences High. A wrong finish heals survivors.'],
+ towerward:['cTower','towerward',55,40,'The rope guard','Defeat West to strip East’s protection, or interrupt East’s wind-up.'],
  gatebell:['cTower','hale',140,66,'Hale and the Gate Bell','Low changes the order. Low calls wardens. High rings everyone’s ears.']
 };
 const cityEnemies={
@@ -233,7 +233,7 @@ for(const id of [...Object.keys(cityEnemies).filter(k=>k!=='clapper'),'cooled'])
  art[key]=art[key+'-0'];FOE_POSE[key]=p=>p.windup?1:0;
 }
 function cityFoes({kind}){
- const ids={stairward:['bellward','bellward'],slag:['slag','slag'],compact:['bellward','clerk','bellward'],chimes:['low1','low2','high'],towerward:['bellward','bellward'],gatebell:['bell','hale','clapper','bellward','bellward']}[kind];
+ const ids={stairward:['bellward','bellward'],slag:['slag','slag'],compact:['bellward','clerk','bellward'],chimes:['high','low1','low2'],towerward:['bellward','bellward'],gatebell:['bell','hale','clapper','bellward','bellward']}[kind];
  return ids.map((k,i)=>{
   const [name,aff,hp,h]=cityEnemies[k],boss=kind==='gatebell',hidden=boss&&i>1;
   const x=boss?[78,61,78,50,93][i]:ids.length===2?[63,83][i]:[58,74,90][i];
@@ -250,7 +250,7 @@ function cityPlans(c){
   if(f.k==='bellward'){
    if(c.kind==='towerward'&&f.i===1)f.plan=saltStrike(t,20,'Wind-up → '+name,{windup:true});
    else if(c.round%3===0)f.plan=saltStrike(t,10,'Double beat → '+name,{double:true,windup:true});
-   else if(c.round%3===2)f.plan.chip='Bell next round';
+   else if(c.round%3===2)f.plan.chip='Strike → '+name+' · Double next';
   }
   if(f.k==='slag'){f.hot=c.round%2===1;f.plan=saltStrike(t,f.hot?13:7,f.hot?'Hot ribs · bite':'Cooling · bite');}
   if(f.k==='clerk')f.plan=saltStrike(t,8,'Bind → '+name,{bind:true,windup:true});
@@ -274,16 +274,29 @@ function citySettle(c){
 function cityAfterHit(c,H,cmd,f,lines){
  const skill=cmd==='skill';
  if(f.k==='slag'&&f.hot){
-  if(skill&&H.id==='brine'||H.soaked){f.hot=false;lines.push('The slag cools.')}
+  if(skill&&H.id==='brine'||H.soaked){f.hot=false;f.plan.dmg=7;f.plan.chip='Cooling · bite';lines.push('The slag cools. Its bite drops to 7.')}
   else if(!(H.burnWard>=c.round)){takeHit(c,H,8);H.burn=true;lines.push(H.name+' takes 8 from the hot ribs.')}
  }
  if(skill&&H.id==='ilyan'&&f.plan?.windup){interrupt(f);lines.push('Gust breaks the beat.')}
  if(skill&&H.id==='ilyan'&&techOf('ilyan')==='Muffle'){c.silent=true;lines.push('The bells are muffled this round.')}
  
- if(c.kind==='chimes'&&f.hp===0){
-  const expected=c.foes.findIndex(g=>g!==f&&g.hp>0);
-  if(expected!==-1&&expected<f.i){for(const g of visibleFoes(c))g.hp=g.show=Math.min(g.max,g.hp+20);lines.push('Out of tune. The remaining drones heal.');c.wrongNote=true}
-  else if(!c.wrongNote&&c.foes[0].hp===0&&c.foes[1].hp===0&&c.foes[2].hp>0){const high=c.foes[2];high.hp=high.show=0;foeDown(high);lines.push('The high bell shatters in sympathy.')}
+ if(c.kind==='chimes'){
+  // Resolve the direct hit before any simultaneous splash knockouts.
+  const notes=['low1','low2','high'].map(k=>c.foes.find(g=>g.k===k));
+  const fallen=[f,...notes.filter(g=>g!==f)].filter(g=>!g.hp&&!g.sounded);
+  for(const note of fallen){
+   const expected=notes.find(g=>!g.sounded);
+   note.sounded=true;
+   if(note!==expected){
+    c.wrongNote=true;
+    for(const g of visibleFoes(c))if(g.hp)g.hp=g.show=Math.min(g.max,g.hp+20);
+    lines.push('Out of tune. Surviving drones recover up to 20 HP.');
+   }
+  }
+  if(!c.wrongNote&&notes[0].sounded&&notes[1].sounded&&notes[2].hp){
+   const high=notes[2];high.hp=high.show=0;high.sounded=true;foeDown(high);
+   lines.push('The high bell shatters in sympathy.');
+  }
  }
  citySettle(c);
 }
@@ -321,7 +334,20 @@ function cityBellLayout(c){
  clapper.style.bottom=(stage.bottom-box.bottom+box.height*.16)+'px';
  clapper.style.setProperty('height',box.height*.17+'px','important');
 }
+function ropeProtected(c,f){
+ return c.kind==='towerward'&&f.i===1&&c.foes[0].hp>0&&f.row==='back'&&c.foes[0].row==='front';
+}
 FIGHTS.concord={
+ halves:ropeProtected,
+ targetNote(c,f){
+  if(ropeProtected(c,f))return 'West halves damage.';
+  if(c.kind==='chimes'){
+   const next=['low1','low2','high'].find(k=>c.foes.some(g=>g.k===k&&g.hp>0));
+   return f.k!==next?'Off-key kill heals others.':f.k==='low2'&&!c.wrongNote?'Finish to silence High.':f.k==='low1'&&!c.wrongNote?'First, then Second low.':'Next note.';
+  }
+  if(f.k==='slag'&&f.hot&&!(c.heroes[c.actor]?.burnWard>=c.round)&&!c.heroes[c.actor]?.soaked)return 'Hot ribs · cool or ward to avoid 8.';
+  return '';
+ },
  party:saltParty,bench:saltBench,techs:true,foes:cityFoes,chooseOrder:()=>true,
  bg:o=>o.kind==='gatebell'?'city-arena':areas[cityFights[o.kind][0]].art,label:o=>cityAreas[cityFights[o.kind][0]][0],
  assets(o){return [this.bg(o),...cityFoes(o).flatMap(f=>[f.art,...(FRAMESETS[f.art]?[0,1,2].map(i=>f.art+'-'+i):[])]),'city-hale-face','city-cooled-0']},
