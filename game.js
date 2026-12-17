@@ -513,7 +513,7 @@ function fitStage(){
  if(!touchLayout.matches){for(const k of ['--stage-w','--stage-h','--stage-top'])st.removeProperty(k);return}
  const W=view.parentElement.clientWidth,H=view.parentElement.clientHeight,ratio=ratios[field.area],front=fronts[field.area];
  const avail=Math.max(80,H-Math.min(96,H*.13));
- const h=Math.max(W/ratio,avail/front)*(field.area==='grain'&&W>H?1.17:1);
+ const h=Math.max(W/ratio,avail/front,H)*(field.area==='grain'&&W>H?1.17:1); // at least the frame's height, so squarer screens (a foldable, an iPad) show no empty band
  st.setProperty('--stage-h',Math.round(h)+'px');st.setProperty('--stage-w',Math.round(h*ratio)+'px');st.setProperty('--stage-top',Math.round(Math.max(H-h,Math.min(0,avail-front*h)))+'px'); // never lift the picture off the bottom edge
 }
 function setFollowerSpacing(f){

@@ -155,3 +155,7 @@ html body .frame .battlefield~#panel[data-kind=turn] .actions button.target-arro
 .road-book.restart[open]{height:fit-content;max-height:92dvh}
 /* Very short landscape phones (iPhone SE): keep the plan line as compact as before so the command bar clears the foes. */
 @media (orientation:landscape) and (max-height:330px){html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary{min-height:0;padding:2px 5px}html body .frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-short{line-height:1.05}}
+/* Upright tablet-sized phones (a foldable opened, held upright): the battle panel spans the width under the field, as on phones. */
+@media (orientation:portrait) and (min-width:621px) and (min-height:501px) and (max-width:950px){html body .frame .battlefield:not(.vb-hounds)~#panel#panel#panel[data-kind="turn"]{left:7px!important;right:7px!important;width:auto!important;bottom:8px!important}}
+/* Phones and foldables fill the whole screen; the 950px cap is for desktop windows. */
+@media (pointer:coarse){.frame{max-height:none}}
