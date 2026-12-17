@@ -162,11 +162,14 @@ function titleNow(){
   summary.className='save-summary';
   for(const node of panel.querySelectorAll('.kicker,p'))summary.append(node);
   panel.prepend(summary);
+  const recap=document.createElement('button');
+  recap.type='button';recap.className='road-recap';recap.textContent='Catch up';
+  recap.onclick=()=>openRoadBook(true);summary.prepend(recap);
   const kicker=summary.querySelector('.kicker');
   if(kicker)kicker.textContent+=' · Lv. '+level();
  }
  panel.querySelector('.actions')?.setAttribute('aria-label','Title menu');
- panel.querySelector('button')?.focus({preventScroll:true});
+ panel.querySelector('.actions button')?.focus({preventScroll:true});
 }
 // Story scenes: one line at a time over the current screen. Movement waits until the scene ends.
 // Gestures run only on presented lines, never during measurement or rotation.

@@ -289,7 +289,7 @@ function fieldMenu(msg = '') {
   ...(coast ? [['Keepsakes', () => keepsakeMenu(() => fieldMenu())]] : []),
   ['Battle speed: ' + (state.fast ? 'Fast' : 'Normal'), () => { state.fast = !state.fast; save(); fieldMenu(state.fast ? 'Battles now play at double speed.' : 'Battles now play at normal speed.') }],
   ['Sound: ' + (state.mute ? 'off' : 'on'), () => { state.mute = !state.mute; save(); score.sync(); if (!state.mute) sfx('ward'); fieldMenu(state.mute ? 'Sound is off.' : 'Sound is on.') }],
-  ['Mix',soundMix],['Close', close]]);
+  ['Journal',()=>openRoadBook()],['Mix',soundMix],['Close', close]]);
  panel.querySelector('button')?.focus({preventScroll: true});
 }
 
