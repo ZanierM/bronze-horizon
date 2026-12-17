@@ -134,13 +134,26 @@ const score=(()=>{
 })();
 function sfx(kind){score.play(kind)}
 function soundMix(){
- const adjust=(key,label)=>[label+' '+(state[key]??(key==='musicVolume'?60:80))+'%',()=>{
-  state[key]=((state[key]??(key==='musicVolume'?60:80))+20)%120;
-  state.mute=false;save();score.sync();
-  if(key==='effectsVolume')sfx('ward');
-  soundMix();panel.querySelectorAll('button')[key==='musicVolume'?0:1]?.focus({preventScroll:true});
- }];
- controls('Menu','Audio','Tap to change volume in 20% steps. After 100% the next tap turns it off.',[
-  adjust('musicVolume','Music'),adjust('effectsVolume','Effects'),['Back',()=>fieldMenu()]]);
- panel.querySelector('button')?.focus({preventScroll:true});
+ controls('','Settings','',[
+  ['Battle speed',()=>{state.fast=!state.fast;save();refresh()}],
+  ['Sound',()=>{state.mute=!state.mute;save();score.sync();refresh()}],
+  ['Back',()=>fieldMenu()]]);
+ panel.classList.add('party-menu','settings-menu');
+ const buttons=panel.querySelectorAll('button');
+ function refresh(){
+  buttons[0].textContent='Battle speed · '+(state.fast?'Fast':'Normal');
+  buttons[1].textContent='Sound · '+(state.mute?'Off':'On');
+  buttons[1].setAttribute('aria-pressed',String(!state.mute));
+ }
+ refresh();
+ for(const [key,name,fallback] of [['musicVolume','Music',60],['effectsVolume','Effects',80]]){
+  const row=document.createElement('label');
+  row.innerHTML=name+'<input type="range" min="0" max="100" step="5"><output></output>';
+  const input=row.querySelector('input'),value=row.querySelector('output');
+  input.value=state[key]??fallback;value.textContent=input.value+'%';
+  input.oninput=()=>{state[key]=Number(input.value);value.textContent=input.value+'%';score.sync()};
+  input.onchange=()=>{save();if(key==='effectsVolume')sfx('ward')};
+  panel.querySelector('.actions').before(row);
+ }
+ buttons[0].focus({preventScroll:true});
 }

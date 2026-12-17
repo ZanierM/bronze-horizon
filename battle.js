@@ -20,8 +20,10 @@ function paintTurnOrder(c){
    return {name:f.short,key:face||f.art,portrait:!!face,active:f.i===c.enemyIndex};
   })];
  const label=icons.map(({name,active,available})=>name+(active?' acting':available?' available':'')).join(', ');
- rail.setAttribute('aria-label',label?'Turn order: '+label:'Round resolving');rail.title=rail.getAttribute('aria-label');
+ rail.setAttribute('aria-label','Round '+c.round+'. '+(label?'Turn order: '+label:'Round resolving'));rail.title=rail.getAttribute('aria-label');
  rail.hidden=!icons.length;
+ const acting=icons.find(i=>i.active);
+ const turn=document.createElement('b');turn.className='turn-label';turn.textContent='Round '+c.round+(acting?' · '+acting.name:'');
  const shown=c.quietHUD?icons.slice(0,4):icons;
  rail.replaceChildren(...shown.map(({name,key,portrait,active,available})=>{
   const tile=document.createElement('span'),img=document.createElement('img');
@@ -29,6 +31,7 @@ function paintTurnOrder(c){
   tile.dataset.combatant=name;img.src=art[key];img.alt='';tile.title=name+(active?' · acting':available?' · available':'');tile.append(img);
   return tile;
  }));
+ rail.append(turn);
  if(shown.length<icons.length){
   const more=document.createElement('small');more.className='turn-more';more.textContent='+'+(icons.length-shown.length);
   rail.append(more);
@@ -81,7 +84,7 @@ function startBattle(key,o={}){
  });
  gate([...D.assets(o),...FRAME_KEYS,...assets],()=>startBattleNow(key,o));
 }
-function startBattleNow(key,o={}){cancelAnimationFrame(raf);held.clear();view.parentElement.style.removeProperty('--bar-w');view.parentElement.style.setProperty('--bar-min',FIGHTS[key].party(o).length>3?'32%':'36%');
+function startBattleNow(key,o={}){cancelAnimationFrame(raf);panel.replaceChildren();panel.className='';panel.style.minHeight='';held.clear();view.parentElement.style.removeProperty('--bar-w');view.parentElement.style.setProperty('--bar-min',FIGHTS[key].party(o).length>3?'32%':'36%');
  const D=FIGHTS[key],ids=D.party(o),L=growth();
  const charm=typeof keepsake==='function'&&keepsake('gull')?3:0;
  const make=id=>{const H=HEROES[id],hp=H.hp+6*L+Trails.bonus(id);return {id,name:H.name,hp,max:hp,atk:H.atk+(D.vale?L:0),down:0,bleed:0,ring:0,prep:0,charm}};
@@ -188,6 +191,7 @@ function renderBattle(){
  }
  controls('Round '+c.round,H.name+'’s turn',body,buttons);
  if(skillOn)panel.classList.add('battle-skill');
+ for(const b of panel.querySelectorAll('.actions button')){const cmd=b.textContent;if(['Attack','Guard','Skill','Tag','Back'].includes(cmd))b.dataset.cmd=cmd;if(cmd.startsWith('Skill'))b.title=name+(cd?' · Ready in '+cd+' turns':'')}
  const enabled=[...panel.querySelectorAll('.actions button:enabled')];
  (skillOn?enabled[0]:enabled.find(b=>b.textContent==='Attack'))?.classList.add('default');
  // Mark a command the player has not used yet, such as Sweep, Kick, Signal Brine or Tag.
@@ -233,7 +237,7 @@ const counterResult=p=>/^(Sweep broken|Pressure vented|Valve jammed|Flare blown 
 function threatLine(c,hint){
  if(c.step==='target'&&c.foes[c.sel]?.hp&&c.enemyIndex==null){
   const f=c.foes[c.sel],note=c.def.targetNote?.(c,f);
-  if(note&&c.key==='concord')return f.short+' · '+note;
+  return 'Target · '+f.short+' · '+(note||intentLabel(c,f));
  }
 
  const foes=pendingFoes(c).filter(f=>f.plan.chip&&f.k!=='governor');
@@ -253,18 +257,20 @@ function showBattleIntent(c,tip=''){
  const H=c.heroes[c.actor],details=document.createElement('details'),summary=document.createElement('summary');
  const label=document.createElement('span'),description=document.createElement('p');
  // On an enemy's turn there is no hero to advise: the hint is empty (not false, which threatLine can't read as text).
- const hint=(c.enemyIndex==null&&H&&c.def.hint?.(c,H))||'';
+ const hint=(c.step!=='target'&&c.enemyIndex==null&&H&&c.def.hint?.(c,H))||'';
  label.className='sum-short';label.textContent=threatLine(c,hint);details.className='turn-intent';
  summary.setAttribute('aria-label',label.textContent+' · Enemy details');
  // The disclosure holds the full enemy list, including HP and the names of secondary attackers.
  const lines=visibleFoes(c).map(f=>{
   const chip=f.i>=(c.enemyIndex??0)&&f.plan?.chip?intentLabel(c,f):'Already acted';
   const hp=c.quietHUD?' <small>'+f.show+'/'+f.max+' HP</small>':'';
+  if(!hp&&label.textContent.endsWith(f.short+' · '+chip))return '';
   return '<span class="intent-entry"><b>'+f.short+'</b> · '+chip+hp+'</span>';
  });
- const context=!c.quietHUD&&(c.vale||c.key==='gate')&&c.enemyIndex==null&&H?c.def.intent?.(c,H):'';
- description.innerHTML=(hint?'<span class="intent-counter">'+hint+'</span>':'')+lines.join('')+
+ const context=!c.quietHUD&&visibleFoes(c).length===1&&(c.vale||c.key==='gate')&&c.enemyIndex==null&&H?c.def.intent?.(c,H):'';
+ description.innerHTML=(hint&&hint!==tip&&!label.textContent.includes(hint)?'<span class="intent-counter">'+hint+'</span>':'')+lines.join('')+
   (tip?'<b class="tip">'+tip+'</b>':'')+(context?'<span class="intent-context">'+context+'</span>':'');
+ if(!description.innerHTML)description.textContent=(c.step==='target'?c.foes[c.sel]:c.foes.find(f=>f.hp>0))?.plan?.text||'No further enemy actions.';
  summary.append(label);details.append(summary,description);panel.querySelector('.actions').before(details);
  const pop=document.createElement('div');pop.className='intent-pop';pop.innerHTML=description.innerHTML;pop.hidden=true;view.parentElement.append(pop);
  if(c.enemyIndex==null&&!c.quietHUD){
@@ -292,7 +298,7 @@ function placeIntentPop(){
  const F=frame.getBoundingClientRect(),P=panel.getBoundingClientRect(),vis=e=>e.offsetParent&&!e.hidden;
  const rects=(sel,w)=>[...view.querySelectorAll(sel)].filter(vis).map(e=>({r:e.getBoundingClientRect(),w,foe:w>=10}));
  const things=[...[...view.querySelectorAll('img.unit')].filter(e=>vis(e)&&!/^unit-\d$/.test(e.id)).map(e=>({r:e.getBoundingClientRect(),w:10,foe:true})),
-  ...rects('.intent',10),...rects('.enemy-plate',10),...rects('.target-ring',14),...rects('.threat',6),...rects('.turn-diamonds',3),
+  ...rects('.intent',10),...rects('.enemy-plate',10),...rects('.target-ring',14),...rects('.threat',6),...rects('.turn-diamonds',3),...rects('.turn-label',3),
   ...[...view.querySelectorAll('img.unit')].filter(e=>vis(e)&&/^unit-\d$/.test(e.id)).map(e=>({r:e.getBoundingClientRect(),w:1}))].filter(t=>t.w);
  const hudTop=Math.max(F.top+8,...[...view.querySelectorAll('.enemy-health,.badge')].filter(vis).map(e=>e.getBoundingClientRect().bottom+6));
  const left=F.left+8,floor=P.top-6,over=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
@@ -339,7 +345,19 @@ function renderTarget(){
 function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const i=(c.sel+d*k+n*2)%n;if(c.foes[i].hp>0&&!c.foes[i].hidden){c.sel=i;break}}renderTarget()}
 function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0||c.foes[i].hidden)return;if(c.sel===i)return;c.sel=i;renderTarget()}
 document.addEventListener('keydown',e=>{
- if(mode!=='encounter'||!combat?.def||busy||combat.step!=='target')return;
+ if(mode!=='encounter'||!combat?.def||busy||e.defaultPrevented)return;
+ if(combat.step!=='target'){
+  if(e.key==='Escape'){
+   const detail=panel.querySelector('details[open]');
+   if(detail){detail.open=false;combat.intentOpen=false;}else [...panel.querySelectorAll('button')].find(b=>b.textContent==='Back')?.click();
+  }
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){
+   const items=[...panel.querySelectorAll('.actions button:enabled')],at=items.indexOf(document.activeElement);
+   if(!items.length)return;
+   e.preventDefault();items[at<0?0:(at+items.length+(e.key==='ArrowRight'?1:-1))%items.length].focus();
+  }
+  return;
+ }
  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();cycleFoe(-1)}
  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();cycleFoe(1)}
  if(e.key==='Escape'){e.preventDefault();combat.step=combat.pending==='skill'?'skill':'cmd';renderBattle()}});
@@ -555,7 +573,7 @@ function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;con
 // In landscape the command strip and party stack occupy opposite corners. Lift only the units
 // that stand over one of those corners, keeping their footing steady through a menu or action.
 function liftLandscapeUnits(c){
- if(!c||busy||!panel.querySelector('.actions button'))return;
+ if(!c||busy||panel.dataset.kind!=='turn'||!panel.querySelector('.actions button'))return;
  // These arenas reserve room for the landscape HUD in their painted standing positions.
  if(view.matches('.sentinel-stage,.arena-grounded,.drown-engine'))return;
  // The strip and its intent line, not the skill or target text that opens above them for a moment: a lift is kept
@@ -635,7 +653,7 @@ function battleMarks(c){if(mode!=='encounter')return;
  clearMarks();
  placeEnemyHealth();
  const box=view.getBoundingClientRect(),placed=[],threats=new Map();
- const protectedBands=[...view.querySelectorAll('.badge,.turn-diamonds,.enemy-plate')].map(e=>e.getBoundingClientRect());
+ const protectedBands=[...view.querySelectorAll('.badge,.turn-diamonds,.turn-label,.enemy-plate')].map(e=>e.getBoundingClientRect());
  const above=(el,cls,text)=>{
   const r=el.getBoundingClientRect(),d=document.createElement('div');d.className=cls;d.textContent=text;
   const x=r.left+r.width/2-box.left;

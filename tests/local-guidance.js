@@ -1,7 +1,7 @@
 // Local directions: the Quest panel and the title's Continue line point the way from where the party stands, from
 // one objective. Saves after the Milljaw (on East Cart Road and back in Aster), around the mill sluice, after the
 // Salt Flats back gate opens, at the harbour and after Quell, across the Drowned Station at both tides, plus saves
-// from older builds.
+// from older builds. The title shows the place, then the next step on its own line.
 // Usage: node tests/local-guidance.js
 const {boot}=require('./h.js');
 const vale=(flags,area,x)=>({scene:area,joined:true,v:{intro:1,...flags},position:{area,x,y:80},xp:200});
@@ -27,10 +27,15 @@ const CASES=[
  ['station: engine stopped, in the Engine Deep',drown({ione:1,pipes:1,wheel:1,sentry:1,divers:1,ledger:1,cantor:1,mark4:1,engine:1},'dEngine',50,'low'),/In the Engine Deep\. Next: climb the ladder west up to the Pipe Hall\. Ione is waiting at the bell cage/,/^Climb the ladder west up to the Pipe Hall\. Ione is waiting at the bell cage on the roof\./],
  ['station: back in Saltmere mid-region',{...drown({ione:1},'saltVillage',40),scene:'saltVillage'},/In Saltmere Village\. Next: .+Listen at the speaking pipes/,/Listen at the speaking pipes/],
 ];
+// The title shows where the party stands, then the next step on its own line. Read them back as one sentence,
+// 'On East Cart Road. Next: follow the cart road…', so each case checks both the place and the step.
+const openingLine=()=>{const n=document.querySelector('.opening-next');if(!n)return '';
+ const at=n.parentElement.firstChild?.nodeType===3?n.parentElement.firstChild.textContent.trim().replace(/\.$/,''):'',step=n.textContent.trim();
+ return (at?at+'. Next: ':'')+(at?step.charAt(0).toLowerCase()+step.slice(1):step)};
 (async()=>{const fail=[];const check=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)fail.push(m)};
  for(const [name,save,cont,quest] of CASES){
   const {browser,page,errors}=await boot({save});
-  const t=await page.evaluate(()=>document.querySelector('.opening-next')?.textContent||'');
+  const t=await page.evaluate(openingLine);
   check(cont.test(t),name+' · Continue: '+t);
   await page.locator('#panel button',{hasText:'Continue'}).click();
   await page.waitForFunction(()=>mode==='field',null,{timeout:15000}).catch(()=>{});await page.waitForTimeout(400);
@@ -45,6 +50,6 @@ const CASES=[
   ['old save on the sky road, gate open',{scene:'sky',lessons:2,joined:true,upgrade:'Fault Line',complete:true,mage:true,warden:true,bossWon:true,ended:true,position:{area:'sky',x:50,y:56}},/^On the sky road\. Next: go east through the gate onto the Grain Road\.$/],
   ['old save on the Grain Road',{scene:'grain',lessons:2,joined:true,upgrade:'Sunder',complete:true,mage:true,warden:true,bossWon:true,ended:true,ch3:true,metTessa:true,position:{area:'grain',x:20,y:70}},/^On the Grain Road\. Next: drive the road wolf away/]]){
   const {browser,page,errors}=await boot({save});
-  const t=await page.evaluate(()=>document.querySelector('.opening-next')?.textContent||'');
+  const t=await page.evaluate(openingLine);
   check(cont.test(t),name+' · Continue: '+t);check(!errors.length,name+' errors '+errors);await browser.close()}
  console.log(fail.length?'FAILED '+fail.length:'all passed');process.exit(fail.length?1:0)})();

@@ -22,7 +22,7 @@ let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...ACT1].includes(s.scene))state={...fresh(),...s}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
 function screen(bg,label=''){LivingWorld.stop();clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=ACT1.includes(state.scene)?'ACT I':CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';delete view.dataset.area;view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
-function controls(eyebrow,title,body,buttons,face=null){panel.className='';document.querySelectorAll('.intent-pop').forEach(e=>e.remove());if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=e=>{if(mode==='camp'&&!label.startsWith('Sound')&&!label.startsWith('Effects'))sfx('select');return fn.call(b,e)};else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=HEROES[combat.heroes[combat.actor]?.id]?.face;if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
+function controls(eyebrow,title,body,buttons,face=null){panel.className='';panel.scrollTop=0;document.querySelectorAll('.intent-pop').forEach(e=>e.remove());if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=e=>{if(mode==='camp'&&!label.startsWith('Sound')&&!label.startsWith('Effects'))sfx('select');return fn.call(b,e)};else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=HEROES[combat.heroes[combat.actor]?.id]?.face;if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
  if(mode==='encounter'){if(turnLock?.c!==combat)turnLock={c:combat,h:0};turnLock.h=Math.max(turnLock.h,panel.offsetHeight);panel.style.minHeight=turnLock.h+'px'}}
 // In battle the command panel keeps the tallest size it has reached, so it never jumps between steps or heroes.
 let turnLock=null;addEventListener('resize',()=>{turnLock=null});
@@ -125,11 +125,11 @@ const AREAS_WALKED=['village','cartroad','riverside','tollhouse','pond','mill','
 function partyArea(){if(mode==='field'&&field?.area)return field.area;const p=state.position?.area,s=SCENE_AREA[state.scene]||state.scene;return AREAS_WALKED.includes(p)?p:AREAS_WALKED.includes(s)?s:null}
 // The guidance itself: {text} for the Quest panel, plus the area and the step for the Continue line.
 function guide(area=partyArea()){try{const o=objective(),step=area&&area!==o.area?routeStep(area,o.area):null;
- return {o,area,step,text:step?step+'.'+(o.goal?' '+o.goal+'.':''):o.here}}catch{return null}}
+ return {o,area,step,text:step?step.replace(/\.$/,'')+'.'+(o.goal?' '+o.goal.replace(/\.$/,'')+'.':''):o.here}}catch{return null}}
 // The title's Continue line: where the party stands, then the one thing to do next.
 const AT={village:'In Aster',cartroad:'On East Cart Road',riverside:'On the Reedbank',tollhouse:'In the old tollhouse',pond:'At Mill Pond',mill:'At the old mill',sky:'On the sky road',grain:'On the Grain Road',saltCliff:'On the Cliff Road',saltVillage:'In Saltmere Village',saltFlats:'On the Salt Flats',saltHarbour:'At the harbour',saltLight:'On the breakwater',dChannel:'On the station roof',dGallery:'In the Roof Gallery',dPipes:'In the Pipe Hall',dVaults:'In the Ledger Vaults',dEngine:'In the Engine Deep'};
 function nextStep(){const g=guide();if(!g?.text)return '';
- return (AT[g.area]?AT[g.area]+'. ':'')+'Next: '+g.text.charAt(0).toLowerCase()+g.text.slice(1)}
+ return g.text}
 function titleNow(){
  cancelAnimationFrame(raf);
  held.clear();
@@ -143,16 +143,25 @@ function titleNow(){
  </div>`;
  const [chapter, destination] = titleChapter();
  const startOver = () => {
-  if(!confirm('Start again at the festival and replace this device’s saved game?'))return;
-  const {mute,musicVolume,effectsVolume}=state;
+  const ask=document.createElement('dialog');
+  ask.className='road-book restart';ask.setAttribute('aria-labelledby','reset-title');
+  ask.innerHTML='<strong id="reset-title">Start a new adventure?</strong><p>This will replace your saved adventure on this device, including your skills and discoveries.</p><nav><button autofocus>Keep playing</button><button>Replace save</button></nav>';
+  ask.onkeydown=e=>e.stopPropagation();
+  ask.onclose=()=>ask.remove();
+  ask.querySelector('button').onclick=()=>ask.close();
+  ask.querySelector('button:last-child').onclick=()=>{ask.close();resetAdventure()};
+  document.body.append(ask);ask.showModal();
+ };
+ const resetAdventure=()=>{
+  const {mute,musicVolume,effectsVolume,fast}=state;
   pendingLevelUp=null;
   state=fresh();
-  Object.assign(state,{mute,musicVolume,effectsVolume});
+  Object.assign(state,{mute,musicVolume,effectsVolume,fast});updateSkillBadge();
   migrateSave();
   save();
   newGame();
  };
- controls(returning?chapter:'','',returning?destination+'<span class="opening-next">'+nextStep()+'</span>':'',[
+ controls(returning?chapter:'','',returning?(AT[partyArea()]||destination)+'<span class="opening-next">'+nextStep()+'</span>':'',[
   [returning?'Continue':'Begin adventure',()=>{sfx('ring');resume()}],
   ...(returning?[['New adventure',startOver]]:[])
  ]);
@@ -348,8 +357,8 @@ function useSpot(f,s){
 function spotAnchor(s){return s.el||(s.sprite?document.getElementById(s.sprite):null)}
 function positionFieldPrompt(f){
  if(!f.prompt||f.prompt.hidden||mode!=='field')return;
- const fallback=!ACT1.includes(f.area)&&touchLayout.matches&&panel.dataset.kind==='field'&&panel.querySelector('.actions button');
- if(fallback&&fallback.textContent===f.spot.label)fallback.hidden=true;
+ const fallback=panel.dataset.kind==='field'&&[...panel.querySelectorAll('.actions button')].find(b=>b.textContent===f.spot?.label);
+ if(fallback)fallback.hidden=true;
  const stage=view.getBoundingClientRect(),frame=view.parentElement.getBoundingClientRect();
  const r=spotAnchor(f.spot)?.getBoundingClientRect();
  const x=r?r.left+r.width/2:stage.left+stage.width*f.spot.x/100;
@@ -410,6 +419,8 @@ function fieldText(message=''){
 const questToggle=document.querySelector('#quest-toggle');
 function showObjective(open) {
  field.showGoal=open;
+ const heading=panel.querySelector('h2');
+ if(heading&&heading.textContent.toLowerCase()===areas[field.area].name.toLowerCase())heading.textContent='Current objective';
  questToggle.setAttribute('aria-expanded',String(open));
  panel.classList.toggle('compact-field',!open);
  positionFieldPrompt(field);
@@ -419,8 +430,8 @@ function controlsHint(){
  showObjective(field.showGoal!==false);
  positionFieldPrompt(field);
  if(pendingLevelUp!==null)levelUp(pendingLevelUp);
- const tip=matchMedia('(pointer:coarse)').matches?'Tap where to walk · drag to steer':'Arrow keys / WASD to walk · E to act · or click where to go';
- hint.textContent=tip;const t=document.createElement('small');t.className='controls-hint';t.textContent=tip;panel.append(t)
+ const tip=matchMedia('(pointer:coarse)').matches?'Tap to walk or drag to steer':'Move with arrows or WASD · E to interact';
+ hint.textContent=tip;if(state.joined||field.area!=='village')return;const t=document.createElement('small');t.className='controls-hint';t.textContent=tip;panel.append(t)
 }
 function openField(area,edge=null,msg='',after=null){gate([...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(DROWNED.includes(area)?drownNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
 function openFieldNow(area,edge=null,msg=''){
@@ -1106,7 +1117,8 @@ function campMenu(msg=''){if(menuFrom==='field')return fieldMenu(msg);if(field?.
 function campParty(){if(typeof salt==='function'&&salt()?.arrived)return saltCampParty();let pick=[...state.party];const order=partyIds();
  const draw=()=>controls('Camp · Party',pick.length===3?'Party of three':'Choose '+(3-pick.length)+' more',order.map(h=>'<span class="'+(pick.includes(h)?'pick':'')+'">'+HEROES[h].name+' '+HEROES[h].role+'</span>').join(' · '),[...order.map(h=>[(pick.includes(h)?'✓ ':'')+HEROES[h].name,()=>{pick=pick.includes(h)?pick.filter(x=>x!==h):pick.length<3?order.filter(x=>pick.includes(x)||x===h):pick;draw()}]),['Done',()=>{if(pick.length!==3)return;state.party=pick;save();campMenu('Fighting: '+nameList(pick)+'.')}]]);draw()}
 function campTech(h=null){
- if(!h)return controls('Camp · Techniques','Techniques','Each hero has one technique. Swap them freely here: the next screen previews what each one does.',[...partyIds().filter(k=>k!=='rowan'||state.tech?.earned?.rowan).map(k=>[HEROES[k].name+': '+techOf(k),()=>campTech(k)]),['Back',()=>campMenu()]]);
+ if(!h){controls('Camp · Techniques','Techniques','Choose a hero to compare and equip techniques.',[...partyIds().filter(k=>k!=='rowan'||state.tech?.earned?.rowan).map(k=>[HEROES[k].name+': '+techOf(k),()=>campTech(k)]),['Back',()=>campMenu()]]);
+ if(menuFrom==='field')panel.classList.add('party-menu','tech-list');return}
  const opts=techOptions(h),active=techOf(h);
  controls('Camp · Techniques',HEROES[h].name,TECH[h][active],[...opts.map(o=>[o,()=>{if(h==='mara')state.upgrade=o;else (state.tech??={})[h]=o;save();campTech(h);panel.querySelector('.equipped')?.focus({preventScroll:true})}]),['Back',()=>campTech()]],HEROES[h].face);
  panel.classList.add('technique-card');
