@@ -701,7 +701,7 @@ function saltTagBrine(c,H,lines){
  const f=c.foes.find(foe=>foe.hp>0&&foe.plan?.windup);
  if(!f)return false;
  c.tagged=true;
- const i=c.actor,old=document.getElementById('unit-'+i),b=HEROES.brine,hp=b.hp+6*growth();
+ const i=c.actor,old=document.getElementById('unit-'+i),b=HEROES.brine,hp=b.hp+6*growth()+Trails.bonus('brine');
  c.heroes[i]={id:'brine',name:b.name,hp,max:hp,atk:b.atk,down:0,bleed:0,ring:0,prep:0};
  c.cd[i]=0;c.party[i]='brine';
  const el=unit(i,b.art,parseFloat(old.style.left),parseFloat(old.style.bottom),parseFloat(old.style.height));
