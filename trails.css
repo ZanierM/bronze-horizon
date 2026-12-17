@@ -1,0 +1,40 @@
+#view.field .trail-find{width:clamp(23px,4.2%,48px);overflow:visible;filter:drop-shadow(0 2px 1px #24132675)}
+.trail-find svg{display:block;width:100%}
+.trail-find:after{content:'✦';position:absolute;right:0;top:-45%;font:700 17px Georgia;color:#ffef95;text-shadow:0 1px 2px #4a250f,0 0 6px #ffc84b}
+.trail-find.interact-ready:after{color:white}
+@media(prefers-reduced-motion:no-preference){
+ .trail-find:after{animation:trail-glint 2.6s ease infinite}
+ @keyframes trail-glint{0%,100%{opacity:.35;scale:.7}45%{opacity:1;scale:1.14}}
+}
+.trail-box{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(94vw,530px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:16px 20px;color:#ffefd4;background:linear-gradient(155deg,#273452,#131b32);border:2px solid #efbe72;border-radius:9px;box-shadow:inset 0 0 0 3px #50394a,0 15px 45px #080a21a8;font:17px/1.35 Georgia,serif}
+.trail-box::backdrop{background:#080d23aa}
+.trail-head,.trail-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.trail-head small{color:#efc682;font:600 12px system-ui;letter-spacing:.09em;text-transform:uppercase}
+.trail-box h2{font:700 25px Georgia;color:#ffda93;margin:6px 0}
+.trail-box p{margin:6px 0 12px;line-height:1.3}
+.trail-box button{min-height:38px;min-width:0;margin:0;background:#303e60;color:#fff1d3;border:1px solid #bc9863;border-radius:5px;box-shadow:none;font:600 15px Georgia;padding:7px 11px;touch-action:manipulation;cursor:pointer}
+.trail-box button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.trail-box button:enabled:hover,.trail-actions button:enabled{background:#f3cf89;color:#312033}
+.trail-actions button{flex:1 1 125px}
+.trail-actions button:disabled{opacity:.55}
+.trail-board:not(:empty){display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#0b1226;padding:6px;border-radius:6px;margin:8px auto;max-width:345px}
+.trail-board button{padding:0;font:24px Georgia,serif;height:clamp(36px,8vh,52px);min-height:34px;color:#ffdc82;background:#384d6a}
+.trail-board button:disabled{opacity:1;border-color:#455473;background:#202e48}
+.trail-board .rock:disabled{background:repeating-linear-gradient(145deg,#10172a 0 4px,#192035 4px 6px);border-color:#151b31}
+.trail-board .traveller:disabled{background:#397670;color:white}
+.trail-board .vault:disabled{border-color:#ba874a}
+#view.trail-fight .foe,#view.trail-fight .road-wolf{filter:hue-rotate(157deg) saturate(.76) drop-shadow(0 2px 3px #291730)}
+@media(max-height:480px){
+ .trail-box{padding:8px 14px;font-size:15px}
+ .trail-box h2{margin:0;font-size:20px}
+ .trail-box p{margin:4px 0}
+ .trail-box button{min-height:32px}
+ .trail-board:not(:empty){margin:4px auto;gap:3px;padding:3px}
+}
+@media(max-width:480px){.road-book nav{display:grid;grid-template-columns:1fr 1fr}.road-book nav button{min-width:0}}
+.trail-board svg{display:block;width:30px;height:24px;margin:auto}
+.trail-board .trail-rowan{display:block;width:32px;height:32px;margin:auto;background:url(assets/rowan-walk9.webp) 28.571429% 0/800% 400%;image-rendering:pixelated}
+.trail-board:focus{outline:none}
+.trail-board button:enabled{border-color:#f8cf7c;background:#445c78}
+.road-book p.trail-progress{margin-top:12px;background:linear-gradient(to right,#72c3af var(--done),#475375 var(--done)) left bottom/100% 3px no-repeat,#233052;display:flex;align-items:center;justify-content:space-between;padding:9px 8px 11px;font-size:14px;border:0}
+.road-book .trail-progress b{font-size:16px}

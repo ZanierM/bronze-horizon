@@ -43,12 +43,12 @@ function openRoadBook(fromTitle=false){
  const {story,jobs}=roadNotes(state,area);
  const dlg=document.createElement('dialog');
  dlg.className='road-book';dlg.setAttribute('aria-label','Rowan’s journal');
- dlg.innerHTML='<header><strong>Rowan’s journal</strong><button type="button">Close</button></header><nav><button>Catch up</button><button>Errands</button><button>Story</button></nav><section tabindex="0" aria-live="polite"></section>';
+ dlg.innerHTML='<header><strong>Rowan’s journal</strong><button type="button">Close</button></header><nav><button>Catch up</button><button>Errands</button><button>Story</button><button>Secrets</button></nav><section tabindex="0" aria-live="polite"></section>';
  const body=dlg.querySelector('section'),tabs=[...dlg.querySelectorAll('nav button')];
  tabs[1].textContent+=' · '+jobs.length;
  function entry(label,text){
   const p=document.createElement('p'),b=document.createElement('b');
-  b.textContent=label;p.append(b,document.createTextNode(text));body.append(p);
+  b.textContent=label;p.append(b,document.createTextNode(text));body.append(p);return p;
  }
  function show(i){
   tabs.forEach((t,k)=>t.setAttribute('aria-pressed',String(i===k)));
@@ -62,7 +62,7 @@ function openRoadBook(fromTitle=false){
     const route=area===to?'Here':routeStep(area,to);
     entry(areas[to]?.name||to,task+' '+(area===to?'You’re here.':route?route+'.':'No open route from here yet.'));
    }
-  }else story.forEach(row=>entry(...row));
+  }else if(i===3)Trails.notes(entry,area);else story.forEach(row=>entry(...row));
   body.scrollTop=0;
  }
  tabs.forEach((t,i)=>t.onclick=()=>show(i));

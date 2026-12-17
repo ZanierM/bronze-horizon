@@ -475,7 +475,7 @@ function openFieldNow(area,edge=null,msg=''){
   f.target=f.next=f.tapSpot=null;f.vx=f.vy=0;
   persistField();useSpot(f,f.spot);
  });
- view.append(prompt);LivingWorld.start(f);
+ view.append(prompt);Trails.mount(f);LivingWorld.start(f);
  setFieldSpot(f,spotAt(f,x,y));f.cam=null;camera(f);panelSide(f);updateRouteLabel(f);talkMarks(f);
  fieldText(msg||f.firstNote||'');controlsHint();persistField();
  function aim(e){const r=view.getBoundingClientRect(),x=clamp((e.clientX-r.left)*100/r.width,1,99),raw=(e.clientY-r.top)*100/r.height;if(area==='riverside')return riverAim(f,x,raw);const tx=keepOnStage(f,area==='grain'?Math.min(x,grainLimit()):x),floor=floorOf(area,tx,f.y);f.next=null;f.target={x:tx,y:clamp(raw,floor.back,floor.front)}}
