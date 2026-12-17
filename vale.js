@@ -599,7 +599,7 @@ function setupTollhouse(f) {
  // the shut, bolted door is painted into the room; once unbolted it stands open onto the reedbank
  // The open ledger is painted on the desk. Use its bounds to anchor the action prompt.
  const ledger=prop('keeper-ledger',34,48.5,7.8,'',405,3.8);
- if (v.door) prop('daylight', 88.38, 69.41, 10.29, '<img src="' + art.tollDoorOpen + '" alt="">', 300, 38.82);
+ if (v.door) revealTollDoor(false);
  f.spots = [
   {x: 7, r: 5, label: 'Out to the cart road', prompt:'Exit to the cart road', act: () => go('cartroad', 29, 77)},
   {x: 34, r: 6, el:ledger, label: 'Read the keeper’s ledger', act: ledgerRead},
@@ -731,8 +731,12 @@ function ledgerRead() {
   {...ROWAN, text: v.oren ? 'Oren said nobody could close a road alone. This is what that looked like.' : 'Somebody went to a lot of trouble to make sure everyone agreed.'}],
   () => { vset('ledger'); award('ledger', 20, 'Read the three-seal ledger'); backToField() });
 }
+function revealTollDoor(animate){
+ const door=prop('daylight', 88.38, 69.41, 10.29, '<img src="' + art.tollDoorOpen + '" alt="">', 300, 38.82);
+ if(animate)sceneryMotion(door,[{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 0 0 0)'}],460);
+}
 function unbolt() {
- say([{text: 'The bolt is stiff with rust. Mara sets a boot against the frame and Rowan hauls. It shrieks back, and the door swings open on the reedbank.', fx: () => sfx('smash')}],
+ say([{text: 'The bolt is stiff with rust. Mara sets a boot against the frame and Rowan hauls. It shrieks back, and the door swings open on the reedbank.', fx: () => {sfx('smash');revealTollDoor(true)}}],
   () => { vset('door'); award('door', 15, 'Opened the tollhouse side door'); openField('tollhouse', null, 'Daylight and the smell of river mud. The door will stay open: a short way between the cart road and the reedbank.') });
 }
 function nellTalk() {
@@ -800,7 +804,7 @@ function sluiceLook() {
 }
 function freeWheel() {
  say([{text: 'Mara sets her boots on the walkway, hooks the hammer’s claw into the thorns and heaves.', fx: () => sfx('smash')},
-  {text: 'The jam tears free. The wheel shudders, catches, and turns. Water pours down the race towards Aster.', fx: () => { view.querySelector('.thorns')?.remove(); view.style.backgroundImage='url('+art.mill+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);paintMillWheel(true); sfx('wind') }},
+  {text: 'The jam tears free. The wheel shudders, catches, and turns. Water pours down the race towards Aster.', fx: () => { const briars=view.querySelector('.thorns');sceneryMotion(briars,[{opacity:1},{opacity:0,translate:'0 12px'}],320).then(()=>briars?.remove()); view.style.backgroundImage='url('+art.mill+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);paintMillWheel(true); sfx('wind') }},
   {...MARA, text: 'Listen to that. That’s what this valley sounds like when it’s working.'}],
   () => { vset('wheel'); vset('flourSent'); award('wheel', 20, 'Restarted the mill wheel'); openField('mill', null, 'The wheel turns. Downstream, the river is rising back up its wall.') });
 }

@@ -295,6 +295,11 @@ const skyGoal=()=>state.bramAtRail?'Walk west to Bram at the bridge rail. Ilyan 
 // Using a spot remembers it, so the talk marker over that person goes until they have something new to say.
 function useSpot(f,s){
  if(s.when&&!s.when())return;
+ f.vx=f.vy=0;f.next=f.target=f.tapSpot=null;
+ if(Math.abs(s.x-f.x)>.25){
+  f.face=Math.sign(s.x-f.x);f.heading=1;
+  place(f.hero,f.x,f.y,f.face,1,1);
+ }
  (state.seen??={})[f.area+'|'+s.label]=1;
  save();
  if(/ledger|notice|order|letter/i.test(s.label))sfx('page');
@@ -442,6 +447,7 @@ function openFieldNow(area,edge=null,msg=''){
   if(area==='village')aimAtVillager(f,e);
   if(VALE.includes(area)&&!f.tapSpot)aimAtProp(f,e);
   if(ACT1.includes(area)||area==='sky'||area==='grain')aimAtFieldObject(f,e);
+  if(f.tapSpot&&!f.next&&area!=='riverside')approachSpot(f,f.tapSpot);
   const end=f.next || f.target;
   if(end){const lane=floorOf(area,end.x,end.y);end.y=clamp(end.y,lane.back,lane.front)}
   if(end){const mark=document.createElement('i');mark.className='walk-mark';mark.setAttribute('aria-hidden','true');mark.style.left=end.x+'%';mark.style.top=end.y+'%';view.append(mark);setTimeout(()=>mark.remove(),850)}
@@ -490,6 +496,18 @@ function look(x=null){if(!field||mode==='field'&&x!==null)return;view.style.tran
 // Ground footprints in stage percentages, independent of screen zoom. Each entry
 // describes left/right edges, the nearest safe foot line and a short approach.
 // Only solid bases divert the path. Signs, coins, marks and flat hatches stay passable.
+// Pick the near side first. Keep the endpoint within the actual interaction
+// radius even when a narrow lane or the edge of the stage limits approach.
+function approachSpot(f,s){
+ const reach=Math.max(0,s.r-.2),side=f.x<s.x?-1:1;
+ const width=(spotAnchor(s)?.offsetWidth||0)*50/view.clientWidth;
+ const gap=Math.min(reach,Math.max(2.5,width+1.6,Math.abs(f.target.x-s.x)));
+ for(const offset of [gap*side,-gap*side,0]){
+  const x=keepOnStage(f,clamp(s.x+offset,2,98));
+  const lane=floorOf(f.area,x,s.y),y=clamp(s.y,lane.back,lane.front);
+  if(Math.abs(y-s.y)<10.9&&Math.abs(x-s.x)<=s.r){f.target={x,y};return}
+ }
+}
 function solidBases(area){
  const v=state.v||{},s=state.saltmere||{},d=state.drowned||{};
  switch(area){
@@ -500,7 +518,7 @@ function solidBases(area){
   ...(!v.flourSent?[[15,33,70,6]]:[]),
   ...(!v.hounds?[[54,66,65,4]]:v.horse==='saved'&&!v.flourSent?[[7,18,70,5]]:[])];
  case 'mill':return [[46,51,73,3]];
- case 'tollhouse':return [[24,44,75,3],[46,58,75,3]];
+ case 'tollhouse':return [[23,44,76,5],[46,58,76,4],[71,82,76,4]];
  case 'grain':return [[6,20,74,4],[25,39,74,4],[42,56,74,4]];
  case 'saltVillage':return [[65,72,76,3],...(state.choice==='family'?[]:[[72,85,76,3]])];
  case 'saltFlats':return [[39,55,78,4]];
@@ -508,9 +526,9 @@ function solidBases(area){
  case 'saltLight':return s.cantor?[]:[[52,58,78,3]];
  case 'dChannel':return d.ione&&!d.stores&&s.recruit==='pell'?[[73,79,73,3]]:[];
  case 'dGallery':return d.ione&&!d.stores&&s.recruit==='wenna'?[[76,82,70,3]]:[];
- case 'cRow':return [[30,35,79,2]];
- case 'cFoundry':return [[43,56,83,2]];
- case 'cHall':return [[40,46,78,2]];
+ case 'cRow':return city().bunk?[]:[[61,67,79,4]];
+ case 'cFoundry':return [[41,59,87,5]];
+ case 'cHall':return [[69,94,82,5]];
  case 'dPipes':return d.tide==='low'?[]:[[38,44,56.5,2],[59,65,56.5,2]];
  case 'dVaults':return d.divers&&d.ledger&&d.tide==='low'?[[8,17,71,3],[40,47,71,3]]:[];
  default:return [];
@@ -572,7 +590,7 @@ function tick(now){
  const len=Math.hypot(dx,dy)||1,k=1-Math.exp(-(dx||dy?(dx*f.vx+dy*f.vy<0?42:20):56)*dt);
  f.vx+=(speed*dx/len-f.vx)*k;f.vy+=(speed*dy/len-f.vy)*k;
  let nx=clamp(f.x+f.vx*dt,1,f.area==='grain'?grainLimit():99);if(f.area==='riverside')nx=riverX(f,nx);nx=keepOnStage(f,nx);let fl=floorOf(f.area,nx,f.y),ny=clamp(f.y+f.vy*dt*ratio,fl.back,fl.front);
- if(f.target&&(f.target.x-f.x)*(f.target.x-nx)+(f.target.y-f.y)*(f.target.y-ny)/(ratio*ratio)<=0){nx=f.target.x;ny=f.target.y;f.target=null;f.vx=f.vy=0}
+ if(f.target&&Math.abs(f.target.x-f.x)<=Math.abs(f.vx*dt)+.08&&(f.target.x-f.x)*(f.target.x-nx)+(f.target.y-f.y)*(f.target.y-ny)/(ratio*ratio)<=0){nx=f.target.x;ny=f.target.y;f.target=null;f.vx=f.vy=0}
  if(nxSnap){nx=nxSnap.x;ny=nxSnap.y}
  // Arrival snapping and inertial steering must obey the same limits as keys.
  nx=keepOnStage(f,nx);
@@ -749,6 +767,12 @@ function giveSpeakerSpace(f,moving){
    if(x<3||x>97||Math.abs(f.x-x)<(stageParty?5.6:4.6)||blocked(x,track.y))continue;
    const lane=floorOf(f.area,x,track.y);
    if(track.y<lane.back||track.y>lane.front)continue;
+   let clear=true;
+   for(let i=.5;i<Math.abs(delta);i+=.5){
+    const mid=floorOf(f.area,track.x+Math.sign(delta)*i,track.y);
+    if(track.y<mid.back||track.y>mid.front){clear=false;break}
+   }
+   if(!clear)continue;
    companion.style.setProperty('--aside',delta+'%');
    break;
   }

@@ -190,7 +190,7 @@ function setupDrowned(f){
   if(!d.lampreys)spawn('lampreys',58,'lamprey','Silt lampreys','A grey knot is writhing on the plates.',false,15);
   const brine=actor('brine',82.5,'salt-brine-steps');
   spot(82.5,'Talk to Brine',brineAtBoat,brine);
-  if(d.ione&&!d.stores&&drownRecruit()==='pell')spot(76,'Pell · Haul the boat’s stores up',pellStores,findable(item('drown-sacks',76,4.2),()=>!stn().stores));
+  if(d.ione&&!d.stores&&drownRecruit()==='pell')spot(76,'Pell · Haul the boat’s stores up',pellStores,findable(Object.assign(item('drown-sacks',76,4.2),{id:'boat-stores'}),()=>!stn().stores));
   if(d.engine&&!d.bell)spot(72,'Climb to the bell cage',bellScene,findable(fieldFeature(72,y-8,6,14),()=>!stn().bell));
   if(d.done)spot(72,'Look east along the causeway',showDrownEnding,fieldFeature(72,y-8,6,14));
  }
@@ -320,7 +320,7 @@ function pellStores(){
   {...PELL,text:'The keepers are on half rations and we’ve a boat full of salt fish and hardtack.'},
   {...BRINE,text:'That’s my boat’s stores, carter.'},
   {...PELL,text:'Then I’ll carry them, and you can tell me off on the way.'},
-  {text:'Pell shoulders two crates at once and climbs down the hatch ladder. Brine follows with the third, still complaining.'},
+  {fx:()=>{const sacks=document.getElementById('boat-stores');sceneryMotion(sacks,[{opacity:1},{translate:'0 -16px',opacity:0}],380).then(()=>sacks?.remove())},text:'Pell shoulders two crates at once and climbs down the hatch ladder. Brine follows with the third, still complaining.'},
   {...BRINE,text:'Keep a ration tin back for whoever’s sitting out a fight. Resting’s easier on a full stomach.'}
  ],()=>drownReturn({stores:true},'Pell carried the boat’s stores down to the keepers.'+keepsakeNote('hardtack'),20));
 }
