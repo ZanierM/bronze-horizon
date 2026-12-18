@@ -16,30 +16,27 @@ function paintTurnOrder(c){
  heroes.sort((x,y)=>(y.i===c.actor)-(x.i===c.actor));
  const icons=[...heroes.map(({h,i})=>({name:h.name,key:HEROES[h.id].face,portrait:true,active:i===c.actor,available:!!c.acted&&i!==c.actor})),
   ...pendingFoes(c).filter(willAct).map(f=>{
-   const face=speakerPortraits[f.short];
-   return {name:f.short,key:face||f.art,portrait:!!face,active:f.i===c.enemyIndex};
+   const face=({dace:'daceFace',cutter:'cutterFace'})[f.k]||speakerPortraits[f.name]||speakerPortraits[f.short];
+   return {name:f.short,danger:!!BossView.risk(c,f),key:face||f.art,portrait:!!face,active:f.i===c.enemyIndex};
   })];
  const label=icons.map(({name,active,available})=>name+(active?' acting':available?' available':'')).join(', ');
  rail.setAttribute('aria-label','Round '+c.round+'. '+(label?'Turn order: '+label:'Round resolving'));rail.title=rail.getAttribute('aria-label');
  rail.hidden=!icons.length;
  const acting=icons.find(i=>i.active);
  const turn=document.createElement('b');turn.className='turn-label';turn.textContent='Round '+c.round+(acting?' · '+acting.name:'');
- const shown=c.quietHUD?icons.slice(0,4):icons;
- rail.replaceChildren(...shown.map(({name,key,portrait,active,available})=>{
+ rail.classList.toggle('long-order',icons.length>5);
+ rail.replaceChildren(...icons.map(({name,key,portrait,active,available,danger})=>{
   const tile=document.createElement('span'),img=document.createElement('img');
   tile.classList.toggle('portrait',!!portrait);tile.classList.toggle('current',!!active);tile.classList.toggle('available',!!available);
+  tile.classList.toggle('hostile',danger!==undefined);tile.classList.toggle('severe',!!danger);
   tile.dataset.combatant=name;img.src=art[key];img.alt='';tile.title=name+(active?' · acting':available?' · available':'');tile.append(img);
   return tile;
  }));
  rail.append(turn);
- if(shown.length<icons.length){
-  const more=document.createElement('small');more.className='turn-more';more.textContent='+'+(icons.length-shown.length);
-  rail.append(more);
- }
 }
 // In battle the label names only the place, in title case: the enemy's name is on its health plate.
 const placeName=l=>l.split(' · ')[0].toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
-function clearOrder(){view.querySelector('.turn-diamonds')?.remove();view.querySelector('.enemy-health')?.remove()}
+function clearOrder(){view.querySelectorAll('.boss-entry,.boss-fragment,.part-mark').forEach(e=>e.remove());view.querySelector('.turn-diamonds')?.remove();view.querySelector('.enemy-health')?.remove()}
 // Affinities: Forge beats Steel, Steel beats Wild, Wild beats Forge. A hero's strong hit deals ×1.25, a weak one ×0.8.
 // Only the heroes' attacks use it: the party is fixed in most fights, so it says who should strike, not who suffers.
 const AFF={rowan:'steel',mara:'forge',ilyan:'wild',tessa:'wild'},BEATS={forge:'steel',steel:'wild',wild:'forge'};
@@ -95,7 +92,7 @@ function startBattleNow(key,o={}){cancelAnimationFrame(raf);panel.replaceChildre
  mode='encounter';score.battle(c);busy=false;selectSkill=false;screen(D.bg(o),placeName(D.label(o)));view.querySelector('.badge')?.classList.add('battle-place');view.classList.add('battlefield',...(D.classes?.(o)||[]));
  foes.forEach((f,i)=>{const el=unit(f.uid,f.art,f.x,f.bottom,f.h);el.classList.add(...(f.cls||[]));el.dataset.k=f.k;if(f.fh)el.style.setProperty('--fh',f.fh+'%');el.onclick=()=>pickFoe(i)});
  heroes.forEach((h,i)=>{const [x,b,ht]=D.heroAt(i,o);const el=unit(i,HEROES[h.id].art,x,b,ht);if(D.heroClass)el.classList.add(D.heroClass)});
- D.layout?.(c);Records.witness(c);
+ D.layout?.(c);Records.witness(c);BossView.start(c);
  // A fight can open with a story beat (a recruit's first move) before round 1.
  const opening=D.opening?.(c);
  if(opening)opening.then(()=>{if(combat===c)newRound(c)});else newRound(c)}
@@ -232,7 +229,7 @@ function fitCommandBar(){const c=combat,frame=view.parentElement,row=panel.query
  if(n.w>cap+1){row.classList.add('tight');n=need()}
  if(n.over&&n.w>(c.barW||0)){c.barW=Math.min(n.w,cap);frame.style.setProperty('--bar-w',c.barW+'px')}}
 // Use the encounter's wording so previews and markers describe the same plan.
-const intentLabel=(c,f)=>c.def.markText?.(c,f)||f.plan.chip;
+const intentLabel=(c,f)=>f.k==='bell'&&c.silent?'Muffled this round':f.k==='bell'&&f.plan.act==='signal'&&c.clapperBroken?'Broken signal':c.def.markText?.(c,f)||f.plan.chip;
 const counterResult=p=>/^(Sweep broken|Pressure vented|Valve jammed|Flare blown out|Shaken off)$/.test(p.chip||'');
 function threatLine(c,hint){
  if(c.step==='target'&&c.foes[c.sel]?.hp&&c.enemyIndex==null){
@@ -262,7 +259,7 @@ function showBattleIntent(c,tip=''){
  summary.setAttribute('aria-label',label.textContent+' · Enemy details');
  // The disclosure holds the full enemy list, including HP and the names of secondary attackers.
  const lines=visibleFoes(c).map(f=>{
-  const chip=f.i>=(c.enemyIndex??0)&&f.plan?.chip?intentLabel(c,f):'Already acted';
+  const chip=!c.earlyResolved&&f.i>=(c.enemyIndex??0)&&f.plan?.chip?intentLabel(c,f):'Already acted';
   const hp=c.quietHUD?' <small>'+f.show+'/'+f.max+' HP</small>':'';
   if(!hp&&label.textContent.endsWith(f.short+' · '+chip))return '';
   return '<span class="intent-entry"><b>'+f.short+'</b> · '+chip+hp+'</span>';
@@ -298,7 +295,7 @@ function placeIntentPop(){
  const F=frame.getBoundingClientRect(),P=panel.getBoundingClientRect(),vis=e=>e.offsetParent&&!e.hidden;
  const rects=(sel,w)=>[...view.querySelectorAll(sel)].filter(vis).map(e=>({r:e.getBoundingClientRect(),w,foe:w>=10}));
  const things=[...[...view.querySelectorAll('img.unit')].filter(e=>vis(e)&&!/^unit-\d$/.test(e.id)).map(e=>({r:e.getBoundingClientRect(),w:10,foe:true})),
-  ...rects('.intent',10),...rects('.enemy-plate',10),...rects('.target-ring',14),...rects('.threat',6),...rects('.turn-diamonds',3),...rects('.turn-label',3),
+  ...rects('.foe-list',10),...rects('.intent',10),...rects('.enemy-plate',10),...rects('.target-ring',14),...rects('.threat',6),...rects('.turn-diamonds',3),...rects('.turn-label',3),
   ...[...view.querySelectorAll('img.unit')].filter(e=>vis(e)&&/^unit-\d$/.test(e.id)).map(e=>({r:e.getBoundingClientRect(),w:1}))].filter(t=>t.w);
  const hudTop=Math.max(F.top+8,...[...view.querySelectorAll('.enemy-health,.badge')].filter(vis).map(e=>e.getBoundingClientRect().bottom+6));
  const left=F.left+8,floor=P.top-6,over=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
@@ -346,6 +343,8 @@ function cycleFoe(d){const c=combat,n=c.foes.length;for(let k=1;k<=n;k++){const 
 function pickFoe(i){const c=combat;if(!c?.def||mode!=='encounter'||busy||c.step!=='target'||c.foes[i].hp<=0||c.foes[i].hidden)return;if(c.sel===i)return;c.sel=i;renderTarget()}
 document.addEventListener('keydown',e=>{
  if(mode!=='encounter'||!combat?.def||busy||e.defaultPrevented)return;
+ if(e.target.closest?.('.foe-list')&&['Enter',' '].includes(e.key))return;
+ if(e.key.toLowerCase()==='i'&&combat.quietHUD){e.preventDefault();BossView.inspect(combat);return}
  if(combat.step!=='target'){
   if(e.key==='Escape'){
    const detail=panel.querySelector('details[open]');
@@ -515,8 +514,8 @@ async function finishRound(c){
  if(c.bench?.length&&(c.round-1)%bellEvery()===0)await bellToll(c);
  if(combat!==c)return;
  newRound(c)}
-function foeDown(f){const el=document.getElementById('unit-'+f.uid);el?.animate([{opacity:1},{opacity:0,transform:'translateX(25%)'}],{duration:700,fill:'forwards'});el?.classList.remove(...[...(el?.classList||[])].filter(k=>k.startsWith('tell-')))}
-function clearMarks(){view.querySelectorAll('.intent,.threat,.cursor').forEach(e=>e.remove())}
+function foeDown(f){const el=document.getElementById('unit-'+f.uid);if(!BossView.fall(combat,f,el))el?.animate([{opacity:1},{opacity:0,transform:'translateX(25%)'}],{duration:700,fill:'forwards'});el?.classList.remove(...[...(el?.classList||[])].filter(k=>k.startsWith('tell-')))}
+function clearMarks(){view.querySelectorAll('.intent,.threat,.cursor,.part-mark').forEach(e=>e.remove())}
 function battleVictory(c){score.theme(null);busy=false;clearMarks();if(!c.practice)tipsLearned(c);return c.def.victory(c)}
 // The victory card: what the fight earned, how far it is to the next level, and any level gained. Every fight's
 // victory shows it and waits for Continue. rewards: [id, xp, label]; each pays once, so a rematch shows no XP.
@@ -626,7 +625,7 @@ function battleStats(c){
  const focused=c.step==='target'?c.foes[c.sel]:null;
  const plates=c.quietHUD?[foes.includes(focused)?focused:firstFoe].filter(Boolean):c.foes.filter(f=>!f.hidden);
  enemyHUD.innerHTML=plates.map(f=>'<div class="enemy-plate'+(c.step==='target'&&c.sel===f.i?' selected':'')+'"><strong>'+f.short+'</strong><small>HP '+f.show+'/'+f.max+'</small><meter aria-label="'+f.short+' health" min="0" max="'+f.max+'" value="'+f.show+'"></meter><div>'+(f.hp>0?(f.shell?tag(f.shellName||'Shell','shield'):'')+(f.exposed?tag(f.openTag||'Open','foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(D.foeTags?.(c,f)||''):tag('Beaten'))+'</div></div>').join('');
- CombatArt.plates(c,stats,enemyHUD,focused);
+ CombatArt.plates(c,stats,enemyHUD,focused);BossView.paint(c,enemyHUD,focused);
  if(c.acted&&!busy&&c.step==='cmd')c.heroes.forEach((hero,i)=>{
   if(hero.hp<=0||c.acted.has(i)||i===c.actor)return;
   const tile=stats.children[i],button=document.createElement('button');button.className='choose-hero';button.textContent='Use '+hero.name;
@@ -641,10 +640,14 @@ function placeEnemyHealth(){
  const top=badge.offsetTop+badge.offsetHeight+4;
  hud.style.top=top+'px';
  if(!rail)return;
- const h=hud.getBoundingClientRect(),r=rail.getBoundingClientRect();
- if(h.right>r.left-5&&h.top<r.bottom+5&&h.bottom>r.top){
-  hud.style.top=Math.ceil(top+r.bottom+5-h.top)+'px';
+ const h=hud.getBoundingClientRect();
+ let dy=0;
+ for(const part of [rail,rail.querySelector('.turn-label')]){
+  if(!part?.offsetHeight)continue;
+  const r=part.getBoundingClientRect();
+  if(h.right>r.left-5&&h.top+dy<r.bottom+5&&h.bottom+dy>r.top)dy=r.bottom+5-h.top;
  }
+ hud.style.top=Math.ceil(top+dy)+'px';
 }
 // Intent labels above enemies, a mark over each threatened hero, and the target cursor.
 // Which frame each animated enemy holds while it winds up (frame 0 otherwise).
@@ -660,7 +663,7 @@ function battleMarks(c){if(mode!=='encounter')return;
  clearMarks();
  placeEnemyHealth();
  const box=view.getBoundingClientRect(),placed=[],threats=new Map();
- const protectedBands=[...view.querySelectorAll('.badge,.turn-diamonds,.turn-label,.enemy-plate')].map(e=>e.getBoundingClientRect());
+ const protectedBands=[...view.querySelectorAll('.badge,.turn-diamonds,.turn-label,.enemy-plate,.foe-list')].map(e=>e.getBoundingClientRect());
  const above=(el,cls,text)=>{
   const r=el.getBoundingClientRect(),d=document.createElement('div');d.className=cls;d.textContent=text;
   const x=r.left+r.width/2-box.left;
@@ -687,7 +690,7 @@ function battleMarks(c){if(mode!=='encounter')return;
   el.classList.toggle('targeted',targetable&&c.sel===f.i);
   el.classList.toggle('dim',targetable&&c.sel!==f.i);
   if(f.hp<=0||f.hidden||!f.plan||f.i<(c.enemyIndex??0))return;
-  const p=f.plan,danger=isDanger(p);
+  const p=f.plan,danger=BossView.risk(c,f);
   if(p.tell)el.classList.add('tell-'+p.tell);
   pose(el,c.warden&&c.staggered?3:FOE_POSE[el.dataset.set]?.(p)||0);
   c.def.onMark?.(c,f,el);
@@ -708,7 +711,7 @@ function battleMarks(c){if(mode!=='encounter')return;
    ring.innerHTML='<span></span>';
    view.append(ring);
   }
-  if(!willAct(f)||c.def.noThreat?.(c,f))return;
+  if(c.earlyResolved||!willAct(f)||f.stunned||f.k==='bell'&&c.silent||c.def.noThreat?.(c,f))return;
   for(const t of new Set(p.targets||[p.t])){
    if(t==null||!c.heroes[t]?.hp)continue;
    const warnings=threats.get(t)||[];warnings.push({danger,label:f.short+' · '+label});threats.set(t,warnings);
@@ -722,7 +725,7 @@ function battleMarks(c){if(mode!=='encounter')return;
   marker.title=desc;marker.setAttribute('role','img');marker.setAttribute('aria-label',desc);
   if(count>1){const tally=document.createElement('span');tally.textContent=count;marker.append(tally)}
  }
- placeIntentPop();
+ BossView.marks(c);placeIntentPop();
 }
 addEventListener('resize',()=>{
  const c=combat;if(mode!=='encounter'||!c?.def)return;
