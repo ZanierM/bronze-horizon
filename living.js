@@ -284,6 +284,31 @@ const LivingWorld=(()=>{
    case 'cTower':flame(10,53,2);flame(26,53,2);birds(42,14,34);cloud(35,5,32);break;
   }
   if(!state.clearSky){
+   if(a==='cFoundry')effects.push(t=>{
+    for(let i=0;i<16;i++){
+     const u=(noise(i)+t*(.37+.3*noise(i+7)))%1;
+     rect(X([33,42,49][i%3])+Math.sin(i+t*3)*5,Y(43)-u*34,2,2,u<.5?'#ffc76dd0':'#ff854355')
+    }
+   });
+   if(a==='dPipes')effects.push(t=>{
+    for(const i of [19,47,83]){
+     const u=(noise(i)+t*.39)%1,y=Y(tide()==='high'?64:77);
+     if(u<.25)rect(X(i),y-68+1088*u*u,1,3,'#b0fffbab');
+     else if(u<.58){const w=2+24*(u-.25);rect(X(i)-w,y,w*2,1,u<.41?'#93efe39a':'#93efe345')}
+    }
+   });
+   if(['saltVillage','saltHarbour'].includes(a))effects.push(t=>{
+    for(let i=1;i<=15;i++){
+     const phase=t*1.4+i;
+     rect(X(100*noise(i))+6*Math.cos(phase),Y(94+5*noise(i+4)),6+5*Math.sin(phase),1,'#f7ffff72')
+    }
+   });
+   if(a==='grain'||a==='sky')effects.push(t=>{
+    for(let i=0;i<12;i++){
+     const x=(noise(i)*W+t*(19+13*noise(i+9)))%W;
+     rect(x,Y(16+52*noise(i+7))+6*Math.sin(i+t),a==='sky'?14:3,1,a==='sky'?'#fffffd59':'#ffe997bd')
+    }
+   });
    const wash=ctx.createLinearGradient(0,0,0,H);
    wash.addColorStop(0,evening?'#28205b68':rain?'#34447544':'#ffe49c12');
    wash.addColorStop(.56,evening?'#da6a393c':rain?'#4c669332':'#ffd68409');

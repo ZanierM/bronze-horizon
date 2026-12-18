@@ -413,7 +413,7 @@ function useSpot(f,s){
 }
 function spotAnchor(s){return s.el||(s.sprite?document.getElementById(s.sprite):null)}
 function positionFieldPrompt(f){
- if(!f.prompt||f.prompt.hidden||mode!=='field')return;
+ if(!f.prompt||f.prompt.hidden||mode!=='field')return FieldArt.placeMark(f);
  const fallback=panel.dataset.kind==='field'&&[...panel.querySelectorAll('.actions button')].find(b=>b.textContent===f.spot?.label);
  if(fallback)fallback.hidden=true;
  const stage=view.getBoundingClientRect(),frame=view.parentElement.getBoundingClientRect();
@@ -430,6 +430,7 @@ function positionFieldPrompt(f){
   if(label.right+6+width<=right)px=label.right+6;
   else py=label.bottom+height+6;
  }
+ px=FieldArt.clearMark(f,x,px,py,width,height,left,right);
  f.prompt.style.setProperty('--prompt-tail',clamp(x-px,12,width-12)+'px');
  f.prompt.style.left=px-stage.left+'px';
  f.prompt.style.top=py-stage.top+'px';
@@ -442,14 +443,15 @@ function positionFieldPrompt(f){
  }
  f.prompt.classList.toggle('under-panel',!panel.classList.contains('compact-field')&&!!panel.offsetParent&&q.left<P.right&&q.right>P.left&&q.top<P.bottom&&q.bottom>P.top);
  if(fallback&&f.prompt.classList.contains('under-panel'))fallback.hidden=false;
+ FieldArt.placeMark(f);
 }
 function updateFieldPrompt(f){
  const atStart=f.area==='village'&&!state.joined&&f.dist<1&&f.spot?.sprite==='n-bram';
  const text=!atStart&&f.spot&&(f.spot.prompt||f.spot.label);
- f.prompt.hidden=!text;
+ f.prompt.hidden=!text;FieldArt.sync(f);
  if(!text&&f.readingSign)f.readingSign.el.querySelector('b').style.visibility='';
  if(text){
-  f.prompt.textContent=text;
+  FieldArt.prompt(f,text);
   positionFieldPrompt(f);
  }
 }
@@ -492,6 +494,7 @@ function controlsHint(){
 }
 function openField(area,edge=null,msg='',after=null){gate([...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(DROWNED.includes(area)?drownNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
 function openFieldNow(area,edge=null,msg=''){
+ const previousArea=view.classList.contains('field')?field?.area:null;
  cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;
  const x=clamp(edge??savedPos?.x??a.start,3,area==='grain'?grainLimit():97),y0=savedPos?.y??(area==='grain'&&x>76?64:a.feet),fl=floorOf(area,x,y0),y=clamp(y0,fl.back,fl.front);
  state.scene=area;LivingWorld.enter(area);mode='field';score.field(area);screen(a.art,a.name);view.classList.add('field');view.dataset.area=area;document.querySelector('header small').textContent=area==='grain'?'PROLOGUE · PART III':area==='sky'?'PROLOGUE · PART II':'PROLOGUE · PART I';
@@ -543,7 +546,7 @@ function openFieldNow(area,edge=null,msg=''){
   f.target=f.next=f.tapSpot=null;f.vx=f.vy=0;
   persistField();useSpot(f,f.spot);
  });
- view.append(prompt);Trails.mount(f);LivingWorld.start(f);
+ view.append(prompt);Trails.mount(f);LivingWorld.start(f);FieldArt.enter(f,previousArea);
  setFieldSpot(f,spotAt(f,x,y));f.cam=null;camera(f);panelSide(f);updateRouteLabel(f);talkMarks(f);
  fieldText(msg||f.firstNote||'');controlsHint();persistField();
  function aim(e){const r=view.getBoundingClientRect(),x=clamp((e.clientX-r.left)*100/r.width,1,99),raw=(e.clientY-r.top)*100/r.height;if(area==='riverside')return riverAim(f,x,raw);const tx=keepOnStage(f,area==='grain'?Math.min(x,grainLimit()):x),floor=floorOf(area,tx,f.y);f.next=null;f.target={x:tx,y:clamp(raw,floor.back,floor.front)}}
@@ -553,6 +556,7 @@ function openFieldNow(area,edge=null,msg=''){
   if(area==='village')aimAtVillager(f,e);
   if(VALE.includes(area)&&!f.tapSpot)aimAtProp(f,e);
   if(ACT1.includes(area)||area==='sky'||area==='grain')aimAtFieldObject(f,e);
+  FieldArt.aim(f,e);
   if(f.tapSpot&&!f.next&&area!=='riverside')approachSpot(f,f.tapSpot);
   const end=f.next || f.target;
   if(end){const lane=floorOf(area,end.x,end.y);end.y=clamp(end.y,lane.back,lane.front)}
@@ -778,6 +782,7 @@ function tick(now){
  }
  if(!f.nextLook||now>=f.nextLook||moving!==f.wasMoving){
   f.nextLook=now+80;
+  if(f.guideAnchor&&(moving||moving!==f.wasMoving||f.guideAnchor.classList.contains('walker')))FieldArt.placeMark(f);
   for(const actor of f.npcs)noticeTraveller(actor,f,now,ratio);
   if(f.npc)noticeTraveller(f.npc,f,now,ratio);
  }
