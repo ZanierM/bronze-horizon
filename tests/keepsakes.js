@@ -12,7 +12,9 @@ const {devices}=require('playwright');const {boot}=require('./h.js');const {salt
  const dev={...devices['iPhone 13 landscape'],deviceScaleFactor:1};
  // Advance dialogue; with stopAt, stop when a choice with that text appears (choices are dialogue screens too).
  const talkThrough=async(page,stopAt)=>{for(let i=0;i<30&&await page.evaluate(()=>mode==='dialog');i++){if(stopAt&&await page.locator('#panel .actions button',{hasText:stopAt}).count())return;const adv=page.locator('#panel button.dialog-advance');if(await adv.count())await adv.first().click();else await page.locator('#panel .actions button').first().click();await page.waitForTimeout(120)}};
- const useSpot=async(page,label)=>{await page.evaluate(l=>{const s=field.spots.find(s=>s.label===l&&(!s.when||s.when()));s.act()},label);await page.waitForTimeout(250)};
+ // Waits for the spot to exist: under a busy machine an area can take longer than a fixed pause to set up.
+ const useSpot=async(page,label)=>{await page.waitForFunction(l=>mode==='field'&&field?.spots?.some(s=>s.label===l&&(!s.when||s.when())),label,{timeout:15000});
+  await page.evaluate(l=>{const s=field.spots.find(s=>s.label===l&&(!s.when||s.when()));s.act()},label);await page.waitForTimeout(250)};
  const village=async(page,flags)=>{await page.evaluate(f=>{Object.assign(state.saltmere,f);save();openFieldNow('saltVillage',50)},flags);await page.waitForTimeout(900)};
  // The quests, as a player finishes them.
  for(const recruit of ['pell','wenna']){
