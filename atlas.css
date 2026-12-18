@@ -1,0 +1,92 @@
+.chart-sign{filter:drop-shadow(0 2px 2px #110d1b)}
+.route-icon{width:22px;height:22px;flex:none;vertical-align:middle;margin-right:5px}
+.route-line{display:flex;align-items:center;font:600 clamp(14px,1.5vw,17px)/1.28 var(--ui);color:#fff1ce;margin:3px 0}
+.route-line+.route-line{color:#8aefdd}
+.chart-notes{display:block;border-top:1px solid #dfc58766;padding-top:6px;margin-top:6px}
+.road-book .journal-guide{display:flow-root;background:linear-gradient(105deg,#28465899,transparent);border-left:3px solid #e5b961;padding:10px 12px}
+.road-book .journal-guide>button{float:right;margin:0 0 5px 6px}
+.road-book .journal-guide .route-line+.route-line{margin-bottom:9px}
+.world-svg .map-place:is(.picked,:focus-visible) .map-hit{stroke:#fff2ad;stroke-width:4;stroke-dasharray:6 4}
+.world-svg.district .map-place text{font-size:23px}
+.frame #panel[data-kind=map] .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.frame #panel[data-kind=map] .actions button{min-width:0;padding-inline:3px;font-size:clamp(14px,1.6vw,17px)}
+.frame #panel[data-kind=map] .actions button:only-child{grid-column:1/-1}
+@media(orientation:landscape) and (max-height:400px){
+ .frame #panel[data-kind=map] .kicker{display:none}
+ .frame #panel[data-kind=map] p{font-size:14px;line-height:1.17;margin:4px 0;overflow:auto;min-height:0}
+ .frame #panel[data-kind=map] h2{margin:0}
+ .frame #panel[data-kind=map] .actions{flex-shrink:0}
+}
+.world-svg.district .map-heading{font-size:28px}
+.frame:has(#panel.result-card) #view.battlefield>*{visibility:hidden!important;pointer-events:none}
+.frame:has(#panel.result-card) #view.battlefield::after{content:"";position:absolute;inset:0;background:linear-gradient(#10132836,#0a1227af 68%,#12172bc9);pointer-events:none}
+html body .frame #panel.result-card.result-card{
+ --tone:#ffdc80;--lineup:min(31dvh,175px);
+ left:50%!important;right:auto!important;bottom:4%!important;top:auto!important;transform:translateX(-50%)!important;
+ display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ width:min(94%,550px)!important;max-width:none!important;height:auto!important;max-height:61%!important;min-height:0!important;
+ overflow:visible!important;padding:12px 18px 14px!important;text-align:center;
+ background:linear-gradient(180deg,#293248,#161c32 72%);border:2px solid var(--tone);border-image:none;
+ box-shadow:0 0 0 2px #141324,inset 0 0 0 3px #11172b,inset 0 0 0 4px #af8954,0 8px 18px #13132880;
+}
+html body .frame #panel.result-card.loss{--tone:#ffb798;background:linear-gradient(#4d2939,#201d32 77%)}
+html body .frame #panel.result-card.rise{--tone:#99f0ce;background:linear-gradient(#1b4249,#161e36 78%)}
+.result-party{position:absolute;bottom:100%;left:1%;width:98%;height:var(--lineup);display:flex;justify-content:center;align-items:flex-end;pointer-events:none;isolation:isolate}
+.result-party:before{content:"";position:absolute;inset:auto 3% 0;height:12%;background:radial-gradient(ellipse,#120e22bb,transparent 70%);z-index:-1}
+.result-party img{display:block;height:100%;width:auto;max-width:25%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 1px #140f1f)}
+.loss .result-party img{filter:saturate(.5) drop-shadow(0 2px 1px #140f1f)}
+html body .frame #panel.result-card .kicker{color:var(--tone);font:bold 14px/1.15 var(--ui);letter-spacing:.11em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px}
+.result-card .kicker:before,.result-card .kicker:after{content:"";width:13%;height:1px;background:var(--tone);opacity:.55}
+.result-card .kicker svg{height:21px;width:21px;fill:currentColor}
+html body .frame #panel.result-card h2{font-size:clamp(18px,2.5vw,25px);margin:3px 0 5px;color:#fff1d4}
+html body .frame #panel.result-card p{min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 0 8px;font-size:clamp(14px,1.5vw,17px);line-height:1.28}
+.result-card p:focus-visible{outline:1px solid var(--tone);outline-offset:1px}
+html body .frame #panel.result-card .actions{display:flex;flex:none;gap:6px;justify-content:center;margin:0;flex-wrap:nowrap}
+html body .frame #panel.result-card .actions button{min-width:0;flex:1;min-height:44px;max-width:250px;padding:3px 6px;line-height:1.1}
+html body .frame #panel.result-card .actions button:first-child{background:linear-gradient(#ffeac1,#e5b966);color:#30223a;text-shadow:none}
+html body .frame #panel.result-card .actions button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-height:480px){
+ html body .frame #panel.result-card.result-card{padding:7px 11px 9px!important;width:min(96%,650px)!important;bottom:3%!important;max-height:66%!important;--lineup:28dvh}
+ html body .frame #panel.result-card h2{margin:1px 0 3px}
+ html body .frame #panel.result-card p{margin-bottom:5px;line-height:1.17}
+ .frame #panel.result-card :is(.vc-up,.vc-level){margin-top:4px}
+ .frame #panel.result-card .vc-outcome{margin-bottom:3px;padding:2px}
+}
+@media(max-width:410px){
+ html body .frame #panel.result-card.result-card{padding:11px 10px!important}
+ html body .frame #panel.result-card .actions button{font-size:15px}
+}
+.frame #panel.has-face[data-kind=dialog] .face{object-fit:contain;max-height:min(160px,44dvh);object-position:center bottom}
+@media(prefers-reduced-motion:no-preference){
+ .frame:has(#panel[data-kind=card]) #view .title,.result-card .kicker svg{animation:chapter-in .22s ease-out}
+ @keyframes chapter-in{from{opacity:.35;translate:0 4px}}
+}
+.frame:has(.world-map,.result-card) :is(.toast,.levelup){visibility:hidden}
+.world-svg .map-heading{font-size:27px}
+.world-svg .map-place.small text{font-size:24px}
+.frame #panel.result-card .kicker{white-space:nowrap}
+@media(max-width:410px){
+ html body .frame #panel.result-card .kicker{font-size:12px;letter-spacing:.08em;gap:5px}
+ .result-card .kicker:before,.result-card .kicker:after{width:9%}
+}
+.frame #panel.result-card p{scrollbar-width:thin;scrollbar-color:var(--tone) #0e1825}
+.frame #panel.result-card p.more:after{content:"▼";position:sticky;bottom:0;float:right;display:block;margin-top:-16px;background:#141e34;color:var(--tone);padding:1px 5px;border-radius:4px;font-size:12px}
+.frame #panel.result-card p.more{mask-image:linear-gradient(black calc(100% - 8px),#0006)}
+.frame #view .title.end{padding:0 4%;bottom:auto;height:var(--chapter-room,55%);text-shadow:0 2px 3px #071229,0 0 12px #101325}
+.frame #view .title.end h1{font-size:clamp(28px,min(6vw,10dvh),74px)}
+.frame #view .title.end small{line-height:1.25}
+.frame #panel[data-kind=dialog]:after{right:0}
+.frame #panel[data-kind=dialog]:before{left:0}
+@media(max-height:400px){
+ .frame #view .title.end h1{margin:5px 0}
+ .frame #panel[data-kind=map] .route-line{font-size:13px}
+ .frame #panel[data-kind=map] .route-icon{width:17px;height:17px}
+}
+.frame:has(#panel[data-kind=card]) .toast{top:calc(5px + var(--n,0)*36px);padding:3px 10px;line-height:1.14;max-width:96%;font-size:13px}
+@media(prefers-reduced-motion:reduce){
+ .frame .toast,.frame:has(#panel[data-kind=card]) #view .salt-ended-boat{animation:none!important;transition:none!important}
+}
+@media(orientation:portrait) and (max-width:520px){
+ html body .frame #panel[data-kind=card] .actions:has(>button:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ html body .frame #panel[data-kind=card] .actions:has(>button:nth-child(4)) button{min-width:0;min-height:44px;font-size:15px;padding:5px;line-height:1.16}
+}

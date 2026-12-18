@@ -72,7 +72,18 @@ function showSaveWarning(){
  panel.querySelector('.actions').before(warn);
 }
 function screen(bg,label=''){LivingWorld.stop();clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=ACT1.includes(state.scene)?'ACT I':CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';delete view.dataset.area;view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
+function frameChapter(){
+ const title=view.querySelector('.title.end');
+ if(!title||mode!=='card')return;
+ const stage=view.getBoundingClientRect(),room=panel.getBoundingClientRect().top-stage.top;
+ title.style.setProperty('--chapter-room',Math.max(0,Math.min(room,stage.height))+'px')
+}
+const chapterFit=new ResizeObserver(frameChapter);
+chapterFit.observe(panel);chapterFit.observe(view);
 function controls(eyebrow,title,body,buttons,face=null){panel.className='';panel.scrollTop=0;document.querySelectorAll('.intent-pop').forEach(e=>e.remove());if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=e=>{if(mode==='camp'&&!label.startsWith('Sound')&&!label.startsWith('Effects'))sfx('select');return fn.call(b,e)};else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=HEROES[combat.heroes[combat.actor]?.id]?.face;if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
+ if(mode==='card'){
+  frameChapter();panel.querySelector('button')?.focus({preventScroll:true})
+ }
  if(mode==='encounter'){if(turnLock?.c!==combat)turnLock={c:combat,h:0};turnLock.h=Math.max(turnLock.h,panel.offsetHeight);panel.style.minHeight=turnLock.h+'px'}}
 // In battle the command panel keeps the tallest size it has reached, so it never jumps between steps or heroes.
 let turnLock=null;addEventListener('resize',()=>{turnLock=null});
@@ -266,7 +277,11 @@ function say(lines,done){
   const cs=getComputedStyle(panel),extra=cs.boxSizing==='border-box'?0:parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);
   panel.style.minHeight=Math.ceil(Math.max(0,tall-extra))+'px'};
  const next=()=>{const l=lines[i++];if(!l){dialogLock=null;return done()}l.fx?.();show(l).focus({preventScroll:true});speakerBeat(l,lines[i-2]?.who)};
- lock();dialogLock=()=>{lock();show(lines[Math.max(0,i-1)])};
+ lock();dialogLock=()=>{
+  const active=panel.contains(document.activeElement);
+  lock();const advance=show(lines[Math.max(0,i-1)]);
+  if(active)advance.focus({preventScroll:true})
+ };
  next()
 }
 let dialogLock=null;

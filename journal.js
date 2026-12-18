@@ -38,7 +38,7 @@ function roadNotes(save,area){
  if(CONCORD.includes(area)&&c.bunk==='ledger')job('cFoundry','Give Jem his letter near the furnace.');
  return {story,jobs};
 }
-function openRoadBook(fromTitle=false){
+function openRoadBook(fromTitle=false,catchUp=false){
  const area=fromTitle?partyArea():field?.area;
  const {story,jobs}=roadNotes(state,area);
  const dlg=document.createElement('dialog');
@@ -54,7 +54,19 @@ function openRoadBook(fromTitle=false){
   tabs.forEach((t,k)=>t.setAttribute('aria-pressed',String(i===k)));
   body.replaceChildren();
   if(i===0){
-   entry('Next step',guide(area)?.text||'Continue from your last save.');
+   const next=entry('Next step',guide(area)?.text||'Continue from your last save.');
+   if(area){
+    next.className='journal-guide';
+    next.querySelector('b').insertAdjacentHTML('afterend',routeLegend(area));
+    if(!fromTitle&&(state.ended||state.saltmere?.arrived)){
+     const go=document.createElement('button');go.textContent=chartNames[goalChart()]||'World map';
+     go.onclick=()=>{
+      dlg.close();
+      showWorldMap(()=>{fieldMenu();openRoadBook(false,true)},null,goalChart());
+     };
+     next.prepend(go);
+    }
+   }
    if(area&&areas[area]){
     const note=area==='village'&&state.ch3done?(state.choice==='grain'?'Pip has found a playmate by the bakery.':'Pell is back in Aster without his grain.'):
      area==='saltVillage'&&state.saltmere?.quell?'Seven crews are free to take their boats out again.':
@@ -75,5 +87,5 @@ function openRoadBook(fromTitle=false){
  dlg.querySelector('header button').onclick=()=>dlg.close();
  dlg.addEventListener('close',()=>dlg.remove(),{once:true});
  dlg.addEventListener('keydown',e=>e.stopPropagation());
- document.body.append(dlg);show(fromTitle?0:jobs.length?1:0);dlg.showModal();
+ document.body.append(dlg);show(fromTitle||catchUp?0:jobs.length?1:0);dlg.showModal();
 }

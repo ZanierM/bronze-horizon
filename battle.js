@@ -519,6 +519,33 @@ function clearMarks(){view.querySelectorAll('.intent,.threat,.cursor,.part-mark'
 function battleVictory(c){score.theme(null);busy=false;clearMarks();if(!c.practice)tipsLearned(c);return c.def.victory(c)}
 // The victory card: what the fight earned, how far it is to the next level, and any level gained. Every fight's
 // victory shows it and waits for Continue. rewards: [id, xp, label]; each pays once, so a rematch shows no XP.
+// Keep the closing lineup independent of battle poses, target offsets and HUD depth.
+function resultFrame(kind,c){
+ const lost=kind==='loss',up=kind==='rise';
+ stats.replaceChildren();
+ const crest=lost?'<path d="M4 3h10l-4 8 5 2-5 12-6-6zM19 3h9v16l-13 10 6-16-5-3z"/>':
+ up?'<path d="M16 1L1 16h8v10h5V12h4v14h5V16h8zM9 28h14v3H9z"/>':
+ '<path fill-rule="evenodd" d="M8 2h16v4h7v4q0 10-11 10l-2 2v4h6v4H8v-4h6v-4l-2-2Q1 20 1 10V6h7zm0 8H5q0 5 5 6zm16 0-2 6q5-1 5-6z"/>';
+ panel.classList.add('result-card',kind);
+ const kicker=panel.querySelector('.kicker');
+ kicker.innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32">'+crest+'</svg>'+(lost?'Party defeated':up?'Victory · Level up':'Victory');
+ const row=document.createElement('div');row.className='result-party';row.setAttribute('aria-hidden','true');
+ for(const h of c?.heroes||[]){
+  const actor=document.createElement('img');actor.src=art[HEROES[h.id].art];actor.alt='';row.append(actor)
+ }
+ panel.prepend(row);
+ const text=panel.querySelector('p');
+ const indicate=()=>{
+  text.classList.toggle('more',text.scrollHeight-text.scrollTop>text.clientHeight+3);
+  text.tabIndex=text.scrollHeight>text.clientHeight+3?0:-1
+ };
+ text.addEventListener('scroll',indicate,{passive:true});
+ const fit=new ResizeObserver(()=>{if(text.isConnected)indicate();else fit.disconnect()});
+ fit.observe(text);indicate();
+ text.setAttribute('aria-label','Battle report');
+ panel.querySelector('.actions button')?.focus({preventScroll:true});
+}
+
 function victoryCard(title,rewards=[],outcome=null){
  mode='victory';busy=false;clearMarks();stats.replaceChildren();sfx('win');
  view.parentElement.querySelectorAll('.toast,.levelup').forEach(e=>e.remove());
@@ -550,13 +577,15 @@ function victoryCard(title,rewards=[],outcome=null){
    },offer)]);
    controls('Victory',title,body+up,actions);
    panel.classList.add('victory-card');
-   panel.querySelector('.actions button')?.focus({preventScroll:true});
+   resultFrame(levelled?'rise':'win',combat);
   };
   render();
  });
 }
 function battleDefeat(c){const D=c.def;if(c.practice)return D.endPractice(c);mode='defeat';score.theme('defeat');clearMarks();
- controls('Party defeated','Regroup',D.defeatText||'The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>D.retry(c)],['Step back',()=>D.stepBack(c)]])}
+ controls('Party defeated','Regroup',D.defeatText||'The party is restored to full health. Try again, or step back and catch your breath.',[['Retry battle',()=>D.retry(c)],['Step back',()=>D.stepBack(c)]]);
+ resultFrame('loss',c)
+}
 // A party card: portrait, name, HP, and the skill gauge, full when the skill is ready and filling as it recharges.
 function partyPlate(c,h,i){
  const cd=c.cd[i],max=Math.max(skillCd(),cd,1);

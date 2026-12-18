@@ -34,7 +34,9 @@ function visited(id) {
 // Known without a rumour: Wren's chalk mark names the Drowned Station at the end of the Prologue.
 const known = id => visited(id) || heard(id) || (['saltmere', 'drowned'].includes(id) && !!(state.ended || state.saltmere?.arrived));
 function placeHere() {
- const a = field?.area || state.position?.area || state.scene || '';
+ return regionFor(chartArea());
+}
+function regionFor(a=''){
  if (CONCORD.includes(a)) return 'concord';
  if (typeof DROWNED !== 'undefined' && DROWNED.includes(a)) return 'drowned';
  if (a.startsWith('salt')) return 'saltmere';
@@ -59,6 +61,56 @@ function tellRumour(id, after) {
 function mapArtwork(name, width, height) {
  return `<image href="assets/maps/${name}.webp" width="${width}" height="${height}" preserveAspectRatio="none" aria-hidden="true"/>`;
 }
+// The same symbols are used in the journal and at the corresponding chart coordinates.
+function chartGlyph(goal,x=0,y=0){
+ const shape=goal?'<path fill="#ffcf62" stroke="#21182a" stroke-width="3" d="M0 -23L23 0 0 23 -23 0Z"/><path fill="#21182a" d="M0 -17L17 0 0 17 -17 0Z"/><path fill="#77edda" d="M0 -12L4 -4 12 0 4 4 0 12 -4 4 -12 0 -4 -4Z"/>':
+ '<circle r="19" fill="#21182a" stroke="#fff3c4" stroke-width="3"/><path fill="#fff3c4" d="M-7 -12H-4V-10L10 -6 -4 1V11H-7Z"/>';
+ return '<g class="chart-sign" aria-hidden="true" transform="translate('+x+' '+y+')">'+shape+'</g>'
+}
+function chartIcon(goal){
+ return '<svg class="route-icon" viewBox="-25 -25 50 50" aria-hidden="true">'+chartGlyph(goal)+'</svg>'
+}
+function chartArea(){return field?.area||partyArea()}
+function chartGoal(){return guide(chartArea())?.o?.area}
+function routeLegend(area){
+ const goal=guide(area)?.o?.area,region=goal&&regionFor(goal);
+ const destination=goal&&(known(region)||region===regionFor(area))?areas[goal]?.name:null;
+ return '<span class="route-line">'+chartIcon(false)+'Here · '+(areas[area]?.name||PLACES[regionFor(area)].name)+'</span>'+
+ (goal?'<span class="route-line">'+chartIcon(true)+'Quest · '+(destination||'Uncharted road')+'</span>':'')
+}
+const chartNames={saltmere:'Coast map',concord:'City chart',drowned:'Station chart'};
+function goalChart(){
+ const region=regionFor(chartGoal());
+ return chartNames[region]&&visited(region)?region:'world'
+}
+function districtSVG(city){
+ const here=chartArea(),goal=chartGoal(),d=state.drowned||{},c=state.concord||{};
+ const rooms=city?[['cStair',137,380,true],['cRow',305,220,c.wardens],['cFoundry',490,336,c.schedule],['cHall',645,246,c.schedule],['cTower',727,111,c.cantor]]:
+ [['dChannel',181,136,true],['dGallery',181,284,d.lampreys],['dPipes',422,284,d.ione],['dVaults',659,284,d.sentry||d.wheel],['dEngine',422,420,d.mark4]];
+ const title=city?'Concord':'Drowned Station';
+ let s='<svg class="world-svg district" viewBox="0 0 840 510" role="group" aria-label="'+title+'">'+(city?
+ '<image href="assets/concord/chart.webp" width="840" height="510"/>':
+ '<defs><pattern id="grid-brass" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#346071"/></pattern></defs><rect width="840" height="510" fill="#11283b"/><rect width="840" height="510" fill="url(#grid-brass)"/>'
+ +'<path stroke="#6ab3ba" fill="#236a7a55" d="M12 196q34 -12 68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0V498H12Z"/>'
+ +'<text class="map-sea" x="662" y="78">'+(tide()==='high'?'HIGH TIDE':'LOW TIDE')+'</text>');
+ s+=mapTitle(title);
+ const routes=city?concordRoutes():drownRoutes();
+ const shown=rooms.filter(([id,,,open])=>open||id===here||id===goal);
+ for(const [a,x,y] of shown)for(const [b,u,v] of shown){
+  if(a>=b)continue;
+  const links=routes.filter(([p,q])=>p===a&&q===b||p===b&&q===a);
+  if(!links.length)continue;
+  const line='M'+x+' '+y+' L'+u+' '+v;
+  if(!city)s+='<path d="'+line+'" stroke="#967045" stroke-width="17"/><path d="'+line+'" stroke="#162b3b" stroke-width="12"/>';
+  s+='<path class="map-road '+(links.some(l=>l[3])?'walked':'blocked')+'" d="'+line+'"/>'
+ }
+ for(const [id,x,y] of shown){
+  if(!city)s+='<rect x="'+(x-86)+'" y="'+(y-36)+'" width="172" height="89" rx="14" fill="#142435" stroke="#daaa62" stroke-width="3"/>';
+  s+=mapPin(id,{x,y,name:areas[id].name.replace(/^The /,'')},'visited',39,id===here)
+ }
+ return s+mapBorder(840,510)+'</svg>'
+}
+
 function mapSVG(trail) {
  const here = trail?.[0] || placeHere();
  let s = '<svg class="world-svg" viewBox="0 0 1000 620" role="group" aria-label="Map of the bronze roads">';
@@ -78,16 +130,17 @@ function mapSVG(trail) {
  const blank = Object.keys(PLACES).filter(id => !known(id)).length;
  s += mapTitle('The Bronze Roads', blank ? blank + ' lands still uncharted' : '');
  s += mapBorder(1000, 620);
- s += '<g class="map-here"><circle cx="' + PLACES[here].x + '" cy="' + PLACES[here].y + '" r="17"/></g>';
  if (trail) s += '<circle class="map-traveller" r="9" cx="' + PLACES[trail[0]].x + '" cy="' + PLACES[trail[0]].y + '"/>';
  s += '<g class="map-compass" transform="translate(930 70)"><circle r="30"/><path d="M0 -26L7 0L0 26L-7 0Z"/><text y="-34">N</text></g>';
  return s + '</svg>';
 }
 function mapPin(id, place, style, offset = 40, current = false) {
  const {x, y, name, small, labelX = x} = place;
- return `<g class="map-place ${style}${small ? ' small' : ''}" data-place="${id}" role="button" tabindex="0" aria-label="${name}"${current ? ' aria-current="location"' : ''}>
+ const target=chartGoal(),goal=target&&(id===target||id===regionFor(target));
+ return `<g class="map-place ${style}${small ? ' small' : ''}" data-place="${id}" role="button" tabindex="0" aria-label="${name}${current?", party here":""}${goal?", quest":""}"${current ? ' aria-current="location"' : ''}>
  <circle class="map-hit" cx="${x}" cy="${y}" r="27"/>
- <path class="map-dot" transform="translate(${x} ${y})" d="M0 -12L12 0 0 12 -12 0Z"/>
+ ${current?chartGlyph(false,x-(goal?19:0),y):''}${goal?chartGlyph(true,x+(current?20:0),y):''}
+ ${!goal&&!current?'<circle class="map-dot" cx="'+x+'" cy="'+y+'" r="9"/>':''}
  <text x="${labelX}" y="${y + offset}">${name}</text></g>`;
 }
 function mapTitle(title, sub = '') {
@@ -126,8 +179,7 @@ function coastSVG() {
  <text x="257" y="446" class="map-sea">THE SALT SEA</text>
  <path d="M29 154 Q77 169 120 143" class="map-road walked"/>
  ${routes.map(route => `<path data-route="${route.from}:${route.to}" d="${route.d}" class="map-road ${route.open ? 'walked' : 'blocked'}"/>`).join('')}
- ${Object.entries(COAST_PLACES).map(([id, place]) => mapPin(id, place, id === here || id === 'saltCliff' || routes.some(route => route.to === id && route.open) ? 'visited' : 'heard', id === 'saltFlats' ? 43 : 38, id === here)).join('')}
- ${COAST_PLACES[here] ? `<g class="map-here"><circle cx="${COAST_PLACES[here].x}" cy="${COAST_PLACES[here].y}" r="17"/></g>` : ''}
+ ${Object.entries(COAST_PLACES).filter(([id])=>id===here||id===chartGoal()||id==="saltCliff"||routes.some(r=>r.to===id&&r.open)).map(([id, place]) => mapPin(id, place, id === here || id === 'saltCliff' || routes.some(route => route.to === id && route.open) ? 'visited' : 'heard', id === 'saltFlats' ? 43 : 38, id === here)).join('')}
  ${mapBorder(840, 510)}</svg>`;
 }
 function coastPlaceText(id) {
@@ -153,11 +205,15 @@ function placeText(id) {
  return '<b>' + P.name + '.</b> ' + (visited(id) ? P.note : r && heard(id) ? r.from + ': “' + r.text + '”' : P.note);
 }
 // Open the map over whatever is on screen. done() runs when it is closed. With travel [from, to], a marker walks the road.
-function showWorldMap(done, travel = null) {
+function showWorldMap(done, travel = null, chart='world') {
  const fr = view.parentElement; fr.querySelector('.world-map')?.remove();
  const was = mode; mode = 'map';
  const layer = document.createElement('div'); layer.className = 'world-map'; layer.innerHTML = mapSVG(travel); fr.append(layer);
- let regional = false;
+ const draw=()=>{
+  layer.classList.toggle('world-map-coast',chart==='saltmere');
+  layer.innerHTML=chart==='world'?mapSVG():chart==='saltmere'?coastSVG():districtSVG(chart==='concord');
+ };
+ if(chart!=='world')draw();
  const close = () => {
   observer.disconnect();
   document.removeEventListener('keydown', onKey);
@@ -179,23 +235,20 @@ function showWorldMap(done, travel = null) {
  document.addEventListener('keydown', onKey);
  const panelFor = (id = null) => {
   const buttons = [];
-  // The coast chart opens once the party has reached Saltmere, so it never shows routes ahead of the story.
-  if (!travel && visited('saltmere')) buttons.push([regional ? 'World map' : 'Coast map', () => {
-   regional = !regional;
-   layer.classList.toggle('world-map-coast', regional);
-   layer.innerHTML = regional ? coastSVG() : mapSVG();
-   bindPlaces();
-   panelFor();
-   panel.querySelector('button')?.focus({preventScroll:true});
-  }]);
-  if(!travel&&visited('concord'))buttons.push(['City chart',()=>{
-   regional=false;layer.innerHTML='<img src="assets/concord/chart.webp" alt="Concord. Water Stair west, Ration Row and foundry below the Tuning Hall and Gate Tower." style="width:100%;height:100%;object-fit:contain">';
-   controls('City chart','Concord',concordObjective().here,[['World map',()=>{layer.innerHTML=mapSVG();bindPlaces();panelFor()}],['Back',close]]);fit();
-  }]);
-  buttons.push([travel ? 'Continue' : 'Back', close]);
-  const title = id ? (regional ? COAST_PLACES[id].name : PLACES[id].name) : regional ? 'Saltmere Coast' : 'The Bronze Roads';
-  const body = regional ? (id ? coastPlaceText(id) : 'Select a place for directions. Gold routes are open. Dashed routes are blocked.') : id ? placeText(id) : mapBody();
-  controls('Map', title, body, buttons);
+  const world=chart==='world',coast=chart==='saltmere',here=chartArea();
+  const change=next=>{chart=next;draw();bindPlaces();panelFor();panel.querySelector('button')?.focus({preventScroll:true})};
+  if(!travel){
+   if(world){
+    for(const key of Object.keys(chartNames).sort((a,b)=>Number(b===goalChart())-Number(a===goalChart())))
+     if(visited(key))buttons.push([chartNames[key],()=>change(key)]);
+   }else buttons.push(['World map',()=>change('world')]);
+  }
+  buttons.push([travel?'Continue':'Back',close]);
+  const title=id?(world?PLACES[id].name:areas[id].name):world?'The Bronze Roads':PLACES[chart].name;
+  const route=id&&id!==here?routeStep(here,id):null;
+  const notes=id?(world?placeText(id):coast?coastPlaceText(id):id===chartGoal()?guide(here).o.here:id===here?'The party is here.':route||'No open route from here.'):guide(here)?.text;
+  controls('Map',title,travel?mapBody():routeLegend(here)+'<span class="chart-notes">'+(notes||'Select a place to read its notes.')+'</span>',buttons);
+  if(!travel&&world&&goalChart()!=='world')panel.querySelector('button').insertAdjacentHTML('afterbegin',chartIcon(true));
   fit();
  };
  const bindPlaces = () => layer.querySelectorAll('.map-place').forEach(g => {
@@ -239,3 +292,4 @@ function innRumour() {
  tellRumour(next, added => campMenu(added ? PLACES[next].name + ' added to the map.' : ''));
 }
 const innHasNews = () => ['concord', 'frostbell'].some(id => !heard(id));
+
