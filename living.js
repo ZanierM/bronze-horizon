@@ -3,10 +3,33 @@
 const LivingWorld=(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let frame,active;
+ // Time progresses at area crossings. Menus, reloads and retries never advance it.
+ function conditions(a){
+  const step=state.crossings||0,city=CONCORD.includes(a),coast=SALTMERE.includes(a);
+  const indoors=['tollhouse','dGallery','dPipes','dVaults','dEngine','cHall','cFoundry'].includes(a);
+  const evening=city?curfew():step%6>=3;
+  const rain=!indoors&&(coast?[1,2,4]:[2,5]).includes(step%7);
+  return {evening,rain,indoors,coast};
+ }
+ function enter(a){
+  if(state.lastRoad&&state.lastRoad!==a)state.crossings=((Number(state.crossings)||0)+1)%42;
+  state.lastRoad=a;
+ }
+ function report(a){
+  const {evening,rain,indoors}=conditions(a);
+  const light=evening?'Evening':'Daylight';
+  return light+' · '+(indoors?'Sheltered':rain?'Showers':'Fair skies');
+ }
+ function refresh(){
+  if(!active)return;
+  const {f,canvas}=active;canvas.remove();view.querySelectorAll('.street-extra').forEach(n=>n.remove());start(f);
+ }
  function stop(){cancelAnimationFrame(frame);active=null}
  function start(f){
   stop();
-  const a=f.area, night=CONCORD.includes(a)&&curfew();
+  const a=f.area,night=CONCORD.includes(a)&&curfew();
+  const {evening,rain,indoors,coast}=conditions(a);
+  f.sky=report(a);
   const canvas=document.createElement('canvas');
   canvas.className='world-motion';canvas.setAttribute('aria-hidden','true');
   const W=canvas.width=a==='mill'?680:600,H=canvas.height=a==='mill'?363:300;
@@ -228,8 +251,12 @@ const LivingWorld=(()=>{
    case 'village':
     flame(72,22,4);butterfly(7,68);leaves(82,12,13,25);
     if(!state.ch3done&&!state.ch3){
+     if(evening||rain){
+      stroll('festival-runner','salt-child-steps',40,49,56,12,18,3);
+     }else{
      stroll('festival-runner','salt-child-steps',31,56,56,12,13,1.2);
      stroll('festival-friend','pipSteps',34,59,60,12,13,.22);
+     }
     }
     break;
    case 'cartroad':cloud(28,10,39);birds(23,22,45);leaves(3,17,24,46);butterfly(61,67);break;
@@ -251,10 +278,53 @@ const LivingWorld=(()=>{
    case 'dEngine':glints(5,69,88,9,18,gold);vapour(27,28,7,true);vapour(73,24,-9,true);flame(39,26);break;
    case 'cStair':fall(49,16,9,4);fall(43,28,8,12);fall(45,39,7,9);glints(40,57,16,9);birds(43,5,20,true);break;
    case 'cRow':if(night){dust(4,35,15,19);dust(27,39,14,20)}else{cloud(47,6,21);birds(52,12,18)}
-    if(!night)stroll('shift-walker','city-carter-steps',48,69,67,14,21,5);break;
+    if(!night)stroll('shift-walker','city-carter-steps',rain?51:48,rain?59:69,67,14,rain?12:21,5);break;
    case 'cFoundry':for(const x of [33,42,49]){flame(x,43,4);vapour(x,37,-5,true)}break;
    case 'cHall':dust(12,19,40,55);dust(65,16,25,40);break;
    case 'cTower':flame(10,53,2);flame(26,53,2);birds(42,14,34);cloud(35,5,32);break;
+  }
+  if(!state.clearSky){
+   const wash=ctx.createLinearGradient(0,0,0,H);
+   wash.addColorStop(0,evening?'#28205b68':rain?'#34447544':'#ffe49c12');
+   wash.addColorStop(.56,evening?'#da6a393c':rain?'#4c669332':'#ffd68409');
+   wash.addColorStop(1,evening?'#39285452':'#33346608');
+   if(!indoors)effects.push(()=>{ctx.fillStyle=wash;ctx.fillRect(0,0,W,H)});
+   if(rain)effects.push(t=>{
+    const count=55+Math.round(30*Math.sin(t*.24));
+    for(let i=0;i<count;i++){
+     const p=(noise(i+61)+t*(.69+.23*noise(i+2)))%1;
+     const x=(noise(i+3)*W+W-p*42)%W,y=p*H;
+     rect(x,y,1,4,'#d0eeff85');rect(x-1,y+4,1,3,'#abccea77');
+     if(p>.94)rect(x,Math.round(H*(.72+.24*noise(i+8))),4,1,'#edfaffaa');
+    }
+   });
+   if(!indoors&&!rain&&evening){
+    effects.push(t=>{
+     for(let i=0;i<13;i++){
+      const x=W*noise(i+13)+Math.cos(t+i)*10,y=H*(.47+.38*noise(i+6))+Math.sin(t*.7+i)*6;
+      ctx.globalAlpha=.55+.45*Math.sin(i+t*2);
+      rect(x-1,y-1,4,4,'#ffae293d');rect(x,y,2,2,'#fff094');
+     }
+     ctx.globalAlpha=1;
+    });
+   }
+   if(!rain&&!evening&&(a==='village'||a==='saltVillage'||a==='grain')){
+    // Swallows bank in pairs, folding their wings on the downward arc.
+    effects.push(t=>{
+     for(let i=0;i<2;i++){
+      const p=(t*.046+noise(i+3))%1,x=(W+35)*p-18,y=H*.19+13*Math.sin(p*11)+i*8;
+      const lift=Math.round(2*Math.sin(t*14+i));
+      rect(x,y,5,2,'#272338');rect(x+2,y+1,2,1,'#fff2b6');
+      for(let j=1;j<4;j++)rect(x+2-j,y-lift*j,2,2,'#272338');
+     }
+    });
+   }
+   if(a==='village'&&state.ch3done){
+    if(state.choice==='grain')stroll('guest-pip-friend','salt-child-steps',32,44,62,12,evening?21:12,2);
+    if(state.choice==='family')banner(53,41,3,5);
+   }
+   if(a==='saltVillage'&&state.saltmere?.quell&&!rain)birds(16,17,31,true);
+   if(a==='cRow'&&state.concord?.choice==='open')vapour(67,22,9,true);
   }
   let last=0;
   function paint(now){
@@ -274,5 +344,5 @@ const LivingWorld=(()=>{
   cancelAnimationFrame(frame);
   canvas.remove();view.querySelectorAll('.street-extra').forEach(n=>n.remove());start(f);
  });
- return {start,stop};
+ return {start,stop,report,refresh,enter,conditions};
 })();

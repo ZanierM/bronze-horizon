@@ -1,0 +1,73 @@
+.road-book:not(.restart,.outfitter) nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.road-book:not(.restart) nav button{font-size:clamp(12px,3.1vw,15px);min-width:0;min-height:39px;overflow-wrap:anywhere}
+.road-book:not(.restart){max-height:96dvh;height:min(94dvh,580px);width:min(96vw,680px)}
+.road-book .specimen{display:flow-root}
+.specimen img{float:left;object-fit:contain;width:76px;height:68px;margin:0 14px 4px 0;image-rendering:pixelated}
+.road-book .earned b,.outfitter .worn b{color:#a8ebcb}
+.road-book .pending b{color:#e0dbcb}
+.outfitter header span{margin-left:auto;color:#ffe39b}
+.outfitter .crew{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.outfitter .crew button{padding:2px;width:40px;height:40px;min-height:40px;flex:none}
+.outfitter .crew img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.outfitter .crew span{margin-left:auto;color:#fff0ca;font-weight:600}
+.outfitter :is(header,.crew,footer){flex:none}
+.outfitter section{flex:1}
+.outfitter article{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:10px 8px;border-bottom:1px solid #615267}
+.outfitter article.worn{background:#1c3944;box-shadow:inset 3px 0 #8dddbc}
+.outfitter article small{display:block;color:#c3d4ef;font:14px/1.4 var(--ui)}
+.outfitter article span{font-size:15px}
+.outfitter aside{display:flex;flex-wrap:wrap;gap:5px}
+.outfitter aside button{font-size:14px;padding:6px 9px;min-height:40px}
+.outfitter button:disabled{opacity:.58}
+.outfitter .counter{font:14px/1.3 var(--ui);color:#f6d696}
+@media(max-width:440px),(max-height:430px){
+ .road-book:not(.restart){padding:7px 9px;gap:4px}
+ .outfitter .crew span{font-size:14px;margin-left:0}
+ .road-book:not(.restart) header button{min-height:38px;padding:4px 10px}
+ .outfitter .counter{font-size:12px}
+}
+@media(max-width:365px){
+ .road-book:not(.restart) nav button{font-size:12px;padding-inline:1px;letter-spacing:0}
+ .road-book strong{font-size:18px}
+}
+@media(max-height:430px) and (min-width:550px){
+ .road-book:not(.restart,.outfitter) nav{grid-template-columns:repeat(5,1fr) 1.45fr}
+ .outfitter .crew span{margin-left:auto}
+}
+html body .frame #panel.settings-menu .actions:has(:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+html body .frame #panel.settings-menu .actions button:is(:first-child,:last-child){grid-column:auto}
+.outfitter .counter{flex:none;min-height:16px;text-align:center}
+.road-book.outfitter nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.outfitter article svg{width:32px;height:32px;float:left;margin:4px 10px 0 0;filter:drop-shadow(1px 2px #070e20)}
+.outfitter article small{text-transform:none;letter-spacing:0}
+.outfitter article>div{display:flow-root}
+.outfitter .guide{overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:0 6px 8px}
+.outfitter .guide button{width:100%;margin-top:8px}
+.outfitter.guide-open :is(section,.crew,nav,.counter){display:none}
+.outfitter header span{white-space:nowrap}
+.road-book.outfitter header .trade{padding:0;width:38px}
+.road-book section{background:linear-gradient(#192e3e,#152333);padding-block:0}
+@media(max-width:380px){
+ .outfitter header span{font-size:13px}
+ .road-book.outfitter header strong{font-size:15px;letter-spacing:0}
+ .road-book.outfitter header button{padding:4px 6px;font-size:14px}
+ .outfitter article svg{margin-right:6px;width:26px;height:26px}
+}
+@media(max-height:430px){
+ .outfitter article{padding:6px}
+ .outfitter .counter{font-size:12px}
+}
+.road-book.outfitter article>div{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;column-gap:6px;flex:1 1 245px}
+.outfitter article>div svg{grid-column:1;grid-row:1/4;align-self:start}
+.outfitter article>div :is(b,span,small){grid-column:2}
+.outfitter article>div b{margin:0}
+.outfitter article>div :is(span,small){line-height:1.36}
+@media(max-width:440px){
+ .road-book.outfitter article>div{grid-template-columns:27px minmax(0,1fr)}
+ .outfitter article>div span{font-size:14px}
+ .outfitter article>div small{font-size:13px}
+ .outfitter article{padding-inline:4px}
+}
+.road-book section select{float:right;max-width:52%;background:#26324e;color:#ffdf9b;border:1px solid #ad905f;border-radius:3px;padding:6px;font:600 14px var(--ui);min-height:40px}
+.road-book section p[hidden]{display:none}
+@media(max-width:440px){.road-book section select{float:none;max-width:none;width:100%;margin-bottom:6px}}

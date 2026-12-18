@@ -32,6 +32,11 @@ function readAdventure(raw){
   for(const list of [s.xpGot,s.party,s.lineup,...Object.values(s.skills||{})])
    if(list!=null&&!Array.isArray(list))return null;
   if(s.xp!=null&&!Number.isFinite(s.xp))return null;
+  if(s.species!=null&&!Array.isArray(s.species))return null;
+  if(s.kit!=null){
+   const map=x=>x&&typeof x==='object'&&!Array.isArray(x);
+   if(!map(s.kit)||Object.values(s.kit).some(b=>!map(b?.stock)||!map(b.worn)||Object.values(b.stock).some(n=>![1,2].includes(n))))return null;
+  }
   return {...fresh(),...s};
  }catch{return null}
 }
@@ -46,6 +51,7 @@ try{
  state=data||fresh();
 }catch{saveBlocked=true;saveWarning='Storage unavailable. This session will not be saved.'}
 function save(){
+ if(typeof Records!=="undefined")Records.check();
  if(!saveBlocked){
   try{
    localStorage.setItem(saveSlot,JSON.stringify(state));
@@ -189,7 +195,7 @@ function titleNow(){
  const startOver = () => {
   const ask=document.createElement('dialog');
   ask.className='road-book restart';ask.setAttribute('aria-labelledby','reset-title');
-  ask.innerHTML='<strong id="reset-title">Start a new adventure?</strong><p>This will replace your saved adventure on this device, including your skills and discoveries.</p><nav><button autofocus>Keep playing</button><button>Replace save</button></nav>';
+  ask.innerHTML='<strong id="reset-title">Start a new adventure?</strong><p>This will replace your saved adventure on this device, including your gear, skills, discoveries and journal records.</p><nav><button autofocus>Keep playing</button><button>Replace save</button></nav>';
   ask.onkeydown=e=>e.stopPropagation();
   ask.onclose=()=>ask.remove();
   ask.querySelector('button').onclick=()=>ask.close();
@@ -197,10 +203,10 @@ function titleNow(){
   document.body.append(ask);ask.showModal();
  };
  const resetAdventure=()=>{
-  const {mute,musicVolume,effectsVolume,fast}=state;
+  const {mute,musicVolume,effectsVolume,fast,clearSky}=state;
   pendingLevelUp=null;
   state=fresh();
-  Object.assign(state,{mute,musicVolume,effectsVolume,fast});
+  Object.assign(state,{mute,musicVolume,effectsVolume,fast,clearSky});
   migrateSave();
   save();
   newGame();
@@ -482,7 +488,7 @@ function openField(area,edge=null,msg='',after=null){gate([...needs[area],...(SA
 function openFieldNow(area,edge=null,msg=''){
  cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;
  const x=clamp(edge??savedPos?.x??a.start,3,area==='grain'?grainLimit():97),y0=savedPos?.y??(area==='grain'&&x>76?64:a.feet),fl=floorOf(area,x,y0),y=clamp(y0,fl.back,fl.front);
- state.scene=area;mode='field';score.field(area);screen(a.art,a.name);view.classList.add('field');view.dataset.area=area;document.querySelector('header small').textContent=area==='grain'?'PROLOGUE · PART III':area==='sky'?'PROLOGUE · PART II':'PROLOGUE · PART I';
+ state.scene=area;LivingWorld.enter(area);mode='field';score.field(area);screen(a.art,a.name);view.classList.add('field');view.dataset.area=area;document.querySelector('header small').textContent=area==='grain'?'PROLOGUE · PART III':area==='sky'?'PROLOGUE · PART II':'PROLOGUE · PART I';
  const f=field={area,x,y,vx:0,vy:0,face:x>50?-1:1,target:null,dist:0,trail:[],followers:[],npcs:[],signs:[],spots:[],spot:null,last:0,lastSave:0,showGoal:true,goalStart:0,drag:null,pace:0,partyMotion:[]};
  f.heading=area==='village'?0:1;
  f.hero=walker('walker-rowan','townSteps',x,y,a.size);

@@ -93,7 +93,7 @@ const perkNames = (h, kind) => (TREE[h]?.paths || []).flatMap(p => p.tiers).filt
 function award(id, amount, label, announce = true) {
  if (state.xpGot.includes(id)) return false;
  const before = level(); state.xpGot.push(id); state.xp += amount; save();
- if (announce && amount) toast('+' + amount + ' XP · ' + label);
+ if (announce && amount) toast('+' + amount + ' XP · +2 marks · ' + label);
  if (announce && level() > before) setTimeout(() => levelUp(level()), 700);
  updateSkillBadge(); return true;
 }
@@ -189,7 +189,7 @@ function upgradeEffects(h, node, learned) {
  const [[kind, gain]] = Object.entries(node.perk);
  const current = perk(h, kind), after = current + (learned ? 0 : gain);
  const describe = value => ({
-  attack: () => (HEROES[h].atk + value) + ' base Attack damage',
+  attack: () => (HEROES[h].atk + Outfitter.stats(h).atk + value) + ' base Attack damage',
   skill: () => '+' + value + ' skill damage',
   heal: () => '+' + value + ' healing from Mend',
   tough: () => '−' + value + ' damage taken per hit',
@@ -296,7 +296,7 @@ function fieldMenu(msg = '') {
   ...(hasTech ? [['Techniques', () => campTech()]] : []),
   ...(hasMap ? [['Map', () => showWorldMap(() => fieldMenu())]] : []),
   ...(coast ? [['Keepsakes', () => {keepsakeMenu(() => fieldMenu());panel.classList.add('party-menu','keepsake-menu')}]] : []),
-  ['Journal',()=>openRoadBook()],['Settings',soundMix],['Close',close]]);
+  ['Equipment',Outfitter.open],['Journal',()=>openRoadBook()],['Settings',soundMix],['Close',close]]);
  panel.classList.add('party-menu');showSaveWarning();
  const levelText=document.createElement('span');levelText.className='menu-level';levelText.textContent='Level '+level();
  panel.querySelector('h2').append(levelText);
