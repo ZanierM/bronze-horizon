@@ -159,3 +159,9 @@ html body .frame .battlefield~#panel[data-kind=turn] .actions button.target-arro
 @media (orientation:portrait) and (min-width:621px) and (min-height:501px) and (max-width:950px){html body .frame .battlefield:not(.vb-hounds)~#panel#panel#panel[data-kind="turn"]{left:7px!important;right:7px!important;width:auto!important;bottom:8px!important}}
 /* Phones and foldables fill the whole screen; the 950px cap is for desktop windows. */
 @media (pointer:coarse){.frame{max-height:none}}
+.frame #panel .save-warning{font:600 14px/1.25 var(--ui);color:#ffdfa2;background:#281f32;border:1px solid #e2ac6d;padding:7px 10px;margin:3px 0 7px;border-radius:4px;text-align:left}
+@media(orientation:landscape) and (max-height:360px){
+ .frame #panel.opening-menu:has(.save-warning){max-height:90dvh;overflow:auto}
+ .frame #view.battlefield.city-gatebell img.unit#unit-cc3{bottom:30%!important}
+ .frame #view.battlefield.city-gatebell img.unit#unit-cc4{bottom:39%!important}
+}
