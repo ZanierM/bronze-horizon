@@ -50,25 +50,34 @@ const Trails=(()=>{
   for(const i of [...regions.keys()].sort((a,b)=>Number(b===here)-Number(a===here))){
    const list=regional(i),n=list.filter(found).length;
    const line=entry(regions[i]+' · '+Math.round(n*100/3)+'%',n===3?'Complete · +1 HP':'Found '+n+' of 3');line.className='trail-progress';line.style.setProperty('--done',n*100/3+'%');
-   for(const s of list)entry(found(s)?'◆ '+s.title+' · '+s.reward:(s.area===area?'Here · ':'')+['Chest','Puzzle','Hidden route'][s.kind],found(s)?s.story:s.clue);
+   for(const s of list){
+    const owned=found(s);
+    const row=entry(owned?s.title+' · '+s.reward:(s.area===area?'Here · ':'')+['Chest','Puzzle','Hidden route'][s.kind],
+     owned?s.story+(pattern(s)?' Equipment unlocked · '+pattern(s)+'.':''):s.clue);
+    row.classList.add('illustrated-note');
+    row.insertAdjacentHTML('afterbegin',owned?loot(s):tile(design(s),'undiscovered'));
+   }
   }
  }
- const icons=[
- '<path fill="#a45028" d="M3 11V7L6 4H24L27 7V11ZM3 12H27V21H3Z"/><path fill="#f3b44d" d="M6 4H9V21H6ZM21 4H24V21H21ZM12 10H18V16H12Z"/><path d="M15 12V14"/>',
- '<path fill="#76665e" d="M6 22L8 6L15 2L22 6L24 22Z"/><path fill="#ffcb60" d="M15 5L21 12L15 19L9 12Z"/><path fill="#3c7176" d="M15 9L18 12L15 15L12 12Z"/>',
- '<path fill="#986338" d="M1 19L7 7H23L29 19Z"/><path fill="#282239" d="M6 16L10 9H20L24 16Z"/><path stroke="#fac461" d="M10 14H20M12 11H18"/>'
- ];
+ const tile=RoadArt.tile;
+ const loot=s=>tile('loot'+sites.indexOf(s),'treasure');
+ const pattern=s=>({0:'Amber band',4:'Split reed charm',6:'Sea silk lining',12:'Starforged weapons'})[sites.indexOf(s)];
+ const design=s=>s.kind?'spot'+(s.region*2+s.kind-1):'box'+s.region+'_0';
  function mount(f){
   for(const s of sites){
-   if(s.area!==f.area||found(s)||s.ready&&!s.ready())continue;
+   const done=found(s);
+   if(s.area!==f.area||(done&&s.kind)||s.ready&&!s.ready())continue;
    const lane=floorOf(s.area,s.x,areas[s.area].feet);
-   const y=clamp(s.y??lane.back+2,lane.back,lane.front);
+   const y=clamp(s.y??lane.back+(s.area==='dChannel'?7:2),lane.back,lane.front);
    const el=document.createElement('span');
-   el.className='prop trail-find';el.setAttribute('aria-hidden','true');
+   el.className='prop '+(done?'trail-empty':'trail-find');el.setAttribute('aria-hidden','true');
    el.style.cssText='left:'+s.x+'%;top:'+y+'%;z-index:'+Math.round(y*10-1);
-   el.innerHTML='<svg viewBox="0 0 30 24" stroke="#361f26" stroke-width="1.5" stroke-linejoin="round">'+icons[s.kind]+'</svg>';
+   el.innerHTML=done?tile('box'+s.region+'_2'):tile(design(s))+tile('glint','glimmer');
    view.append(el);
-   f.spots.push({x:s.x,y,r:3.6,el,label:['Open chest','Inspect carving','Explore passage'][s.kind],when:()=>!found(s),act:()=>visit(s,el)});
+   if(done)continue;
+   (f.trailMarkers??=[]).push({x:s.x,el});
+   const label=s.kind===1?['Inspect pulley','Inspect whistle','Inspect lantern','Inspect leaking joint','Inspect mould'][s.region]:s.kind?'Explore passage':'Open chest';
+   f.spots.push({x:s.x,y,r:3.6,el,label,when:()=>!found(s),act:()=>visit(s,el)});
   }
  }
  function visit(s,el){
@@ -80,6 +89,8 @@ const Trails=(()=>{
   const [head,title,msg,board,actions]=box.children;
   head.firstChild.textContent=regions[s.region]+' · '+['Cache','Puzzle','Hidden route'][s.kind];
   title.textContent=s.title;
+  const picture=document.createElement('div');picture.className='find-art';
+  if(!s.map){title.before(picture);picture.innerHTML=tile(design(s))}
   function close(){box.close();box.remove()}
   function leave(){close();backToField()}
   head.lastChild.onclick=leave;
@@ -91,14 +102,27 @@ const Trails=(()=>{
   let move;
   function collect(){
    if(found(s))return;
-   move=null;el.remove();board.replaceChildren();actions.replaceChildren();
+   move=null;board.replaceChildren();actions.replaceChildren();
+   if(s.kind)el.remove();
+   else{
+    el.className='prop trail-empty';
+    el.innerHTML=tile('box'+s.region+'_2');
+   }
+   title.before(picture);picture.innerHTML=loot(s);box.classList.add('rewarded');
+   if(!s.kind)picture.insertAdjacentHTML('afterbegin',tile('box'+s.region+'_1','lifting')+tile('box'+s.region+'_2','emptied'));
+   
    const before=level();award(id(s),xp(s),s.reward,false);if(level()>before)pendingLevelUp=level();sfx('reward');
-   title.textContent=s.reward+' · +'+xp(s)+' XP';
+   title.textContent=s.reward;
+   const gain=document.createElement('div');gain.className='find-gain';
+   gain.innerHTML='+'+xp(s)+' XP &nbsp; '+tile('coin')+' +2 marks';title.after(gain);
+   if(pattern(s)){
+    const unlock=document.createElement('div');unlock.className='find-unlock';unlock.textContent='Equipment unlocked · '+pattern(s);msg.after(unlock)
+   }
    msg.textContent=s.story+(complete(s.region)?' Region complete! Every hero gains 1 maximum HP.':'');
    action('Back to the road',leave).focus();
   }
   if(!s.kind){
-   msg.textContent='A brass catch gives under your thumb. Inside, wrapped in oilcloth, lies a small treasure.';
+   msg.textContent=['A brass catch gives under your thumb. Something glows in a fold of oilcloth.','One bronze wing lifts. A patch of sky shines through the lining.','The rope handles are stiff with salt. Inside, a spool glints like spun gold.','The copper seal breaks with a hiss. A lead flower rests on a depth chart.','A bell stamp turns beneath your thumb. A handful of bright rivets rolls forward.'][s.region];
    action('Take '+s.reward,collect);
   }else if(s.kind===1){
    let n=0;
@@ -123,9 +147,13 @@ const Trails=(()=>{
      const b=document.createElement('button');b.type='button';
      b.disabled=tile==='#'||!near(i);b.className=tile==='#'?'rock':i===at?'traveller':tile==='G'?'vault':'';
      if(i===at)b.innerHTML='<span class="trail-rowan"></span>';
-     else if(tile==='K'&&!unlocked)b.innerHTML='<svg viewBox="0 0 32 24"><path stroke="#ffcf69" stroke-width="4" fill="none" d="M14 12H29M26 12V18M21 12V16"/><circle cx="9" cy="12" r="6" fill="none" stroke="#ffcf69" stroke-width="4"/></svg>';
-     else if(tile==='G')b.innerHTML=unlocked?'◆':'<svg viewBox="0 0 30 24" stroke="#301622">'+icons[0]+'</svg>';
-     else b.textContent=tile==='#'?'':tile==='S'?'↩':'·';
+     else if(tile==='K'&&!unlocked)b.innerHTML=RoadArt.tile('key');
+     else if(tile==='G'){
+      b.innerHTML=RoadArt.tile(s.boss?(s.region?'beast':'beetle'):'box'+s.region+'_0');
+      b.classList.toggle('opened',unlocked);
+     }else if(tile==='#')b.innerHTML=RoadArt.tile('rock');
+     else if(tile==='S')b.innerHTML=RoadArt.tile('back');
+     else b.innerHTML='<i class="trail-step"></i>';
      b.setAttribute('aria-label',(i===at?'Rowan':tile==='K'&&unlocked?'Path':names[tile]||'Wall')+' '+(i%5+1)+', '+(1+Math.floor(i/5)));
      b.onclick=()=>step(i);board.append(b);
     });
@@ -139,9 +167,9 @@ const Trails=(()=>{
    function step(i){
     if(!near(i)||!map[i]||map[i]==='#')return;
     at=i;
-    if(map[i]==='K'&&!unlocked){unlocked=true;sfx('switch');return draw('The way is open. Reach the gold diamond.')}
+    if(map[i]==='K'&&!unlocked){unlocked=true;sfx('switch');return draw('The way is open. Reach the lit tile.')}
     if(map[i]==='G')return draw(!unlocked?'Locked. Reach the key first.':s.boss?(s.region?'Greyback bites, then rakes the party. Bring Tessa’s Prepare. You can leave safely.':'Rowan and Mara face the Sluice Beetle. Guard its charge and strike the exposed shell. You can leave safely.'):'The last latch slides away.');
-    draw(unlocked?'Reach the gold diamond.':'Reach the key to '+s.key.toLowerCase()+'.');
+    draw(unlocked?'Reach the lit tile.':'Reach the key to '+s.key.toLowerCase()+'.');
    }
    move=k=>step(at+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}[k]||0));
    draw(s.place+' Tap an adjacent square or use arrows to reach the key.');
@@ -173,7 +201,7 @@ const Trails=(()=>{
    },
    retry:()=>fight(s,true),stepBack:()=>openField(s.area,null,'You retreat to the road. The passage is still open.'),
    async victory(){
-    await victoryCard(s.boss+' retreats',[[id(s),xp(s),s.reward]],['good',s.story+(regional(s.region).every(t=>t===s||found(t))?' Region complete! +1 HP for every hero.':'')]);
+    await victoryCard(s.boss+' retreats',[[id(s),xp(s),s.reward]],['good',loot(s)+s.story+(regional(s.region).every(t=>t===s||found(t))?' Region complete! +1 HP for every hero.':'')]);
     openField(s.area,null,s.reward+' recorded in the journal.');
    }
   };

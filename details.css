@@ -1,0 +1,80 @@
+.road-art{display:inline-block;width:32px;height:auto;aspect-ratio:1;vertical-align:middle;pointer-events:none;image-rendering:pixelated;background:url(assets/road-art.png) var(--u) var(--v)/1200% 1200% no-repeat}
+#view.field :is(.trail-find,.trail-empty){width:clamp(29px,5.1%,54px);overflow:visible;filter:drop-shadow(0 1px 0 #1e122cb0);isolation:isolate}
+#view.field :is(.trail-find,.trail-empty)::before{content:"";position:absolute;bottom:1%;left:4%;width:98%;height:14%;background:#32172770;border-radius:50%;z-index:-1}
+#view.field :is(.trail-find,.trail-empty) .road-art:first-child,.signpost .oak-sign{display:block;width:100%}
+#view.field .trail-find::after{display:none}
+#view.field .trail-find .glimmer{width:68%;position:absolute;right:-19%;top:-18%}
+#view.field .trail-find.interact-ready .glimmer{opacity:1;filter:brightness(1.6)}
+@media(prefers-reduced-motion:no-preference){
+ #view.field .trail-find:not(.interact-ready) .glimmer{animation:glow-pin 2.8s steps(5) infinite}
+ @keyframes glow-pin{0%,100%{opacity:.24;scale:.65}50%{scale:1.12;opacity:1}}
+}
+#view .walker .talk-mark{background:none;border:0;box-shadow:none;transform:translateX(-50%);width:max(16px,28%);aspect-ratio:1;top:1%;animation:none}
+#view .walker .talk-mark::after{display:none}
+#view .walker .talk-mark .road-art{width:100%}
+#view.field .signpost:has(.oak-sign) b{bottom:90%}
+#view.field .signpost .oak-sign{filter:drop-shadow(0 1px 0 #27162377)}
+/* The culvert is near the middle of the square, in the note's bottom lane. */
+@media(orientation:landscape){
+ html body .frame #view.field[data-area=village]:has(.trail-find)~#panel[data-kind=field]:not(.compact-field){
+ max-width:36%;max-height:calc(100% - 108px);overflow:auto}
+ html body .frame #view.field.salt-scene:not([data-area=saltVillage]) .nearby{
+ left:auto!important;right:calc(100% + var(--cam,0px) - var(--frame-width,100%) + 96px + env(safe-area-inset-right,0px))!important;transform:none!important;
+ max-width:min(48%,calc(var(--frame-width,100%) - 296px))!important;width:max-content!important}
+}
+.road-book .illustrated-note,.frame #panel .keepsake{display:flow-root}
+.illustrated-note .road-art,.keepsake .road-art,.vc-outcome .treasure{float:left;width:42px;margin:0 12px 3px 0}
+.illustrated-note.pending .road-art,.road-art.undiscovered{filter:grayscale(.86);opacity:.7}
+.outfitter .gear-art{width:100%;grid-row:1 / 4;grid-column:1;align-self:center}
+.outfitter header .road-art,.find-gain .road-art{width:21px;margin-right:3px}
+.trail-box{border-radius:5px;font-family:var(--ui);color:#ffefd8}
+.trail-box .find-art{float:left;position:relative;width:clamp(60px,14vw,88px);aspect-ratio:1;margin:0 14px 5px 0;background:#121d33;box-shadow:inset 0 0 0 1px #816648;border-radius:4px}
+.find-art .road-art{position:absolute;inset:4%;width:92%;margin:auto;filter:drop-shadow(0 3px 0 #120f1d99)}
+.find-art :is(.lifting,.emptied){opacity:0}
+.find-gain{font:600 16px var(--ui);color:#ffdb87}
+.find-unlock{font:600 15px var(--ui);color:#a4efcf;margin:6px 0}
+.trail-actions{clear:both;padding-top:6px}
+.trail-box h2{margin-top:6px}
+.trail-box button{font-family:var(--ui)}
+@media(prefers-reduced-motion:no-preference){
+ .rewarded .find-art .lifting{animation:flash-lid .18s steps(1)}
+ .rewarded .find-art .emptied{animation:flash-lid .17s .18s steps(1)}
+ .rewarded .treasure{animation:get-loot .28s ease-out both}
+ .rewarded .find-art:has(.lifting) .treasure{animation-delay:.33s}
+ @keyframes flash-lid{from{opacity:1}to{opacity:0}}
+ @keyframes get-loot{from{opacity:0;transform:translateY(12px) scale(.7)}to{opacity:1;transform:none}}
+}
+.trail-board button .road-art{width:30px;display:block;margin:auto}
+.trail-board .rock:disabled{background:#121526}
+.trail-board .rock .road-art{opacity:.64}
+.trail-board button.opened{background:#1f6356;border:2px solid #fff19c;box-shadow:inset 0 0 0 2px #67d7aa}
+.trail-board .trail-step{display:block;width:5px;height:5px;background:#c3ae80;margin:auto;transform:rotate(45deg)}
+.trail-board button:enabled .trail-step{background:#ffecac}
+.trail-board button:enabled:hover{background:#476985}
+@media(max-height:380px){
+ .trail-box .find-art{width:58px}
+ .trail-box h2{margin-top:2px}
+ .trail-actions:empty{padding:0}
+}
+@media(max-width:380px){
+ .outfitter header .road-art{width:15px;margin-right:0}
+ .trail-box{padding:12px}
+ .trail-box .find-art{width:48px;margin-right:9px}
+ .trail-box h2{font-size:21px}
+ .trail-actions button{flex-basis:100%}
+}
+@media(orientation:portrait) and (max-width:600px){
+ html body .frame #view.field[data-area=sky]:has(.trail-find)~#panel[data-kind=field]:not(.compact-field){
+  top:107px;bottom:auto;max-height:calc(52% - 107px);overflow:auto;touch-action:pan-y
+ }
+ html body .frame #view.field[data-area=sky]~#panel[data-kind=field] .actions{
+  display:flex;gap:5px;flex-wrap:wrap
+ }
+ html body .frame #view.field[data-area=sky]~#panel[data-kind=field] .actions button{flex:1 1 100px;min-width:0;padding:5px;font-size:14px}
+}
+/* Both the whistle and the eastern stile can be visible in one wide shot. */
+@media(orientation:landscape){
+ html body .frame.panel-left #view.field[data-area=grain]:has([data-art="spot2"]):not(:has(.nearby:not([hidden])))~#panel[data-kind=field]:not(.compact-field){
+  top:54px;bottom:auto;max-height:42%;overflow:auto;touch-action:pan-y
+ }
+}

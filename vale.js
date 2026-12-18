@@ -341,7 +341,8 @@ function signpost(x, y, text, mark) {
  const wood = '<img src="assets/prop-' + pic + '.webp" alt="" style="display:block;width:100%">';
  const arrow=text.includes('←')?'M8 6l4-3v2h4v2h-4v2z':text.includes('→')?'M16 6l-4-3v2H8v2h4v2z':'';
  const icon='<svg aria-hidden="true" viewBox="7 2 10 9" class="route-symbol"><path fill-rule="evenodd" d="'+(arrow||signMarks[mark])+'"/></svg>';
- const el = prop('signpost', x, y, 0, wood + icon + '<b>' + text + '</b>');
+ const arrowArt=arrow?RoadArt.tile(text.includes('←')?'left':'right','oak-sign'):wood+icon;
+ const el = prop('signpost', x, y, 0, arrowArt + '<b>' + text + '</b>');
  if (x < 12) el.classList.add('edge-l');
  if (x > 88) el.classList.add('edge-r');
  el.setAttribute('aria-label',text);el.setAttribute('role','img');

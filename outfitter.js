@@ -42,25 +42,9 @@ const Outfitter=(()=>{
   for(const h of Object.keys(signature))kit(h).forEach((_,i)=>{if(tier(h,i))n-=price(h,i)});
   return n;
  }
- // Original 20-pixel equipment emblems. The silhouette identifies the slot
- // and the inlay follows the item's rarity.
  function emblem(h,i){
-  const [s,,cost]=kit(h)[i],gem=cost===0?'#80e4cf':cost>=8?'#90c2ff':'#ffd47b';
-  const weapon={
-   rowan:'M5 13L15 2H18V6L7 15Z',
-   mara:'M7 5L11 1L19 9L15 13Z',
-   pell:'M8 6L12 2H15L19 6V9L15 13Z',
-   ilyan:'M9 5L14 1H18V5L14 9L10 8L15 5L14 4Z',
-   tessa:'M9 6V3L12 1H17L19 4V8L16 10L14 8L16 6V4H13L11 7Z',
-   wenna:'M8 9L12 3L19 1L17 8L11 11Z',
-   brine:'M8 9V5L12 6L18 1L17 8L13 9L14 13Z'
-  }[h];
-  const picture=[
-   '<path fill="#cb8145" d="M1 17L13 5L15 7L3 19Z"/><path fill="#c1d5e2" d="'+weapon+'"/><path fill="'+gem+'" d="M3 10L5 9L11 15L9 17Z"/>',
-   '<path fill="#7984a3" d="M2 5L7 2L10 5L13 2L18 5V10H15V17L10 19L5 17V10H2Z"/><path fill="#455374" d="M5 8L10 11L15 8V14L10 17L5 14Z"/><path fill="'+gem+'" d="M4 4L10 7L16 4V7L10 10L4 7Z"/>',
-   '<path fill="none" stroke="#db9f4d" stroke-width="2" d="M3 2L5 7L10 11L15 7L17 2"/><path fill="'+gem+'" d="M5 12L10 7L15 12L10 19Z"/><path fill="#fff5cb" d="M8 12L10 9L11 11L9 13Z"/>'
-  ][s];
-  return '<svg aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges" stroke="#160f24" stroke-width=".7">'+picture+'</svg>';
+  const id=i<3?h+i:['coat0','coat1','coat2','clasp','band','knot','charm'][i-3];
+  return RoadArt.tile(id,'gear-art');
  }
  function open(){
   const box=document.createElement('dialog');
@@ -80,7 +64,7 @@ const Outfitter=(()=>{
   }
   function render(msg='',focus){
    const coins=balance(),now=stats(h),[hp,atk]=totals(now),using=worn(h,slot),scroll=focus?body.scrollTop:0;
-   q('header span').textContent=coins+' marks';
+   q('header span').innerHTML=RoadArt.tile('coin')+coins+' marks';
    crew.replaceChildren();q('nav').replaceChildren();body.replaceChildren();
    for(const id of partyIds()){
     const name=HEROES[id].name;

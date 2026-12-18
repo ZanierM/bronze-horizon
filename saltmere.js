@@ -149,7 +149,7 @@ const keepsake=id=>{const s=typeof salt==='function'&&salt();return !!s&&!!KEEPS
 const keepsakeNote=id=>{const k=KEEPSAKES.find(k=>k.id===id),s=salt()||{};return ' Keepsake: '+k.name(s)+'. '+k.text+' (Menu › Keepsakes)'};
 function keepsakeMenu(back){const s=salt()||{},list=KEEPSAKES.filter(k=>(!k.region||k.region==='saltmere'||(k.region==='drowned'?state.drowned?.arrived:state.concord?.arrived))),got=list.filter(k=>k.got(s)).length;
  controls('Menu','Keepsakes',got+' of '+list.length+' from favours along the way.'+list.map((k,i)=>(list.some(x=>x.region==='drowned')&&(!i||k.region!==list[i-1].region)?'<strong class="keepsake-region">'+(k.region==='drowned'?'The Drowned Station':k.region==='concord'?'Concord':'Saltmere')+'</strong>':'')+(k.got(s)
-  ?'<span class="skill-desc keepsake"><b>'+k.name(s)+'</b> · '+k.text+' <small>From '+(typeof k.from==='function'?k.from(s):k.from)+'.</small></span>'
+  ?'<span class="skill-desc keepsake">'+RoadArt.tile(k.id==='stores'&&s.recruit==='wenna'?'cloth':k.id)+'<b>'+k.name(s)+'</b> · '+k.text+' <small>From '+(typeof k.from==='function'?k.from(s):k.from)+'.</small></span>'
   :'<span class="skill-desc keepsake missing"><b>Not yet found</b> · '+k.hint+'</span>')).join(''),[['Back',back]]);
  panel.querySelector('button')?.focus({preventScroll:true})}
 function saltReturn(flags,message,xp=0){

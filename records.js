@@ -90,7 +90,10 @@ const Records=(()=>{
   entry('Achievements · '+all.filter(done).length+' / '+all.length,'Recorded for this adventure. Both Grain Road choices count.');
   for(const g of all){
    const [name,desc,v,n]=g;
-   entry((done(g)?'◆ ':'◇ ')+name,desc+(n?' · '+Math.min(n,v)+' / '+n:'')).className=done(g)?'earned':'pending';
+   const row=entry(name,desc+(n?' · '+Math.min(n,v)+' / '+n:''));
+   row.className='illustrated-note '+(done(g)?'earned':'pending');
+   row.insertAdjacentHTML('afterbegin',RoadArt.tile('seal'+all.indexOf(g)));
+   row.querySelector('b').insertAdjacentText('beforeend',done(g)?' · Earned':'');
   }
  }
  let adventure,previous;
