@@ -19,8 +19,52 @@ const DROWNED=['dChannel','dGallery','dPipes','dVaults','dEngine'];
 const CONCORD=['cStair','cRow','cFoundry','cHall','cTower'];
 const ACT1=[...SALTMERE,...DROWNED,...CONCORD];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
-try{const s=JSON.parse(localStorage.getItem(key));if(s&&['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...ACT1].includes(s.scene))state={...fresh(),...s}}catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify(state));saved.textContent='◆ Saved on this device'}catch{saved.textContent='Session only'}}
+// Never replace unreadable progress with a blank adventure on startup.
+let saveSlot=key,saveWarning='',saveBlocked=false;
+function readAdventure(raw){
+ if(raw===null)return fresh();
+ try{
+  const s=JSON.parse(raw);
+  if(!s||!['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...ACT1].includes(s.scene))return null;
+  for(const name of ['skills','v','saltmere','drowned','concord','position','seen','tech']){
+   const v=s[name];if(v!=null&&(typeof v!=='object'||Array.isArray(v)))return null;
+  }
+  for(const list of [s.xpGot,s.party,s.lineup,...Object.values(s.skills||{})])
+   if(list!=null&&!Array.isArray(list))return null;
+  if(s.xp!=null&&!Number.isFinite(s.xp))return null;
+  return {...fresh(),...s};
+ }catch{return null}
+}
+try{
+ let data=readAdventure(localStorage.getItem(key));
+ if(!data){
+  saveSlot=key+'-recovery';
+  data=readAdventure(localStorage.getItem(saveSlot));
+  saveWarning='Original save unreadable. Progress saves separately.';
+  if(!data){saveBlocked=true;saveWarning='Unreadable saves protected. This session will not be saved.'}
+ }
+ state=data||fresh();
+}catch{saveBlocked=true;saveWarning='Storage unavailable. This session will not be saved.'}
+function save(){
+ if(!saveBlocked){
+  try{
+   localStorage.setItem(saveSlot,JSON.stringify(state));
+   saveWarning=saveSlot===key?'':'Original save unreadable. Progress saves separately.';
+   saved.textContent='Saved on this device';return true;
+  }catch{
+   const warn='Progress could not be saved. Check device storage.';
+   if(saveWarning!==warn&&mode!=='title'&&typeof toast==='function')toast(warn);
+   saveWarning=warn;
+  }
+ }
+ saved.textContent='Session only';return false;
+}
+function showSaveWarning(){
+ if(!saveWarning)return;
+ const warn=document.createElement('div');
+ warn.className='save-warning';warn.setAttribute('role','status');warn.textContent=saveWarning;
+ panel.querySelector('.actions').before(warn);
+}
 function screen(bg,label=''){LivingWorld.stop();clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=ACT1.includes(state.scene)?'ACT I':CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';delete view.dataset.area;view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
 function controls(eyebrow,title,body,buttons,face=null){panel.className='';panel.scrollTop=0;document.querySelectorAll('.intent-pop').forEach(e=>e.remove());if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=e=>{if(mode==='camp'&&!label.startsWith('Sound')&&!label.startsWith('Effects'))sfx('select');return fn.call(b,e)};else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=HEROES[combat.heroes[combat.actor]?.id]?.face;if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
  if(mode==='encounter'){if(turnLock?.c!==combat)turnLock={c:combat,h:0};turnLock.h=Math.max(turnLock.h,panel.offsetHeight);panel.style.minHeight=turnLock.h+'px'}}
@@ -166,7 +210,7 @@ function titleNow(){
   [returning?'Continue':'Begin adventure',()=>{sfx('ring');resume()}],
   ...(returning?[['New adventure',startOver]]:[])
  ]);
- panel.classList.add('opening-menu');
+ panel.classList.add('opening-menu');showSaveWarning();
  if(returning){
   const summary=document.createElement('div');
   summary.className='save-summary';

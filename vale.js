@@ -297,7 +297,7 @@ function fieldMenu(msg = '') {
   ...(hasMap ? [['Map', () => showWorldMap(() => fieldMenu())]] : []),
   ...(coast ? [['Keepsakes', () => {keepsakeMenu(() => fieldMenu());panel.classList.add('party-menu','keepsake-menu')}]] : []),
   ['Journal',()=>openRoadBook()],['Settings',soundMix],['Close',close]]);
- panel.classList.add('party-menu');
+ panel.classList.add('party-menu');showSaveWarning();
  const levelText=document.createElement('span');levelText.className='menu-level';levelText.textContent='Level '+level();
  panel.querySelector('h2').append(levelText);
  const portraits=document.createElement('div');portraits.className='menu-party';
