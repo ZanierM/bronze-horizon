@@ -33,7 +33,7 @@ Object.assign(needs, {
  riverside: ['nellWashing','riverside', 'riverDoorShut', 'riverDoorOpen', 'townSteps', 'maraSteps', 'nellSteps', 'nellFace', 'milljaw'],
  tollhouse: ['tollhouse', 'tollDoorOpen', 'townSteps', 'maraSteps'],
  pond: ['pond', 'townSteps', 'maraSteps', 'eddaSteps', 'eddaFace', 'wagon', 'horse', 'hound'],
- mill: ['mill', 'thorns', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps', 'eddaFace', 'bridgeDeck', 'bridgeWinch', 'bridgeSill'],
+ mill: ['thorn-0','mill', 'thorns', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps', 'eddaFace', 'bridgeDeck', 'bridgeWinch', 'bridgeSill'],
  vfight: ['blade', 'hammer', 'rowanFace', 'maraFace']
 });
 
@@ -239,13 +239,13 @@ function openSkills(h = null, camp = false, back = null, selection = null) {
   }
   if (T.tech) {
    const opts = techOptions(h);
-   html += '<div class="sk-paths">' + opts.map(o => '<button type="button" data-tech="' + o + '" class="sk-node ' + (techOf(h) === o ? 'learned' : camp ? 'open' : 'locked') + '"><b>' + o + '</b><i>' + (techOf(h) === o ? 'In use' : camp ? 'Swap here' : 'Swap at a camp') + '</i></button>').join('') + '</div>';
+   html += '<div class="sk-paths">' + opts.map(o => '<button type="button" data-tech="' + o + '" class="sk-node ' + (techOf(h) === o ? 'learned' : camp ? 'open' : 'locked') + '">' + CombatArt.skill(o) + '<b>' + o + '</b><i>' + (techOf(h) === o ? 'In use' : camp ? 'Swap here' : 'Swap at a camp') + '</i></button>').join('') + '</div>';
    html += '<div class="sk-preview">' + opts.map(o => '<b>' + o + '</b>: ' + TECH[h][o]).join('<br>') + '<br><em>More branches open later in the journey.</em></div>';
   } else {
    html += '<div class="sk-paths">' + T.paths.map((p, pi) => '<div class="sk-path"><small>' + p.path + '</small>' + p.tiers.map((t, ti) => {
     const [cls] = nodeState(h, ti, t, p);
     const selected = pick?.[0] === pi && pick?.[1] === ti;
-    return '<button type="button" data-p="' + pi + '" data-t="' + ti + '" aria-pressed="' + selected + '" class="sk-node ' + cls + (selected ? ' sel' : '') + '"><b>' + t.name + '</b><i>Lv ' + t.lv + ' · 1 pt</i></button>'
+    return '<button type="button" data-p="' + pi + '" data-t="' + ti + '" aria-pressed="' + selected + '" class="sk-node ' + cls + (selected ? ' sel' : '') + '">' + CombatArt.skill(t.name) + '<b>' + t.name + '</b><i>Lv ' + t.lv + ' · 1 pt</i></button>'
    }).join('') + '</div>').join('') + '</div>';
    if (pick) {
     const node = T.paths[pick[0]].tiers[pick[1]];
@@ -673,7 +673,7 @@ function setupMill(f) {
   fieldFoe(f, {kind: 'gate', name: 'Gate Beetle', el, x: 38, stop: 10.5, warn: 24, hint: 'braced across the sluice walkway.'});
  }
  if (!v.wolf) {
-  const el = unit('millwolf', 'wolf', 75, 25, 22); el.classList.add('wolf', 'field-foe');
+  const el = unit('millwolf', 'thorn-0', 75, 25, 22); el.classList.add('wolf', 'field-foe');
   fieldFoe(f, {kind: 'wolf', name: 'Thorn Wolf', el, x: 75, stop: 12.5, warn: 22, hint: 'pacing the bridge above its den. Mini-boss.'});
  }
  f.spots = [
@@ -918,7 +918,7 @@ const VFOE = {
  milljaw: {name: 'Milljaw Beetle', the: 'the Milljaw', aff: 'steel', art: 'milljaw', hp: 34, h: 14, r: .64, cls: 'beetle-foe'},
  gate: {name: 'Gate Beetle', the: 'the Gate Beetle', aff: 'steel', art: 'gate-0', hp: 72, h: 25, r: .76, armour: true, cls: 'beetle-foe'},
  hound: {name: 'Briar Hound', aff: 'wild', art: 'hound', hp: 28, h: 18, r: .49, cls: 'hound-foe'},
- wolf: {name: 'Thorn Wolf', the: 'the wolf', aff: 'wild', art: 'wolf', hp: 180, h: 37, r: 1.27, cls: 'wolf-foe'}
+ wolf: {name: 'Thorn Wolf', the: 'the wolf', aff: 'wild', art: 'thorn-0', hp: 180, h: 37, r: 1.27, cls: 'wolf-foe'}
 };
 function startVale(kind, retry = false, practice = false) { startBattle('vale', {kind, retry, practice}) }
 function startValeNow(kind, retry = false, practice = false) { startBattleNow('vale', {kind, retry, practice}) }
@@ -1056,7 +1056,7 @@ function wheelJolt() {
 }
 const vTag = (t, k) => '<em class="tag ' + k + '">' + t + '</em>';
 FIGHTS.vale = {vale: true,
- assets: o => [...needs.vfight, VKINDS[o.kind].bg, ...VKINDS[o.kind].foes.map(k => VFOE[k].art), ...(o.kind === 'hounds' ? ['horse', 'houndLow', 'houndCircle'] : [])],
+ assets: o => [...needs.vfight,...(o.kind==='wolf'?CombatArt.frames('thorn'):[]), VKINDS[o.kind].bg, ...VKINDS[o.kind].foes.map(k => VFOE[k].art), ...(o.kind === 'hounds' ? ['horse', 'houndLow', 'houndCircle'] : [])],
  party: () => ['rowan', 'mara'],
  setup(c, o) {
   c.fast = o.kind === 'hounds' ? [0, 1] : null; c.gseq = 0; c.wseq = 0;
@@ -1103,7 +1103,7 @@ FIGHTS.vale = {vale: true,
  onShellBreak(c, foe) { if (foe.plan.t == null) return; foe.plan.tell = 'gnaw'; foe.plan.chip = 'Snap → ' + c.heroes[foe.plan.t].name; foe.plan.text = 'Its shell is broken. It can still snap.' },
  async foeTurn(c, f, lines) {
   const p = f.plan;
-  if (p.act === 'none') { lines.push(c.kind === 'patrol' ? 'The patrol beetle pulls its horn free.' : p.tell === 'exposed' ? 'The Gate Beetle scrabbles to right itself.' : p.tell === 'recoil' ? '' : 'The wolf gathers itself.'); return true }
+  if (p.act === 'none') { lines.push(c.kind === 'patrol' ? 'The patrol beetle pulls its horn free.' : p.tell === 'exposed' ? f.name+' scrabbles to right itself.' : p.tell === 'recoil' ? '' : 'The wolf gathers itself.'); return true }
   if (p.act !== 'horse') return false;
   c.horse.fear++; await valeEnemyStrike(f.uid, 'horse', 'snap'); pose('horse', 1);
   if (c.horse.fear >= 2) { c.horse.bolted = true; lines.push('The ' + f.short.toLowerCase() + ' snaps at the cart horse’s heels. She rears, tears free of the briars and bolts for the road.'); document.getElementById('unit-horse')?.animate([{transform: 'none', opacity: 1}, {transform: 'translateX(40%)', opacity: 0}], {duration: 900, fill: 'forwards'}) }

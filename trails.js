@@ -149,7 +149,7 @@ const Trails=(()=>{
      if(i===at)b.innerHTML='<span class="trail-rowan"></span>';
      else if(tile==='K'&&!unlocked)b.innerHTML=RoadArt.tile('key');
      else if(tile==='G'){
-      b.innerHTML=RoadArt.tile(s.boss?(s.region?'beast':'beetle'):'box'+s.region+'_0');
+      b.innerHTML=s.boss?'<img class="route-guardian" alt="'+s.boss+'" src="'+art[s.region?'greyback-0':'sluice-0']+'">':RoadArt.tile('box'+s.region+'_0');
       b.classList.toggle('opened',unlocked);
      }else if(tile==='#')b.innerHTML=RoadArt.tile('rock');
      else if(tile==='S')b.innerHTML=RoadArt.tile('back');
@@ -185,11 +185,12 @@ const Trails=(()=>{
  for(const s of sites.filter(s=>s.boss)){
   const wolf=!!s.region,base=wolf?FIGHTS.road:FIGHTS.vale;
   FIGHTS[wolf?'greyback':'sluiceShell']={...base,
+   assets:o=>[...base.assets(o),...CombatArt.frames(wolf?'greyback':'sluice')],
    label:()=>s.title.toUpperCase()+' · '+s.boss.toUpperCase(),
    party:()=>wolf?['rowan','mara','tessa']:['rowan','mara'],
    setup(c,o){base.setup(c,{...o,practice:true,mastery:true})},
    classes:o=>[...base.classes(o),'trail-fight'],
-   foes:o=>base.foes(o).map(f=>({...f,name:s.boss,short:s.boss,the:s.boss,hp:wolf?185:115})),
+   foes:o=>base.foes(o).map(f=>({...f,art:wolf?'greyback-0':'sluice-0',name:s.boss,short:s.boss,the:s.boss,hp:wolf?185:115})),
    plans(c){
     base.plans(c);
     const f=c.foes[0],p=f.plan;
@@ -197,6 +198,7 @@ const Trails=(()=>{
     if(wolf&&f.hp<=f.max/2&&p.act==='rake'){
      p.dmg=12;p.chip='Last stand → everyone';p.text='Greyback lashes out at everyone for 12 damage and bleeding.';
     }
+    if(!wolf&&p.act==='charge'){p.chip=p.chip.replace('Horn charge','Pincer rush');p.text=p.text.replace('lowers its horn','aims its pincers')}
     if(!wolf&&p.act==='snap'){p.dmg=15;p.chip='Iron shell · '+p.chip;p.text+=' Its iron jaws deal 15 damage.'}
    },
    retry:()=>fight(s,true),stepBack:()=>openField(s.area,null,'You retreat to the road. The passage is still open.'),

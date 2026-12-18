@@ -1,0 +1,42 @@
+/* The Warden has its own painted armour now. */
+.frame #view img.unit.bronze-foe[data-set=sunward]{filter:drop-shadow(1px 2px 0 #452e3377)}
+#view img.unit:is([data-set=thorn],[data-set=greyback],[data-set=sluice],[data-set=sunward]){object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+.combat-icon{width:1.1em;height:1.1em;display:inline-block;vertical-align:-.15em;margin-right:3px;pointer-events:none;filter:drop-shadow(0 1px #0a1226)}
+.frame .skills button.sk-node{position:relative;padding-left:33px}
+.frame .skills button.sk-node::before{display:none}
+.frame .skills button.sk-node .combat-icon{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:19px;height:19px}
+.frame .skills button.sk-node.locked .combat-icon{filter:grayscale(.72);opacity:.72}
+.frame .skills button.sk-node.sel .combat-icon{filter:drop-shadow(0 0 2px #fec3748c)}
+.frame .enemy-plate.selected{border-color:#fff19e;box-shadow:0 0 0 1px #361b10,inset 0 0 0 1px #cc8935}
+.enemy-plate meter.forecast{--bar:linear-gradient(to right,#ffc06e 0 var(--remaining),#ff6459 var(--remaining) 100%)}
+.enemy-plate meter.forecast::-webkit-meter-optimum-value{background:var(--bar)}
+.enemy-plate meter.forecast::-moz-meter-bar{background:var(--bar)}
+.frame .enemy-plate.selected.finisher small{color:#ffafa2}
+#view.battlefield .cursor.target-ring{height:8px;min-width:24px;max-width:32%;border:0;filter:drop-shadow(0 1px 1px #281722);pointer-events:none;background:linear-gradient(90deg,#ffcf66,transparent 45% 55%,#ffcf66) center 80%/100% 2px no-repeat}
+#view.battlefield .target-ring::before,#view.battlefield .target-ring::after{border:0;background:#fff4ae;clip-path:polygon(0 0,100% 50%,0 100%);width:9px}
+#view .target-ring span{display:block;width:9px;height:9px;box-sizing:border-box;border:2px solid #ffe89b;background:#ac5221;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg)}
+#view .impact-art{position:absolute;translate:-50% -50%;width:clamp(82px,16vw,188px);height:auto;image-rendering:pixelated;pointer-events:none;z-index:907}
+.frame #view .damage{pointer-events:none;z-index:1220;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;width:max-content}
+.frame #view .damage small{background:#171a31f2;box-shadow:0 0 0 1px #382325;padding:2px 4px;border-radius:2px;letter-spacing:.02em;color:inherit;text-shadow:none;text-transform:none}
+.frame #view .damage.healing{color:#9bffbc}
+.frame #view .damage.incoming{color:#ffb6a0}
+.frame #view .damage.blocked{color:#a4e8ff}
+.frame #view .damage.powerful{color:#ffe177}
+.frame #view .damage.soft{color:#dae1ef}
+@media(max-height:500px),(max-width:600px){
+ .battle-statuses .combat-icon,.enemy-plate .combat-icon{height:10px;width:10px;margin-right:2px}
+ .frame #view .damage small{font-size:10px!important}
+}
+/* Keep stacked effects out of the HP and cooldown text tracks. */
+@media(orientation:landscape){
+ html body .frame>.battlefield~#stats#stats#stats.stats>span:has(.battle-statuses.stacked) .hud-gauge i{grid-column:1}
+ html body .frame>.battlefield~#stats#stats#stats.stats .battle-statuses.stacked{
+  grid-column:2/-1;min-width:0;contain:inline-size;flex-wrap:wrap;gap:2px;
+ }
+ html body .frame>.battlefield~#stats#stats#stats.stats .battle-statuses.stacked .tag{white-space:nowrap;flex-shrink:0}
+}
+.route-guardian{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+/* Show complete short hit reports without taking space from command menus. */
+html body .frame .battlefield~#panel#panel[data-kind=turn]:has(.actions:empty)>p:not(:empty){
+ max-height:min(20dvh,calc(4lh + 10px))!important;overflow:auto;touch-action:pan-y
+}
