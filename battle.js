@@ -377,7 +377,7 @@ async function act(cmd,ti=null){
    const restored=Math.min(8,H.max-H.hp);H.hp+=restored;H.resolveUsed=true;
    numberAt(a,'+'+restored);lines.push('Resolve restores '+restored+' HP.');
   }
-  if(c.key==='concord'&&keepsake('ration')&&!H.rationUsed){H.hp=Math.min(H.max,H.hp+3);H.rationUsed=true}c.guards[a]=true;animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('guard');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
+  if(c.key==='concord'&&keepsake('ration')&&!H.rationUsed){H.hp=Math.min(H.max,H.hp+3);H.rationUsed=true}c.guards[a]=true;CombatArt.impact(a,'guard');animateUnit(a,'brace');if(FRAMESETS[FRAME_OF[HEROES[H.id].art]]?.n>4){pose(a,4);setTimeout(()=>{if(combat===c)pose(a,0)},700)}spark(a,'#9ce8ff','ward');sfx('guard');lines.push(H.name+' guards: the next hit is halved and the skill recharges faster.')}
  else if(cmd==='cover'){c.cover=a;c.guards[a]=true;animateUnit(a,'brace');spark(a,'#ffd25e','ward');sfx('ward');lines.push(c.heroes.length===2?'Rowan steps up beside '+c.heroes.find(h=>h!==H).name+', sword raised. He will take the next hit meant for her.':'Rowan moves to shield an ally. He will take the next single hit meant for one of them.')}
  else if(cmd==='prepare'){const lav=typeof keepsake==='function'&&keepsake('lavender');aliveHeroes(c).forEach(i=>{const h=c.heroes[i];h.prep=hasSkill('tessa','Inoculate')?2:1;spark(i,'#a8f0b0','ward');if(lav){const was=h.hp;h.hp=Math.min(h.max,h.hp+6);if(h.hp>was)numberAt(i,'+'+(h.hp-was))}});sfx('heal');lines.push('Tessa hands out wax plugs and poultices. Everyone is ready for the next bleed or bell.'+(lav?' The sea-lavender steam restores up to 6 HP each.':''))}
  else if(cmd==='skill'&&H.id==='tessa'){pose(a,1);await pause(140);pose(a,2);sfx('heal');{const caster=document.getElementById('unit-'+a);setTimeout(()=>{pose(caster,3);setTimeout(()=>pose(caster,0),220)},520)};const heal=(i,n)=>{n+=perk('tessa','heal')+(typeof keepsake==='function'&&keepsake('bark')?6:0);const h=c.heroes[i],was=h.hp;h.hp=Math.min(h.max,h.hp+n);h.bleed=h.ring=0;if(techOf('tessa')==='Burn Salve'){h.burn=false;h.burnWard=c.round+2}const el=document.getElementById('unit-'+i);if(el)el.style.opacity='';spark(i,'#a8f0b0','ward');numberAt(i,'+'+(h.hp-was));return [h,was]};
@@ -414,6 +414,7 @@ async function act(cmd,ti=null){
   await heroStrike(c,a,foe,cmd,()=>{
    if(hit.bonus.some(b=>b.startsWith('flank')))spark(foe.uid,'#9ff5f4','slash');
    if(hit.bonus.some(b=>b.startsWith('covered')))spark(a,'#ffdc89','ward');
+   if(hit.breaks||hit.shatter)CombatArt.impact(foe.uid,'break');
    numberAt(foe.uid,'−'+dmg,hitTag(H,foe,hit));foe.show=foe.hp;D.onContact?.(c);battleStats(c);
    controls('Action',H.name,msg,[],face);showBattleIntent(c);battleMarks(c);
    if(hit.breaks){spark(foe.uid,'#8deaff','smash');D.onShellBreak?.(c,foe);battleMarks(c)}});
@@ -435,6 +436,7 @@ async function foeStrike(c,f,who,p,apply,miss=false){
  if(c.def.foeStrike)return c.def.foeStrike(c,f,who,p,apply,miss);
  if(f.style==='vale')return valeEnemyStrike(f.uid,who,p.act,apply,miss);
  if(miss){await motion(who,[{transform:'none'},{transform:'translateY(-12px)'},{transform:'none'}],350);numberAt(who,'Miss');return}
+ if(c.key==='greyback'||c.warden)return framed(f.uid,(hit,recover)=>strike(f.uid,who,p.targets?.length>1?'sweep':'claw',()=>{hit();apply?.()},recover));
  if(f.k==='harrow')return p.act==='bell'?harrowBell(f.uid,who):framed(f.uid,(hit,recover)=>strike(f.uid,who,'smash',()=>{hit();apply?.()},recover));
  await strike(f.uid,who,p.targets?.length>1?'sweep':'claw',apply)}
 // Damage to a hero. Nessa's net (a Saltmere keepsake) catches the first hero a foe would knock out in a fight: they stay
@@ -454,7 +456,7 @@ async function foeAttack(c,f,lines){
  const hits=targets.map(i=>{const H=c.heroes[i];let d=Math.max(0,base-dazed);const ready=H.prep;if(ready)d=Math.max(0,d-4);
   const guarded=!intercept&&(!!c.guards[i]||!!H.cartShield);if(intercept)d=Math.ceil(d/(hasSkill('rowan','Bulwark')?4:2));else if(guarded)d=Math.ceil(d/2);
   const tough=perk(H.id,'tough');if(tough&&d>0)d=Math.max(1,d-tough);return {i,H,d,ready,guarded}});
- let applied=false;const apply=()=>{if(applied)return;applied=true;for(const h of hits){h.caught=takeHit(c,h.H,h.d);numberAt(h.i,'−'+h.d);if(sweep&&h.i!==targets[0])spark(h.i,'#ffce78')}battleStats(c)};
+ let applied=false;const apply=()=>{if(applied)return;applied=true;for(const h of hits){h.caught=takeHit(c,h.H,h.d);numberAt(h.i,'−'+h.d,h.caught?'Saved':intercept?'Cover':h.guarded?'Guard':'');if(sweep&&h.i!==targets[0])spark(h.i,'#ffce78')}battleStats(c)};
  await foeStrike(c,f,targets[0],p,apply);apply();
  const braced=intercept&&hasSkill('rowan','Brace'),verb=p.verb||VERB[p.act]||'strikes',after=[];let ringing=false;
  const parts=hits.map(({i,H,d,ready,guarded,caught})=>{let note=(dazed?' (dazed, −6)':'')+(guarded?' (guarded)':'')+(caught?' (Nessa’s net catches them at 1 HP)':'');const statusWard=braced||(H.cartShield&&hasSkill('pell','Iron Axle'));H.prep=Math.max(0,(H.prep||0)-1);H.cartShield=false;
@@ -492,7 +494,7 @@ async function enemies(c,early=false){
  if(combat!==c)return;
  c.enemyIndex=c.foes.length;clearMarks();
  D.afterFoes?.(c,lines);
- const bled=c.heroes.filter(h=>h.bleed&&h.hp>0);bled.forEach(h=>{const i=c.heroes.indexOf(h);h.hp=Math.max(0,h.hp-4);h.bleed--;numberAt(i,'−4');if(!h.hp){const el=document.getElementById('unit-'+i);if(el)el.style.opacity='.32'}});
+ const bled=c.heroes.filter(h=>h.bleed&&h.hp>0);bled.forEach(h=>{const i=c.heroes.indexOf(h);h.hp=Math.max(0,h.hp-4);h.bleed--;numberAt(i,'−4','Bleed');if(!h.hp){const el=document.getElementById('unit-'+i);if(el)el.style.opacity='.32'}});
  if(bled.length)lines.push(bled.map(h=>h.name).join(' and ')+' bleed'+(bled.length>1?'':'s')+' for 4.');
  const response=lines.filter(Boolean).join(' ')||'Nothing reaches the party this turn.';
  battleStats(c);const log=window.__log??=[];log.push('E'+c.round+': '+response);if(log.length>30)log.shift();
@@ -615,7 +617,7 @@ function battleStats(c){
  stats.className='stats';
  stats.innerHTML=c.heroes.map((h,i)=>{
   const classes=(h.hp<last.hp[i]?'dropped':'')+(i===c.actor&&!busy&&h.hp>0?' active':'');
-  const statuses=(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard','shield'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Ready','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+(D.heroTags?.(c,h,i)||'');
+  const statuses=(c.cover===i?tag('Cover'):c.guards[i]?tag('Guard','shield'):'')+(h.down?tag('Down','bleed'):'')+(h.prep?tag('Prep','prep'):'')+(h.bleed?tag('Bleed','bleed'):'')+(h.ring?tag('Deaf','ring'):'')+(D.heroTags?.(c,h,i)||'');
   return '<span class="'+classes+'">'+partyPlate(c,h,i)+(statuses?'<span class="battle-statuses">'+statuses+'</span>':'')+'</span>';
  }).join('')
   +(D.extraStats?.(c)||'');
@@ -624,6 +626,7 @@ function battleStats(c){
  const focused=c.step==='target'?c.foes[c.sel]:null;
  const plates=c.quietHUD?[foes.includes(focused)?focused:firstFoe].filter(Boolean):c.foes.filter(f=>!f.hidden);
  enemyHUD.innerHTML=plates.map(f=>'<div class="enemy-plate'+(c.step==='target'&&c.sel===f.i?' selected':'')+'"><strong>'+f.short+'</strong><small>HP '+f.show+'/'+f.max+'</small><meter aria-label="'+f.short+' health" min="0" max="'+f.max+'" value="'+f.show+'"></meter><div>'+(f.hp>0?(f.shell?tag(f.shellName||'Shell','shield'):'')+(f.exposed?tag(f.openTag||'Open','foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(D.foeTags?.(c,f)||''):tag('Beaten'))+'</div></div>').join('');
+ CombatArt.plates(c,stats,enemyHUD,focused);
  if(c.acted&&!busy&&c.step==='cmd')c.heroes.forEach((hero,i)=>{
   if(hero.hp<=0||c.acted.has(i)||i===c.actor)return;
   const tile=stats.children[i],button=document.createElement('button');button.className='choose-hero';button.textContent='Use '+hero.name;
@@ -648,6 +651,10 @@ function placeEnemyHealth(){
 const FOE_POSE={milljaw:p=>p.tell==='plant'?1:0,gate:p=>p.tell==='exposed'?2:['lower','shell'].includes(p.tell)?1:0,
  wolf:p=>p.tell==='brace'?1:['recover','recoil','knocked'].includes(p.tell)?3:0,harrow:p=>['bash','bell'].includes(p.act)?1:0};
 // Labels belong to a fight in progress: a late redraw after the victory card or a defeat draws nothing.
+FOE_POSE.thorn=FOE_POSE.wolf;
+FOE_POSE.sluice=FOE_POSE.gate;
+FOE_POSE.greyback=p=>p.act==='rake'?1:0;
+FOE_POSE.sunward=p=>p.act==='none'?3:p.act==='strike'?1:0;
 function battleMarks(c){if(mode!=='encounter')return;
  if(!c?.def)return;
  clearMarks();
@@ -682,7 +689,7 @@ function battleMarks(c){if(mode!=='encounter')return;
   if(f.hp<=0||f.hidden||!f.plan||f.i<(c.enemyIndex??0))return;
   const p=f.plan,danger=isDanger(p);
   if(p.tell)el.classList.add('tell-'+p.tell);
-  pose(el,FOE_POSE[el.dataset.set]?.(p)||0);
+  pose(el,c.warden&&c.staggered?3:FOE_POSE[el.dataset.set]?.(p)||0);
   c.def.onMark?.(c,f,el);
   const label=intentLabel(c,f);
   const solo=['gate','road','vale'].includes(c.key)&&c.foes.length===1&&!!panel.querySelector('.turn-intent');
@@ -691,12 +698,14 @@ function battleMarks(c){if(mode!=='encounter')return;
    const intent=above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':'')+(el.classList.contains('targeted')?' selected':''),compactPond?'→ Horse':label);
    intent.title=p.chip;
   }
-  if(c.step==='target'&&c.sel===f.i&&!busy&&f.k!=='governor'){
+  if(c.step==='target'&&c.sel===f.i&&!busy){
    const r=el.getBoundingClientRect(),panelBox=panel.getBoundingClientRect(),center=r.left+r.width/2,width=r.width*.74;
    const aboveControls=center+width/2>panelBox.left&&center-width/2<panelBox.right;
    const bottom=aboveControls?Math.min(r.bottom-2,panelBox.top-7):r.bottom-2;
    const ring=document.createElement('i');ring.className='cursor target-ring';ring.setAttribute('aria-hidden','true');
    Object.assign(ring.style,{transform:'none',left:(center-box.left)+'px',top:(bottom-box.top)+'px',width:width+'px'});
+   ring.dataset.focus=f.uid;
+   ring.innerHTML='<span></span>';
    view.append(ring);
   }
   if(!willAct(f)||c.def.noThreat?.(c,f))return;
@@ -859,7 +868,7 @@ function sentinelPose(c){
  const key=c.delayed||c.staggered?'bronzeFalling':c.loose?'bronzeLoose':'bronzePlanted';
  if(el && el.getAttribute('src')!==art[key])el.src=art[key];
 }
-function wardenUnit(){const w=unit('warden','beetle',66,44,14);w.classList.add('small-foe','bronze-foe');w.animate([{transform:'translate(18%,-30%) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});return w}
+function wardenUnit(){const w=unit('warden','sunward-0',66,44,14);w.classList.add('small-foe','bronze-foe');w.animate([{transform:'translate(18%,-30%) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});return w}
 // The bronze warden keeps the size it has on the road beside the party, on every screen.
 function sizeWarden(){const h=document.querySelector('#unit-0'),w=document.querySelector('#unit-enemy.bronze-foe');if(!h||!w)return;if(!h.complete){h.addEventListener('load',sizeWarden,{once:true});return}w.style.setProperty('--fh',h.offsetHeight*.85+'px');w.classList.add('sized')}
 const enraged=c=>{const f=c.foes[0];return c.boss&&f.show<=f.max/2&&f.show>0};
@@ -870,12 +879,12 @@ function hammerText(c){
  return t
 }
 FIGHTS.gate={
- assets:o=>[o.boss?'sentinelCourt':'gateCourt',...needs.fight,...needs.bronze,...(o.boss?['bronzePlanted','bronzeLoose','bronzeFalling']:[])],
+ assets:o=>[o.boss?'sentinelCourt':'gateCourt',...needs.fight,...needs.bronze,...(o.boss?[]:CombatArt.frames('sunward')),...(o.boss?['bronzePlanted','bronzeLoose','bronzeFalling']:[])],
  party:()=>['rowan','mara','ilyan'],
  setup(c,o){c.boss=!!o.boss;c.warden=!!o.warden;c.loose=c.delayed=c.staggered=false},
  bg:o=>o.boss?'sentinelCourt':'gateCourt',label:o=>o.boss?'East Gate':'EAST GATE · WARDEN',
  classes:o=>o.boss?['sentinel-stage']:['warden-stage','arena-grounded'],
- foes:o=>[{...(o.boss?{k:'sentinel',name:'Sentinel',hp:160,art:'bronzePlanted',x:84,bottom:42,h:60,cls:['sentinel']}:{k:'warden',name:'Bronze warden',hp:90,art:'beetle',x:79,bottom:21,h:20,cls:['small-foe','bronze-foe']}),uid:'enemy',aff:'forge',openLabel:'staggered',openTag:'Staggered +6'}],
+ foes:o=>[{...(o.boss?{k:'sentinel',name:'Sentinel',hp:160,art:'bronzePlanted',x:84,bottom:42,h:60,cls:['sentinel']}:{k:'warden',name:'Bronze warden',hp:90,art:'sunward-0',x:79,bottom:21,h:20,cls:['small-foe','bronze-foe']}),uid:'enemy',aff:'forge',openLabel:'staggered',openTag:'Staggered +6'}],
  // The warden fight stands on the courtyard below the gate steps; the Sentinel's stage places its own heroes.
  heroAt:(i,o)=>[[10,25,41][i],o?.boss?44+(i%2)*2:19+(i%2)*3,36],
  layout:c=>{if(c.warden)sizeWarden()},
@@ -1075,7 +1084,10 @@ async function strike(from,to,type,onContact,onRecover){
  if(!quiet)weaponTrace(style,{x:a.x+dir*ar.width*.24,y:a.y},contact,dir,ranged?fly:155,ranged);
  await pause(quiet?20:ranged?fly:60);
  if(!actor.isConnected||!target.isConnected)return;
- onContact?.();spark(to,colour,type==='throw'?'slash':type,contact);sfx(type);
+ onContact?.();
+ if(hero)CombatArt.impact(to,identity,contact);
+ else if(!combat.guards[to])spark(to,colour,type,contact);
+ sfx(type);
  // The target flinches away from the blow; a heavy one shakes the ground.
  const blocked=!hero&&combat?.guards?.[to],heavy=type==='smash';
  const recoil=dir*clamp(vr.height*.018,4,12)*(blocked?.25:heavy?1.55:1)*(tr.width>vr.width*.28?.35:1);
@@ -1085,7 +1097,7 @@ async function strike(from,to,type,onContact,onRecover){
  await travel}
 // Harrow lifts his bell arm and the toll bell rings out over the party.
 async function harrowBell(from,to){pose(from,1);animateUnit(from,'brace');setTimeout(()=>pose(from,0),900);await pause(300);spark(to,'#ffe6a8','ward');await pause(260)}
-function numberAt(id,text,tag=''){const p=centre(id),el=document.createElement('b');el.className='damage';el.textContent=text;if(tag){const t=document.createElement('small');t.textContent=tag;el.append(t)}el.style.left=p.x+'px';el.style.top=p.y+'px';view.append(el);const a=el.animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(-50%,-32px)',opacity:0}],{duration:800});a.onfinish=()=>el.remove()}
+function numberAt(id,text,tag=''){CombatArt.number(id,text,tag)}
 // Vale foes leap, charge and snap with their whole body.
 async function valeEnemyStrike(id, target, action, onContact, miss = false) {
  const el = document.getElementById('unit-' + id), a = centre(id), b = centre(target);
@@ -1093,7 +1105,7 @@ async function valeEnemyStrike(id, target, action, onContact, miss = false) {
  const direction = Math.sign(b.x - a.x), distance = Math.max(0, Math.abs(b.x-a.x) - ar.width*.42 - tr.width*.27);
  const dx = direction * distance, dy = tr.bottom-ar.bottom;
  const leap = action === 'pounce' || action === 'lunge', charge = action === 'charge';
- const set = el.dataset.set, spring=set==='wolf'&&leap||set==='milljaw'&&charge;
+ const set = el.dataset.set, spring=(set==='wolf'||set==='thorn')&&leap||set==='thorn'&&action==='claw'||set==='milljaw'&&charge||set==='sluice';
  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
  const duration = quiet ? 120 : leap ? 720 : charge ? 610 : 390;
  const arc = leap ? Math.min(75, view.clientHeight * (action === 'pounce' ? .14 : .07)) : 0;
@@ -1106,11 +1118,11 @@ async function valeEnemyStrike(id, target, action, onContact, miss = false) {
   {offset:.65,transform:tf(dx,dy+(miss?16:0),1.09,leap ? .87 : 1)},
   {offset:.76,transform:tf(dx*.96,dy,1,1)}, {transform:'none'}
  ], {duration,easing:'linear'});
- await pause(duration*.22);if(spring)pose(el,2);
+ await pause(duration*.22);if(spring)pose(el,set==='sluice'?3:2);
  await pause(duration*.43);
  if (!miss) { onContact?.(); spark(target, charge?'#edb875':'#ffc4aa','claw'); sfx('claw'); if(!quiet)motion(target,[{filter:'brightness(1.65)',transform:'translateX('+direction*5+'px)'},{transform:'none'}],180) }
  else numberAt(target,'Miss');
- await pause(duration*.11);if(set==='wolf'&&leap)pose(el,3);
+ await pause(duration*.11);if((set==='wolf'||set==='thorn')&&leap)pose(el,3);
  await travel.finished.catch(()=>{});
  el.style.setProperty('z-index',oldZ,priority);
  if(spring)pose(el,0);

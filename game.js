@@ -86,7 +86,7 @@ const FRAMESETS={rowan:{n:4,top:.269},mara:{n:4,top:.209},ilyan:{n:4,top:.244},t
 for(const [k,{n}] of Object.entries(FRAMESETS))for(let i=0;i<n;i++)art[k+'-'+i]='assets/frames/'+k+'-'+i+'.webp';
 const FRAME_OF={blade:'rowan',hammer:'mara',wind:'ilyan',tessa:'tessa',harrow:'harrow',wolf:'wolf',milljaw:'milljaw','gate-0':'gate','horse-0':'horse'};
 const FRAME_KEYS=Object.entries(FRAMESETS).flatMap(([k,{n}])=>Array.from({length:n},(_,i)=>k+'-'+i));
-const needs={village:['plaza','townSteps','maraSteps','maraFace','rowanFace','bramSteps'],get grain(){return [state.harrowWon?'grainOpen':'grain','vossSteps','guardSteps','harrowSteps','townSteps','maraSteps','ilyanSteps','tessaSteps','pellSteps','wennaSteps','pipSteps','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace','vossFace']},get road(){return [state.harrowWon?'grainOpen':'grain','blade','hammer','wind','tessa','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace']},mill:['mill','wolf','townSteps','maraSteps'],sky:['sky','bronze','beetle','bramSteps','townSteps','maraSteps','ilyanSteps','ilyanFace'],fight:['blade','hammer','rowanFace','maraFace'],bronze:['wind','ilyanFace','sky','bronze','beetle']};
+const needs={village:['plaza','townSteps','maraSteps','maraFace','rowanFace','bramSteps'],get grain(){return [state.harrowWon?'grainOpen':'grain','vossSteps','guardSteps','harrowSteps','townSteps','maraSteps','ilyanSteps','tessaSteps','pellSteps','wennaSteps','pipSteps','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace','vossFace']},get road(){return [state.harrowWon?'grainOpen':'grain','blade','hammer','wind','tessa','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace']},mill:['mill','wolf','townSteps','maraSteps'],sky:['sky','bronze','sunward-0','bramSteps','townSteps','maraSteps','ilyanSteps','ilyanFace'],fight:['blade','hammer','rowanFace','maraFace'],bronze:['wind','ilyanFace','sky','bronze','beetle']};
 function gate(keys,fn){const miss=keys.filter(k=>!loaded[k]);if(!miss.length)return fn();cancelAnimationFrame(raf);held.clear();mode='loading';panel.className='';panel.innerHTML='<p>Loading…</p>';Promise.all(miss.map(load)).then(fn)}
 function title(){gate(['opening'],titleNow)}
 function titleChapter(){
@@ -171,6 +171,12 @@ function objective(){const v=state.v||{},s=state.saltmere||{};
  return {area:'pond',goal:'Find Ada’s flour wagon on the way to the mill',here:valeGoal()}}
 // Where the party is: the field's area, or the saved position on the title screen.
 // A save made mid-battle counts as the area the battle is in.
+// The extra enemies load only for their own encounters.
+for(const [name,top] of Object.entries({greyback:.20,sluice:.26,thorn:.23,sunward:.18})){
+ FRAMESETS[name]={n:4,top};
+ FRAME_OF[name+'-0']=name;
+ for(let i=0;i<4;i++)art[name+'-'+i]='assets/frames/'+name+'-'+i+'.webp';
+}
 const AREAS_WALKED=['village','cartroad','riverside','tollhouse','pond','mill','sky','grain',...ACT1],SCENE_AREA={warden:'sky',sentinel:'sky',beacon:'sky',roadwolf:'grain',harrow:'grain',ch3end:'grain'};
 function partyArea(){if(mode==='field'&&field?.area)return field.area;const p=state.position?.area,s=SCENE_AREA[state.scene]||state.scene;return AREAS_WALKED.includes(p)?p:AREAS_WALKED.includes(s)?s:null}
 // The guidance itself: {text} for the Quest panel, plus the area and the step for the Continue line.
