@@ -1,0 +1,22 @@
+.action-symbol{display:inline-grid;place-items:center;vertical-align:middle;width:23px;height:23px;margin-right:6px;background:#231c32;border-radius:5px;box-shadow:0 0 0 1px #c89855}
+.action-symbol svg{display:block;width:18px;height:18px}
+.frame button#quest-toggle{padding-inline:2px;font-size:15px;white-space:nowrap}
+#quest-toggle .action-symbol{width:18px;height:18px;margin-right:4px;box-shadow:none}
+#quest-toggle .action-symbol svg{width:16px;height:16px}
+.quest-gem{position:absolute;width:24px;height:24px;transform:translateX(-50%);pointer-events:none;z-index:940;filter:drop-shadow(0 2px 1px #21132eaa)}
+.frame:not(:has(#panel[data-kind=field])) .quest-gem,.frame:has(.skills) .quest-gem,#view.field .walker.quest-focus :is(.talk-mark,.parcel-star),.field .field-service>i,.field .field-service:is(.interact-ready,.quest-focus)>.action-symbol{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .quest-gem svg{animation:waystar 1.5s ease-in-out infinite alternate}
+ @keyframes waystar{to{transform:translateY(-3px)}}
+}
+.field-service>.action-symbol{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;width:19px;height:19px;box-shadow:0 0 0 1px #ffdc8f,0 2px 2px #170e23}
+.field-service>.action-symbol svg{width:15px;height:15px}
+.field-fixture>img{visibility:hidden}
+.field-fixture>svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:120%;min-width:25px;filter:drop-shadow(0 2px 0 #2a162950)}
+.field .walker::before{inset:auto 25% 4%;height:6%;background:radial-gradient(ellipse,#21132988 12%,#21132955 55%,transparent 72%)}
+.road-fade{position:absolute;inset:0;pointer-events:none;background:#1a1527;z-index:890}
+/* The seized valve has a cross brace. A free valve has a brass spindle and a green rim. */
+.field .field-valve>img{filter:drop-shadow(1px 2px 0 #271622)}
+.field-valve>span{pointer-events:none;position:absolute;inset:0;display:grid;place-items:center}
+.field-valve>span svg{width:100%}
+.bench-anchor{pointer-events:none}

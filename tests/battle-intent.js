@@ -69,7 +69,10 @@ const {boot,SHOTS}=require('./h.js');
    assert.equal(await page.locator('.enemy-plate').count(),1);
    assert.match(await page.locator('.enemy-plate').textContent(),/Tide Engine/);
    assert.equal(await page.locator('#view .intent').count(),0);
-   assert.equal(await page.locator('.turn-diamonds [data-combatant]').count(),4);
+   // The crowded order shows every portrait (four heroes, the Engine, Dace and two divers) in a compact row, with no '+N'.
+   assert.equal(await page.locator('.turn-diamonds [data-combatant]').count(),8);
+   assert.equal(await page.locator('.turn-diamonds.long-order').count(),1);
+   assert.equal(await page.locator('.turn-diamonds .turn-more').count(),0);
    assert.equal(await page.locator('.turn-intent[open]').count(),0);
    assert.equal(await page.locator('.turn-diamonds [data-combatant=Governor]').count(),0);
    assert.match(await summary(),/Tide Engine · Pressure building/);

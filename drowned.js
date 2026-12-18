@@ -494,7 +494,7 @@ function showDrownEnding(){
  score.theme('sailing');
  cancelAnimationFrame(raf);held.clear();mode='card';
  gate(['drown-ending','salt-boat'],()=>{
-  screen('drown-ending');
+  mode='card';screen('drown-ending');
   view.innerHTML='<div class="title end"><small>ACT I · THE DROWNED STATION</small><h1>Along the causeway</h1></div><img class="salt-ended-boat drown-ended-boat" src="'+art['salt-boat']+'" alt="Brine’s boat sailing east">';
   const bell=stn().bell==='silence'?'Behind them the station is silent, and the garrison’s smoke still drifts from its vents.':'Behind them the station bell rings once more, and the lighthouse answers.';
   controls('The Answering Towers','East along the causeway','Brine’s boat follows the line of drowned posts east, towards Concord. '+bell,[

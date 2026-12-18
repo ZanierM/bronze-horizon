@@ -1,0 +1,93 @@
+/* Boss plates use the same health values and forecast fill as normal foes. */
+.frame #view .enemy-health.boss-hud{gap:4px;align-items:start}
+.frame #view .boss-bar{
+ position:relative;isolation:isolate;background:linear-gradient(105deg,#292643,#141b32 80%);
+ border:1px solid #efbc70;border-left:3px solid var(--accent);border-radius:3px;
+ padding:5px 8px;column-gap:8px;row-gap:4px;min-width:clamp(184px,22vw,275px);
+ box-shadow:0 2px 0 #241325bb,inset 0 0 0 1px #593f44;
+}
+.frame #view .boss-bar strong{color:#fff1ce;padding-left:22px;white-space:nowrap}
+.boss-seal{width:18px;height:18px;filter:drop-shadow(1px 1px #161225)}
+.boss-bar .boss-seal{position:absolute;left:7px;top:4px}
+.frame #view .boss-bar meter,.frame #view .boss-bar meter::-webkit-meter-bar{height:7px;border-radius:0;box-shadow:0 0 0 1px #100f21}
+.boss-bar meter:not(.forecast)::-webkit-meter-optimum-value{background:linear-gradient(#ffe196 0 24%,#f09258 24% 76%,#bf5c48 76%)}
+.boss-bar meter:not(.forecast)::-moz-meter-bar{background:#f09258}
+.boss-step{grid-column:1/-1;display:flex;gap:4px;align-items:center;font:600 clamp(11px,1vw,14px)/1.1 var(--ui);color:var(--accent)}
+.boss-step i{height:5px;width:12px;transform:skewX(-20deg);background:#536077}
+.boss-step .on{background:var(--accent);box-shadow:0 0 0 1px #ffecae}
+.boss-step b{margin-left:4px}
+.frame #view .enemy-health:has(.foe-list){grid-auto-flow:column;align-items:stretch}
+.foe-list{display:grid;justify-items:start;align-content:center;gap:3px;border:1px solid #c2925a;background:#181e37f7;box-shadow:0 2px #24132599;border-radius:3px;min-height:40px;color:#ffe0a1;font:600 clamp(12px,1.15vw,15px)/1.1 var(--ui);padding:4px 8px;cursor:pointer;touch-action:manipulation;pointer-events:auto;text-align:left}
+.foe-list span{font-size:.94em;color:#f3ecdb}
+.foe-list:disabled{pointer-events:none}
+.foe-list:focus-visible,.foe-list:enabled:hover{outline:2px solid #ffe090;outline-offset:-2px}
+.frame #view .turn-diamonds{gap:3px;right:2%;background:#111529eb;padding:3px;border-radius:4px;box-shadow:0 0 0 1px #bb8f57}
+.frame #view .turn-diamonds:before,.frame #view .turn-diamonds span.current:after{display:none}
+html body .frame #view.battlefield .turn-diamonds span{width:clamp(25px,3.45vw,42px);transform:none;scale:1;opacity:1;border:1px solid #77694f;border-radius:2px;overflow:hidden;background:#303954;position:relative}
+.frame #view .turn-diamonds span img{width:100%;height:100%;margin:0;object-fit:contain;transform:none;image-rendering:pixelated;clip-path:none}
+.frame #view .turn-diamonds .portrait img{object-fit:cover;object-position:center 17%}
+html body .frame #view.battlefield .turn-diamonds span.hostile{background:#4f2b38;border-color:#d28670}
+html body .frame #view.battlefield .turn-diamonds span.current{border:2px solid #fff1a9;box-shadow:0 0 0 1px #efad4e;background:#79512c}
+.frame #view .turn-diamonds .severe:before{content:'!';position:absolute;right:0;top:0;background:#a63021;color:#fff5cc;font:900 11px/1 sans-serif;padding:0 2px;border-radius:0 0 0 3px}
+.frame #view .turn-diamonds .turn-label{top:calc(100% + 4px)}
+.frame .battlefield~#panel[data-kind=turn] .turn-intent.warning>summary{border-color:#fc9c72;box-shadow:inset 3px 0 #ff855e}
+.frame .battlefield~#panel[data-kind=turn] .turn-intent.warning:not([open])>summary::before{content:'!';color:#ffaf7a;font-weight:900}
+.part-mark{position:absolute;z-index:810;translate:-50% -50%;aspect-ratio:1;pointer-events:none;--line:#80f8ed;background:linear-gradient(var(--line),var(--line)) left top,linear-gradient(var(--line),var(--line)) right top,linear-gradient(var(--line),var(--line)) left bottom,linear-gradient(var(--line),var(--line)) right bottom;background-repeat:no-repeat;background-size:26% 3px;filter:drop-shadow(1px 1px #101528) drop-shadow(-1px -1px #101528)}
+.part-mark::before{content:'';position:absolute;inset:0;transform:rotate(90deg);background:inherit}
+.part-mark.aimed{--line:#fff59b}
+.boss-entry{pointer-events:none;position:absolute;left:50%;top:24%;display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,transparent,#10162afb 15% 85%,transparent);color:#ffedbe;padding:6px 6%;z-index:1140;font:700 clamp(17px,2.7vw,32px)/1.1 Georgia;text-align:center;width:max-content;max-width:92%}
+.boss-entry::before,.boss-entry::after{content:'';position:absolute;left:0;right:0;height:1px;top:0;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.boss-entry::after{top:auto;bottom:0}
+.boss-entry .boss-seal{width:1.3em;height:1.3em}
+.boss-fragment{width:5px;height:5px;pointer-events:none;box-shadow:1px 1px #6e4335;position:absolute;z-index:880}
+.road-book.foe-book{width:min(96vw,520px);height:auto;max-height:94dvh}
+.foe-book section{flex:auto}
+.foe-book .boss-cycle{display:flex;gap:4px;text-align:center;font:600 14px var(--ui)}
+.boss-cycle span{flex:1;padding:6px 3px;background:#26304a}
+.boss-cycle [aria-current]{color:#19223b;background:#f9d28c}
+.road-book.foe-book p{font:14px/1.3 var(--ui);padding:6px 2px;color:#cad7ed}
+.foe-book .foe-entry{display:grid;grid-template-columns:46px 1fr auto;gap:4px 8px;width:100%;text-align:left;align-items:center;padding:8px;margin:4px 0;color:#ffecc9;border:1px solid #60536a;background:#202a46;font:15px/1.2 var(--ui)}
+.foe-entry img{width:46px;height:46px;object-fit:contain;grid-row:1/4;image-rendering:pixelated}
+.foe-book .foe-entry b{font-size:inherit;margin:0;color:inherit}
+.foe-entry small{font:inherit;font-weight:bold}
+.foe-entry meter,.foe-entry span{grid-column:2/-1;width:100%;font-size:14px}
+.foe-entry meter{height:7px}
+.foe-book .foe-entry.part{border-left:3px solid #72e8d4}
+.foe-book .foe-entry.danger{border-left:3px solid #ff9972}
+.foe-book button.foe-entry[aria-pressed=true]{background:#353651;color:#ffeaaf;outline:2px solid #f6ce7e;outline-offset:-2px}
+@media(orientation:portrait){
+ .frame #view .enemy-health:has(.foe-list){grid-auto-flow:row}
+ .frame #view .boss-bar{min-width:0;width:max-content;max-width:calc(100vw - 16px)}
+ .frame #view .foe-list{display:flex;justify-content:space-between;align-items:center;min-height:35px}
+ .frame #view .turn-diamonds{top:6px}
+ html body .frame #view.battlefield .turn-diamonds span{width:clamp(21px,6vw,30px)}
+ .frame #view.battlefield .turn-diamonds.long-order{top:40px}
+}
+@media(max-height:380px),(max-width:390px){
+ .frame #view .boss-bar{padding:4px 5px;row-gap:3px;column-gap:5px}
+ .frame #view .boss-bar .boss-seal{width:15px;height:15px;left:5px;top:3px}
+ .frame #view .boss-bar strong{padding-left:18px}
+ .frame #view .boss-bar meter{height:5px}
+}
+/* A back line for Dace and two separate positions across the front of the intake. */
+@media(orientation:portrait){
+ html body .frame #view.battlefield.drown-engine img.unit#unit-df1{left:53%!important;bottom:30%!important;margin-left:0;height:min(24%,24vw)!important}
+ html body .frame #view.battlefield.drown-engine img.unit#unit-df3:not(.pulled-forward){left:65%!important;bottom:18%!important;z-index:34!important}
+ html body .frame #view.battlefield.drown-engine img.unit#unit-df4:not(.pulled-forward){left:89%!important;bottom:18%!important;z-index:34!important}
+ html body .frame #view.battlefield.drown-engine img.unit:is(#unit-df3,#unit-df4){height:min(23%,21vw)!important;margin-bottom:0!important}
+ .frame #view.battlefield.salt-quell-arena .boss-bar{min-width:0}
+ .frame #view.battlefield .boss-entry{top:30%}
+}
+.foe-book .foe-entry meter{appearance:none;border:none;background:#473444}
+.foe-book .foe-entry meter::-webkit-meter-bar{background:#473444;border:none;border-radius:0}
+.foe-book .foe-entry meter::-webkit-meter-optimum-value{background:#efab65}
+.foe-book .foe-entry.part meter::-webkit-meter-optimum-value{background:#78d7bd}
+@media(max-width:420px){
+ .road-book.foe-book header strong{font-size:17px;letter-spacing:0}
+ .foe-book .foe-entry{font-size:14px;grid-template-columns:36px 1fr auto;padding:5px;gap:3px 6px}
+ .foe-entry img{width:36px;height:40px}
+}
+.boss-bar.half-mark .half-notch{grid-column:1/-1;grid-row:2;justify-self:center;width:2px;background:#fff6bd;box-shadow:1px 0 #6f372a;pointer-events:none;z-index:2;align-self:stretch}
+.boss-bar.half-mark meter{grid-row:2}
+.boss-fragment.last-note{width:clamp(75px,14vw,165px);height:auto;aspect-ratio:1;border:3px solid #ffe596;border-radius:50%;translate:-50% -50%;box-shadow:0 0 0 1px #c3733f}
+.boss-fragment.last-steam{width:20px;height:16px;translate:-50% -50%;background:#e6f8ff;box-shadow:6px 5px #add3e0,-5px 2px #d1e7eb,0 -4px #ebffff}
