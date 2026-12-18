@@ -1,0 +1,113 @@
+// Field notes are keyed by species, independent of individual names and spawn slots.
+const Records=(()=>{
+ const entries=[
+ ['milljaw','Milljaw Beetle','milljaw','steel','Wagon ruts lead it straight to the grain. Guard when the jaws lift.','v.milljaw'],
+ ['hound','Briar Hound','hound','wild','Briar packs hunt in pairs. Focus on one to cut the number of bites.','v.hounds'],
+ ['gate','Gate Beetle','gate-0','steel','It braces against the sluice. Use Mara’s hammer against the shell.','v.gate'],
+ ['thorn','Thorn Wolf','wolf','wild','Thorns rattle along its spine before it springs. Keep the wounded covered.','v.wolf'],
+ ['sluiceShell','Sluice Beetle','gate-0','steel','Years below Aster have hardened its jaws. Protect the target of its snap.','trail/village/58'],
+ ['warden','Bronze warden','beetle','forge','It guards an empty stretch of sky road. A sweep reaches beyond the front line.','warden'],
+ ['sentinel','Sentinel','bronzePlanted','forge','A hand spans half the gate. Save your strongest hits for a stagger.','bossWon'],
+ ['wolf','Road wolf','wolf','wild','Driven close by the wagon queue. Press the attack when it recovers.','wolfDown'],
+ ['harrow','Captain Harrow','harrow','steel','His shield halves a direct hit. Interrupt the bell with wind.','harrowWon'],
+ ['greyback','Greyback','wolf','wild','The old drove is its last refuge. Below half health its rake can bleed the whole party.','trail/grain/73'],
+ ['gulls','Saltgulls','salt-gull0','wild','A flock wheels as one over the cliff road. Scatter it before picking off a straggler.','saltmere.gulls'],
+ ['crab','Shore crab','salt-crab','steel','Shells carry a whole reef. Crack one open with Mara.','saltmere.crabs'],
+ ['eel','Tide eel','salt-eel','wild','Watch the ripples. Guard while it dives and strike when it surfaces.','saltmere.eel'],
+ ['cutter','Toll cutter','salt-cutter','steel','The harbour crew work in pairs. Break up their rhythm by dropping one early.','saltmere.cutters'],
+ ['quell','Harbourmaster Quell','salt-quell','steel','His whistle carries over the winches. Watch for reinforcements.','saltmere.quell'],
+ ['crane','Boom crane','salt-crane','forge','The lifting gear swings into reach. Mara can shatter it in one skill hit.'],
+ ['lamprey','Silt lamprey','drown-lamprey','wild','Three pale mouths in the channel. Prioritise the one latched to a hero.','drowned.lampreys'],
+ ['sentry','Drowned sentry','drown-sentry','forge','They stand alternating watches. Read the active sentry’s intent first.','drowned.sentry'],
+ ['diver','Garrison diver','drown-diver','steel','A flare paints the target for the entire crew. Protect the marked hero.','drowned.divers'],
+ ['engine','Tide Engine','drown-tide-engine','forge','The pump shakes the station. Keep a healthy reserve for the second half.','drowned.engine'],
+ ['dace','Sluicemaster Dace','drown-dace','steel','He keeps watch beside the pistons. Check his intent as well as the engine’s.','drowned.engine'],
+ ['governor','Governor wheel','drown-governor','forge','A small wheel controls a vast machine. Mara can smash the exposed mechanism.'],
+ ['bellward','Bell warden','city-bellward','steel','Water Gate guards count in threes. Prepare for the double beat.','concord.wardens'],
+ ['slag','Slag hound','city-slag','forge','The ribs glow out of the furnace. Wait for them to cool or use Brine’s line.','concord.foundry'],
+ ['clerk','Compact clerk','city-clerk','steel','A stamped order can bind a hero to the field. Tag early.','concord.clerk'],
+ ['low','Low chimes','city-low1','forge','Strike down First Low before Second Low to silence High.','concord.drones'],
+ ['high','High chime','city-high','forge','It listens for the lower pair. The wrong finishing order heals survivors.','concord.drones'],
+ ['hale','Provost Hale','city-hale','steel','Hale holds the stair beside the bell. Watch both threats before committing a turn.','concord.hale'],
+ ['bell','Gate Bell','city-bell','forge','Two low notes change the order and call guards. The high note rings in every ear.','concord.hale'],
+ ['clapper','Clapper','city-clapper','forge','The bell’s moving heart. With Shatter learned, Mara can break it in one skill hit.']
+ ];
+ const regions=['Aster Vale','Eastern roads','Saltmere','Drowned Station','Concord'];
+ const region=i=>regions[[5,10,16,22,30].findIndex(n=>i<n)];
+ const has=flag=>flag&&(flag.startsWith('trail/')?state.xpGot.includes(flag):flag.split('.').reduce((x,k)=>x?.[k],state));
+ const known=e=>state.species?.includes(e[0])||has(e[5]);
+ function witness(c){
+  const list=state.species??=[];let changed=false;
+  for(const f of visibleFoes(c)){
+   const id=['greyback','sluiceShell'].includes(c.key)?c.key:c.vale&&f.k==='wolf'?'thorn':/^low[12]$/.test(f.k)?'low':f.k;
+   if(!list.includes(id)&&entries.some(e=>e[0]===id)){list.push(id);changed=true}
+  }
+  if(changed)save();
+ }
+ function book(entry){
+  const n=entries.filter(known).length;
+  const heading=entry('Field guide · '+n+' / '+entries.length,'Exploit a weakness for 25% extra damage.');
+  const filter=document.createElement('select');filter.setAttribute('aria-label','Filter by region');
+  for(const name of ['All regions',...regions])filter.add(new Option(name,name));
+  heading.prepend(filter);const groups=[];filter.onchange=()=>{
+   for(const [name,el] of groups)el.hidden=filter.selectedIndex>0&&filter.value!==name;
+  };
+  for(const r of regions){
+   const group=entries.filter((e,i)=>region(i)===r),seen=group.filter(known);
+   groups.push([r,entry(r+' · '+seen.length+' / '+group.length,seen.length?'':'No sightings recorded.')]);
+   for(const [,name,img,aff,note] of seen){
+    const weakness=Object.keys(BEATS).find(k=>BEATS[k]===aff);
+    const row=entry(name+' · '+aff,'Weak to '+weakness+'. '+note);
+    row.className='specimen';groups.push([r,row]);
+    const sprite=new Image();sprite.alt='';sprite.loading='lazy';sprite.src=art[img];row.prepend(sprite);
+   }
+  }
+ }
+ function goals(){
+  const finds=state.xpGot.filter(k=>typeof k==='string'&&k.startsWith('trail/')).length;
+  return [
+   ['A parcel delivered','Bring Mara her parcel.',state.joined],
+   ['Flour for Aster','Get the mill wheel turning.',state.v?.wheel],
+   ['Above the clouds','Defeat the Sentinel.',state.bossWon],
+   ['A place in line','Make your choice on the Grain Road.',state.choice],
+   ['No more tolls','Defeat Captain Harrow.',state.harrowWon],
+   ['Open harbour','Defeat Quell.',state.saltmere?.quell],
+   ['Still water','Stop the Tide Engine.',state.drowned?.engine],
+   ['The last watch','Defeat Hale and the Gate Bell.',state.concord?.hale],
+   ['Made to measure','Equip a piece of gear.',state.fitted],
+   ['Under the hammer','Temper an item at the forge.',state.smithed],
+   ['A good eye','Find your first secret.',finds,1],
+   ['Off the road','Find every hidden treasure.',finds,15],
+   ['Two old roads','Defeat both hidden guardians.',Number(!!has('trail/village/58'))+Number(!!has('trail/grain/73')),2],
+   ['Field naturalist','Record 15 opponents.',entries.filter(known).length,15],
+   ['Veterans','Reach party level 6.',level(),6],
+   ['Practised hands','Learn five skills.',Object.values(state.skills).reduce((a,b)=>a+(b?.length||0),0),5]
+  ];
+ }
+ const done=([,,v,n])=>n?v>=n:!!v;
+ function medals(entry){
+  const all=goals();
+  entry('Achievements · '+all.filter(done).length+' / '+all.length,'Recorded for this adventure. Both Grain Road choices count.');
+  for(const g of all){
+   const [name,desc,v,n]=g;
+   entry((done(g)?'◆ ':'◇ ')+name,desc+(n?' · '+Math.min(n,v)+' / '+n:'')).className=done(g)?'earned':'pending';
+  }
+ }
+ let adventure,previous;
+ function check(){
+  if(!state.xpGot||!state.skills||!state.v)return;
+  const unlocked=goals().filter(done).map(g=>g[0]);
+  if(adventure===state){
+   const fresh=unlocked.filter(k=>!previous.includes(k));
+   if(fresh.length){
+    const owner=state;
+    setTimeout(()=>{if(owner!==state)return;
+     const msg='Achievement · '+fresh.join(' · '),footer=document.querySelector('.outfitter .counter');
+     if(footer)footer.textContent=msg;else toast(msg)
+    },450);
+   }
+  }
+  adventure=state;previous=unlocked;
+ }
+ return {book,medals,witness,check};
+})();

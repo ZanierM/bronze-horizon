@@ -89,7 +89,46 @@ const score=(()=>{
   finally{if(token===request){loading='';pending=null}}
  }
  function theme(name){wanted=name;sync()}
+ // Short, filtered noise and pitched calls on the existing effects bus.
+ // Only one ambient timer exists, and it sleeps outside the field.
+ let ambienceTimer,air;
+ function atmosphere(area){
+  clearTimeout(ambienceTimer);
+  function pulse(){
+   if(!view.classList.contains('field')||field?.area!==area)return;
+   ambienceTimer=setTimeout(pulse,4300+Math.random()*3500);
+   if(!ctx||document.hidden||mode!=='field'||!effectsVolume()||state.clearSky)return;
+   const {evening,rain,coast}=LivingWorld.conditions(area);
+   const station=DROWNED.includes(area),city=CONCORD.includes(area);
+   const now=ctx.currentTime;
+   function sound(freq,end,delay,duration,volume,noise=false){
+    const node=noise?ctx.createBufferSource():ctx.createOscillator();
+    const env=gain(bus,0),t=now+delay;
+    if(noise){
+     if(!air){
+     air=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate);const data=air.getChannelData(0);
+     for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+     }
+     node.buffer=air;
+     const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=.7;
+     node.connect(filter);filter.connect(env);
+    }else{
+     node.frequency.setValueAtTime(freq,t);node.frequency.exponentialRampToValueAtTime(end,t+duration);node.connect(env);
+    }
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(volume,t+duration*.22);env.gain.linearRampToValueAtTime(0,t+duration);
+    node.start(t);node.stop(t+duration);voices.add(node);node.onended=()=>voices.delete(node);
+   }
+   if(rain||coast||area==='sky')sound(rain?3200:coast?470:880,0,0,3.6,.065,true);
+   if(station){sound(960,550,.1,.16,.034);sound(550,510,.28,.38,.013)}
+   else if(city){sound(392,392,0,1.8,.018);sound(784,784,.02,.8,.009)}
+   else if(!rain&&!coast&&area!=='sky'){
+    for(let i=0;i<(evening?4:2);i++)sound(evening?3200:1620+i*180,evening?3100:2350,i*(evening?.105:.21),evening?.07:.16,.012);
+   }
+  }
+  ambienceTimer=setTimeout(pulse,900);
+ }
  function field(area){
+  atmosphere(area);
   theme(CONCORD.includes(area)?(area==='cStair'?'town':area==='cTower'?'boss':state.concord?.shift==='curfew'?'coast':area==='cFoundry'?'station':area==='cHall'?'tower':'town'):area==='saltLight'||area==='sky'?'tower':DROWNED.includes(area)?'station':
    SALTMERE.includes(area)?'coast':['village','riverside','tollhouse'].includes(area)?'town':'road');
  }
@@ -137,12 +176,15 @@ function soundMix(){
  controls('','Settings','',[
   ['Battle speed',()=>{state.fast=!state.fast;save();refresh()}],
   ['Sound',()=>{state.mute=!state.mute;save();score.sync();refresh()}],
+  ['Atmosphere',()=>{state.clearSky=!state.clearSky;save();LivingWorld.refresh();refresh()}],
   ['Back',()=>fieldMenu()]]);
  panel.classList.add('party-menu','settings-menu');
  const buttons=panel.querySelectorAll('button');
  function refresh(){
   buttons[0].textContent='Battle speed · '+(state.fast?'Fast':'Normal');
   buttons[1].textContent='Sound · '+(state.mute?'Off':'On');
+  buttons[2].textContent='Atmosphere · '+(state.clearSky?'Off':'On');
+  buttons[2].setAttribute('aria-pressed',String(!state.clearSky));
   buttons[1].setAttribute('aria-pressed',String(!state.mute));
  }
  refresh();

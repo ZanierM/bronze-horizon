@@ -43,7 +43,7 @@ function openRoadBook(fromTitle=false){
  const {story,jobs}=roadNotes(state,area);
  const dlg=document.createElement('dialog');
  dlg.className='road-book';dlg.setAttribute('aria-label','Rowan’s journal');
- dlg.innerHTML='<header><strong>Rowan’s journal</strong><button type="button">Close</button></header><nav><button>Catch up</button><button>Errands</button><button>Story</button><button>Secrets</button></nav><section tabindex="0" aria-live="polite"></section>';
+ dlg.innerHTML='<header><strong>Rowan’s journal</strong><button type="button">Close</button></header><nav><button>Catch up</button><button>Errands</button><button>Story</button><button>Secrets</button><button>Bestiary</button><button>Achievements</button></nav><section tabindex="0" aria-live="polite"></section>';
  const body=dlg.querySelector('section'),tabs=[...dlg.querySelectorAll('nav button')];
  tabs[1].textContent+=' · '+jobs.length;
  function entry(label,text){
@@ -55,6 +55,12 @@ function openRoadBook(fromTitle=false){
   body.replaceChildren();
   if(i===0){
    entry('Next step',guide(area)?.text||'Continue from your last save.');
+   if(area&&areas[area]){
+    const note=area==='village'&&state.ch3done?(state.choice==='grain'?'Pip has found a playmate by the bakery.':'Pell is back in Aster without his grain.'):
+     area==='saltVillage'&&state.saltmere?.quell?'Seven crews are free to take their boats out again.':
+     area==='cRow'&&state.concord?.done?(state.concord.choice==='open'?'The gate is open. Smoke rises behind the granary.':'The convoy is in. Families still wait at the gate.'):'';
+    entry(areas[area].name,LivingWorld.report(area)+(note?' · '+note:''));
+   }
    story.slice(0,2).forEach(row=>entry(...row));
   }else if(i===1){
    if(!jobs.length)entry('Local errands','No unfinished errands recorded here. Speak to people along the road.');
@@ -62,7 +68,7 @@ function openRoadBook(fromTitle=false){
     const route=area===to?'Here':routeStep(area,to);
     entry(areas[to]?.name||to,task+' '+(area===to?'You’re here.':route?route+'.':'No open route from here yet.'));
    }
-  }else if(i===3)Trails.notes(entry,area);else story.forEach(row=>entry(...row));
+  }else if(i===4)Records.book(entry);else if(i===5)Records.medals(entry);else if(i===3)Trails.notes(entry,area);else story.forEach(row=>entry(...row));
   body.scrollTop=0;
  }
  tabs.forEach((t,i)=>t.onclick=()=>show(i));
