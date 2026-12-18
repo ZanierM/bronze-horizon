@@ -526,7 +526,7 @@ function victoryCard(title,rewards=[],outcome=null){
  const xp0=state.xp,L0=level(),paid=rewards.filter(([id,xp,label])=>award(id,xp,label,false)).map(r=>r[2]);
  const earned=state.xp-xp0,L=level(),lo=LEVELS[L-1],hi=LEVELS[L];
  const pct=hi?Math.round(100*(state.xp-lo)/(hi-lo)):100;
- let body=(outcome?'<span class="vc-outcome '+outcome[0]+'">'+outcome[1]+'</span>':'')+(earned?'<b class="vc-xp">+'+earned+' XP · +'+(paid.length*2)+' marks</b> · '+paid.join(' · '):'');
+ let body=(outcome?'<span class="vc-outcome '+outcome[0]+'">'+outcome[1]+'</span>':'')+(earned?'<b class="vc-xp">+'+earned+' XP · '+RoadArt.tile('coin','reward-coin')+'+'+(paid.length*2)+' marks</b> · '+paid.join(' · '):'');
  body+='<span class="vc-level"><span>Level '+L+'</span><i aria-hidden="true"><u style="width:'+pct+'%"></u></i><span>'+(hi?state.xp+' / '+hi+' XP ('+(hi-state.xp)+' left)':'max')+'</span></span>';
  const levelled=L>L0;
  const before=Object.fromEntries(partyIds().map(h=>[h,[...(state.skills?.[h]||[])]])),spent=[];

@@ -63,7 +63,7 @@ const Outfitter=(()=>{
    return [HEROES[h].hp+6*growth()+Trails.bonus(h)+mod.hp,HEROES[h].atk+(VALE.includes(field?.area)?growth():0)+perk(h,'attack')+mod.atk];
   }
   function render(msg='',focus){
-   const coins=balance(),now=stats(h),[hp,atk]=totals(now),using=worn(h,slot),scroll=focus?body.scrollTop:0;
+   const coins=balance(),now=stats(h),[hp,atk]=totals(now),scroll=focus?body.scrollTop:0;
    q('header span').innerHTML=RoadArt.tile('coin')+coins+' marks';
    crew.replaceChildren();q('nav').replaceChildren();body.replaceChildren();
    for(const id of partyIds()){
@@ -73,32 +73,46 @@ const Outfitter=(()=>{
     const img=new Image();img.alt='';img.src=art[HEROES[id].face];b.append(img);
    }
    const label=document.createElement('span');label.textContent=HEROES[h].name+' · '+hp+' HP · '+atk+' ATK';crew.append(label);
-   slots.forEach((name,s)=>button(q('nav'),name,()=>{slot=s;render();q('nav [aria-pressed=true]').focus()},s===slot));
+   [...slots,'Bag'].forEach((name,index)=>{
+    const s=index===3?-1:index;
+    const b=button(q('nav'),name,()=>{slot=s;render();q('nav [aria-pressed=true]').focus()},s===slot);
+    if(s>=0&&worn(h,s)>=0)b.insertAdjacentHTML('afterbegin',emblem(h,worn(h,s)));
+   });
    const items=kit(h);
    function change(i,op){
-    const item=items[i],bag=(state.kit??={})[h]??={stock:{},worn:{}};
-    if(op==='buy'){bag.stock[i]=1;bag.worn[slot]=i}
-    if(op==='equip')bag.worn[slot]=i;
-    if(op==='remove')delete bag.worn[slot];
+    const item=items[i],s=item[0],using=worn(h,s),bag=(state.kit??={})[h]??={stock:{},worn:{}};
+    if(op==='buy'){bag.stock[i]=1;bag.worn[s]=i}
+    if(op==='equip')bag.worn[s]=i;
+    if(op==='remove')delete bag.worn[s];
     if(op==='forge'){bag.stock[i]=2;state.smithed=true}
-    if(op==='return'){delete bag.stock[i];if(using===i)delete bag.worn[slot]}
+    if(op==='return'){delete bag.stock[i];if(using===i)delete bag.worn[s]}
     if(op==='equip'||op==='buy')state.fitted=true;
     save();render(item[1]+' · '+({buy:'bought and equipped',equip:'equipped',remove:'removed',forge:'tempered',return:'returned'})[op],String(i));
    }
    items.forEach(([s,name,cost,,,key,hint],i)=>{
-    if(s!==slot)return;
+    if(slot===-1?!available(h,i):s!==slot)return;
+    const using=worn(h,s);
     const row=document.createElement('article'),info=document.createElement('div'),buttons=document.createElement('aside');
     const own=available(h,i),locked=key&&!own,up=tier(h,i)===2,active=i===using;
     row.dataset.item=i;row.className=active?'worn':locked?'locked':'';
+    row.dataset.grade=key?'relic':cost>=8?'rare':'common';
+    row.classList.toggle('tempered',up);
     const title=document.createElement('b');title.textContent=name+(up?' +1':'');
     const [life,power]=modifiers(h,i),[nextHP,nextAtk]=totals(stats(h,s,i));
     const details=document.createElement('span');
-    details.textContent=(active?'Equipped · ':'')+(key?'Relic':cost>=8?'Rare':'Common')+' · '+signed(life)+' HP · '+signed(power)+' ATK';
+    const grade=document.createElement('em');
+    grade.textContent=key?'Relic':cost>=8?'Rare':'Common';
+    details.append(grade,' · '+signed(life)+' HP · '+signed(power)+' ATK');
+    const status=active?'Equipped':locked?'Locked':own?'In bag':'';
+    if(status){
+     const tag=document.createElement('em');tag.className='gear-status';tag.textContent=status;
+     title.append(' ',tag);
+    }
     info.append(title,details);
     const preview=document.createElement('small');
     preview.textContent=locked?hint:active?'':('If equipped · '+nextHP+' HP · '+nextAtk+' ATK');
     if(preview.textContent)info.append(preview);
-    info.insertAdjacentHTML('afterbegin',emblem(h,i));row.append(info,buttons);body.append(row);
+    info.insertAdjacentHTML('afterbegin','<i class="item-frame">'+emblem(h,i)+'</i>');row.append(info,buttons);body.append(row);
     const action=(label,op,c=0)=>{const b=button(buttons,label,()=>change(i,op));b.disabled=c>coins;return b};
     if(locked)return;
     if(!own){action('Buy & equip · '+cost,'buy',cost);return}
@@ -106,9 +120,17 @@ const Outfitter=(()=>{
     if(!up)action('Forge '+(s?'+3 HP':'+1 ATK')+' · '+forgeCost(i),'forge',forgeCost(i));
     if(cost)action('Return · +'+price(h,i),'return');
    });
-   q('.counter').textContent=msg||'Merchant & forge · Earn 2 marks per new XP reward.';
+   if(!body.children.length){
+    const empty=document.createElement('p');
+    empty.textContent=HEROES[h].name+' has no gear yet. Buy a piece in the other tabs or find a relic on the road.';
+    body.append(empty);
+   }
+   q('.counter').textContent=msg||(slot===-1?HEROES[h].name+' · '+items.filter((_,i)=>available(h,i)).length+' / '+items.length+' pieces available':'Merchant & forge · Earn 2 marks per new XP reward.');
    body.scrollTop=scroll;
-   if(focus)body.querySelector('[data-item="'+focus+'"] button')?.focus({preventScroll:true});
+   if(focus){
+    const dest=body.querySelector('[data-item="'+focus+'"] button')||q('nav [aria-pressed=true]');
+    dest.focus({preventScroll:true});dest.scrollIntoView({block:'nearest'});
+   }
   }
   q('header button:last-child').onclick=()=>box.close();
   q('.trade').onclick=()=>{

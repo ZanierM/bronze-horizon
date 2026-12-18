@@ -55,12 +55,19 @@ const Trails=(()=>{
     const row=entry(owned?s.title+' · '+s.reward:(s.area===area?'Here · ':'')+['Chest','Puzzle','Hidden route'][s.kind],
      owned?s.story+(pattern(s)?' Equipment unlocked · '+pattern(s)+'.':''):s.clue);
     row.classList.add('illustrated-note');
+    if(owned&&pattern(s)){
+     row.lastChild.textContent=s.story;
+     const unlock=document.createElement('span');unlock.className='find-unlock';
+     unlock.innerHTML=tile(patternArt(s))+'Equipment unlocked · '+pattern(s);
+     row.append(unlock);
+    }
     row.insertAdjacentHTML('afterbegin',owned?loot(s):tile(design(s),'undiscovered'));
    }
   }
  }
  const tile=RoadArt.tile;
  const loot=s=>tile('loot'+sites.indexOf(s),'treasure');
+ const patternArt=s=>({0:'band',4:'charm',6:'coat2',12:'rowan2'})[sites.indexOf(s)];
  const pattern=s=>({0:'Amber band',4:'Split reed charm',6:'Sea silk lining',12:'Starforged weapons'})[sites.indexOf(s)];
  const design=s=>s.kind?'spot'+(s.region*2+s.kind-1):'box'+s.region+'_0';
  function mount(f){
@@ -116,7 +123,7 @@ const Trails=(()=>{
    const gain=document.createElement('div');gain.className='find-gain';
    gain.innerHTML='+'+xp(s)+' XP &nbsp; '+tile('coin')+' +2 marks';title.after(gain);
    if(pattern(s)){
-    const unlock=document.createElement('div');unlock.className='find-unlock';unlock.textContent='Equipment unlocked · '+pattern(s);msg.after(unlock)
+    const unlock=document.createElement('div');unlock.className='find-unlock';unlock.innerHTML=tile(patternArt(s))+'Equipment unlocked · '+pattern(s);msg.after(unlock)
    }
    msg.textContent=s.story+(complete(s.region)?' Region complete! Every hero gains 1 maximum HP.':'');
    action('Back to the road',leave).focus();
