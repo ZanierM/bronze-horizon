@@ -93,17 +93,27 @@ const perkNames = (h, kind) => (TREE[h]?.paths || []).flatMap(p => p.tiers).filt
 function award(id, amount, label, announce = true) {
  if (state.xpGot.includes(id)) return false;
  const before = level(); state.xpGot.push(id); state.xp += amount; save();
- if (announce && amount) toast('+' + amount + ' XP · +2 marks · ' + label);
+ if (announce && amount) toast('+' + amount + ' XP · +2 marks · ' + label,'coin');
  if (announce && level() > before) setTimeout(() => levelUp(level()), 700);
  updateSkillBadge(); return true;
 }
-function toast(text) {
+function toast(text,icon) {
  const fr = view.parentElement, t = document.createElement('div');
  t.className = 'toast'; t.textContent = text; t.setAttribute('role', 'status');
+ if(icon)t.insertAdjacentHTML('afterbegin',RoadArt.tile(icon,'reward-coin'));
  fr.append(t);
- const stack=()=>fr.querySelectorAll('.toast').forEach((el,i)=>el.style.setProperty('--n',i));
+ // Allow a multi-line reward or achievement to share the screen with another notice.
+ const stack=()=>{
+  let y=0;
+  for(const el of fr.querySelectorAll('.toast')){
+   el.style.setProperty('--n',y/36);
+   y+=Math.max(36,el.offsetHeight+4);
+  }
+ };
+ const observer=typeof ResizeObserver==='function'?new ResizeObserver(stack):null;
+ observer?.observe(t);
  stack();
- setTimeout(() => { t.classList.add('out'); setTimeout(() => {t.remove();stack()}, 500) }, 2800);
+ setTimeout(() => { t.classList.add('out'); setTimeout(() => {observer?.disconnect();t.remove();stack()}, 500) }, 2800);
 }
 let pendingLevelUp = null;
 function levelUp(L) {

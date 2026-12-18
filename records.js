@@ -99,14 +99,16 @@ const Records=(()=>{
  let adventure,previous;
  function check(){
   if(!state.xpGot||!state.skills||!state.v)return;
-  const unlocked=goals().filter(done).map(g=>g[0]);
+  const all=goals(),unlocked=all.filter(done).map(g=>g[0]);
   if(adventure===state){
    const fresh=unlocked.filter(k=>!previous.includes(k));
    if(fresh.length){
     const owner=state;
     setTimeout(()=>{if(owner!==state)return;
      const msg='Achievement · '+fresh.join(' · '),footer=document.querySelector('.outfitter .counter');
-     if(footer)footer.textContent=msg;else toast(msg)
+     const seal='seal'+all.findIndex(g=>g[0]===fresh[0]);
+     if(footer){footer.textContent=msg;footer.insertAdjacentHTML('afterbegin',RoadArt.tile(seal,'reward-coin'))}
+     else toast(msg,seal)
     },450);
    }
   }

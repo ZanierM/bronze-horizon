@@ -1,6 +1,7 @@
 // Equipment, marks and the new journal tabs. Usage: node tests/equipment.js
 // - The Menu has Equipment. Marks start at 12 plus 2 per XP reward; buying spends them, a return refunds in full.
 // - Forging raises the item once; equipped gear changes the hero's HP and attack in battle.
+// - The Bag tab acts on each item's own slot.
 // - A save with gear reloads with no warning; the journal shows Bestiary and Achievements; Atmosphere toggles and saves.
 const {boot,talk}=require('./h.js');const {devices}=require('playwright');
 (async()=>{const fail=[];const check=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)fail.push(m)};
@@ -42,5 +43,15 @@ const {boot,talk}=require('./h.js');const {devices}=require('playwright');
  await page.evaluate(()=>soundMix());await page.waitForTimeout(300);
  await page.locator('#panel .actions button',{hasText:'Atmosphere'}).click();await page.waitForTimeout(200);
  check(await page.evaluate(()=>state.clearSky===true&&JSON.parse(localStorage.getItem('bronze-horizon-stage1-v1')).clearSky===true),'Settings > Atmosphere turns the effects off and saves');
+ // The Bag tab lists owned gear from every slot; removing there clears that item's own slot.
+ await page.evaluate(()=>Outfitter.open());await page.waitForTimeout(300);
+ await page.locator('dialog.outfitter nav button',{hasText:'Bag'}).click();await page.waitForTimeout(300);
+ const rows=await page.evaluate(()=>[...document.querySelectorAll('dialog.outfitter section [data-item]')].map(r=>r.innerText.split('\n')[0]));
+ check(rows.some(r=>/sabre/i.test(r)),'the Bag lists the owned sabre: '+rows.join(', '));
+ await page.locator('dialog.outfitter section [data-item]',{hasText:'sabre'}).first().locator('button',{hasText:'Remove'}).click();await page.waitForTimeout(300);
+ check(await page.evaluate(()=>Outfitter.worn('rowan',0)===-1),'Remove in the Bag takes the sabre off the weapon slot');
+ await page.locator('dialog.outfitter section [data-item]',{hasText:'sabre'}).first().locator('button',{hasText:'Equip'}).click();await page.waitForTimeout(300);
+ check(await page.evaluate(()=>Outfitter.worn('rowan',0)===0&&Outfitter.worn('rowan',1)===-1),'Equip in the Bag puts it back in the weapon slot only');
+ await page.evaluate(()=>document.querySelector('dialog.outfitter')?.close());
  check(!errors.length,'no errors '+errors.join(' | '));
  await browser.close();console.log(fail.length?'FAILED '+fail.length:'all passed');process.exit(fail.length?1:0)})();
