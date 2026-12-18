@@ -5,7 +5,7 @@
 const {boot}=require('./h.js');const {devices}=require('playwright');
 const KEY='bronze-horizon-stage1-v1';
 const SAVE={scene:'village',joined:true,mage:true,complete:true,v:{intro:1,milljaw:1,wagon:1},position:{area:'village',x:40,y:80},xp:420,
- skills:{rowan:{guard:1}},mute:true,musicVolume:35,effectsVolume:55,fast:true};
+ skills:{rowan:['Brace']},mute:true,musicVolume:35,effectsVolume:55,fast:true};
 (async()=>{const fail=[];const check=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)fail.push(m)};
  const {browser,page,errors}=await boot({save:SAVE,device:devices['iPhone 13 landscape']});
  const tap=t=>page.locator('#panel button, dialog[open] button',{hasText:t}).first().tap({timeout:4000});
