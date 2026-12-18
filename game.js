@@ -452,7 +452,7 @@ function talkMarks(f=field){
  if(!f?.spots)return;const show=new Map();
  for(const s of f.spots){const el=spotAnchor(s);if(!el?.classList.contains('walker'))continue;
   show.set(el,show.get(el)||((!s.when||s.when())&&!state.seen?.[f.area+'|'+s.label]))}
- for(const [el,on] of show){let m=el.querySelector('.talk-mark');if(on&&!m){m=document.createElement('i');m.className='talk-mark';m.textContent='…';m.setAttribute('aria-hidden','true');el.append(m)}else if(!on&&m)m.remove()}}
+ for(const [el,on] of show){let m=el.querySelector('.talk-mark');if(on&&!m){m=document.createElement('i');m.className='talk-mark';m.innerHTML=RoadArt.tile('talk');m.setAttribute('aria-hidden','true');el.append(m)}else if(!on&&m)m.remove()}}
 function fieldText(message=''){
  const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)useSpot(f,current)}]]:[];
  updateFieldPrompt(f);
@@ -577,6 +577,7 @@ addEventListener('resize',()=>{
 // Portrait stage camera: keep the party in view, or look at a point of interest during a scene.
 function camera(f,dt=1,at=null){
  const fw=view.parentElement.clientWidth,vw=view.offsetWidth,badge=view.querySelector('.badge');
+ if(f.banner&&f.bannerWidth!==fw){f.bannerWidth=fw;f.banner.style.setProperty('--frame-width',fw+'px')}
  if(vw<=fw+2){if(f.cam){f.cam=0;view.style.removeProperty('--cam');if(badge)badge.style.left='';if(f.banner)f.banner.style.left=''}return}
  // Follow Rowan, but shift just enough to keep the followers on screen too. When the whole party can't fit,
  // Rowan stays just inside the edge and as much of the party as possible shows behind him.
@@ -590,7 +591,22 @@ function camera(f,dt=1,at=null){
  view.style.setProperty('--cam',(-offset)+'px');if(badge)badge.style.left=(offset+8)+'px';if(f.banner)f.banner.style.left=(offset+fw/2)+'px';if(moved)positionFieldPrompt(f)
 }
 // The field note sits on the side of the screen away from the party, so it never hides them.
-function panelSide(f){const fr=view.parentElement,sx=(f.x/100*view.offsetWidth-(f.cam||0))/fr.clientWidth;if(sx>.58)fr.classList.add('panel-left');else if(sx<.42)fr.classList.remove('panel-left')}
+function panelSide(f){
+ const fr=view.parentElement,w=fr.clientWidth,vw=view.offsetWidth;
+ const sx=(f.x/100*vw-(f.cam||0))/w;
+ // Keep a nearby discovery on the same side of the note as the party.
+ // The usual dead zone still prevents flipping as Rowan takes a step.
+ if(sx>.58)fr.classList.add('panel-left');
+ else if(sx<.42)fr.classList.remove('panel-left');
+ else if(f.trailMarkers){
+  const marker=f.trailMarkers.find(m=>m.el.classList.contains('trail-find')&&Math.abs(m.x-f.x)<=13);
+  if(marker){
+   const pos=(marker.x/100*vw-(f.cam||0))/w;
+   if(pos<.47)fr.classList.remove('panel-left');
+   else if(pos>.53)fr.classList.add('panel-left');
+  }
+ }
+}
 function look(x=null){if(!field||mode==='field'&&x!==null)return;view.style.transition='transform 1.1s ease-in-out';camera(field,1,x);setTimeout(()=>view.style.transition='',1150)}
 // Walkable band for each point along an area. The Grain Road climbs onto the bridge deck past the gate.
 // Ground footprints in stage percentages, independent of screen zoom. Each entry
