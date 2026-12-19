@@ -443,7 +443,7 @@ function saltTalk(){
  say([s.brine?{...BRINE,text:'All lights home. You can let the fire go down.'}:s.recruit==='wenna'?{...WENNA,text:'Pip left me half a biscuit. The half with the teeth marks.'}:s.recruit==='pell'?{...PELL,text:'Hear that? Neither do I. Good grease.'}:{...TESSA,text:'There’s room by the fire. I saved you a seat.'}],()=>campMenu());
 }
 
-const SALT_BENCH_TIP='Your bench: Tag swaps a rested hero in, with a move of their own. The bell every fourth round restores the bench.';
+const benchTip=()=>'Your bench: Tag swaps a rested hero in, with a move of their own. The bell restores reserves every '+bellEvery()+' rounds.';
 // Coastal encounters use the shared formation, turn order and battle presentation.
 const saltBattles={
  gulls:{area:'saltCliff',x:86,flag:'gulls',xp:25,name:'Saltgulls',tip:'While the flock holds together, single hits are halved and all three mob one hero. Sweep hits every gull and scatters them for the round.'},
@@ -682,14 +682,6 @@ async function saltFoeTurn(c,f,lines){
  }
  return false;
 }
-function saltCampParty(){
- const order=partyIds(),need=Math.min(4,order.length);let pick=saltParty();
- const draw=()=>{const bench=order.filter(h=>!pick.includes(h));
-  controls('Camp · Party',pick.length===need?'Four fighters':'Choose '+(need-pick.length)+' more',
-   order.map(h=>'<span class="'+(pick.includes(h)?'pick':'')+'">'+HEROES[h].name+' '+HEROES[h].role+'</span>').join(' · ')+(pick.length===need&&bench.length?'<span class="skill-desc">Bench: '+nameList(bench)+'. Tag them in during a fight; the bell restores them every fourth round.</span>':''),
-   [...order.map(h=>[(pick.includes(h)?'✓ ':'')+HEROES[h].name,()=>{pick=pick.includes(h)?pick.filter(x=>x!==h):pick.length<need?order.filter(x=>pick.includes(x)||x===h):pick;draw()}]),
-    ['Done',()=>{if(pick.length!==need)return;state.lineup=[...pick,...order.filter(h=>!pick.includes(h))];save();campMenu(saltFighting())}]])};
- draw()}
 const saltFighting=()=>{const b=saltBench();return 'Fighting: '+nameList(saltParty())+'.'+(b.length?' Bench: '+nameList(b)+'.':'')};
 function saltSpar(){
  startBattle('saltmere',{kind:'quell',practice:true});
@@ -744,7 +736,7 @@ FIGHTS.saltmere={
  intent(c){return [...new Set(c.foes.filter(f=>f.hp>0).map(f=>f.plan.chip))].join(' · ')},
  tip(c){
   // The first fight with a bench explains it once, before the fight's own tip.
-  if(c.bench?.length&&c.round===1&&!(state.tips||[]).includes(SALT_BENCH_TIP.slice(0,48)))return SALT_BENCH_TIP;
+  if(c.bench?.length&&c.round===1&&!(state.tips||[]).includes(benchTip().slice(0,48)))return benchTip();
   if(c.kind!=='quell')return saltBattles[c.kind].tip;
   return ['Guard halves the chain sweep. Guard with the named heroes.','Rowan’s Cover cuts the line. Or call on Brine to deflect the hook.','Hit with Ilyan’s Gust before Quell can whistle. It throws him off balance, too.'][ (c.round-1)%3 ];
  },

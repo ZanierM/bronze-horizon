@@ -1206,19 +1206,9 @@ function camp(){cancelAnimationFrame(raf);held.clear();persistField();if(field.b
 function leaveCamp(){view.parentElement.querySelector('.camp-dim')?.remove();backToField()}
 function campMenu(msg=''){if(menuFrom==='field')return fieldMenu(msg);if(field?.area==='cRow')return concordCamp(msg);mode='camp';state.party??=['rowan','mara','tessa'];
  const inn=field?.area==='saltVillage',mess=field?.area==='dGallery';
- controls('Camp',inn?'The Lantern & Gull':mess?'The Keepers’ Mess':'By the camp fire',msg||(typeof salt==='function'&&salt()?.arrived?saltFighting():'Fighting: '+nameList(state.party)+'.')+' Everyone rests to full here. Change the party, swap techniques, or talk.',[['Party',campParty],['Skills',()=>openSkills(null,true,()=>campMenu())],['Techniques',()=>campTech()],['Talk',inn?saltTalk:mess?drownTalk:campTalk],...(inn&&innHasNews()?[['Rumours',innRumour]]:[]),['Map',()=>showWorldMap(()=>campMenu())],...(inn||mess?[['Keepsakes',()=>keepsakeMenu(()=>campMenu())]]:[]),...(inn?(salt().brine?[['Crane rehearsal',saltSpar]]:[]):mess?(state.drowned?.engine?[['Engine rehearsal',drownSpar]]:[]):[['Mastery spar',campMastery]]),['Leave',leaveCamp]]);panel.querySelector('button').focus({preventScroll:true})}
-function campParty(){if(typeof salt==='function'&&salt()?.arrived)return saltCampParty();let pick=[...state.party];const order=partyIds();
- const draw=()=>controls('Camp · Party',pick.length===3?'Party of three':'Choose '+(3-pick.length)+' more',order.map(h=>'<span class="'+(pick.includes(h)?'pick':'')+'">'+HEROES[h].name+' '+HEROES[h].role+'</span>').join(' · '),[...order.map(h=>[(pick.includes(h)?'✓ ':'')+HEROES[h].name,()=>{pick=pick.includes(h)?pick.filter(x=>x!==h):pick.length<3?order.filter(x=>pick.includes(x)||x===h):pick;draw()}]),['Done',()=>{if(pick.length!==3)return;state.party=pick;save();campMenu('Fighting: '+nameList(pick)+'.')}]]);draw()}
-function campTech(h=null){
- if(!h){controls('Camp · Techniques','Techniques','Choose a hero to compare and equip techniques.',[...partyIds().filter(k=>k!=='rowan'||state.tech?.earned?.rowan).map(k=>[HEROES[k].name+': '+techOf(k),()=>campTech(k)]),['Back',()=>campMenu()]]);
- if(menuFrom==='field')panel.classList.add('party-menu','tech-list');return}
- const opts=techOptions(h),active=techOf(h);
- controls('Camp · Techniques',HEROES[h].name,TECH[h][active],[...opts.map(o=>[o,()=>{if(h==='mara')state.upgrade=o;else (state.tech??={})[h]=o;save();campTech(h);panel.querySelector('.equipped')?.focus({preventScroll:true})}]),['Back',()=>campTech()]],HEROES[h].face);
- panel.classList.add('technique-card');
- const list=panel.querySelector('.actions');
- const heading=document.createElement('strong');heading.className='tech-heading';heading.textContent='Techniques';list.before(heading);
- opts.forEach((o,i)=>{const button=list.children[i];button.classList.toggle('equipped',o===active);button.setAttribute('aria-pressed',String(o===active));button.dataset.icon=h==='mara'?['✦','◆','⚒'][i]:'✦'});
-}
+ controls('Camp',inn?'The Lantern & Gull':mess?'The Keepers’ Mess':'By the camp fire',msg||'Everyone rests to full health here.',[['Party',campParty],['Skills',()=>openSkills(null,true,()=>campMenu())],['Techniques',()=>campTech()],['Talk',inn?saltTalk:mess?drownTalk:campTalk],...(inn&&innHasNews()?[['Rumours',innRumour]]:[]),['Map',()=>showWorldMap(()=>campMenu())],...(inn||mess?[['Keepsakes',()=>keepsakeMenu(()=>campMenu())]]:[]),...(inn?(salt().brine?[['Crane rehearsal',saltSpar]]:[]):mess?(state.drowned?.engine?[['Engine rehearsal',drownSpar]]:[]):[['Mastery spar',campMastery]]),['Leave',leaveCamp]]);Company.home()}
+function campParty(){Company.formation()}
+function campTech(h=null){Company.techniques(h)}
 const TALKS=[
  ['Rowan and Mara',[{...ROWAN,text:'You fixed the tower key for her. Before the festival.'},{...MARA,text:'She brought it to the forge in pieces. Said if it stayed broken, the Warden’s men would take it.'},{...ROWAN,text:'And you didn’t tell me.'},{...MARA,text:'She asked me not to. I chose her over you that night, Rowan. I’d do it again, and I’m still sorry.'},{...ROWAN,text:'She does that. Makes people choose.'}]],
  ['Mara and Ilyan',[{...ILYAN,text:'That brake you released. You didn’t break it.'},{...MARA,text:'Breaking’s easy. A smith learns to undo things so they can be used again.'},{...ILYAN,text:'Voss used to say a broken order is better than none.'},{...MARA,text:'Then he’s never mended anything.'}]],

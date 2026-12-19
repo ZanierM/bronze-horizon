@@ -93,7 +93,7 @@ function changeShift(){
 function concordCamp(msg=''){
  mode='camp';controls('Camp','The Full Bowl',msg||'The cook keeps six places by the stove.',[
  ['Party',campParty],['Skills',()=>openSkills(null,true,()=>concordCamp())],['Techniques',()=>campTech()],['Talk',concordTalk],
- [curfew()?'Wait for day':'Wait for curfew',changeShift],['Keepsakes',()=>keepsakeMenu(concordCamp)],['Map',()=>showWorldMap(concordCamp)],['Leave',leaveCamp]]);
+ [curfew()?'Wait for day':'Wait for curfew',changeShift],['Keepsakes',()=>keepsakeMenu(concordCamp)],['Map',()=>showWorldMap(concordCamp)],['Leave',leaveCamp]]);Company.home();
 }
 function concordTalk(){
  const talks=[

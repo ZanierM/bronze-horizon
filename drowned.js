@@ -795,7 +795,7 @@ FIGHTS.drowned={
  plans:drownPlans,
  intent(c){return [...new Set(c.foes.filter(f=>f.hp>0&&!f.hidden).map(f=>f.plan?.chip).filter(Boolean))].join(' · ')},
  tip(c){
-  if(c.bench?.length&&c.round===1&&!(state.tips||[]).includes(SALT_BENCH_TIP.slice(0,48)))return SALT_BENCH_TIP;
+  if(c.bench?.length&&c.round===1&&!(state.tips||[]).includes(benchTip().slice(0,48)))return benchTip();
   if(c.kind!=='engine')return drownBattles[c.kind].tip;
   const gov=c.foes[2];
   if(!gov.hidden&&gov.hp>0&&!(state.tips||[]).includes(DROWN_GOV_TIP.slice(0,48)))return DROWN_GOV_TIP;

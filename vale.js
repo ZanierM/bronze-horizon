@@ -879,7 +879,7 @@ function valeCamp(msg = '') {
   ...(state.joined ? [['Practise Cover', () => startVale('gate', false, true)]] : []),
   ...(state.joined && !state.v.campTalk ? [['Talk', () => say(VALE_TALK, () => { vset('campTalk'); valeCamp('Rowan and Mara talked.') })]] : []),
   ['Leave', leaveCamp]]);
- panel.querySelector('button').focus({preventScroll: true});
+ Company.home();
 }
 
 // ───────── The earned ending ─────────
@@ -1192,38 +1192,8 @@ document.addEventListener('keydown',e=>{
  if(mode==='field'&&(e.code==='KeyM'||e.key==='Escape')){e.preventDefault();fieldMenu();return}
  if(mode==='field'&&e.code==='KeyQ'){e.preventDefault();questToggle.click();return}
  if(mode!=='camp'||!panel.classList.contains('party-menu')||e.key!=='Escape')return;
- e.preventDefault();panel.querySelector('.actions button:last-child')?.click()
+ e.preventDefault();[...panel.querySelectorAll('.actions button')].at(-1)?.click()
 });
 
 // Keep the saved formation intact until the player accepts the swaps.
-function fieldFormation(){
- const coast=!!salt()?.arrived, roster=partyIds();
- const active=coast?saltParty():[...state.party];
- let selected=null;
- function draw(focus=0){
-  const reserve=roster.filter(id=>!active.includes(id));
-  const list=[...active,...reserve];
-  const choices=list.map(id=>[HEROES[id].name,()=>{
-   if(active.includes(id))selected=selected===id?null:id;
-   else if(selected){active[active.indexOf(selected)]=id;selected=null}
-   draw(list.indexOf(id))
-  }]);
-  controls('','Battle party',selected?'Choose a reserve to replace '+HEROES[selected].name+'.':'Select a fighter, then choose a reserve to swap in.',[
-   ...choices,['Done',()=>{
-    if(coast)state.lineup=[...active,...reserve];else state.party=[...active];
-    save();fieldMenu()
-   }],['Cancel',()=>fieldMenu()]]);
-  panel.classList.add('party-menu','formation');
-  const bs=panel.querySelectorAll('button');
-  list.forEach((id,i)=>{
-   const btn=bs[i],hero=HEROES[id],playing=active.includes(id);
-   btn.setAttribute('aria-pressed',String(selected===id));btn.disabled=!playing&&!selected;
-   const img=new Image();img.src=art[hero.face];img.alt='';
-   const text=document.createElement('span');text.textContent=hero.name;
-   const role=document.createElement('small');role.textContent=playing?'Fighting':'Reserve';
-   text.append(role);btn.replaceChildren(img,text);btn.title=hero.name+' '+hero.role;
-  });
-  (bs[focus]?.disabled?bs[0]:bs[focus])?.focus({preventScroll:true});
- }
- draw()
-}
+function fieldFormation(){Company.formation()}
