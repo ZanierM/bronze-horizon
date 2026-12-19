@@ -92,7 +92,7 @@ function startBattleNow(key,o={}){cancelAnimationFrame(raf);panel.replaceChildre
  mode='encounter';score.battle(c);busy=false;selectSkill=false;screen(D.bg(o),placeName(D.label(o)));view.querySelector('.badge')?.classList.add('battle-place');view.classList.add('battlefield',...(D.classes?.(o)||[]));
  foes.forEach((f,i)=>{const el=unit(f.uid,f.art,f.x,f.bottom,f.h);el.classList.add(...(f.cls||[]));el.dataset.k=f.k;if(f.fh)el.style.setProperty('--fh',f.fh+'%');el.onclick=()=>pickFoe(i)});
  heroes.forEach((h,i)=>{const [x,b,ht]=D.heroAt(i,o);const el=unit(i,HEROES[h.id].art,x,b,ht);if(D.heroClass)el.classList.add(D.heroClass)});
- D.layout?.(c);Records.witness(c);BossView.start(c);
+ Footing.place(c);D.layout?.(c);Records.witness(c);BossView.start(c);
  // A fight can open with a story beat (a recruit's first move) before round 1.
  const opening=D.opening?.(c);
  if(opening)opening.then(()=>{if(combat===c)newRound(c)});else newRound(c)}
@@ -600,25 +600,6 @@ function stageDepth(c){if(!c||!view.classList.contains('battlefield'))return;con
  for(const row of rows){const els=row.filter(Boolean).sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)),n=els.length;
   // The line's total rise stops growing past three: a fourth hero would lift the back one off the ground.
   els.forEach((el,k)=>{const back=n>1?(n-1-k)/(n-1):0;el.style.setProperty('--depth-y',Math.round((back-.5)*step*Math.min(n-1,2))+'px');el.style.zIndex=20+k})}}
-// In landscape the command strip and party stack occupy opposite corners. Lift only the units
-// that stand over one of those corners, keeping their footing steady through a menu or action.
-function liftLandscapeUnits(c){
- if(!c||busy||panel.dataset.kind!=='turn'||!panel.querySelector('.actions button'))return;
- // These arenas reserve room for the landscape HUD in their painted standing positions.
- if(view.matches('.sentinel-stage,.arena-grounded,.drown-engine'))return;
- // The strip and its intent line, not the skill or target text that opens above them for a moment: a lift is kept
- // for the rest of the fight, so measuring that text would leave the party standing high and bunched together.
- const zones=[...panel.querySelectorAll('.actions,.turn-intent'),stats].filter(el=>el.offsetHeight>0).map(el=>el.getBoundingClientRect());
- const landscape=view.getBoundingClientRect();
- for(const u of view.querySelectorAll('img.unit:not([hidden])')){
-  const r=u.getBoundingClientRect();
-  if(!r.width||!r.height)continue;
-  const old=parseFloat(u.style.getPropertyValue('--stack-lift'))||0;
-  const top=Math.min(...zones.filter(z=>r.left<z.right-6&&r.right>z.left+6).map(z=>z.top));
-  const lift=Math.min(Math.max(0,r.top+old-landscape.top-24),Math.max(0,Math.round(r.bottom+old-top+5)));
-  if(lift>old+1)u.style.setProperty('--stack-lift',lift+'px');
- }
-}
 // A fighter drawn past the left or right edge of the field (big sprites on squarer screens) is nudged back in. It uses
 // the layout box, so a lunge in progress doesn't count.
 function keepInField(){const W=view.clientWidth;
@@ -627,7 +608,7 @@ function keepInField(){const W=view.clientWidth;
   const s=left<0?-left:right>W?W-right:0,now=parseFloat(u.style.getPropertyValue('--edge-shift'))||0;
   if(Math.abs(s-now)>1)u.style.setProperty('--edge-shift',Math.round(s)+'px')}}
 function alignPartyHUD(){if(!view.classList.contains('battlefield'))return;stageDepth(combat);keepInField();const frame=view.parentElement;frame.style.setProperty('--command-bottom',(stats.offsetHeight+9)+'px');frame.style.setProperty('--command-width',panel.offsetWidth+'px');frame.style.setProperty('--hud-bottom',Math.max(0,frame.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+3)+'px');
- if(matchMedia('(orientation:landscape)').matches){liftLandscapeUnits(combat);return}
+ if(matchMedia('(orientation:landscape)').matches){Footing.place(combat);return}
  // In portrait the party cards sit above the command panel.
  const units=[...view.querySelectorAll('img.unit')],top=stats.getBoundingClientRect().top;if(!units.length||!stats.children.length)return;
  const cards=[...stats.children].map(e=>e.getBoundingClientRect()),max=view.clientHeight*.16,px=v=>parseFloat(v)||0;
@@ -758,7 +739,7 @@ function battleMarks(c){if(mode!=='encounter')return;
 }
 addEventListener('resize',()=>{
  const c=combat;if(mode!=='encounter'||!c?.def)return;
- for(const u of view.querySelectorAll('img.unit'))u.style.removeProperty('--stack-lift');
+
  c.def.layout?.(c,true);alignPartyHUD();battleMarks(c);
 });
 // Wait so a message can be read; a click, Enter or Space moves on sooner.
@@ -792,7 +773,7 @@ const TAG_MOVES={
 function swapUnit(c,a){
  const old=document.getElementById('unit-'+a),H=c.heroes[a],el=unit(a,HEROES[H.id].art,parseFloat(old.style.left),parseFloat(old.style.bottom),parseFloat(old.style.height));
  if(c.def.heroClass)el.classList.add(c.def.heroClass);
- el.style.opacity=H.hp>0?'':'.32';old.remove();
+ el.style.opacity=H.hp>0?'':'.32';old.remove();Footing.place(c);
  el.animate([{opacity:0,transform:'translateX(-30%)'},{opacity:1,transform:'none'}],{duration:320})}
 function swapBench(c,a,k){
  [c.heroes[a],c.bench[k]]=[c.bench[k],c.heroes[a]];[c.cd[a],c.benchCd[k]]=[c.benchCd[k],c.cd[a]];

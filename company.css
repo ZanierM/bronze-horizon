@@ -1,0 +1,110 @@
+html body .frame #panel.company.party-menu[data-kind=camp]{
+ --jade:#94ead2;--golden:#ffdb89;--line:#7a694e;--tile:#23334c;
+ width:min(96%,710px)!important;max-height:96%;padding:16px 18px;gap:11px;
+ background:linear-gradient(135deg,#243553 0%,#151c33 55%,#182638);
+ box-shadow:0 8px 28px #05071388,inset 0 0 0 3px #101527,inset 0 0 0 4px #8f744e;
+ grid-template-columns:minmax(0,1fr);overscroll-behavior:contain;scrollbar-width:thin
+}
+.frame:has(#panel.company) :is(.toast,.levelup){visibility:hidden}
+html body .frame #panel.company h2{font-size:23px!important;gap:6px;line-height:1.12}
+.company-meta{font:600 15px/1.2 var(--ui);color:var(--jade);text-align:right;letter-spacing:0}
+html body .frame #panel.company :is(.hero-tabs,.tech-choices,.actions) button:not(.dialog-advance){
+ border:1px solid var(--line);color:#fff0cf;background:linear-gradient(#2e4262,#202d46);min-height:44px!important;
+ min-width:0;max-width:none;width:auto;margin:0;letter-spacing:0;box-shadow:none;border-radius:4px;text-transform:none;
+ font:600 16px/1.1 var(--ui)!important;text-shadow:none;padding:5px 7px!important;overflow-wrap:normal
+}
+html body .frame #panel.company :is(.hero-tabs,.tech-choices,.actions) button[aria-pressed=true],
+html body .frame #panel.company .actions button.confirm:not(:disabled){
+ background:linear-gradient(#ffebbe,#e6b869);border-color:#fff3c1;color:#2b2233
+}
+html body .frame #panel.company :is(.hero-tabs,.tech-choices,.actions) button:focus-visible{outline:2px solid white;outline-offset:1px}
+html body .frame #panel.company :is(.hero-tabs,.tech-choices,.actions) button:hover:not(:disabled){border-color:#ffe197}
+html body .frame #panel.company .actions button:disabled{opacity:1;background:#182339;color:#c3cbe2;border-color:#485670}
+html body .frame #panel.company .actions button:last-child:not(.member){background:#151c30;color:#ffda98}
+.hero-tabs,.tech-choices,.camp-roster,.camp-roster>div,.company-footer,.company-footer>span{display:flex;align-items:stretch;gap:6px}
+html body .frame #panel.company .hero-tabs button:not(.dialog-advance),html body .frame #panel.company .tech-choices button:not(.dialog-advance){
+ display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;padding:4px!important
+}
+.hero-tabs img,.member img,.camp-roster img{object-fit:contain;object-position:center bottom;display:block;width:42px;height:44px}
+.hero-tabs img{width:34px;height:37px}
+.company .combat-icon,.company .road-art{width:28px;height:28px;flex:none;display:inline-block;vertical-align:middle}
+.company small,.company em{display:block;font:600 13px/1.15 var(--ui);color:var(--jade);margin:1px 0}
+.company button[aria-pressed=true] :is(small,em){color:#493329}
+.company .tech-choices small{margin-top:3px}
+html body .frame #panel.company.manual p{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:98px}
+.manual p span{padding:8px 11px;border-left:3px solid var(--jade);background:#101b30}
+.manual p span:only-child{grid-column:1/-1}
+.manual p span+span{border-color:var(--golden)}
+.manual p b{color:var(--jade);display:block;margin-bottom:3px}
+.manual p span+span b{color:var(--golden)}
+html body .frame #panel.company.manual .actions{grid-template-columns:2fr 1fr}
+html body .frame #panel.company.squad .actions:has(.member){grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+html body .frame #panel.company .actions button.member:not(.dialog-advance){display:flex;align-items:center;gap:8px;text-align:left;padding:5px 7px!important}
+.company .member em{color:inherit;font-weight:400}
+.company .reserve small{color:#ffda98}
+.company-footer{grid-column:1/-1;align-items:center;padding-top:6px;border-top:1px solid var(--line);justify-content:flex-end}
+.company-footer span{align-items:center;font:600 14px/1.18 var(--ui);margin-right:auto;flex:1}
+.company-footer button{flex:0 1 111px}
+.camp-roster{gap:12px;justify-content:center;padding:4px 0 8px;border-block:1px solid #84745d}
+.camp-roster>div{align-items:center;gap:8px}
+.camp-roster>div+div{border-left:1px solid #84745d;padding-left:12px}
+.camp-roster>div+div small{color:#ffda98}
+.camp-roster b{font:600 13px/1.1 var(--ui);display:block;text-align:center}
+.camp-roster img{margin:auto}
+html body .frame #panel.company.lodging .actions:has(:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-height:420px) and (orientation:landscape){
+ html body .frame #panel.company.party-menu[data-kind=camp]{padding:9px 12px;gap:6px}
+ html body .frame #panel.company h2{font-size:19px!important}
+ html body .frame #panel.company.party-menu p{font-size:14px!important;line-height:1.17!important;margin:0}
+ html body .frame #panel.company.manual p{min-height:76px}
+ .manual p span{padding:5px 7px}
+ .manual p b{display:inline}
+ html body .frame #panel.company :is(.hero-tabs,.tech-choices,.actions) button:not(.dialog-advance){font-size:14px!important;padding:3px!important}
+ .hero-tabs img{width:27px;height:34px}
+ .member img{width:36px;height:42px}
+ .camp-roster img{width:31px;height:30px}
+ .camp-roster{padding:2px 0 4px}
+ html body .frame #panel.company.lodging .actions{gap:4px}
+ html body .frame #panel.company .actions button.member:not(.dialog-advance){padding:3px 5px!important;gap:5px}
+}
+@media(max-width:660px){
+ .company-meta{font-size:14px}
+ .company .hero-tabs,.company .tech-choices,.camp-roster,.camp-roster>div{gap:4px}
+ .camp-roster>div+div{padding-left:5px}
+ .company .tech-choices .combat-icon{width:21px;height:21px}
+}
+@media(max-width:520px){
+ html body .frame #panel.company.party-menu[data-kind=camp]{padding:12px;gap:7px}
+ html body .frame #panel.company h2{font-size:19px!important}
+ html body .frame #panel.company .actions:has(.member),html body .frame #panel.company.lodging .actions:has(:nth-child(4)){grid-template-columns:1fr 1fr;gap:5px}
+ html body .frame #panel.company :is(.hero-tabs,.tech-choices,.actions) button:not(.dialog-advance){font-size:14px!important;padding:4px!important}
+ html body .frame #panel.company .actions button.member:not(.dialog-advance){padding:4px!important;gap:4px}
+ .member img{width:32px;height:39px}
+ .company .hero-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hero-tabs img{width:25px;height:34px}
+ html body .frame #panel.company .tech-choices button:not(.dialog-advance){flex-direction:column;gap:3px}
+ html body .frame #panel.company.manual p{grid-template-columns:1fr;min-height:152px;font-size:14px;line-height:1.2}
+ .manual p span{padding:5px 8px}
+ .manual p b{display:inline}
+ .company-footer{flex-wrap:wrap}
+ .company-footer span{flex-basis:100%}
+ .company-footer button{flex:1}
+ .camp-roster>div{flex-wrap:wrap;justify-content:space-evenly}
+ .camp-roster small{width:100%;text-align:center}
+ .camp-roster img{width:35px;height:38px}
+ html body .frame #panel.company.lodging .actions button:last-child:nth-child(odd){grid-column:1/-1}
+}
+.frame #panel.company small{text-transform:none;letter-spacing:.02em;font-family:var(--ui)}
+.company .member span{min-width:0}
+.frame #panel.company .member small{white-space:nowrap}
+.frame #panel.company .camp-roster small{font-size:14px}
+@media(max-width:520px){
+ html body .frame #panel.company.squad .actions:has(.member){grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ html body .frame #panel.company.party-menu .member small{font-size:12px}
+ .frame #panel.company .member em{font-size:12px;line-height:1.17}
+ .company .camp-roster img{width:30px}
+ .company .camp-roster b{font-size:12px}
+}
+@media(max-height:420px),(max-width:520px){
+ .frame #panel.manual p b:after{content:" ·"}
+}
