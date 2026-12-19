@@ -1,0 +1,25 @@
+.contact{display:none}
+@media(orientation:landscape){
+ html body .frame #view.battlefield.staged{
+  background-size:100% var(--upper-scale)!important;background-position:center var(--sky-y)!important;background-repeat:no-repeat
+ }
+ .frame #view.battlefield.staged:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--scene-art) bottom center/100% var(--floor-scale) no-repeat;
+  clip-path:inset(var(--deck-start) 0 0)
+ }
+ html body .frame #view#view#view.battlefield.staged img.unit.planted{
+  left:var(--ground-x)!important;bottom:calc(100% - var(--ground-y))!important;
+  margin-bottom:0!important;margin-left:0!important;z-index:var(--ground-order)!important;
+ }
+ .battlefield .contact:not([hidden]){
+  display:block;position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%);
+  background:radial-gradient(ellipse,#1b1129a3 0%,#1d10266b 43%,transparent 71%)
+ }
+}
+
+@media(orientation:landscape) and (max-aspect-ratio: 8/5){
+ html body .frame #view#view#view.battlefield.staged:not(.salt-battle) img.planted:is(#unit-0,#unit-1,#unit-2){
+  max-height:22vw!important
+ }
+}
