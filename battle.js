@@ -32,7 +32,7 @@ function paintTurnOrder(c){
   tile.dataset.combatant=name;img.src=art[key];img.alt='';tile.title=name+(active?' · acting':available?' · available':'');tile.append(img);
   return tile;
  }));
- rail.append(turn);
+ rail.append(turn);Focus.rail(c,rail,turn);
 }
 // In battle the label names only the place, in title case: the enemy's name is on its health plate.
 const placeName=l=>l.split(' · ')[0].toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
@@ -88,7 +88,7 @@ function startBattleNow(key,o={}){cancelAnimationFrame(raf);panel.replaceChildre
  const heroes=ids.map(make),bench=D.bench?D.bench(o).map(make):null;
  const foes=D.foes(o).map((f,i)=>({i,short:f.name,the:'the '+f.name.toLowerCase(),...f,max:f.hp,show:f.hp,plan:null,dazed:0,crack:0,exposed:false,shell:!!f.shell}));
  combat={key,def:D,vale:!!D.vale,kind:o.kind,retry:!!o.retry,practice:!!o.practice,party:ids,heroes,foes,cd:ids.map(()=>0),bench,benchCd:bench?.map(()=>0),fast:null,round:1,actor:-1,step:'cmd',sel:0,cover:-1,guards:[],weak:0};
- const c=combat;D.setup?.(c,o);view.parentElement.querySelectorAll('.toast,.levelup').forEach(e=>e.remove());
+ const c=combat;Focus.start(c);D.setup?.(c,o);view.parentElement.querySelectorAll('.toast,.levelup').forEach(e=>e.remove());
  mode='encounter';score.battle(c);busy=false;selectSkill=false;screen(D.bg(o),placeName(D.label(o)));view.querySelector('.badge')?.classList.add('battle-place');view.classList.add('battlefield',...(D.classes?.(o)||[]));
  foes.forEach((f,i)=>{const el=unit(f.uid,f.art,f.x,f.bottom,f.h);el.classList.add(...(f.cls||[]));el.dataset.k=f.k;if(f.fh)el.style.setProperty('--fh',f.fh+'%');el.onclick=()=>pickFoe(i)});
  heroes.forEach((h,i)=>{const [x,b,ht]=D.heroAt(i,o);const el=unit(i,HEROES[h.id].art,x,b,ht);if(D.heroClass)el.classList.add(D.heroClass)});
@@ -131,6 +131,7 @@ function skillDesc(c,H){
 // Damage a hero would deal to a foe right now: used for the hit itself and for the preview.
 function heroDamage(c,H,cmd,foe){
  const skill=cmd==='skill',hammer=H.id==='mara',bonus=[];let dmg=skill?(saltSkillPower(H.id)??skillBase(c,H.id)):H.atk;
+ if(cmd==="attack"&&c.focus?.armed){dmg+=Focus.drive();bonus.push("Drive +"+Focus.drive())}
  if(H.rally){dmg+=H.rally;bonus.push('rallied +'+H.rally)}
  if(H.charm){dmg+=H.charm;bonus.push('Linn’s gull +'+H.charm)}
  {const k=skill?'skill':'attack',add=perk(H.id,k);if(add){dmg+=add;bonus.push(perkNames(H.id,k).join(', ')+' +'+add)}}
@@ -397,6 +398,7 @@ async function act(cmd,ti=null){
   foe.hp=Math.max(0,foe.hp-dmg);
   const wall=foe.shellName==='Shield wall';
   lines.push(H.name+(skill?' uses '+skillName(c,H.id):' attacks')+': '+dmg+' damage to '+foe.the+(hit.bonus.length?' ('+hit.bonus.join(', ')+')':'')+'.'+(hit.breaks?(wall?' The shield wall splits!':' The shell cracks open!'):hit.halved?(wall?' The shield wall halves it.':' The shell turns half of it.'):''));
+  Focus.hit(c,H,foe,cmd,hit,lines);
   if(skill&&H.id==='mara'&&sunders(c)){c.weak=2;if(foe.hp>0)lines.push((foe.k==='harrow'?'His':'Its')+' armour cracks: the next two hits deal +5.')}
   if(skill&&H.id==='ilyan'&&c.def.techs&&techOf('ilyan')==='Crosswind'){const j=aliveHeroes(c).filter(i=>i!==a).sort((x,y)=>c.cd[y]-c.cd[x])[0];if(j!=null&&c.cd[j]){c.cd[j]--;lines.push(c.heroes[j].name+'’s skill recharges a turn.')}}
   const winding=!!foe.plan?.windup;
@@ -447,7 +449,7 @@ async function foeAttack(c,f,lines){
  let targets=(p.targets||[p.t]).filter(up);if(!targets.length){const k=c.heroes.findIndex(h=>h.hp>0);if(k<0)return;targets=[k]}
  const sweep=targets.length>1,t=targets[0],orig=c.heroes[t];
  const intercept=(!c.markTarget||c.markTarget===orig.id)&&(!c.coverAlly||c.coverAlly===orig.id)&&!p.noCover&&!sweep&&c.cover>=0&&c.cover!==t&&up(c.cover);
- if(!sweep&&!intercept&&p.dodge&&c.guards[t]){await foeStrike(c,f,t,p,null,true);p.dodge(c,f,orig,lines);return}
+ if(!sweep&&!intercept&&p.dodge&&c.guards[t]){await foeStrike(c,f,t,p,null,true);p.dodge(c,f,orig,lines);Focus.block(c,lines);return}
  if(intercept){targets=[c.cover];D.onIntercept?.(c);if(hasSkill('rowan','Shield of the Road'))c.coverAlly=orig.id;else c.cover=-1;await motion(targets[0],[{transform:'none'},{transform:'translateX(75%)'},{transform:'translateX(55%)'}],220);spark(targets[0],'#ffd25e','ward')}
  if(p.ring)bellRing(f.uid);
  let dazed=0;if(f.dazed){dazed=6;f.dazed--}
@@ -457,6 +459,7 @@ async function foeAttack(c,f,lines){
   const tough=perk(H.id,'tough');if(tough&&d>0)d=Math.max(1,d-tough);return {i,H,d,ready,guarded}});
  let applied=false;const apply=()=>{if(applied)return;applied=true;for(const h of hits){h.caught=takeHit(c,h.H,h.d);numberAt(h.i,'−'+h.d,h.caught?'Saved':intercept?'Cover':h.guarded?'Guard':'');if(sweep&&h.i!==targets[0])spark(h.i,'#ffce78')}battleStats(c)};
  await foeStrike(c,f,targets[0],p,apply);apply();
+ if(hits.some(h=>h.d>0&&(intercept||c.guards[h.i])))Focus.block(c,lines);
  const braced=intercept&&hasSkill('rowan','Brace'),verb=p.verb||VERB[p.act]||'strikes',after=[];let ringing=false;
  const parts=hits.map(({i,H,d,ready,guarded,caught})=>{let note=(dazed?' (dazed, −6)':'')+(guarded?' (guarded)':'')+(caught?' (Nessa’s net catches them at 1 HP)':'');const statusWard=braced||(H.cartShield&&hasSkill('pell','Iron Axle'));H.prep=Math.max(0,(H.prep||0)-1);H.cartShield=false;
   if(H.hp>0){
@@ -528,7 +531,7 @@ function resultFrame(kind,c){
  '<path fill-rule="evenodd" d="M8 2h16v4h7v4q0 10-11 10l-2 2v4h6v4H8v-4h6v-4l-2-2Q1 20 1 10V6h7zm0 8H5q0 5 5 6zm16 0-2 6q5-1 5-6z"/>';
  panel.classList.add('result-card',kind);
  const kicker=panel.querySelector('.kicker');
- kicker.innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32">'+crest+'</svg>'+(lost?'Party defeated':up?'Victory · Level up':'Victory');
+ kicker.innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32">'+crest+'</svg>'+(lost?'Party defeated':up?'Victory · Level up':kicker.textContent);
  const row=document.createElement('div');row.className='result-party';row.setAttribute('aria-hidden','true');
  for(const h of c?.heroes||[]){
   const actor=document.createElement('img');actor.src=art[HEROES[h.id].art];actor.alt='';row.append(actor)
@@ -566,6 +569,7 @@ function victoryCard(title,rewards=[],outcome=null){
    // The card offers one upgrade at a time: after one is learned, the next hero with a point to spend (if any).
    const offer=levelled?affordableUpgrade():null;
    const summary=[
+    L>L0?"Focus · "+Focus.milestones[L]+".":"",
     L===8?'Resolve · Each hero’s first Guard while hurt heals up to 8 HP per fight.':'',
     spent.length?'Learned: '+spent.slice(-1)[0]+'.':'',
     offer?'<strong>'+HEROES[offer.hero].name+' can learn '+offer.node.name+'.</strong> '+(L===8?'':offer.node.text):'',
@@ -575,7 +579,8 @@ function victoryCard(title,rewards=[],outcome=null){
    if(offer)actions.unshift(['View '+offer.node.name,()=>openSkills(offer.hero,false,()=>{
     mode='victory';learnedSince();render();
    },offer)]);
-   controls('Victory',title,body+up,actions);
+   const count=combat?.focus?.spent;
+   controls(count?'Victory · '+count+' Focus order'+(count===1?'':'s'):'Victory',title,body+up,actions);
    panel.classList.add('victory-card');
    resultFrame(levelled?'rise':'win',combat);
   };

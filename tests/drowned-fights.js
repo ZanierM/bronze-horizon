@@ -2,7 +2,7 @@
 // - lampreys: a latched lamprey drains its hero harder each round and heals itself; tagging that hero out shakes it
 //   off (it loses its turn and is open, +6); a hero on Guard can't be latched.
 // - sentries: one sleeps (hits halved) while the other wakes and swings.
-// - divers: the flare marks a hero for +8 on every hit; Ilyan's Gust blows it out; dropping the diver who lit it does too.
+// - divers: the hook does 17 (patch 16), and the flare marks a hero for +8 on every hit; Ilyan's Gust blows it out; dropping the diver who lit it does too.
 // - the Tide Engine: Intake soaks the two heroes nearest it (double Discharge); Mara's skill drains the soak; at
 //   Pressure, Ilyan's Gust vents it (Discharge halved) and Brine's harpoon jams it (no Discharge); with Dace down every
 //   Discharge is halved; below half the governor is exposed (marked from the start with the valve order) and Mara's
@@ -38,7 +38,7 @@ const SALT={arrived:1,mark2:1,gulls:1,brineMet:1,flats:1,cutters:1,quell:1,brine
  // Divers.
  await start('divers');
  r=await page.evaluate(async()=>{const c=combat,lines=[];const fl=c.foes[0];await c.def.foeTurn(c,fl,lines);c.round=2;c.def.plans(c);const hook=c.foes[1].plan,t=c.heroes[hook.t];return {flare:c.flare,target:t.id,dmg:hook.dmg(c,c.foes[1])}});
- check(r.flare&&r.target===r.flare&&r.dmg===22,'divers: the flare marks '+r.flare+' and the hook diver goes for them: '+r.dmg);
+ check(r.flare&&r.target===r.flare&&r.dmg===25,'divers: the flare marks '+r.flare+' and the hook diver goes for them: '+r.dmg);
  r=await page.evaluate(async()=>{const c=combat;const i=c.heroes.findIndex(h=>h.id==='ilyan');c.actor=i;c.cd[i]=0;c.acted=new Set();busy=false;c.step='cmd';await act('skill',1);return c.flare});
  check(r===null,'divers: Ilyan’s Gust blows the flare out');
  r=await page.evaluate(async()=>{const c=combat;c.flare=c.heroes[0].id;const f=c.foes[0];f.hp=1;const lines=[];const i=c.heroes.findIndex(h=>h.id==='rowan');c.actor=i;c.acted=new Set();busy=false;c.step='cmd';await act('attack',0);return c.flare});

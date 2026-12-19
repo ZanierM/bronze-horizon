@@ -16,7 +16,7 @@ const Company=(()=>{
  }
  function home(){
   const ids=roster(),cap=limit();
-  heading('lodging','Level '+level());
+  heading('lodging','Level '+level());Focus.guide(panel.querySelector('.company-meta'));
   const strip=document.createElement('div');strip.className='camp-roster';
   for(const [label,list] of [['Fighting',ids.slice(0,cap)],['Reserve',ids.slice(cap)]]){
    if(!list.length)continue;
@@ -25,7 +25,7 @@ const Company=(()=>{
    strip.append(group)
   }
   panel.querySelector('h2').after(strip);
-  panel.querySelector('button')?.focus({preventScroll:true})
+  panel.querySelector('.actions button')?.focus({preventScroll:true})
  }
  function returnTo(label){
   campMenu();

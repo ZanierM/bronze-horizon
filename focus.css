@@ -1,0 +1,20 @@
+.frame #view .turn-diamonds .turn-label:has(.focus-key){overflow:visible;max-width:none;padding:0 0 0 7px}
+button.focus-key,button.focus-guide{pointer-events:auto;cursor:pointer;margin:0 0 0 6px;padding:5px 8px;border:1px solid #78c7b8;border-radius:3px;min-height:30px;background:#14393e;color:#afffe5;font:700 13px/1.1 var(--ui);box-shadow:none;white-space:nowrap}
+button.focus-guide{margin:0 8px 0 0;vertical-align:middle}
+button.focus-key.full{color:#231a26;background:#ffdc89;border-color:#fff4ba}
+.focus-book{box-sizing:border-box;width:min(490px,94vw);max-height:94dvh;overflow:auto;background:linear-gradient(130deg,#232e49,#11162b);border:2px solid #d9ae69;border-radius:8px;padding:14px;color:#fff1d7;font:500 15px/1.35 var(--ui);box-shadow:0 12px 48px #0009}
+.focus-book::backdrop{background:#07091bb8}
+.focus-book header,.focus-book button{display:flex;align-items:center;gap:10px}
+.focus-book header strong{font-size:20px;margin-right:auto}
+.focus-book p{margin:9px 0}
+.focus-book b,.focus-book .milestone{color:#96ebd3}
+.focus-book .cost,.focus-book strong{color:#ffdc92}
+.focus-book button{color:inherit;border:1px solid #8e7959;border-radius:4px;background:#303b5b;cursor:pointer;font:inherit;min-height:36px;padding:5px 10px}
+.focus-book .orders button{margin:5px 0;width:100%;text-align:left;min-height:46px}
+.focus-book .orders strong{min-width:72px}
+.focus-book em{font:inherit;font-size:14px;flex:1}
+.focus-book button:disabled{background:#141a30;border-color:#49506a;opacity:1;cursor:default}
+.focus-book button:enabled:is(:hover,:focus-visible){border-color:#ffe0a2;background:#365362}
+.focus-book .milestone{font-size:13px;margin-top:9px}
+@media(max-height:420px){.focus-book{width:min(610px,96vw);font-size:14px;padding:8px 12px}.focus-book p,.focus-book .milestone{margin:4px 0}.focus-book .orders button{min-height:39px;margin:3px 0}.focus-book em{font-size:13px}}
+@media(max-width:620px){.frame #view .turn-diamonds .turn-label:has(.focus-key){font-size:0;padding:0;border:none}.turn-label button.focus-key{margin:0;font-size:12px}.focus-book .orders button{gap:5px;padding:6px}.focus-book .orders strong{min-width:58px;font-size:13px}}
