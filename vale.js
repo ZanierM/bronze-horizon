@@ -309,11 +309,11 @@ function fieldMenu(msg = '') {
   ['Equipment',Outfitter.open],['Journal',()=>openRoadBook()],['Settings',soundMix],['Close',close]]);
  panel.classList.add('party-menu');showSaveWarning();
  const levelText=document.createElement('span');levelText.className='menu-level';levelText.textContent='Level '+level();
- panel.querySelector('h2').append(levelText);
+ panel.querySelector('h2').append(levelText);Focus.guide(levelText);
  const portraits=document.createElement('div');portraits.className='menu-party';
  for(const id of (coast?saltLineup():canPick?[...state.party,...ids.filter(id=>!state.party.includes(id))]:ids)){const img=new Image();img.src=art[HEROES[id].face];img.alt='';img.title=HEROES[id].name;portraits.append(img)}
  panel.querySelector('p').before(portraits);
- panel.querySelector('button')?.focus({preventScroll:true});
+ panel.querySelector('.actions button')?.focus({preventScroll:true});
 }
 
 // ───────── Scenery: props, signs and small pictures drawn on the 2-pixel grid ─────────

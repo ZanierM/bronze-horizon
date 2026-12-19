@@ -548,7 +548,7 @@ function drownPlans(c){
    const lit=c.flare!=null?c.heroes.findIndex(h=>h.id===c.flare&&h.hp>0):-1;
    if(lit<0)c.flare=null;
    if(f.flarer&&lit<0)f.plan={act:'flare',t,chip:'Light flare → '+nm(t),windup:true,danger:true};
-   else{const u=lit>=0?lit:t;f.plan=saltStrike(u,(c)=>(c.kind==='engine'?9:14)+(c.flare&&c.heroes[u]?.id===c.flare?8:0),(lit>=0?'Flare · ':'')+'Hook → '+nm(u),{verb:'swings a hooked pole'})}
+   else{const u=lit>=0?lit:t;f.plan=saltStrike(u,(c)=>(c.kind==='engine'?9:17)+(c.flare&&c.heroes[u]?.id===c.flare?8:0),(lit>=0?'Flare · ':'')+'Hook → '+nm(u),{verb:'swings a hooked pole'})}
   }else if(f.k==='engine'){
    const front=alive.slice(-2);
    if(c.phase===0)f.plan=c.govBroken?saltWait('Intake · governor broken','The broken governor spins loose. The intakes stay dry.'):{act:'intake',targets:front,chip:'Intake → soaks '+front.map(nm).join(', '),noCover:true,danger:false};
@@ -679,7 +679,7 @@ async function drownFoeTurn(c,f,lines){
  if(p.act==='latch'){
   const t=p.t,H=c.heroes[t],covering=c.cover>=0&&c.cover!==t&&c.heroes[c.cover]?.hp>0;
   if(!H||H.hp<=0)return true;
-  if(c.guards[t]&&!covering){await drownFoeStrike(c,f,t,p,null,true);lines.push(cap(f.the)+' lunges at '+H.name+' but can’t get a grip on a raised guard.');return true}
+  if(c.guards[t]&&!covering){Focus.block(c,lines);await drownFoeStrike(c,f,t,p,null,true);lines.push(cap(f.the)+' lunges at '+H.name+' but can’t get a grip on a raised guard.');return true}
   await foeAttack(c,f,lines);
   const V=covering&&c.cover===-1?c.heroes.find(h=>h.id==='rowan'):H;
   if(f.hp>0&&V?.hp>0){f.latch=V.id;f.held=0;lines.push(cap(f.the)+' latches onto '+V.name+'.'+(c.bench?.some(b=>b.hp>0)?' Tag '+V.name+' out to shake it off.':''))}
@@ -730,6 +730,7 @@ async function drownFoeTurn(c,f,lines){
    const H=c.heroes[i];let d=p.dmg*(H.soaked?2:1);const notes=[];
    if(H.soaked)notes.push('soaked');
    if(H.prep){d=Math.max(0,d-4);H.prep=0;notes.push('ready')}
+   if(c.guards[i]&&d>0)Focus.block(c,lines);
    if(c.guards[i]||H.cartShield){d=Math.ceil(d/2);notes.push('guarded')}
    H.cartShield=false;
    const tough=perk(H.id,'tough');if(tough&&d>0)d=Math.max(1,d-tough);

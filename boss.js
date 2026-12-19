@@ -41,7 +41,7 @@ const BossView=(()=>{
  const risk=(c,f)=>!!f.plan&&willAct(f)&&!f.stunned&&!(f.k==='bell'&&(c.silent||f.plan.act==='signal'&&c.clapperBroken))&&
   (isDanger(f.plan)||f.plan.ring||f.plan.act==='signal'||f.plan.act==='summon'||f.plan.double);
  function note(c,f){
-  if(part(f))return ({clapper:'Break to stop the signal that changes turn order.',governor:'Break to stop intake and add 6 damage to hits on the Engine.',crane:'Break to disable the hook.'})[f.k];
+  if(part(f))return ({clapper:'Break to stop Signal and cut High by 8.',governor:'Break to stop intake and add 6 damage to hits on the Engine.',crane:'Break to disable the hook.'})[f.k];
   if(c.earlyResolved||f.i<(c.enemyIndex??0))return 'Already acted';
   if(f.k==='bell'&&c.silent)return 'Muffled this round';
   if(f.k==='bell'&&f.plan?.act==='signal'&&c.clapperBroken)return 'Broken signal';

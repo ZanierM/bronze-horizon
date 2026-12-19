@@ -28,9 +28,9 @@ const Records=(()=>{
  ['clerk','Compact clerk','city-clerk','steel','A stamped order can bind a hero to the field. Tag early.','concord.clerk'],
  ['low','Low chimes','city-low1','forge','Strike down First Low before Second Low to silence High.','concord.drones'],
  ['high','High chime','city-high','forge','It listens for the lower pair. The wrong finishing order heals survivors.','concord.drones'],
- ['hale','Provost Hale','city-hale','steel','Hale holds the stair beside the bell. Watch both threats before committing a turn.','concord.hale'],
+ ['hale','Provost Hale','city-hale','steel','Defeat Hale to cut the high note from 28 to 14 damage before defences.','concord.hale'],
  ['bell','Gate Bell','city-bell','forge','Two low notes change the order and call guards. The high note rings in every ear.','concord.hale'],
- ['clapper','Clapper','city-clapper','forge','The bell’s moving heart. With Shatter learned, Mara can break it in one skill hit.']
+ ['clapper','Clapper','city-clapper','forge','Break it to stop Signal and cut High by 8. Mara’s Shatter breaks it in one hit.']
  ];
  const regions=['Aster Vale','Eastern roads','Saltmere','Drowned Station','Concord'];
  const region=i=>regions[[5,10,16,22,30].findIndex(n=>i<n)];

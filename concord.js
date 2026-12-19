@@ -240,6 +240,13 @@ function cityFoes({kind}){
   return {k,name:ids.filter(v=>v===k).length>1?(i===0||i===3?'West ':'East ')+name:name,uid:'cc'+i,art:'city-'+k,aff,hp:hidden?0:hp,x,bottom:boss?[31,25,40,24,31][i]:[27,34,25][i],h,hidden,anchored:['bell','clapper'].includes(k),row:i%2?'back':'front'};
  });
 }
+// Recalculate after a mid-round KO as well as at planning time.
+function highNote(c){
+ const p=c.foes[0].plan;
+ if(!p?.ring||p.act==='none')return;
+ p.dmg=(c.foes[1].hp?28:14)-(c.clapperBroken?8:0);
+ p.chip='High note → all · '+p.dmg;
+}
 function cityPlans(c){
  c.phase=(c.round-1)%3;c.silent=false;
  if(c.phase!==1)c.stairHeld=false;
@@ -254,9 +261,10 @@ function cityPlans(c){
   }
   if(f.k==='slag'){f.hot=c.round%2===1;f.plan=saltStrike(t,f.hot?13:7,f.hot?'Hot ribs · bite':'Cooling · bite');}
   if(f.k==='clerk')f.plan=saltStrike(t,8,'Bind → '+name,{bind:true,windup:true});
-  if(['low1','low2','high'].includes(f.k))f.plan=saltStrike(t,7,f.name+' → '+name);
+  if(['low1','low2','high'].includes(f.k))f.plan=saltStrike(t,9,f.name+' → '+name);
   if(f.k==='clapper')f.plan=saltWait('Exposed clapper','');
-  if(f.k==='bell')f.plan=c.phase===0?{act:'signal',chip:c.clapperBroken?'Broken signal':'Low note → foes act first next round',windup:true}:c.phase===1?{act:'summon',chip:'Low note → call wardens',windup:true}:saltStrike(t,24,'High note → hits everyone',{targets:up,ring:true,windup:true});
+  if(f.k==='bell')f.plan=c.phase===0?{act:'signal',chip:c.clapperBroken?'Broken signal':'Low note → foes act first next round',windup:true}:c.phase===1?{act:'summon',chip:'Low note → call wardens',windup:true}:saltStrike(t,28,'High note → hits everyone',{targets:up,ring:true,windup:true});
+  if(f.k==='bell')highNote(c);
  }
 }
 function revealCityFoe(c,i){
@@ -270,6 +278,7 @@ function citySettle(c){
  if(!bell.hp){for(const f of c.foes.slice(2)){f.hp=f.show=0;f.hidden=true}c.foesFirst=false;return}
  if(bell.hp<=bell.max/2&&clapper.hidden&&!c.clapperBroken){revealCityFoe(c,2);clapper.exposed=true}
  if(!clapper.hidden&&!clapper.hp){c.clapperBroken=true;c.foesFirst=false}
+ highNote(c);
 }
 function cityAfterHit(c,H,cmd,f,lines){
  const skill=cmd==='skill';
@@ -312,7 +321,7 @@ async function cityFoeTurn(c,f,lines){
  }
  if(f.k==='bell'&&p.ring){
   if(c.silent){lines.push('The high note falls silent.');return true}
-  p.dmg=c.foes[1].hp?28:14;
+  highNote(c);
  }
  if(p.double&&p.act!=='none'){await foeAttack(c,f,lines);if(!c.silent&&f.hp>0&&aliveHeroes(c).length)await foeAttack(c,f,lines);return true}
  return false;
@@ -340,6 +349,8 @@ function ropeProtected(c,f){
 FIGHTS.concord={
  halves:ropeProtected,
  targetNote(c,f){
+  if(f.k==='clapper')return 'Break to stop Signal and cut High by 8.';
+  if(f.k==='hale')return 'Defeat Hale to cut High by 14.';
   if(ropeProtected(c,f))return 'West halves damage.';
   if(c.kind==='chimes'){
    const next=['low1','low2','high'].find(k=>c.foes.some(g=>g.k===k&&g.hp>0));
