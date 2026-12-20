@@ -8,9 +8,10 @@ const Tactics=(()=>{
   engine:['Overpressure','Unvented discharge rises to 24. Break the governor to cap it at 14. Gust or Harpoon still works.'],
   bell:['Final toll','Break the clapper to cut reinforcements by one. Hold the stair as well to stop them all.']
  };
- function record(c,h,cmd,dmg){
+ function record(c,h,cmd,dmg,foe){
   const moves=c.roundHits??=new Map();
   const hit=moves.get(h.id)||{damage:0};
+  (hit.targets??=new Set()).add(foe);
   hit.damage+=dmg;hit.basic=cmd==='attack';moves.set(h.id,hit)
  }
  function plan(c){

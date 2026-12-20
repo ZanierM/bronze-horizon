@@ -1,0 +1,74 @@
+.frame .skills .sk-head .sk-mastery{background:#17413f;border-color:#7ac6b1;color:#b8ffe3;white-space:nowrap}
+.master-book{width:min(630px,96vw);max-height:94dvh;box-sizing:border-box;overflow:auto;padding:0;border:2px solid #d4ad6d;border-radius:8px;background:linear-gradient(130deg,#202b48,#12192f);color:#fff1d9;box-shadow:0 10px 48px #000b;font:500 15px/1.3 var(--ui)}
+.master-book::backdrop{background:#070c1edb}
+.master-book header,.master-book nav{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.master-book header{background:#12192e;position:sticky;top:0;z-index:1}
+.master-book header div{flex:1}
+.master-book header b{font:bold 20px Georgia;color:#ffda93}
+.master-book header img{width:44px;height:44px;object-fit:contain;border:1px solid #d5ab64;background:#283251;image-rendering:pixelated}
+.master-book span,.master-book small{display:block;margin-top:3px}
+.master-book button{background:#2a3656;border:1px solid #706956;color:#fff1d9;cursor:pointer;border-radius:4px;font:inherit;min-height:40px;padding:6px 10px;box-sizing:border-box}
+.master-book button[aria-pressed=true]{background:#163c41;border-color:#8de0c8;color:#d0ffec}
+.master-book button:disabled{background:#171c32;color:#d2ccbf;cursor:default;opacity:1;border-color:#495471}
+.master-book button:focus-visible,.master-book button:enabled:hover{outline:2px solid #ffda93;outline-offset:-2px}
+.master-book nav{padding-bottom:0;gap:6px}
+.master-book nav button{flex:1;font-weight:bold}
+.master-book .m-body{padding:0 14px 14px}
+.master-book p{margin:10px 0}
+.master-book .m-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:7px 0}
+.master-book .m-pair button{text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:2px}
+.master-book .m-pair span{flex:1}
+.master-book small,.master-book strong{color:#a2ead8;font-weight:bold;font-size:14px}
+.master-book b{color:#ffe0a2;font-size:17px}
+.master-book .m-ultimate{border-left:3px solid #ffd47f;padding:6px 11px;background:#332b3e}
+.master-book .m-ultimate small{margin:0 0 3px;color:#ffd47f}
+.master-book .m-ultimate span{color:#dfd6c8;font-size:14px}
+.master-book button.m-trial{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:5px}
+.focus-book .orders button.ultimate-order{border-color:#d7ac66;background:#423147}
+.focus-book .orders button.ultimate-order:disabled{background:#201f33;border-color:#86704b}
+@media(max-height:420px){
+ .master-book{font-size:14px;max-height:97dvh}
+ .master-book header,.master-book nav{padding:4px 10px}
+ .master-book header img{width:36px;height:36px}
+ .master-book header b{font-size:17px}
+ .master-book button{min-height:35px;padding:4px 7px}
+ .master-book p,.master-book .m-pair{margin:4px 0}
+ .master-book .m-body{padding:0 10px 6px}
+ .master-book b,.master-book strong{font-size:14px}
+ .master-book .m-pair button{display:block;position:relative}
+ .master-book .m-pair small{position:absolute;right:6px;top:2px;font-size:12px}
+ .master-book span{margin:0}
+ .focus-book.ultimate-book{max-height:98dvh;padding:6px 10px}
+ .focus-book.ultimate-book .orders button{min-height:36px;padding:4px 7px}
+ .focus-book.ultimate-book p{font-size:13px;line-height:1.15}
+}
+@media(max-width:500px){
+ .master-book header b{font-size:16px}
+ .master-book nav button{padding:4px}
+ .master-book .m-body,.master-book header,.master-book nav{padding-inline:8px}
+ .master-book .m-pair button{padding:6px}
+ .master-book b{font-size:15px}
+ .master-book .m-pair small{position:static}
+ .frame .skills .sk-head{gap:4px}
+ .frame .skills .sk-head span{order:5;flex-basis:100%}
+ .frame .skills .sk-head button{padding-inline:6px}
+}
+.master-book header .m-set{padding-inline:7px;font-size:14px;white-space:nowrap}
+.master-book .m-pair small{letter-spacing:.04em}
+@media(max-height:350px){
+ .master-book .m-pair button{line-height:1.2}
+ .master-book .m-pair span,.master-book p{font-size:13px}
+ .master-book .m-pair small{font-size:11px}
+ .master-book header{gap:6px}
+ .master-book .m-trial{margin-top:3px}
+ .master-book .m-pair button{padding:4px 6px}
+}
+@media(max-width:500px){
+ .master-book header{flex-wrap:wrap;gap:4px}
+ .master-book header div{min-width:55%}
+ .master-book header .m-set{order:4;flex:1;min-height:32px}
+ .master-book .m-pair span,.master-book p{font-size:14px}
+ .master-book .m-pair{gap:4px}
+ .master-book .m-pair small{font-size:12px}
+}
+body:has(.master-book[open]) .frame .skills{visibility:hidden}
