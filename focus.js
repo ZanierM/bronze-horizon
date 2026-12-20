@@ -35,11 +35,12 @@ const Focus=(()=>{
     const n=Math.min(rally(),h.max-h.hp);h.hp+=n;numberAt(c.heroes.indexOf(h),'+'+n)
    }}],
    [5,'Regroup','Reduce each active hero’s skill cooldown by one turn.',c?.cd.some((d,i)=>d>0&&c.heroes[i].hp),()=>c.heroes.forEach((h,i)=>{if(h.hp&&c.cd[i])c.cd[i]--})]
-  ]
+  ].concat(c&&level()>=7?[Mastery.ultimate(c)]:[])
  }
  function spend(c,i){
   if(!active(c)||c.focus.points<2||c.focus.used===c.round)return false;
-  const [lv,name,,ok,apply]=orders(c)[i];
+  const item=orders(c)[i];if(!item)return false;
+  const [lv,name,,ok,apply]=item;
   if(level()<lv||!ok)return false;
   apply();c.focus.points=0;c.focus.used=c.round;c.focus.spent++;c.focus.last=name;sfx('select');renderBattle();return true
  }
@@ -48,17 +49,19 @@ const Focus=(()=>{
   const m=c?.focus,L=level(),box=document.createElement('dialog');
   box.className='focus-book';box.setAttribute('aria-label','Company Focus');
   const ready=m&&m.points===2&&m.used!==c.round;
-  const next=L<8?'Level '+(L+1)+' · '+milestones[L+1]+' in '+(LEVELS[L]-state.xp)+' XP':'Opening Focus · Start each fight with 1 charge.';
+  if(c&&L>=7)box.classList.add('ultimate-book');
+  const next=c&&L>=7?(c.ultimate?'Ultimate used by '+HEROES[c.ultimate].name:!Mastery.path(c.heroes[c.actor].id)?'Equip a path in Skills › Mastery outside battle.':'One ultimate per fight · '+c.heroes[c.actor].name+'’s turn'):L<8?'Level '+(L+1)+' · '+milestones[L+1]+' in '+(LEVELS[L]-state.xp)+' XP':'Opening Focus · Start each fight with 1 charge.';
   box.innerHTML='<header><strong>Company Focus</strong><b>'+(m?m.points+' / 2':'Level '+L)+'</b><button autofocus>Close</button></header>'+
    '<p><b>Link</b> Hit one foe with two heroes in a round. Include a damaging Skill. <b>Block</b> Guard or Cover an incoming hit. Each method earns 1 Focus per round.</p>'+
    '<div class="cost">'+(m?.armed?'Drive armed · ':'')+(m&&m.used===c.round?m.last+' used · Orders return next round':ready?'Choose an order · No turn cost':'Spend 2 Focus · One order per round · Free action')+'</div><div class="orders"></div><div class="milestone">'+next+'</div>';
   const close=()=>{box.close();box.remove()};
   box.querySelector('button').onclick=close;
   box.oncancel=close;box.onkeydown=e=>e.stopPropagation();
-  orders(c).forEach(([lv,name,desc,ok],i)=>{
+  orders(c).forEach(([lv,name,desc,ok,apply,reason],i)=>{
    const b=document.createElement('button');
+   if(i===3)b.className='ultimate-order';
    b.disabled=!ready||L<lv||!ok;
-   b.innerHTML='<strong>'+name+'</strong><em>'+desc+'</em><b>'+(L<lv?'Lv '+lv:!c?'Learned':!ok?['Armed','Full HP','No wait'][i]:ready?'Use ›':'◆ 2')+'</b>';
+   b.innerHTML='<strong>'+name+'</strong><em>'+desc+'</em><b>'+(L<lv?'Lv '+lv:!c?'Learned':!ok?(reason||['Armed','Full HP','No wait'][i]):ready?'Use ›':'◆ 2')+'</b>';
    b.onclick=()=>{close();spend(c,i)};
    box.querySelector('.orders').append(b)
   });

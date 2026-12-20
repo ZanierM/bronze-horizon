@@ -33,9 +33,17 @@ function readAdventure(raw){
    if(list!=null&&!Array.isArray(list))return null;
   if(s.xp!=null&&!Number.isFinite(s.xp))return null;
   if(s.species!=null&&!Array.isArray(s.species))return null;
+  if(s.mastery!=null){
+   const map=x=>x&&typeof x==='object'&&!Array.isArray(x);
+   const valid=x=>map(x)&&[0,1,2,3].every(k=>x[k]==null||x[k]===0||x[k]===1);
+   if(!map(s.mastery)||Object.values(s.mastery).some(x=>!valid(x)||
+    (x.active!=null&&x.active!==0&&x.active!==1)||
+    ((x.active===1||x.alternate!=null)&&!valid(x.alternate))))return null;
+  }
+  if(s.barter!=null&&(!Array.isArray(s.barter)||s.barter.length!==3||!s.barter.every(Number.isSafeInteger)))return null;
   if(s.kit!=null){
    const map=x=>x&&typeof x==='object'&&!Array.isArray(x);
-   if(!map(s.kit)||Object.values(s.kit).some(b=>!map(b?.stock)||!map(b.worn)||Object.values(b.stock).some(n=>![1,2].includes(n))))return null;
+   if(!map(s.kit)||Object.values(s.kit).some(b=>!map(b?.stock)||!map(b.worn)||Object.values(b.stock).some(n=>![1,2,3].includes(n))))return null;
   }
   return {...fresh(),...s};
  }catch{return null}

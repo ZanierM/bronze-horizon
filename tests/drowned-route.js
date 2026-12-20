@@ -1,8 +1,10 @@
 // The Drowned Station playthrough: from Saltmere's ending card to Brine's boat heading east, with every side quest.
 // It walks the areas, works the tide, fights each battle with a plain policy (Confirm, else Attack) and must reach every
 // checkpoint: arrival, the ledger and Wren's mark, the Cantor, the engine, the bell choice and the departure.
+// Since patch 16ABC the Tide Engine's second phase needs its counters, so that one fight follows them: Mara breaks the
+// governor, Ilyan's Gust vents the Pressure, Tessa mends below half, the rest guard the Discharge, and full Focus is spent.
 // Usage: node tests/drowned-route.js [desk|ip13L|ip13] [grain|family] [silence|answer]
-const {boot,talk,walkTo,act,shot}=require('./h.js');const {devices}=require('playwright');
+const {boot,talk,walkTo,act,shot}=require('./h.js');const {snap,click}=require('./salt.js');const {devices}=require('playwright');
 const DEV={desk:{viewport:{width:1280,height:800}},ip13L:devices['iPhone 13 landscape'],ip13:devices['iPhone 13']};
 const dn=process.argv[2]||'desk',choice=process.argv[3]||'grain',bell=process.argv[4]||'silence';
 (async()=>{const {browser,page,errors}=await boot({save:null,device:DEV[dn]});const log=s=>console.log(dn.padEnd(5),s);
@@ -12,6 +14,23 @@ const dn=process.argv[2]||'desk',choice=process.argv[3]||'grain',bell=process.ar
  await page.waitForTimeout(800);
  const st=()=>page.evaluate(()=>({mode,area:field?.area,x:field?.x,tide:state.drowned?.tide,spot:field?.spot?.label||'',d:{...state.drowned}}));
  const losses=[],checks=[],check=(ok,what)=>{checks.push([ok,what]);log((ok?'ok   ':'FAIL ')+what)};
+
+ // The Tide Engine with its counters (one hero's turn). Returns false if it is not a command turn.
+ const engineTurn=async()=>{
+  const s=await snap(page);if(s.mode!=='encounter'||s.busy||s.step!=='cmd'||!s.buttons.length)return false;
+  await page.evaluate(()=>{const c=combat;if(c.focus?.points===2&&c.focus.used!==c.round){const hurt=c.heroes.some(h=>h.hp&&h.hp<h.max*.7);Focus.spend(c,hurt&&level()>=3?1:0)}});
+  const has=t=>s.buttons.some(b=>b.startsWith(t)&&!b.endsWith('#')),ready=!s.cd,eng=s.foes[0];
+  const gov=s.foes.find(f=>f.k==='governor'&&f.hp>0&&!f.hidden),diver=s.foes.find(f=>f.k==='diver'&&f.hp>0&&!f.hidden);
+  const low=s.heroes.some(h=>h.hp>0&&h.hp<h.max*.5);
+  const pk=s.id==='tessa'&&low&&ready&&has('Skill')?{cmd:['Skill','Mend']}:gov&&s.id==='mara'&&ready&&has('Skill')?{cmd:['Skill',null],target:gov.i}:
+   eng.act==='pressure'&&s.id==='ilyan'&&ready&&has('Skill')?{cmd:['Skill','Gust'],target:0}:eng.act==='discharge'&&!['rowan','mara'].includes(s.id)&&has('Guard')?{cmd:['Guard']}:{cmd:['Attack'],target:(diver||eng).i};
+  try{
+   for(const t of pk.cmd){if(t===null){const o=(await snap(page)).buttons.filter(b=>b!=='Back'&&!b.endsWith('#'));await click(page,o[0].replace(/ ⟳\d+$/,''))}else await click(page,t)}
+   let n=await snap(page);
+   if(n.step==='target'){for(let k=0;k<6&&pk.target!=null&&n.sel!==pk.target;k++){const nx=n.buttons.find(b=>/▶/.test(b)&&b!=='Confirm');if(!nx)break;await click(page,nx);n=await snap(page)}await click(page,'Confirm')}
+  }catch{const n=await snap(page);if(n.buttons.includes('Back'))await click(page,'Back').catch(()=>{})}
+  return true
+ };
  const fight=async()=>{
   let kind=await page.evaluate(()=>combat?.kind);
   for(let i=0;i<2500;i++){
@@ -22,6 +41,7 @@ const dn=process.argv[2]||'desk',choice=process.argv[3]||'grain',bell=process.ar
     if(c.b.some(t=>/Retry/.test(t))){losses.push(kind);log(`LOST ${kind}; retrying`);await page.locator('#panel button',{hasText:'Retry'}).first().click();await page.waitForTimeout(1500);continue}
     log(`battle ${kind} -> ${c.mode}`);return}
    if(c.busy||!c.b.length){await page.waitForTimeout(150);continue}
+   if(kind==='engine'&&await engineTurn()){await page.waitForTimeout(170);continue}
    const pick=c.b.find(t=>/^Confirm/.test(t))||c.b.find(t=>/^Attack/.test(t))||c.b[0];
    await page.locator('#panel .actions button',{hasText:pick}).first().click();await page.waitForTimeout(170);
   }

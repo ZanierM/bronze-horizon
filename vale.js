@@ -76,8 +76,8 @@ function migrateSave() {
 }
 
 // ───────── Levels and experience ─────────
-// Party levels 1–6: about level 3 by the end of Part I, 4 in Part II, 5 at Harrow and 6 at Quell.
-const LEVELS = [0, 100, 260, 520, 760, 1150, 1600, 2150];
+// Party levels 1–12: about level 3 by the end of Part I, 4 in Part II, 5 at Harrow and 6 at Quell.
+const LEVELS = [0, 100, 260, 520, 760, 1150, 1600, 2150, 2325, 2500, 2675, 2850];
 const level = () => LEVELS.filter(x => state.xp >= x).length;
 // Health grows to level 3 and then holds, so the fights tuned there keep their balance; later levels add skills.
 const growth = () => Math.min(level(), 3) - 1;
@@ -93,7 +93,7 @@ const perkNames = (h, kind) => (TREE[h]?.paths || []).flatMap(p => p.tiers).filt
 function award(id, amount, label, announce = true) {
  if (state.xpGot.includes(id)) return false;
  const before = level(); state.xpGot.push(id); state.xp += amount; save();
- if (announce && amount) toast('+' + amount + ' XP · +2 marks · ' + label,'coin');
+ if (announce && amount) toast('+' + amount + ' XP · +2 marks · '+Workshop.drop([id])+' · ' + label,'coin');
  if (announce && level() > before) setTimeout(() => levelUp(level()), 700);
  updateSkillBadge(); return true;
 }
@@ -123,6 +123,7 @@ function levelUp(L) {
  const b = document.createElement('div'); b.className = 'levelup'; b.setAttribute('role', 'status');
  b.innerHTML = '<small>Party level</small><b>' + L + '</b>';
  const offer = affordableUpgrade();
+ if(Mastery.milestones[L])b.insertAdjacentHTML('beforeend','<span>Mastery · '+Mastery.milestones[L]+'</span>');
  if(L===8)b.insertAdjacentHTML('beforeend','<span>Resolve · First Guard while hurt heals up to 8 HP per fight.</span>');
  if (offer) {
   const button = document.createElement('button');
@@ -132,7 +133,7 @@ function levelUp(L) {
    if (mode === 'field') openSkills(offer.hero, false, null, offer);
   };
   b.append(button);
- } else if(L!==8)b.insertAdjacentHTML('beforeend', '<span>Check your skill trees at camp.</span>');
+ } else if(L!==8&&!Mastery.milestones[L])b.insertAdjacentHTML('beforeend', '<span>Check your skill trees at camp.</span>');
  fr.append(b);
  setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 600) }, offer ? 7000 : 4300);
 }
@@ -211,7 +212,7 @@ function upgradeEffects(h, node, learned) {
  return [describe(current), describe(after)];
 }
 function openSkills(h = null, camp = false, back = null, selection = null) {
- const ids = partyIds(); h = ids.includes(h) ? h : ids.find(x => points(x) > 0) || 'rowan';
+ const ids = partyIds(); h = ids.includes(h) ? h : ids.find(x => points(x) > 0) || ids.find(Mastery.ready) || 'rowan';
  cancelAnimationFrame(raf); held.clear(); if (field) { field.target = null; field.vx = field.vy = 0 }
  const was = mode; mode = 'skills';
  const fr = view.parentElement; fr.querySelector('.skills')?.remove(); fr.querySelector('.levelup')?.remove();
@@ -220,6 +221,7 @@ function openSkills(h = null, camp = false, back = null, selection = null) {
   ? [selection.pathIndex, selection.tierIndex] : null;
  const close = () => { panel.inert=false;box.remove(); document.removeEventListener('keydown', esc, true); updateSkillBadge(); mode = was === 'skills' ? 'field' : was; back ? back() : backToField() };
  const esc = e => {
+  if(document.querySelector('.master-book'))return;
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
   if(e.key==='Tab'){
    const buttons=[...box.querySelectorAll('button:enabled')].filter(b=>b.offsetWidth);
@@ -231,8 +233,8 @@ function openSkills(h = null, camp = false, back = null, selection = null) {
  document.addEventListener('keydown', esc, true);
  const draw = () => {
   const T = TREE[h], next = LEVELS[level()] ?? null;
-  let html = '<div class="sk-head"><img class="skill-portrait" src="'+art[HEROES[h].face]+'" alt=""><b>'+HEROES[h].name+'</b><span>Party level ' + level() + ' · ' + state.xp + (next ? ' / ' + next : '') + ' XP</span><button type="button" class="sk-close">Close</button></div><nav>' +
-   ids.map(x => '<button type="button" data-h="' + x + '" class="' + (x === h ? 'on' : '') + '">' + HEROES[x].name + (points(x) ? ' <i>' + points(x) + '</i>' : '') + '</button>').join('') + '</nav>';
+  let html = '<div class="sk-head"><img class="skill-portrait" src="'+art[HEROES[h].face]+'" alt=""><b>'+HEROES[h].name+'</b><span>Party level ' + level() + ' · ' + state.xp + (next ? ' / ' + next : '') + ' XP</span><button type="button" class="sk-mastery">Mastery'+(Mastery.ready(h)||Mastery.pending()?' ●':'')+'</button><button type="button" class="sk-close">Close</button></div><nav>' +
+   ids.map(x => '<button type="button" data-h="' + x + '" class="' + (x === h ? 'on' : '') + '">' + HEROES[x].name + (points(x) ? ' <i>' + points(x) + '</i>' : Mastery.ready(x)?' <i>◆</i>':'') + '</button>').join('') + '</nav>';
   if (!pick) html += '<h2 class="skill-heading">Skills</h2><div class="sk-base"><small>Current skill</small><b>' + T.base[0] + '</b> · ' + T.base[1] + (level()>=8?' · Resolve heals up to 8 HP on the first Guard while hurt each fight.':'') + '</div>';
   else {
    const path = T.paths[pick[0]], node = path.tiers[pick[1]];
@@ -271,6 +273,7 @@ function openSkills(h = null, camp = false, back = null, selection = null) {
   box.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.h===h)));
   box.scrollTop = 0;
   box.querySelector('.sk-close').onclick = close;
+  box.querySelector('.sk-mastery').onclick=()=>Mastery.open(h,()=>{draw();box.querySelector('.sk-mastery').focus({preventScroll:true})});
   box.querySelectorAll('nav button').forEach(b => b.onclick = () => { h = b.dataset.h; pick = null; draw() });
   box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { pick = [+b.dataset.p, +b.dataset.t]; draw() });
   box.querySelectorAll('[data-tech]').forEach(b => b.onclick = () => { if (!camp) return; (state.tech ??= {})[h] = b.dataset.tech; save(); draw() });
@@ -286,7 +289,7 @@ const skillsToggle = document.createElement('button');
 skillsToggle.id = 'skills-toggle'; skillsToggle.type = 'button'; skillsToggle.textContent = 'Menu';
 document.querySelector('#quest-toggle').after(skillsToggle);
 skillsToggle.onclick = () => { if (mode === 'field') fieldMenu() };
-const freePoints = () => partyIds().some(h => points(h) > 0);
+const freePoints = () => Mastery.pending() || partyIds().some(h => points(h) > 0 || Mastery.ready(h));
 function updateSkillBadge() {
  const free = freePoints();
  skillsToggle.classList.toggle('has-points', free); skillsToggle.classList.toggle('ready', true);

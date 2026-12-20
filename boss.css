@@ -91,3 +91,5 @@ html body .frame #view.battlefield .turn-diamonds span.current{border:2px solid 
 .boss-bar.half-mark meter{grid-row:2}
 .boss-fragment.last-note{width:clamp(75px,14vw,165px);height:auto;aspect-ratio:1;border:3px solid #ffe596;border-radius:50%;translate:-50% -50%;box-shadow:0 0 0 1px #c3733f}
 .boss-fragment.last-steam{width:20px;height:16px;translate:-50% -50%;background:#e6f8ff;box-shadow:6px 5px #add3e0,-5px 2px #d1e7eb,0 -4px #ebffff}
+.boss-entry b small{display:block;font:700 11px/1.3 var(--ui);letter-spacing:.12em;color:var(--accent);text-transform:uppercase;text-align:center}
+.boss-fragment.broken-rim{width:12px;height:7px;border:2px solid;border-radius:7px;background:transparent}

@@ -733,7 +733,7 @@ async function drownFoeTurn(c,f,lines){
    if(c.guards[i]&&d>0)Focus.block(c,lines);
    if(c.guards[i]||H.cartShield){d=Math.ceil(d/2);notes.push('guarded')}
    H.cartShield=false;
-   const tough=perk(H.id,'tough');if(tough&&d>0)d=Math.max(1,d-tough);
+   const tough=perk(H.id,'tough')+Outfitter.effects(H.id).tough;if(tough&&d>0)d=Math.max(1,d-tough);
    const caught=takeHit(c,H,d);numberAt(i,'−'+d);spark(i,'#e8f1ef','hit');
    parts.push(H.name+' '+d+(notes.length?' ('+notes.join(', ')+')':'')+(caught?' (Nessa’s net: 1 HP)':''));
    if(!H.hp){const u=document.getElementById('unit-'+i);if(u)u.style.opacity='.32';after.push(H.name+' falls.')}

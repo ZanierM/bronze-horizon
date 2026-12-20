@@ -529,8 +529,8 @@ function saltSkillPower(id){
 }
 function saltSupport(c,H,lines){
  if(H.id==='wenna'&&['Rally','Strike Call'].includes(techOf('wenna'))){
-  for(const i of aliveHeroes(c)){c.heroes[i].rally=techOf('wenna')==='Strike Call'?6:4;if(hasSkill('wenna','Quay Call'))c.heroes[i].hp=Math.min(c.heroes[i].max,c.heroes[i].hp+6);spark(i,'#f7ce75','ward')}
-  c.strikeCall=techOf('wenna')==='Strike Call';lines.push('Wenna rallies the crew. Next hit +'+(c.strikeCall?6:4)+'.');return true;
+  for(const i of aliveHeroes(c)){c.heroes[i].rally=(techOf('wenna')==='Strike Call'?6:4)+(Mastery.stat('wenna','rally')+Outfitter.effects('wenna').rally);if(hasSkill('wenna','Quay Call'))c.heroes[i].hp=Math.min(c.heroes[i].max,c.heroes[i].hp+6);spark(i,'#f7ce75','ward')}
+  c.strikeCall=techOf('wenna')==='Strike Call';lines.push('Wenna rallies the crew. Next hit +'+((c.strikeCall?6:4)+(Mastery.stat('wenna','rally')+Outfitter.effects('wenna').rally))+'.');return true;
  }
  if(H.id==='pell'&&['Cart Shield','Ration Line'].includes(techOf('pell'))){
   for(const i of aliveHeroes(c)){c.heroes[i].cartShield=true;if(techOf('pell')==='Ration Line')c.heroes[i].hp=Math.min(c.heroes[i].max,c.heroes[i].hp+6);spark(i,'#adcef0','ward')}
@@ -648,7 +648,7 @@ async function saltFoeTurn(c,f,lines){
   const t=c.heroes[p.t]?.hp?p.t:aliveHeroes(c).at(-1),hero=c.heroes[t];
   if(t==null)return true;
   if(c.cover>=0&&c.heroes[c.cover].hp>0&&c.cover!==t){
-   c.cover=-1;
+   c.cover=-1;Focus.block(c,lines);
    spark(t,'#ffdf91','slash');
    lines.push('Rowan steps in and cuts the line before the hook can lift '+hero.name+'.');
    return true;
