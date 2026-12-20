@@ -23,3 +23,9 @@
   max-height:22vw!important
  }
 }
+/* Reedhorn draws its own braced and open poses on the same six feet. */
+.unit[data-k=reedhorn].tell-exposed{rotate:none;translate:-50% 0;filter:drop-shadow(0 0 3px #ffe496)}
+.unit[data-k=reedhorn].tell-shell{scale:1;filter:drop-shadow(1px 3px 1px #45362366)}
+/* Keep the full-height crested guard and extended pincers in formation. */
+.battlefield img.unit[data-set="roster-guard"]{scale:.81;transform-origin:center bottom}
+.battlefield img.unit[data-set="roster-shore"]{scale:.88;transform-origin:center bottom}

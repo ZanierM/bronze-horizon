@@ -462,11 +462,12 @@ const saltHp=n=>Math.round(n*1.3);
 function saltFoe(k,i,details){
  return {k,uid:'sf'+i,art:'salt-'+k,...details};
 }
-const saltCutter=(i,x,b,hp=24)=>saltFoe('cutter',i,{name:i===0?'Quay cutter':'Boom cutter',aff:'steel',hp,x,bottom:b,h:28});
+const cutterStrike=(f,t,name)=>saltStrike(t,10,(f.species==='boom'?'Axe':'Cutlass')+' → '+name);
+const saltCutter=(i,x,b,hp=24)=>saltFoe('cutter',i,{...(i===1?{art:'roster-boom',species:'boom'}:{}),name:i===0?'Quay cutter':'Boom cutter',aff:'steel',hp,x,bottom:b,h:28});
 function saltFoes(o){return saltFoeList(o).map(f=>f.hp?{...f,hp:saltHp(f.hp)}:f)}
 function saltFoeList({kind}){
  if(kind==='gulls')return [0,1,2].map(i=>saltFoe('gulls',i,{art:'salt-gull'+i,name:['Lead gull','Bank gull','Shore gull'][i],aff:'wild',hp:18,x:[61,74,88][i],bottom:[44,38,34][i],h:17,cls:['salt-gull']}));
- if(kind==='crabs')return [0,1].map(i=>saltFoe('crab',i,{name:i?'Shore crab':'Barnacle crab',aff:'steel',hp:i?21:33,x:64+i*17,bottom:24-i*4,h:20,shell:true,shellName:'Raised shell'}));
+ if(kind==='crabs')return [0,1].map(i=>saltFoe('crab',i,{...(i?{art:'roster-shore',species:'shore'}:{}),name:i?'Shore crab':'Barnacle crab',aff:'steel',hp:i?21:33,x:64+i*17,bottom:24-i*4,h:20,shell:true,shellName:'Raised shell'}));
  if(kind==='eel')return [saltFoe('eel',0,{name:'Tide eel',aff:'wild',hp:55,x:79,bottom:24,h:44})];
  if(kind==='cutters')return [saltCutter(0,66,25,45),saltCutter(1,83,21,50)];
  return [
@@ -515,7 +516,7 @@ function saltPlans(c){
    const pin=alive.at(-1-(c.round/2-1)%alive.length),who=c.heroes[pin].name;
    f.plan=f.i===0?saltStrike(pin,12,'Pincer → '+who):saltStrike(pin,18,'Pincer → '+who,{attach:'pinned',verb:'closes the pincer'});
   }
-  else if(c.kind==='cutters')f.plan=saltStrike(t,10,'Cutlass → '+name);
+  else if(c.kind==='cutters')f.plan=cutterStrike(f,t,name);
   else f.plan=saltStrike(t,8,'Cutlass → '+name);
  }
 }
@@ -562,7 +563,7 @@ function saltAfterHit(c,H,cmd,foe,lines){
  }
  if(c.kind==='cutters'&&foe.k==='cutter'&&foe.hp<=0){
   const other=c.foes.find(f=>f.k==='cutter'&&f.hp>0);
-  if(other?.plan?.chip?.startsWith('Pincer')){const t=other.plan.t;other.plan=saltStrike(t,10,'Cutlass → '+c.heroes[t].name);lines.push('With its partner down, the pincer falls apart.')}
+  if(other?.plan?.chip?.startsWith('Pincer')){const t=other.plan.t;other.plan=cutterStrike(other,t,c.heroes[t].name);lines.push('With its partner down, the pincer falls apart.')}
  }
  // Striking the water while the eel is under does nothing, and it bites back.
  if(foe.k==='eel'&&foe.submerged&&foe.hp>0&&H.hp>0){

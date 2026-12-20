@@ -237,7 +237,8 @@ function cityFoes({kind}){
  return ids.map((k,i)=>{
   const [name,aff,hp,h]=cityEnemies[k],boss=kind==='gatebell',hidden=boss&&i>1;
   const x=boss?[78,61,78,50,93][i]:ids.length===2?[63,83][i]:[58,74,90][i];
-  return {k,name:ids.filter(v=>v===k).length>1?(i===0||i===3?'West ':'East ')+name:name,uid:'cc'+i,art:'city-'+k,aff,hp:hidden?0:hp,x,bottom:boss?[31,25,40,24,31][i]:[27,34,25][i],h,hidden,anchored:['bell','clapper'].includes(k),row:i%2?'back':'front'};
+  const shield=k==='bellward'&&(i===0||i===3);
+  return {k,name:shield?'West bellguard':k==='bellward'?'East bell warden':k==='slag'?(i?'East ':'West ')+name:name,uid:'cc'+i,art:shield?'roster-guard':'city-'+k,species:shield?'bellguard':undefined,aff,hp:hidden?0:hp,x,bottom:boss?[31,25,40,24,31][i]:[27,34,25][i],h,hidden,anchored:['bell','clapper'].includes(k),row:i%2?'back':'front'};
  });
 }
 // Recalculate after a mid-round KO as well as at planning time.

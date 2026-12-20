@@ -30,7 +30,7 @@ Object.assign(fronts, {cartroad: .92, riverside: .97, tollhouse: .92, pond: .9})
 Object.assign(needs, {
  village: ['plaza', 'townSteps', 'maraSteps', 'maraFace', 'rowanFace', 'bramSteps', 'eddaSteps', 'adaSteps', 'adaFace', 'orenSteps', 'orenFace', 'wagon', 'horse', 'bridgeLanding','bridgeSill'],
  cartroad: ['lane', 'ruts', 'harness', 'townSteps', 'maraSteps', 'milljaw', 'mouse'],
- riverside: ['nellWashing','riverside', 'riverDoorShut', 'riverDoorOpen', 'townSteps', 'maraSteps', 'nellSteps', 'nellFace', 'milljaw'],
+ riverside: ['nellWashing','riverside', 'riverDoorShut', 'riverDoorOpen', 'townSteps', 'maraSteps', 'nellSteps', 'nellFace', 'roster-reedhorn'],
  tollhouse: ['tollhouse', 'tollDoorOpen', 'townSteps', 'maraSteps'],
  pond: ['pond', 'townSteps', 'maraSteps', 'eddaSteps', 'eddaFace', 'wagon', 'horse', 'hound'],
  mill: ['thorn-0','mill', 'thorns', 'townSteps', 'maraSteps', 'beetle', 'wolf', 'eddaSteps', 'eddaFace', 'bridgeDeck', 'bridgeWinch', 'bridgeSill'],
@@ -617,8 +617,8 @@ function setupRiverside(f) {
  const washX = v.wheel ? 13 : 17;
  const wash=prop('wash-station',washX,70,8,'<img src="'+art.nellWashing+'" alt="Nell washing linen">');
  if (!v.patrol && !v.wolf) {
-  const el = unit('patrol', 'milljaw', 64, 27, 10.5); el.classList.add('field-foe', 'chewing');
-  fieldFoe(f, {kind: 'patrol', name: 'Milljaw Beetle', el, x: 64, band: [60, 80], stop: 7, warn: 22, hint: 'patrolling the towpath. The river below is quieter.', move: t => 64 + 8 * Math.sin(t / 2300)});
+  const el = unit('patrol', 'roster-reedhorn', 64, 27, 10.5); el.classList.add('field-foe', 'chewing');
+  fieldFoe(f, {kind: 'patrol', name: 'Reedhorn Beetle', el, x: 64, band: [60, 80], stop: 7, warn: 22, hint: 'patrolling the towpath. The river below is quieter.', move: t => 64 + 8 * Math.sin(t / 2300)});
  }
  f.spots = [
   {x: washX, y: 72, r: 4, el:wash, label: 'Talk to Nell', act: nellTalk},
@@ -922,12 +922,13 @@ function chapterOneEnd() {
 // the cart horse, the mill wheel and the Gate Beetle drill.
 const VKINDS = {
  milljaw: {bg: 'lane', label: 'EAST CART ROAD · MILLJAW BEETLE', foes: ['milljaw'], flag: 'milljaw', xp: [40, 'Cleared the cart road'], back: ['cartroad', 44, 82]},
- patrol: {bg: 'riverside', label: 'TOWPATH · MILLJAW BEETLE', foes: ['milljaw'], flag: 'patrol', xp: [30, 'Cleared the towpath'], back: ['riverside', 40, 72]},
+ patrol: {bg: 'riverside', label: 'TOWPATH · REEDHORN BEETLE', foes: ['reedhorn'], flag: 'patrol', xp: [30, 'Cleared the towpath'], back: ['riverside', 40, 72]},
  gate: {bg: 'mill', label: 'SLUICE WALKWAY · GATE BEETLE', foes: ['gate'], flag: 'gate', xp: [45, 'Opened the sluice walkway'], back: ['mill', 20, 73]},
  hounds: {bg: 'pond', label: 'MILL POND · BRIAR HOUNDS', foes: ['hound', 'hound'], flag: 'hounds', xp: [50, 'Drove off the briar hounds'], back: ['pond', 38, 78]},
  wolf: {bg: 'mill', label: 'MILL BRIDGE · THORN WOLF', foes: ['wolf'], flag: 'wolf', xp: [90, 'Drove the Thorn Wolf off the bridge'], back: ['mill', 56, 73]}
 };
 const VFOE = {
+ reedhorn: {name:'Reedhorn Beetle', the:'the Reedhorn', aff:'steel', art:'roster-reedhorn', hp:34, h:14, r:.49, cls:'beetle-foe'},
  milljaw: {name: 'Milljaw Beetle', the: 'the Milljaw', aff: 'steel', art: 'milljaw', hp: 34, h: 14, r: .64, cls: 'beetle-foe'},
  gate: {name: 'Gate Beetle', the: 'the Gate Beetle', aff: 'steel', art: 'gate-0', hp: 72, h: 25, r: .76, armour: true, cls: 'beetle-foe'},
  hound: {name: 'Briar Hound', aff: 'wild', art: 'hound', hp: 28, h: 18, r: .49, cls: 'hound-foe'},
@@ -1069,7 +1070,7 @@ function wheelJolt() {
 }
 const vTag = (t, k) => '<em class="tag ' + k + '">' + t + '</em>';
 FIGHTS.vale = {vale: true,
- assets: o => [...needs.vfight,...(o.kind==='wolf'?CombatArt.frames('thorn'):[]), VKINDS[o.kind].bg, ...VKINDS[o.kind].foes.map(k => VFOE[k].art), ...(o.kind === 'hounds' ? ['horse', 'houndLow', 'houndCircle'] : [])],
+ assets: o => [...needs.vfight,...(o.kind==='patrol'?[0,1,2].map(i=>'roster-reedhorn-'+i):[]),...(o.kind==='wolf'?CombatArt.frames('thorn'):[]), VKINDS[o.kind].bg, ...VKINDS[o.kind].foes.map(k => VFOE[k].art), ...(o.kind === 'hounds' ? ['horse', 'houndLow', 'houndCircle'] : [])],
  party: () => ['rowan', 'mara'],
  setup(c, o) {
   c.fast = o.kind === 'hounds' ? [0, 1] : null; c.gseq = 0; c.wseq = 0;
@@ -1116,7 +1117,7 @@ FIGHTS.vale = {vale: true,
  onShellBreak(c, foe) { if (foe.plan.t == null) return; foe.plan.tell = 'gnaw'; foe.plan.chip = 'Snap → ' + c.heroes[foe.plan.t].name; foe.plan.text = 'Its shell is broken. It can still snap.' },
  async foeTurn(c, f, lines) {
   const p = f.plan;
-  if (p.act === 'none') { lines.push(c.kind === 'patrol' ? 'The patrol beetle pulls its horn free.' : p.tell === 'exposed' ? f.name+' scrabbles to right itself.' : p.tell === 'recoil' ? '' : 'The wolf gathers itself.'); return true }
+  if (p.act === 'none') { lines.push(c.kind === 'patrol' ? 'The Reedhorn pulls its horn free.' : p.tell === 'exposed' ? f.name+' scrabbles to right itself.' : p.tell === 'recoil' ? '' : 'The wolf gathers itself.'); return true }
   if (p.act !== 'horse') return false;
   c.horse.fear++; await valeEnemyStrike(f.uid, 'horse', 'snap'); pose('horse', 1);
   if (c.horse.fear >= 2) { c.horse.bolted = true; lines.push('The ' + f.short.toLowerCase() + ' snaps at the cart horse’s heels. She rears, tears free of the briars and bolts for the road.'); document.getElementById('unit-horse')?.animate([{transform: 'none', opacity: 1}, {transform: 'translateX(40%)', opacity: 0}], {duration: 900, fill: 'forwards'}) }
@@ -1146,7 +1147,7 @@ FIGHTS.vale = {vale: true,
  endPractice: c => endPractice(c)};
 const AFTER = {
  milljaw: () => [{text: 'The Milljaw scuttles off into the wheat, leaving the trace chewed half through. The road east is clear.'}, {...MARA, text: 'It turned to me before it charged. You saw the scrape before I did.'}, {...ROWAN, text: 'Couriers watch for dogs and beetles. Mostly dogs.'}],
- patrol: () => [{text: 'The Milljaw tumbles off the towpath into the reeds and doesn’t come back. The path to the mill pond is clear.'}],
+ patrol: () => [{text: 'The Reedhorn tumbles off the towpath into the reeds and doesn’t come back. The path to the mill pond is clear.'}],
  gate: () => [{text: 'The Gate Beetle tumbles off the walkway and scuttles under the bridge. The way to the sluice is open.'}, {...MARA, text: 'The sluice is jammed with thorns. And there’s the wolf, further along.'}],
  hounds: () => state.v.horse === 'saved' ? [{text: 'The briar hounds slink off into the hedges. The cart horse stands shaking in the briars, but she stayed.'}, {...MARA, text: 'Easy, girl. Easy. We’ll get you home.'}] : [{text: 'The briar hounds slink off into the hedges. Far down the cart track, the horse is still running.'}, {...ROWAN, text: 'She knows her way home. I hope.'}],
  wolf: c => {

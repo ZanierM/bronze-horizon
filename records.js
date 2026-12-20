@@ -2,6 +2,7 @@
 const Records=(()=>{
  const entries=[
  ['milljaw','Milljaw Beetle','milljaw','steel','Wagon ruts lead it straight to the grain. Guard when the jaws lift.','v.milljaw'],
+ ['reedhorn','Reedhorn Beetle','roster-reedhorn','steel','Its brass horn catches in the riverbank. Guard with the target of Rush, then hit the open flank for +6.','v.patrol'],
  ['hound','Briar Hound','hound','wild','Briar packs hunt in pairs. Focus on one to cut the number of bites.','v.hounds'],
  ['gate','Gate Beetle','gate-0','steel','It braces against the sluice. Use Mara’s hammer against the shell.','v.gate'],
  ['thorn','Thorn Wolf','thorn-0','wild','Thorns rattle along its spine before it springs. Keep the wounded covered.','v.wolf'],
@@ -12,17 +13,24 @@ const Records=(()=>{
  ['harrow','Captain Harrow','harrow','steel','Interrupt the bell with wind. Block a phase II bash to break his shield and empower two hits.','harrowWon'],
  ['greyback','Greyback','greyback-0','wild','The old drove is its last refuge. Below half health its rake can bleed the whole party.','trail/grain/73'],
  ['gulls','Saltgulls','salt-gull0','wild','A flock wheels as one over the cliff road. Scatter it before picking off a straggler.','saltmere.gulls'],
- ['crab','Shore crab','salt-crab','steel','A crab can shelter its injured mate once. Split the guarding shell before it closes the other one.','saltmere.crabs'],
+ ['shore','Shore crab','roster-shore','steel','Watch for a slate-blue shell and raised claws. Mara can split its raised shell with a skill.','saltmere.crabs'],
+ ['crab','Barnacle crab','salt-crab','steel','A crab can shelter its injured mate once. Split the guarding shell before it closes the other one.','saltmere.crabs'],
  ['eel','Tide eel','salt-eel','wild','Watch the ripples. Guard while it dives and strike when it surfaces.','saltmere.eel'],
- ['cutter','Toll cutter','salt-cutter','steel','The harbour crew work in pairs. Break up their rhythm by dropping one early.','saltmere.cutters'],
+ ['boom','Boom cutter','roster-boom','steel','Look for a blue plume and a boarding axe. The boom crew can take more punishment than the quay watch.','saltmere.cutters'],
+ ['cutter','Quay cutter','salt-cutter','steel','The harbour crew work in pairs. Break up their rhythm by dropping one early.','saltmere.cutters'],
  ['quell','Harbourmaster Quell','salt-quell','steel','Silence the whistle with Gust. Smash the crane gear to weaken his second-phase sweep.','saltmere.quell'],
  ['crane','Boom crane','salt-crane','forge','The lifting gear swings into reach. Mara can shatter it in one skill hit.'],
- ['lamprey','Silt lamprey','drown-lamprey','wild','Three pale mouths in the channel. Prioritise the one latched to a hero.','drowned.lampreys'],
- ['sentry','Drowned sentry','drown-sentry','forge','They stand alternating watches. Read the active sentry’s intent first.','drowned.sentry'],
- ['diver','Garrison diver','drown-diver','steel','A flare paints the target for the entire crew. Protect the marked hero.','drowned.divers'],
+ ['grey','Grey lamprey','roster-grey','wild','Look for the bronze crest. Guard against its latch to deny it a grip.','drowned.lampreys'],
+ ['pale','Pale lamprey','roster-pale','wild','Its coral fin gives it away in the dark. Tag out a latched hero to leave the lamprey exposed.','drowned.lampreys'],
+ ['lamprey','Silt lamprey','drown-lamprey','wild','Three hungry mouths in the channel. Prioritise the one latched to a hero.','drowned.lampreys'],
+ ['weed','Weeded sentry','roster-weed','forge','Long strands of river grass hang from its shoulders. Watch for the waking signal as its partner goes dormant.','drowned.sentry'],
+ ['sentry','Barnacled sentry','drown-sentry','forge','They stand alternating watches. Read the active sentry’s intent first.','drowned.sentry'],
+ ['flare','Flare diver','roster-flare','steel','A burning flare adds 8 damage to hits on its target. Drop the diver carrying the torch first.','drowned.divers'],
+ ['diver','Hook diver','drown-diver','steel','A flare paints the target for the entire crew. Protect the marked hero.','drowned.divers'],
  ['engine','Tide Engine','drown-tide-engine','forge','Break the governor to stop intake and cut phase II discharge from 24 to 14. Vent or jam it.','drowned.engine'],
  ['dace','Sluicemaster Dace','drown-dace','steel','He keeps watch beside the pistons. Check his intent as well as the engine’s.','drowned.engine'],
  ['governor','Governor wheel','drown-governor','forge','A small wheel controls a vast machine. Mara can smash the exposed mechanism.'],
+ ['bellguard','West bellguard','roster-guard','steel','The tall red shield marks the western rank. At the tower, remove the front guard to strip the rear warden’s protection.','concord.wardens'],
  ['bellward','Bell warden','city-bellward','steel','Water Gate wardens pursue heroes who attack twice in a row. Watch for the third beat.','concord.wardens'],
  ['slag','Slag hound','city-slag','forge','The ribs glow out of the furnace. Wait for them to cool or use Brine’s line.','concord.foundry'],
  ['clerk','Compact clerk','city-clerk','steel','The clerk hunts dangerous, unbound heroes. Interrupt the stamp before it pins your fighter.','concord.clerk'],
@@ -33,13 +41,13 @@ const Records=(()=>{
  ['clapper','Clapper','city-clapper','forge','Break it to stop Signal and cut High by 8. Mara’s Shatter breaks it in one hit.']
  ];
  const regions=['Aster Vale','Eastern roads','Saltmere','Drowned Station','Concord'];
- const region=i=>regions[[5,10,16,22,30].findIndex(n=>i<n)];
+ const region=i=>regions[[6,11,19,29,38].findIndex(n=>i<n)];
  const has=flag=>flag&&(flag.startsWith('trail/')?state.xpGot.includes(flag):flag.split('.').reduce((x,k)=>x?.[k],state));
  const known=e=>state.species?.includes(e[0])||has(e[5]);
  function witness(c){
   const list=state.species??=[];let changed=false;
   for(const f of visibleFoes(c)){
-   const id=['greyback','sluiceShell'].includes(c.key)?c.key:c.vale&&f.k==='wolf'?'thorn':/^low[12]$/.test(f.k)?'low':f.k;
+   const id=f.species||(['greyback','sluiceShell'].includes(c.key)?c.key:c.vale&&f.k==='wolf'?'thorn':/^low[12]$/.test(f.k)?'low':f.k);
    if(!list.includes(id)&&entries.some(e=>e[0]===id)){list.push(id);changed=true}
   }
   if(changed)save();

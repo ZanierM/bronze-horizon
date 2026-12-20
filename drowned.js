@@ -511,9 +511,9 @@ const drownBattles={
 };
 function drownFoe(k,i,d){return {k,uid:'df'+i,art:'drown-'+k,...d}}
 function drownFoeList({kind}){
- if(kind==='lampreys')return [0,1,2].map(i=>drownFoe('lamprey',i,{name:['Grey lamprey','Silt lamprey','Pale lamprey'][i],aff:'wild',hp:42,x:[63,76,89][i],bottom:[20.5,24,27.5][i],h:15}));
- if(kind==='sentry')return [0,1].map(i=>drownFoe('sentry',i,{name:i?'Weeded sentry':'Barnacled sentry',aff:'forge',hp:76,x:[68,86][i],bottom:[25,21][i],h:31}));
- if(kind==='divers')return [0,1].map(i=>drownFoe('diver',i,{name:i?'Hook diver':'Flare diver',aff:'steel',hp:i?60:55,x:[67,85][i],bottom:[25,21][i],h:30,flarer:!i}));
+ if(kind==='lampreys')return [0,1,2].map(i=>drownFoe('lamprey',i,{...([0,2].includes(i)?{art:i?'roster-pale':'roster-grey',species:i?'pale':'grey'}:{}),name:['Grey lamprey','Silt lamprey','Pale lamprey'][i],aff:'wild',hp:42,x:[63,76,89][i],bottom:[20.5,24,27.5][i],h:15}));
+ if(kind==='sentry')return [0,1].map(i=>drownFoe('sentry',i,{...(i?{art:'roster-weed',species:'weed'}:{}),name:i?'Weeded sentry':'Barnacled sentry',aff:'forge',hp:76,x:[68,86][i],bottom:[25,21][i],h:31}));
+ if(kind==='divers')return [0,1].map(i=>drownFoe('diver',i,{...(!i?{art:'roster-flare',species:'flare'}:{}),name:i?'Hook diver':'Flare diver',aff:'steel',hp:i?60:55,x:[67,85][i],bottom:[25,21][i],h:30,flarer:!i}));
  const v=!!stn().valveOrder;
  return [
   drownFoe('tide-engine',0,{k:'engine',name:'The Tide Engine',short:'Tide Engine',the:'the engine',aff:'forge',hp:270,x:78,bottom:22,h:62,cls:['drown-engine'],anchored:true}),
@@ -548,7 +548,7 @@ function drownPlans(c){
    const lit=c.flare!=null?c.heroes.findIndex(h=>h.id===c.flare&&h.hp>0):-1;
    if(lit<0)c.flare=null;
    if(f.flarer&&lit<0)f.plan={act:'flare',t,chip:'Light flare → '+nm(t),windup:true,danger:true};
-   else{const u=lit>=0?lit:t;f.plan=saltStrike(u,(c)=>(c.kind==='engine'?9:17)+(c.flare&&c.heroes[u]?.id===c.flare?8:0),(lit>=0?'Flare · ':'')+'Hook → '+nm(u),{verb:'swings a hooked pole'})}
+   else{const u=lit>=0?lit:t;f.plan=saltStrike(u,(c)=>(c.kind==='engine'?9:17)+(c.flare&&c.heroes[u]?.id===c.flare?8:0),(lit>=0?'Flare · ':'')+(f.flarer?'Bash':'Hook')+' → '+nm(u),{verb:f.flarer?'swings a brass gauntlet':'swings a hooked pole'})}
   }else if(f.k==='engine'){
    const front=alive.slice(-2);
    if(c.phase===0)f.plan=c.govBroken?saltWait('Intake · governor broken','The broken governor spins loose. The intakes stay dry.'):{act:'intake',targets:front,chip:'Intake → soaks '+front.map(nm).join(', '),noCover:true,danger:false};

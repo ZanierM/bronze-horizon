@@ -16,7 +16,7 @@ function paintTurnOrder(c){
  heroes.sort((x,y)=>(y.i===c.actor)-(x.i===c.actor));
  const icons=[...heroes.map(({h,i})=>({name:h.name,key:HEROES[h.id].face,portrait:true,active:i===c.actor,available:!!c.acted&&i!==c.actor})),
   ...pendingFoes(c).filter(willAct).map(f=>{
-   const face=({dace:'daceFace',cutter:'cutterFace'})[f.k]||speakerPortraits[f.name]||speakerPortraits[f.short];
+   const face=f.art?.startsWith('roster-')?null:({dace:'daceFace',cutter:'cutterFace'})[f.k]||speakerPortraits[f.name]||speakerPortraits[f.short];
    return {name:f.short,danger:!!BossView.risk(c,f),key:face||f.art,portrait:!!face,active:f.i===c.enemyIndex};
   })];
  const label=icons.map(({name,active,available})=>name+(active?' acting':available?' available':'')).join(', ');
@@ -1139,7 +1139,7 @@ async function valeEnemyStrike(id, target, action, onContact, miss = false) {
  const direction = Math.sign(b.x - a.x), distance = Math.max(0, Math.abs(b.x-a.x) - ar.width*.42 - tr.width*.27);
  const dx = direction * distance, dy = tr.bottom-ar.bottom;
  const leap = action === 'pounce' || action === 'lunge', charge = action === 'charge';
- const set = el.dataset.set, spring=(set==='wolf'||set==='thorn')&&leap||set==='thorn'&&action==='claw'||set==='milljaw'&&charge||set==='sluice';
+ const set = el.dataset.set, spring=(set==='wolf'||set==='thorn')&&leap||set==='thorn'&&action==='claw'||(set==='milljaw'||set==='roster-reedhorn')&&charge||set==='sluice';
  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
  const duration = quiet ? 120 : leap ? 720 : charge ? 610 : 390;
  const arc = leap ? Math.min(75, view.clientHeight * (action === 'pounce' ? .14 : .07)) : 0;
