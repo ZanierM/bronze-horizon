@@ -260,7 +260,7 @@ function cityPlans(c){
    else if(c.round%3===0)f.plan=saltStrike(t,10,'Double beat → '+name,{double:true,windup:true});
    else if(c.round%3===2)f.plan.chip='Strike → '+name+' · Double next';
   }
-  if(f.k==='slag'){f.hot=c.round%2===1;f.plan=saltStrike(t,f.hot?13:7,f.hot?'Hot ribs · bite':'Cooling · bite');}
+  if(f.k==='slag'){f.hot=c.round%2===1;f.plan=saltStrike(t,f.hot?13:7,(f.hot?'Hot bite':'Bite')+' → '+name);}
   if(f.k==='clerk')f.plan=saltStrike(t,8,'Bind → '+name,{bind:true,windup:true});
   if(['low1','low2','high'].includes(f.k))f.plan=saltStrike(t,9,f.name+' → '+name);
   if(f.k==='clapper')f.plan=saltWait('Exposed clapper','');
@@ -284,7 +284,7 @@ function citySettle(c){
 function cityAfterHit(c,H,cmd,f,lines){
  const skill=cmd==='skill';
  if(f.k==='slag'&&f.hot){
-  if(skill&&H.id==='brine'||H.soaked){f.hot=false;f.plan.dmg=7;f.plan.chip='Cooling · bite';lines.push('The slag cools. Its bite drops to 7.')}
+  if(skill&&H.id==='brine'||H.soaked){f.hot=false;f.plan.dmg=7;f.plan.chip='Cooling → '+c.heroes[f.plan.t].name;lines.push('The slag cools. Its bite drops to 7.')}
   else if(!(H.burnWard>=c.round)){takeHit(c,H,8);H.burn=true;lines.push(H.name+' takes 8 from the hot ribs.')}
  }
  if(skill&&H.id==='ilyan'&&f.plan?.windup){interrupt(f);lines.push('Gust breaks the beat.')}

@@ -165,3 +165,5 @@ html body .frame .battlefield~#panel[data-kind=turn] .actions button.target-arro
  .frame #view.battlefield.city-gatebell img.unit#unit-cc3{bottom:30%!important}
  .frame #view.battlefield.city-gatebell img.unit#unit-cc4{bottom:39%!important}
 }
+/* An open enemy plan stays readable when a Field naturalist award appears. */
+html body .frame .intent-pop:not([hidden]){z-index:1460}

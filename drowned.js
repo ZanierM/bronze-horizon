@@ -505,7 +505,7 @@ function showDrownEnding(){
 // ───────── Battles ─────────
 const drownBattles={
  lampreys:{area:'dChannel',x:58,flag:'lampreys',xp:45,name:'Silt lampreys',tip:'A lamprey latches onto one hero and drains them every round, harder each time. Tag that hero out and it loses its grip. A hero on Guard can’t be latched.'},
- sentry:{area:'dPipes',x:74,flag:'sentry',xp:55,name:'Drowned sentries',tip:'One sentry sleeps while the other wakes. Hits on a sleeping sentry are halved; the waking one takes full damage, then swings hard. Wild heroes (Ilyan, Tessa) hit bronze hardest.'},
+ sentry:{area:'dPipes',x:74,flag:'sentry',xp:55,name:'Drowned sentries',tip:'Sleeping sentries halve hits unless jammed. Block a waking fist with Guard or Cover to jam it for a round.'},
  divers:{area:'dVaults',x:40,flag:'divers',xp:60,name:'Garrison divers',tip:'The flare marks one hero: every hit on them gains +8. Ilyan’s Gust blows it out. Drop the diver who lit it and it goes out with him.'},
  engine:{area:'dEngine',x:60,flag:'engine',xp:130,name:'The Tide Engine',tip:''}
 };
@@ -573,7 +573,7 @@ function drownHint(c,H){
   if(held)return 'Hit the lamprey on '+(c.heroes.find(h=>h.id===held.latch)?.name||'them');
   return live.some(f=>f.plan?.act==='latch'&&f.plan.t===c.actor)?'Guard: it can’t grip':'Focus one lamprey';
  }
- if(c.kind==='sentry')return live.some(f=>f.awake)?'Hit the waking sentry':'Asleep: hits halved';
+ if(c.kind==='sentry')return live.some(f=>f.jammedArm)?'Jammed arm · full damage':live.some(f=>f.awake)?'Hit the waking sentry':'Asleep: hits halved';
  if(c.kind==='divers'){
   if(c.flare!=null){if(canSkill(c,H,'ilyan'))return 'Gust blows the flare out';if(skillOpen(c,'ilyan'))return 'Ilyan’s Gust can put it out';return live.some(f=>f.flarer)?'Drop the flare diver':'Focus one diver'}
   if(live.some(f=>f.plan?.act==='flare'))return canSkill(c,H,'brine')?'Harpoon stops the flare':canSkill(c,H,'ilyan')?'Gust stops the flare':'Hit the flare diver';
@@ -677,12 +677,12 @@ async function drownFoeStrike(c,f,who,p,apply,miss){
 async function drownFoeTurn(c,f,lines){
  const p=f.plan,el=document.getElementById('unit-'+f.uid);
  if(p.act==='latch'){
-  const t=p.t,H=c.heroes[t],covering=c.cover>=0&&c.cover!==t&&c.heroes[c.cover]?.hp>0;
+  const t=p.t,H=c.heroes[t],covering=coversSlot(c,t);
   if(!H||H.hp<=0)return true;
   if(c.guards[t]&&!covering){Focus.block(c,lines);await drownFoeStrike(c,f,t,p,null,true);lines.push(cap(f.the)+' lunges at '+H.name+' but can’t get a grip on a raised guard.');return true}
   await foeAttack(c,f,lines);
-  const V=covering&&c.cover===-1?c.heroes.find(h=>h.id==='rowan'):H;
-  if(f.hp>0&&V?.hp>0){f.latch=V.id;f.held=0;lines.push(cap(f.the)+' latches onto '+V.name+'.'+(c.bench?.some(b=>b.hp>0)?' Tag '+V.name+' out to shake it off.':''))}
+  const V=covering?c.heroes.find(h=>h.id==='rowan'):H;
+  if(f.hp>0&&V?.hp>0&&!c.foes.some(g=>g.hp>0&&g.latch===V.id)){f.latch=V.id;f.held=0;lines.push(cap(f.the)+' latches onto '+V.name+'.'+(c.bench?.some(b=>b.hp>0)?' Tag '+V.name+' out to shake it off.':''))}
   return true;
  }
  if(p.act==='drain'){
@@ -810,18 +810,18 @@ FIGHTS.drowned={
  },
  afterHit:drownAfterHit,foeTurn:drownFoeTurn,foeStrike:drownFoeStrike,onTag:drownOnTag,
  pullForward:(c,f,lines)=>saltPull(f,lines),
- halves:(c,f)=>f.k==='sentry'&&!f.awake,
+ halves:(c,f)=>f.k==='sentry'&&!f.awake&&!f.jammedArm,
  markText(c,f){const p=f.plan;
   if(f.k==='engine'&&p?.act==='pressure')return p.chip+(c.vented?' · vented':'');
   if(f.k==='engine'&&p?.act==='discharge'&&p.dmg)return p.chip+(drownSoakTag(c)?' · soaked ×2':'');
   return ''},
- foeTags:(c,f)=>f.k==='sentry'&&f.hp>0?(f.awake?'<em class="tag foe">Waking</em>':'<em class="tag shield">Dormant</em>'):f.k==='lamprey'&&f.latch?'<em class="tag bleed">Latched</em>':'',
+ foeTags:(c,f)=>f.k==='sentry'&&f.hp>0?(f.jammedArm?'<em class="tag foe">Jammed</em>':f.awake?'<em class="tag foe">Waking</em>':'<em class="tag shield">Dormant</em>'):f.k==='lamprey'&&f.latch?'<em class="tag bleed">Latched</em>':'',
  heroTags:(c,h)=>(h.soaked?'<em class="tag ring">Soaked</em>':'')+(c.flare&&c.flare===h.id?'<em class="tag bleed">Flare</em>':'')+(c.foes.some(f=>f.k==='lamprey'&&f.hp>0&&f.latch===h.id)?'<em class="tag bleed">Latched</em>':''),
  hint:drownHint,
  layout:drownLayout,
  // The governor's label hangs below the wheel, clear of the engine's own label above it.
  markInset:(c,el)=>el.classList.contains('drown-governor')?el.getBoundingClientRect().height*1.15:0,
- onMark(c,f,el){el.classList.toggle('drown-dormant',f.k==='sentry'&&!f.awake)},
+ onMark(c,f,el){el.classList.toggle('drown-dormant',f.k==='sentry'&&!f.awake&&!f.jammedArm)},
  onStats(c){
   for(const f of c.foes){const el=document.getElementById('unit-'+f.uid);if(el)el.hidden=!!f.hidden}
   drownFlare(c);

@@ -42,7 +42,7 @@ const Focus=(()=>{
   const item=orders(c)[i];if(!item)return false;
   const [lv,name,,ok,apply]=item;
   if(level()<lv||!ok)return false;
-  apply();c.focus.points=0;c.focus.used=c.round;c.focus.spent++;c.focus.last=name;sfx('select');renderBattle();return true
+  apply();Tactics.refresh(c);c.focus.points=0;c.focus.used=c.round;c.focus.spent++;c.focus.last=name;sfx('select');renderBattle();return true
  }
  function book(c){
   if(c&&!active(c)||document.querySelector('.focus-book'))return;
