@@ -40,6 +40,7 @@ const Workshop=(()=>{
  const bosses=new Set(['sentinel','harrow','saltmere:quell','drowned:engine','concord:hale']);
  const battles=new Set(['milljaw','patrol','hounds','gate','wolf','warden','roadwolf','mastery','saltmere:gulls','saltmere:crabs','saltmere:eel','saltmere:cutters','drowned:lampreys','drowned:sentry','drowned:divers','concord:wardens','concord:foundry','concord:clerk','concord:drones','concord:towerward']);
  function loot(id){
+  if(typeof id==='string'&&id.startsWith('hunt/'))return ['zephyr','haven','jaw','canticle'].includes(id.slice(5))?[3,2,2]:[2,1,1];
   if(bosses.has(id))return [3,2,2];
   if(typeof id==='string'&&(id.startsWith('trail/')||id.startsWith('mastery/')))return [0,1,1];
   return battles.has(id)?[2,0,0]:[0,1,0]
@@ -73,6 +74,8 @@ const Workshop=(()=>{
    if(m.trait)out.traits.push(m.trait)
   }
   const has=t=>out.traits.includes(t);
+  if(has('haven'))out.tough++;
+  if(has('foil'))out.skill+=3;
   if(has('vest'))out.guard+=4;
   if(has('plate'))out.tough+=2;
   if(has('legend')){
@@ -90,6 +93,7 @@ const Workshop=(()=>{
   const a=Outfitter.effects(H.id),hurt=f.hp<f.max,wind=f.plan?.windup;
   const has=t=>a.traits.includes(t);
   let n=cmd==='skill'?a.skill:0;
+  if(has('canticle')&&f.exposed)n+=5;
   if(has('pin')&&!H.firstHit)n+=4;
   if(has('knife')&&hurt)n+=3;
   if(has('lens')&&wind)n+=4;
@@ -218,6 +222,7 @@ const Workshop=(()=>{
    q('.ws-note').textContent=msg||['Dismantle crafted gear to reclaim all marks and materials.','Temper once, then masterwork at level 5. Choose an owned piece.','New traders arrive at levels 4 and 6. Trade materials in Purse.','Buy and sell at the same rate. Unused supplies are shared.'][tab];
    const rows=tab===3?[0,1,2,3]:items.map((_,i)=>i).filter(i=>{
     if(tab===1)return api.available(h,i);
+    if(items[i][7]?.huntIcon)return false;
     return items[i][7]&&(tab===0?Array.isArray(items[i][7].source):!Array.isArray(items[i][7].source))
    });
    if(!rows.includes(selected))selected=rows[0];

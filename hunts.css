@@ -1,0 +1,47 @@
+dialog.hunt-board{width:min(94vw,830px);height:min(94dvh,465px);max-width:none;max-height:none;padding:clamp(6px,1.6vh,14px);box-sizing:border-box;background:linear-gradient(125deg,#222f41,#101425);border:2px solid #bc955d;border-radius:12px;color:#fff2d4;font:clamp(13px,1.7vw,16px)/1.28 system-ui;box-shadow:0 8px 36px #0009}
+.hunt-board::backdrop{background:#070b19dc}
+.hunt-board[open]{display:grid;grid-template-rows:auto auto 1fr auto;gap:6px}
+.hunt-board button{font:inherit;color:inherit;background:#27354c;border:1px solid #556176;border-radius:7px;padding:5px 10px;min-height:35px;min-width:0;white-space:normal;height:auto}
+.hunt-board button[aria-pressed=true],.hunt-board footer button:enabled{color:#fff0bf;background:#514335;border-color:#eabe73}
+.hunt-board header,.hunt-board footer{display:flex;justify-content:space-between;align-items:center;padding:0;color:inherit;gap:5px;letter-spacing:normal;font:inherit}
+.hunt-board header b,.hunt-board h3{font:bold 1.28em Georgia;color:#ffd987;margin:0}
+.hunt-board footer button{min-width:100px}
+.hunt-board nav,.hunt-board section,.hunt-board aside,.hunt-board article{display:grid;gap:6px;min-height:0;min-width:0}
+.hunt-board nav{grid-template-columns:repeat(4,1fr)}
+.hunt-board section{grid-template-columns:28% 1fr}
+.hunt-board aside{grid-template-rows:repeat(2,1fr)}
+.hunt-board aside button{display:flex;align-items:center;gap:5px;text-align:left;padding:4px}
+.hunt-board aside img{width:32%;height:90%;object-fit:contain}
+.hunt-board small{display:block;color:#92e0d7;font-size:.84em;font-weight:bold}
+.hunt-board article{grid-template-columns:39% 1fr;overflow:auto;background:#0d1524aa;border-radius:8px;overscroll-behavior:contain}
+.hunt-board article>div+div{padding:8px 6px 8px 2px}
+.hunt-board p{margin:.45em 0}
+.hunt-board strong{color:#ffd987}
+.hunt-scene{background:center/cover;position:relative;min-height:100px;overflow:hidden}
+.hunt-scene img{position:absolute;width:96%;left:2%;height:76%;bottom:10%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 2px #10122299)}
+@media(max-height:355px){.hunt-board article p:first-of-type{display:none}.hunt-board article{grid-template-columns:34% 1fr}.hunt-board article>div+div{padding-top:3px}}
+@media(max-width:650px){.hunt-board nav button{padding:2px}.hunt-board aside img{display:none}.hunt-board article{grid-template-columns:30% 1fr}.hunt-board footer{font-size:12px}}
+@media(orientation:portrait){.hunt-board section{grid-template-columns:1fr;grid-template-rows:64px 1fr}.hunt-board aside{grid-template:1fr/repeat(2,1fr)}.hunt-board article{grid-template-columns:1fr;grid-template-rows:1fr auto}.hunt-board article>div+div{padding:8px}}
+html body .frame #view#view.battlefield.hunt-battle img.unit#unit-hunt{height:min(var(--hunt-size,33%),26vw)!important;max-height:none!important;max-width:39%!important;width:auto!important;object-fit:contain;object-position:center bottom}
+.hunt-haven,.hunt-canticle,.hunt-zephyr{--hunt-size:43%}
+.hunt-jaw,.hunt-tusk{--hunt-size:29%}
+.hunt-board section{border:0;background:none;padding:0;margin:0;overflow:hidden}
+.hunt-board small{font:700 .85em/1.3 system-ui;letter-spacing:0;text-transform:none}
+.hunt-board footer button:disabled{opacity:.7}
+@media(min-width:541px){
+ html body .frame #panel.party-menu .actions:has(:nth-child(10)) button:nth-child(n+9){grid-column:span 2!important}
+}
+@media(max-height:355px){
+ html body .frame #panel.party-menu[data-kind=camp]:has(.actions :nth-child(10)){gap:4px;padding-block:6px}
+ html body .frame #panel.party-menu:has(.actions :nth-child(10)) .menu-party{display:none}
+}
+@media(orientation:portrait){
+ html body .frame #view#view.hunt-battle{background-size:auto 150%!important;background-position:center var(--hunt-y)!important;background-repeat:no-repeat!important}
+ html body .frame #view#view#view.hunt-battle img.unit.salt-hero:is(#unit-1,#unit-3){bottom:14%!important;margin-bottom:0!important}
+ html body .frame #view#view#view.hunt-battle img.unit.salt-hero:is(#unit-0,#unit-2){bottom:23%!important}
+ html body .frame #view#view#view.hunt-battle img.unit#unit-hunt{bottom:19%!important;max-width:38%!important;height:min(31%,38vw)!important}
+}
+
+@media(orientation:landscape) and (max-height:355px){
+ .hunt-canticle,.hunt-haven{--hunt-size:37%}
+}

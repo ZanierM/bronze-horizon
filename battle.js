@@ -16,7 +16,7 @@ function paintTurnOrder(c){
  heroes.sort((x,y)=>(y.i===c.actor)-(x.i===c.actor));
  const icons=[...heroes.map(({h,i})=>({name:h.name,key:HEROES[h.id].face,portrait:true,active:i===c.actor,available:!!c.acted&&i!==c.actor})),
   ...pendingFoes(c).filter(willAct).map(f=>{
-   const face=({dace:'daceFace',cutter:'cutterFace'})[f.k]||speakerPortraits[f.name]||speakerPortraits[f.short];
+   const face=f.art?.startsWith('roster-')?null:({dace:'daceFace',cutter:'cutterFace'})[f.k]||speakerPortraits[f.name]||speakerPortraits[f.short];
    return {name:f.short,danger:!!BossView.risk(c,f),key:face||f.art,portrait:!!face,active:f.i===c.enemyIndex};
   })];
  const label=icons.map(({name,active,available})=>name+(active?' acting':available?' available':'')).join(', ');
@@ -171,6 +171,7 @@ const preview=(c,H,cmd,foe,short)=>{if(foe.submerged)return 'underwater: no dama
  const d=hit.dmg,n=affNote(AFF[H.id],foe.aff),m=affMul(AFF[H.id],foe.aff);return d+' dmg'+(short?(m!==1?' ×'+m:''):n?' ('+n+')':'')+' · '+(short?'':foe.short.replace(/^(Left|Right) /,'')+' ')+foe.hp+' → '+Math.max(0,foe.hp-d)+' HP'};
 function renderBattle(){
  const c=combat,D=c.def,a=c.actor,H=c.heroes[a];
+ if(c.kind==='cutters')Tactics.refresh(c);
  Records.witness(c);D.onRender?.(c);battleStats(c);battleMarks(c);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},120);setTimeout(()=>{if(combat===c&&!busy)battleMarks(c)},600);
  if(c.step==='target')return renderTarget();
  if(c.step==='tag')return renderTag();
@@ -238,7 +239,7 @@ function fitCommandBar(){const c=combat,frame=view.parentElement,row=panel.query
  if(n.w>cap+1){row.classList.add('tight');n=need()}
  if(n.over&&n.w>(c.barW||0)){c.barW=Math.min(n.w,cap);frame.style.setProperty('--bar-w',c.barW+'px')}}
 // Use the encounter's wording so previews and markers describe the same plan.
-const intentLabel=(c,f)=>f.k==='bell'&&!c.silent&&c.secondPhase&&f.plan.act==='summon'&&c.clapperBroken&&(c.cover>=0||c.stairHeld)?'Call blocked':f.k==='bell'&&c.silent?'Muffled this round':f.k==='bell'&&f.plan.act==='signal'&&c.clapperBroken?'Broken signal':c.def.markText?.(c,f)||f.plan.chip;
+const intentLabel=(c,f)=>f.stunned&&willAct(f)?'Stunned · skips turn':f.k==='bell'&&!c.silent&&c.secondPhase&&f.plan.act==='summon'&&c.clapperBroken&&(c.cover>=0||c.stairHeld)?'Call blocked':f.k==='bell'&&c.silent?'Muffled this round':f.k==='bell'&&f.plan.act==='signal'&&c.clapperBroken?'Broken signal':c.def.markText?.(c,f)||f.plan.chip;
 const counterResult=p=>/^(Sweep broken|Pressure vented|Valve jammed|Flare blown out|Shaken off)$/.test(p.chip||'');
 function threatLine(c,hint){
  if(c.step==='target'&&c.foes[c.sel]?.hp&&c.enemyIndex==null){
@@ -260,6 +261,10 @@ function threatLine(c,hint){
  return first.short+' · '+intentLabel(c,first);
 }
 function showBattleIntent(c,tip=''){
+ const advice=Tactics.read(c);
+ // Keep the live counter and skip duplicate tutorial prose on short screens.
+ const tactical=advice&&!c.secondPhase&&!c.warden&&c.kind!=='hounds';
+ if(tactical&&tip!==benchTip())tip='';
  const H=c.heroes[c.actor],details=document.createElement('details'),summary=document.createElement('summary');
  const label=document.createElement('span'),description=document.createElement('p');
  // On an enemy's turn there is no hero to advise: the hint is empty (not false, which threatLine can't read as text).
@@ -274,21 +279,21 @@ function showBattleIntent(c,tip=''){
   return '<span class="intent-entry"><b>'+f.short+'</b> · '+chip+hp+'</span>';
  });
  const context=!c.quietHUD&&visibleFoes(c).length===1&&(c.vale||c.key==='gate')&&c.enemyIndex==null&&H?c.def.intent?.(c,H):'';
- description.innerHTML=(c.advice?'<span class="intent-counter">'+c.advice+'</span>':'')+(hint&&hint!==tip&&!label.textContent.includes(hint)?'<span class="intent-counter">'+hint+'</span>':'')+lines.join('')+
+ description.innerHTML=(advice?'<span class="intent-counter">'+advice+'</span>':'')+(!tactical&&hint&&hint!==tip&&!label.textContent.includes(hint)?'<span class="intent-counter">'+hint+'</span>':'')+lines.join('')+
   (tip?'<b class="tip">'+tip+'</b>':'')+(context?'<span class="intent-context">'+context+'</span>':'');
  if(!description.innerHTML)description.textContent=(c.step==='target'?c.foes[c.sel]:c.foes.find(f=>f.hp>0))?.plan?.text||'No further enemy actions.';
  summary.append(label);details.append(summary,description);panel.querySelector('.actions').before(details);
  const pop=document.createElement('div');pop.className='intent-pop';pop.innerHTML=description.innerHTML;pop.hidden=true;view.parentElement.append(pop);
- if(c.enemyIndex==null&&!c.quietHUD){
+ if(c.enemyIndex==null){
   const wide=matchMedia('(orientation:landscape)').matches,newTip=tip&&tip!==c.lastIntentTip;
   if(newTip&&!wide)c.lastIntentTip=tip;
-  details.open=!!(c.intentOpen||newTip&&!wide);
-  if(tip&&wide){
-   const cue=document.createElement('small');cue.className='intent-tip-cue';cue.textContent='Tip';summary.append(cue);
+  details.open=!!(c.intentOpen||newTip&&!wide&&!c.quietHUD);
+  if((tip||advice)&&wide){
+   const cue=document.createElement('small');cue.className='intent-tip-cue';cue.textContent=tip?'Tip':'Plan';summary.append(cue);
    summary.setAttribute('aria-label',label.textContent+' · Enemy details and battle tip');
   }
  }
- summary.addEventListener('click',()=>{if(c.enemyIndex==null&&!c.quietHUD)c.intentOpen=!details.open});
+ summary.addEventListener('click',()=>{if(c.enemyIndex==null)c.intentOpen=!details.open});
  details.addEventListener('toggle',()=>{
   if(!details.isConnected)return;
   if(details.open&&tip)(c.tipsShown??=new Set).add(tipKey(tip));
@@ -417,10 +422,10 @@ async function act(cmd,ti=null){
   if(skill)applyCapstoneHit(c,H,foe,dmg,lines);
   D.afterHit?.(c,H,cmd,foe,lines);
   if(cmd==='skill')saltHeroAfterHit(H,foe,lines);
-  Tactics.refresh(c);
   if(c.strikeCall&&winding&&foe.plan?.act==='none'){foe.stunned=true;c.strikeCall=false}
   if(foe.hp<=0)lines.push(cap(foe.the)+' is beaten.');
  }
+ Tactics.refresh(c);
  const msg=lines.join(' ');
  if(foe){
   controls('Action',H.name,H.name+(cmd==='skill'?' readies '+skillName(c,H.id)+'.':' moves to strike.'),[],face);
@@ -456,11 +461,15 @@ async function foeStrike(c,f,who,p,apply,miss=false){
 // up with 1 HP. Returns true when it caught them.
 function takeHit(c,H,d){H.hp=Math.max(0,H.hp-d);if(!H.hp&&d>0&&!c.netUsed&&typeof keepsake==='function'&&keepsake('net')){H.hp=1;c.netUsed=true;return true}return false}
 // One foe carries out its plan: cover, dodges, guard, statuses and Rowan's counter all work the same in every fight.
+function coversSlot(c,t){
+ const id=c.heroes[t]?.id;
+ return c.cover>=0&&c.cover!==t&&c.heroes[c.cover]?.hp>0&&(!c.markTarget||c.markTarget===id)&&(!c.coverAlly||c.coverAlly===id)
+}
 async function foeAttack(c,f,lines){
  const p=f.plan,D=c.def,up=i=>c.heroes[i]?.hp>0;
- let targets=(p.targets||[p.t]).filter(up);if(!targets.length){const k=c.heroes.findIndex(h=>h.hp>0);if(k<0)return;targets=[k]}
+ let targets=(p.targets||[p.t]).filter(up);if(!targets.length){lines.push(f.short+' loses the target.');return}
  const sweep=targets.length>1,t=targets[0],orig=c.heroes[t];
- const intercept=(!c.markTarget||c.markTarget===orig.id)&&(!c.coverAlly||c.coverAlly===orig.id)&&!p.noCover&&!sweep&&c.cover>=0&&c.cover!==t&&up(c.cover);
+ const intercept=!sweep&&!p.noCover&&coversSlot(c,t);
  if(!sweep&&!intercept&&p.dodge&&c.guards[t]){await foeStrike(c,f,t,p,null,true);p.dodge(c,f,orig,lines);Focus.block(c,lines);return}
  if(intercept){targets=[c.cover];D.onIntercept?.(c);if(hasSkill('rowan','Shield of the Road'))c.coverAlly=orig.id;else c.cover=-1;await motion(targets[0],[{transform:'none'},{transform:'translateX(75%)'},{transform:'translateX(55%)'}],220);spark(targets[0],'#ffd25e','ward')}
  if(p.ring)bellRing(f.uid);
@@ -482,6 +491,7 @@ async function foeAttack(c,f,lines){
   return H.name+' takes '+d+note});
  lines.push(intercept?cap(f.the)+' '+verb+' at '+orig.name+'. Rowan steps in and '+parts[0].slice(6)+'.':cap(f.the)+' '+verb+(sweep?' at everyone: ':': ')+parts.join(', ')+'.',...after);
  if(ringing)lines.push('Ears ringing: no skills next round.');
+ Tactics.respond(c,f,intercept||!!c.guards[t],lines);
  const R=c.heroes[targets[0]];
  if(intercept&&R.hp>0&&R.down)lines.push('Knocked down, Rowan can’t strike back.');
  if(intercept&&R.hp>0&&!R.down){
@@ -497,11 +507,17 @@ async function enemies(c,early=false){
   if(combat!==c)return;
   if(f.hp<=0||!f.plan)continue;
   c.enemyIndex=f.i;
+  Tactics.refresh(c);
   if(willAct(f)){
    controls('Enemy turn',f.short,'',[]);showBattleIntent(c);
   }
   battleStats(c);battleMarks(c);
   if(f.stunned&&willAct(f)){f.stunned=false;lines.push(f.short+' loses its action.');continue}
+  if(f.plan.act==='stoke'){
+   Tactics.stoke(c,f,lines);
+   spark(f.uid,'#ffc367','ward');spark(c.foes[f.plan.ally].uid,'#ff8744','ward');sfx('ward');
+   await pause(360);continue
+  }
   if(f.plan.act==="shelter"){Tactics.shelter(c,f,lines);continue}
   if(await D.foeTurn?.(c,f,lines))continue;
   if(f.plan.act==='none'){if(f.plan.line)lines.push(f.plan.line);continue}
@@ -780,6 +796,7 @@ const interrupt=f=>{f.plan={act:'none',chip:'Wind-up interrupted',line:''}};
 async function tagHit(c,a,foe,dmg,lines,what){
  const H=c.heroes[a];dmg=affDmg(dmg,AFF[H.id],foe.aff);
  await heroStrike(c,a,foe,'attack',()=>{foe.hp=Math.max(0,foe.hp-dmg);foe.show=foe.hp;numberAt(foe.uid,'−'+dmg);battleStats(c)});
+ if(dmg)Tactics.record(c,H,'tag',dmg,foe);
  lines.push(H.name+' '+what+': '+dmg+' damage to '+foe.the+'.');if(foe.hp<=0){foeDown(foe);lines.push(cap(foe.the)+' is beaten.')}}
 const TAG_MOVES={
  rowan:['Cut In','strikes and covers the next hit',async(c,a,out,lines)=>{const f=firstFoe(c);if(f)await tagHit(c,a,f,8,lines,'cuts in');if(aliveHeroes(c).length>1){c.cover=a;c.guards[a]=true;lines.push('He stands ready to take the next hit for an ally.')}}],
@@ -801,7 +818,7 @@ function swapBench(c,a,k){
  c.party[a]=c.heroes[a].id;c.guards[a]=false;if(c.cover===a)c.cover=-1;swapUnit(c,a)}
 async function tagIn(c,a,k,lines){
  const out=c.heroes[a],inn=c.bench[k],[move,,run]=TAG_MOVES[inn.id]||['Step In','',async()=>{}];
- swapBench(c,a,k);sfx('ward');
+ swapBench(c,a,k);Tactics.replaceHero(c,out,inn);sfx('ward');
  lines.push(out.name+' tags out. '+inn.name+' tags in with '+move+'.');
  battleStats(c);await pause(360);await run(c,a,out,lines);
  // A fight can react to the swap: a lamprey loses its grip, a soaked hero leaves the water.
@@ -1139,7 +1156,7 @@ async function valeEnemyStrike(id, target, action, onContact, miss = false) {
  const direction = Math.sign(b.x - a.x), distance = Math.max(0, Math.abs(b.x-a.x) - ar.width*.42 - tr.width*.27);
  const dx = direction * distance, dy = tr.bottom-ar.bottom;
  const leap = action === 'pounce' || action === 'lunge', charge = action === 'charge';
- const set = el.dataset.set, spring=(set==='wolf'||set==='thorn')&&leap||set==='thorn'&&action==='claw'||set==='milljaw'&&charge||set==='sluice';
+ const set = el.dataset.set, spring=(set==='wolf'||set==='thorn')&&leap||set==='thorn'&&action==='claw'||(set==='milljaw'||set==='roster-reedhorn')&&charge||set==='sluice';
  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
  const duration = quiet ? 120 : leap ? 720 : charge ? 610 : 390;
  const arc = leap ? Math.min(75, view.clientHeight * (action === 'pounce' ? .14 : .07)) : 0;
