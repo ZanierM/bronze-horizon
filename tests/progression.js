@@ -1,5 +1,6 @@
 // Levels, skill trees and the victory card. Usage: node tests/progression.js
-// - Party levels 1–6 at 0 / 100 / 260 / 520 / 760 / 1150 XP; health stops growing at level 3.
+// - Party levels 1–12 at 0 / 100 / 260 / 520 / 760 / 1150 / 1600 / 2150 / 2325 … 2850 XP (12 is the cap since Mastery);
+//   health stops growing at level 3.
 // - Every hero has a tree and can learn all but one node; second tiers need party level 5 and the tier before.
 // - Learned skills change battles (Gust's damage), and can be learned from the Menu's Skills screen.
 // - Winning shows the victory card with the XP earned and the level bar, and waits for Continue.
@@ -9,8 +10,8 @@ const {boot}=require('./h.js');const {devices}=require('playwright');
  const {browser,page,errors}=await boot({save:null,device:devices['iPhone 13 landscape']});
  const ev=f=>page.evaluate(f);
 
- const levels=await ev(()=>[0,99,100,259,260,519,520,759,760,1149,1150,1599,1600,2149,2150,5000].map(x=>{state.xp=x;return level()}));
- check(JSON.stringify(levels)==='[1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8]','levels by XP: '+levels.join(','));
+ const levels=await ev(()=>[0,99,100,259,260,519,520,759,760,1149,1150,1599,1600,2149,2150,2324,2325,2849,2850,5000].map(x=>{state.xp=x;return level()}));
+ check(JSON.stringify(levels)==='[1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,11,12,12]','levels by XP: '+levels.join(','));
 
  await ev(()=>{Object.assign(state,{joined:true,complete:true,mage:true,tessa:true,ch2:true,ch3:true,xp:260,party:['rowan','mara','tessa']});for(const h in state.skills)state.skills[h]=[]});
  const hp3=await ev(()=>{startEncounterNow(true,false);return combat.heroes.map(h=>h.max)});

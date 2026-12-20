@@ -31,7 +31,7 @@ async function run(choice){
     field.arrive=null;field.x=foe.x-foe.stop;concordTick(field,foe)},kind);
    await page.waitForFunction(k=>combat?.kind===k&&mode==='encounter',kind);
    await page.waitForFunction(()=>{
-    if(mode==='victory'){document.querySelector('#panel .actions button')?.click();return false}
+    if(mode==='victory'){const bs=[...document.querySelectorAll('#panel .actions button')];(bs.find(b=>b.textContent==='Continue')||bs[0])?.click();return false}
     if(mode==='field')return true;
     if(mode==='dialog'){document.querySelector('.dialog-advance')?.click();return false}
     if(busy||mode!=='encounter')return false;
