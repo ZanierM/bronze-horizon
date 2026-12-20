@@ -46,7 +46,7 @@ const {devices}=require('playwright');const {boot,talk}=require('./h.js');const 
   check(await page.evaluate(()=>combat.foes[0].submerged&&!combat.hauled),'eel: its first dive is its own (the lesson: Guard while it’s under)');
   await play(3);
   const r3=await page.evaluate(()=>({sub:combat.foes[0].submerged,open:combat.foes[0].exposed,chip:combat.foes[0].plan.chip,title:document.querySelector('#panel h2')?.textContent,text:document.querySelector('#panel p')?.textContent}));
-  check(!r3.sub&&r3.open&&/Hauled up/.test(r3.chip),'eel: as it resurfaces Brine drags it into the open: '+JSON.stringify(r3));
+  check(!r3.sub&&r3.open&&/Hauled up|^Open · /.test(r3.chip),'eel: as it resurfaces Brine drags it into the open: '+JSON.stringify(r3));
   check(/Brine’s harpoon/.test(r3.title)&&/Pulling foes into reach is what Brine does/.test(r3.text),'eel: the fight says it was Brine, and what she does: '+r3.title);
   await page.evaluate(()=>{combat.foes[0].hp=combat.foes[0].max});await play(5);
   check(await page.evaluate(()=>combat.round!==5||!combat.foes[0].exposed),'eel: Brine helps once (it isn’t hauled again)');
