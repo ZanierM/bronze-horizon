@@ -26,12 +26,13 @@ const BossView=(()=>{
   const i=(c.round-1)%cycle.length;
   let label=cycle[i];
   if(c.earlyResolved||c.enemyIndex>0)label='Acted';
+  else if(p.counter==='core')label='Crush';
   else if(k==='bell'&&c.silent)label='Muffled';
   else if(k==='bell'&&!i&&c.clapperBroken)label='Signal broken';
   else if(k==='bell'&&i===1&&(c.stairHeld||c.cover>=0)&&p.act==='summon')label='Stair held';
   else if(k==='engine'&&c.jammed&&i)label='Jammed';
   else if(k==='engine'&&c.vented&&i===1)label='Vented';
-  else if(k==='engine'&&p.act==='discharge'&&p.dmg===10)label='Half power';
+  else if(k==='engine'&&p.act==='discharge'&&p.dmg>0&&p.dmg<=12)label='Half power';
   else if(k==='engine'&&c.govBroken&&!i)label='Intake off';
   else if(p.act==='none')label=p.chip?.includes('balance')?'Off balance':'Stopped';
   else if(k==='quell'&&p.act==='strike')label='Cutlass';
@@ -60,6 +61,7 @@ const BossView=(()=>{
   }
   const info=document.createElement('p');
   info.textContent=choosing?'Choose a target, then confirm on the battlefield.':c.earlyResolved?'Enemies have already acted this round.':'Enemy actions follow the order shown. Select an attack to choose a target.';
+  if(c.advice)info.textContent=c.advice;
   list.append(info);
   for(const f of visibleFoes(c)){
    const row=document.createElement(choosing?'button':'article');
@@ -90,7 +92,7 @@ const BossView=(()=>{
     card.classList.add('boss-bar');card.insertAdjacentHTML('afterbegin',crest(k));
     if(s){
      const strip=document.createElement('span');strip.className='boss-step';
-     strip.innerHTML=s.cycle.map((_,i)=>'<i class="'+(i===s.i?'on':'')+'"></i>').join('')+'<b>'+s.label+'</b>';
+     strip.innerHTML=s.cycle.map((_,i)=>'<i class="'+(i===s.i?'on':'')+'"></i>').join('')+'<b>'+(c.secondPhase?'II · ':'')+s.label+'</b>';
      strip.setAttribute('aria-label','Cycle '+(s.i+1)+' of '+s.cycle.length+' · '+s.label);
      card.append(strip);
     }
@@ -127,12 +129,18 @@ const BossView=(()=>{
    intent.classList.toggle('warning',danger&&c.step!=='target');
   }
  }
- function start(c){
-  const k=identity(c);if(!k||c.retry||c.practice||quiet.matches)return;
+ function start(c,phase){
+  const k=identity(c);if(!k||(!phase&&(c.retry||c.practice))||quiet.matches)return;
   const tag=document.createElement('div');
   tag.className='boss-entry';tag.setAttribute('aria-hidden','true');
   tag.style.setProperty('--accent',designs[k][0]);
-  tag.innerHTML=crest(k)+'<b>'+c.foes[0].name+'</b>';view.append(tag);
+  const entrances={harrow:'Toll Gate',sentinel:'East Gate',quell:'The harbour',engine:'The station',bell:'The tower'};
+  tag.innerHTML=crest(k)+'<b>'+(phase?'II · '+phase:c.foes[0].name)+'</b>';view.append(tag);
+  if(entrances[k]){
+   const detail=document.createElement('small');
+   detail.textContent=phase?'Phase change':entrances[k]+' · I';
+   tag.lastChild.prepend(detail)
+  }
   const anim=tag.animate([{opacity:0,translate:'-50% -8px'},{offset:.16,opacity:1,translate:'-50% 0'},{offset:.77,opacity:1},{opacity:0,translate:'-50% -4px'}],{duration:1550});
   anim.oncancel=anim.onfinish=()=>tag.remove()
  }
@@ -149,6 +157,17 @@ const BossView=(()=>{
   }else el.animate(frames,{duration:quiet.matches?160:810,fill:'forwards'});
   if(!quiet.matches){
    const pt=centre(f.uid);
+   if(!part(f)&&['harrow','quell'].includes(k)){
+    // The shield rim splits or the chain comes apart at the final hit.
+    for(let i=0;i<6;i++){
+     const piece=document.createElement('i');piece.className='boss-fragment broken-rim';
+     piece.style.cssText='left:'+pt.x+'px;top:'+pt.y+'px;border-color:'+designs[k][0];
+     view.append(piece);
+     const dx=(i-2.5)*20;
+     const anim=piece.animate([{opacity:1},{offset:.38,translate:dx*.5+'px -22px'},{opacity:0,translate:dx+'px 48px',rotate:(i%2?180:-180)+'deg'}],{duration:670,delay:30*i,fill:'both'});
+     anim.oncancel=anim.onfinish=()=>piece.remove()
+    }
+   }
    if(!part(f)&&['bell','engine'].includes(k)){
     // The final note travels outwards. Steam escapes upwards from the intake.
     const bell=k==='bell';

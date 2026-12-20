@@ -648,7 +648,7 @@ async function saltFoeTurn(c,f,lines){
   const t=c.heroes[p.t]?.hp?p.t:aliveHeroes(c).at(-1),hero=c.heroes[t];
   if(t==null)return true;
   if(c.cover>=0&&c.heroes[c.cover].hp>0&&c.cover!==t){
-   c.cover=-1;
+   c.cover=-1;Focus.block(c,lines);
    spark(t,'#ffdf91','slash');
    lines.push('Rowan steps in and cuts the line before the hook can lift '+hero.name+'.');
    return true;

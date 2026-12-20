@@ -315,9 +315,9 @@ async function cityFoeTurn(c,f,lines){
  if(p.act==='signal'){c.foesFirst=!c.silent&&!c.clapperBroken;lines.push(c.foesFirst?'Low. The foes will act first next round.':'The signal fails.');return true}
  if(p.act==='summon'){
   if(c.silent){lines.push('The stair stays quiet.');return true}
-  const count=c.cover>=0||c.stairHeld?1:2;let brought=0;
+  const count=(c.cover>=0||c.stairHeld?1:2)-(c.secondPhase&&c.clapperBroken?1:0);let brought=0;
   for(const guard of c.foes.slice(3)){if(!guard.hp&&brought<count){revealCityFoe(c,guard.i);guard.plan=saltWait('On the stair','');brought++}}
-  lines.push(brought?brought+' warden'+(brought===1?' arrives.':'s arrive.'):'The wardens hold position.');return true;
+  lines.push(!count?'The broken bell cannot call past the held stair.':brought?brought+' warden'+(brought===1?' arrives.':'s arrive.'):'The wardens hold position.');return true;
  }
  if(f.k==='bell'&&p.ring){
   if(c.silent){lines.push('The high note falls silent.');return true}

@@ -97,7 +97,7 @@ function startBattleNow(key,o={}){cancelAnimationFrame(raf);panel.replaceChildre
  const opening=D.opening?.(c);
  if(opening)opening.then(()=>{if(combat===c)newRound(c)});else newRound(c)}
 // Each round: the foes choose their plans, then a fight may play a beat (Brine's harpoon) before the heroes act.
-function newRound(c=combat){c.enemyIndex=null;c.def.plans(c);c.acted=c.def.chooseOrder?.(c)?new Set():null;c.actor=-1;busy=true;
+function newRound(c=combat){c.enemyIndex=null;c.def.plans(c);Tactics.plan(c);c.acted=c.def.chooseOrder?.(c)?new Set():null;c.actor=-1;busy=true;
  if(c.foesFirst){c.foesFirst=false;return enemies(c,true)}
  const beat=c.def.roundStart?.(c);if(beat)beat.then(()=>{if(combat===c)advance(c)});else advance(c)}
 // A story beat inside a fight: one message with the speaker's portrait, held long enough to read (a tap skips it).
@@ -230,7 +230,7 @@ function fitCommandBar(){const c=combat,frame=view.parentElement,row=panel.query
  if(n.w>cap+1){row.classList.add('tight');n=need()}
  if(n.over&&n.w>(c.barW||0)){c.barW=Math.min(n.w,cap);frame.style.setProperty('--bar-w',c.barW+'px')}}
 // Use the encounter's wording so previews and markers describe the same plan.
-const intentLabel=(c,f)=>f.k==='bell'&&c.silent?'Muffled this round':f.k==='bell'&&f.plan.act==='signal'&&c.clapperBroken?'Broken signal':c.def.markText?.(c,f)||f.plan.chip;
+const intentLabel=(c,f)=>f.k==='bell'&&!c.silent&&c.secondPhase&&f.plan.act==='summon'&&c.clapperBroken&&(c.cover>=0||c.stairHeld)?'Call blocked':f.k==='bell'&&c.silent?'Muffled this round':f.k==='bell'&&f.plan.act==='signal'&&c.clapperBroken?'Broken signal':c.def.markText?.(c,f)||f.plan.chip;
 const counterResult=p=>/^(Sweep broken|Pressure vented|Valve jammed|Flare blown out|Shaken off)$/.test(p.chip||'');
 function threatLine(c,hint){
  if(c.step==='target'&&c.foes[c.sel]?.hp&&c.enemyIndex==null){
@@ -266,7 +266,7 @@ function showBattleIntent(c,tip=''){
   return '<span class="intent-entry"><b>'+f.short+'</b> · '+chip+hp+'</span>';
  });
  const context=!c.quietHUD&&visibleFoes(c).length===1&&(c.vale||c.key==='gate')&&c.enemyIndex==null&&H?c.def.intent?.(c,H):'';
- description.innerHTML=(hint&&hint!==tip&&!label.textContent.includes(hint)?'<span class="intent-counter">'+hint+'</span>':'')+lines.join('')+
+ description.innerHTML=(c.advice?'<span class="intent-counter">'+c.advice+'</span>':'')+(hint&&hint!==tip&&!label.textContent.includes(hint)?'<span class="intent-counter">'+hint+'</span>':'')+lines.join('')+
   (tip?'<b class="tip">'+tip+'</b>':'')+(context?'<span class="intent-context">'+context+'</span>':'');
  if(!description.innerHTML)description.textContent=(c.step==='target'?c.foes[c.sel]:c.foes.find(f=>f.hp>0))?.plan?.text||'No further enemy actions.';
  summary.append(label);details.append(summary,description);panel.querySelector('.actions').before(details);
@@ -398,6 +398,7 @@ async function act(cmd,ti=null){
   foe.hp=Math.max(0,foe.hp-dmg);
   const wall=foe.shellName==='Shield wall';
   lines.push(H.name+(skill?' uses '+skillName(c,H.id):' attacks')+': '+dmg+' damage to '+foe.the+(hit.bonus.length?' ('+hit.bonus.join(', ')+')':'')+'.'+(hit.breaks?(wall?' The shield wall splits!':' The shell cracks open!'):hit.halved?(wall?' The shield wall halves it.':' The shell turns half of it.'):''));
+  if(dmg)Tactics.record(c,H,cmd,dmg);
   Focus.hit(c,H,foe,cmd,hit,lines);
   if(skill&&H.id==='mara'&&sunders(c)){c.weak=2;if(foe.hp>0)lines.push((foe.k==='harrow'?'His':'Its')+' armour cracks: the next two hits deal +5.')}
   if(skill&&H.id==='ilyan'&&c.def.techs&&techOf('ilyan')==='Crosswind'){const j=aliveHeroes(c).filter(i=>i!==a).sort((x,y)=>c.cd[y]-c.cd[x])[0];if(j!=null&&c.cd[j]){c.cd[j]--;lines.push(c.heroes[j].name+'’s skill recharges a turn.')}}
@@ -406,6 +407,7 @@ async function act(cmd,ti=null){
   if(skill)applyCapstoneHit(c,H,foe,dmg,lines);
   D.afterHit?.(c,H,cmd,foe,lines);
   if(cmd==='skill')saltHeroAfterHit(H,foe,lines);
+  Tactics.refresh(c);
   if(c.strikeCall&&winding&&foe.plan?.act==='none'){foe.stunned=true;c.strikeCall=false}
   if(foe.hp<=0)lines.push(cap(foe.the)+' is beaten.');
  }
@@ -459,7 +461,7 @@ async function foeAttack(c,f,lines){
   const tough=perk(H.id,'tough');if(tough&&d>0)d=Math.max(1,d-tough);return {i,H,d,ready,guarded}});
  let applied=false;const apply=()=>{if(applied)return;applied=true;for(const h of hits){h.caught=takeHit(c,h.H,h.d);numberAt(h.i,'−'+h.d,h.caught?'Saved':intercept?'Cover':h.guarded?'Guard':'');if(sweep&&h.i!==targets[0])spark(h.i,'#ffce78')}battleStats(c)};
  await foeStrike(c,f,targets[0],p,apply);apply();
- if(hits.some(h=>h.d>0&&(intercept||c.guards[h.i])))Focus.block(c,lines);
+ if(hits.some(h=>h.d>0&&(intercept||c.guards[h.i]))){Focus.block(c,lines);Tactics.block(c,p,lines)}
  const braced=intercept&&hasSkill('rowan','Brace'),verb=p.verb||VERB[p.act]||'strikes',after=[];let ringing=false;
  const parts=hits.map(({i,H,d,ready,guarded,caught})=>{let note=(dazed?' (dazed, −6)':'')+(guarded?' (guarded)':'')+(caught?' (Nessa’s net catches them at 1 HP)':'');const statusWard=braced||(H.cartShield&&hasSkill('pell','Iron Axle'));H.prep=Math.max(0,(H.prep||0)-1);H.cartShield=false;
   if(H.hp>0){
@@ -490,6 +492,7 @@ async function enemies(c,early=false){
   }
   battleStats(c);battleMarks(c);
   if(f.stunned&&willAct(f)){f.stunned=false;lines.push(f.short+' loses its action.');continue}
+  if(f.plan.act==="shelter"){Tactics.shelter(c,f,lines);continue}
   if(await D.foeTurn?.(c,f,lines))continue;
   if(f.plan.act==='none'){if(f.plan.line)lines.push(f.plan.line);continue}
   await foeAttack(c,f,lines);battleStats(c)}
@@ -789,7 +792,7 @@ async function tagIn(c,a,k,lines){
  lines.push(out.name+' tags out. '+inn.name+' tags in with '+move+'.');
  battleStats(c);await pause(360);await run(c,a,out,lines);
  // A fight can react to the swap: a lamprey loses its grip, a soaked hero leaves the water.
- await c.def.onTag?.(c,a,out,inn,lines)}
+ await c.def.onTag?.(c,a,out,inn,lines);Tactics.refresh(c)}
 function renderTag(){
  const c=combat,a=c.actor,H=c.heroes[a];
  // On a phone the buttons carry only name and HP, so they fit the command bar; the moves are named above them.
@@ -833,7 +836,7 @@ FIGHTS.road={techs:true,
  heroAt:i=>[[12,28,44][i],22+(i%2)*2,36],heroClass:'road-hero',
  // The road is a narrow strip with wagons parked along its back edge: a shallow stagger keeps everyone on the paving.
  depth:.35,
- plans(c){const f=c.foes[0],alive=aliveHeroes(c),nm=i=>c.heroes[i].name,fury=()=>f.hp<=f.max/2;
+ plans(c){const f=c.foes[0],alive=aliveHeroes(c),nm=i=>c.heroes[i].name,fury=()=>!!c.secondPhase;
   if(c.road==='wolf'){
    if(c.round%2){const t=alive[((c.round-1)/2)%alive.length];f.plan={act:'bite',t,dmg:c.mastery?15:13,bleed:true,chip:'Bleeding bite → '+nm(t),text:'The wolf fixes its eyes on '+nm(t)+': a bleeding bite is coming.',tip:standing(c,'tessa')?'Tessa’s Prepare stops bleeding before it starts; Mend cures it.':'Guard halves the bite.'}}
    else if(c.mastery)f.plan={act:'rake',targets:alive,dmg:8,bleed:true,danger:true,chip:'Frenzy → everyone',text:'The wolf whirls into a frenzy: a bleeding rake at everyone!',tip:standing(c,'tessa')?'Prepare protects the whole party.':'Guard halves it.'};
@@ -889,7 +892,7 @@ function sentinelPose(c){
 function wardenUnit(){const w=unit('warden','sunward-0',66,44,14);w.classList.add('small-foe','bronze-foe');w.animate([{transform:'translate(18%,-30%) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});return w}
 // The bronze warden keeps the size it has on the road beside the party, on every screen.
 function sizeWarden(){const h=document.querySelector('#unit-0'),w=document.querySelector('#unit-enemy.bronze-foe');if(!h||!w)return;if(!h.complete){h.addEventListener('load',sizeWarden,{once:true});return}w.style.setProperty('--fh',h.offsetHeight*.85+'px');w.classList.add('sized')}
-const enraged=c=>{const f=c.foes[0];return c.boss&&f.show<=f.max/2&&f.show>0};
+const enraged=c=>{const f=c.foes[0];return c.boss&&!!c.secondPhase&&f.show>0};
 function hammerText(c){
  const dmg=state.upgrade==='Fault Line'?27:19;
  let t=(c.boss?'Break the sentinel’s grip: ':'Pry the warden loose: ')+dmg+' damage.';
@@ -906,7 +909,7 @@ FIGHTS.gate={
  // The warden fight stands on the courtyard below the gate steps; the Sentinel's stage places its own heroes.
  heroAt:(i,o)=>[[10,25,41][i],o?.boss?44+(i%2)*2:19+(i%2)*3,36],
  layout:c=>{if(c.warden)sizeWarden()},
- plans(c){const f=c.foes[0],fury=()=>c.boss&&f.hp<=f.max/2?4:0;f.exposed=c.staggered;
+ plans(c){const f=c.foes[0],fury=()=>c.secondPhase?4:0;f.exposed=c.staggered;
   const living=aliveHeroes(c),target=living[Math.floor((c.round-1)/2)%living.length];
   f.plan=c.round%2?{act:'sweep',targets:aliveHeroes(c),dmg:()=>(c.boss?20:16)+fury(),chip:'Sweep → everyone'}:{act:'strike',t:target,dmg:()=>(c.boss?24:14)+fury(),danger:c.boss,chip:(c.warden?'Snap':'Heavy strike')+' → '+c.heroes[target].name}},
  intent(c){const odd=c.round%2,fury=enraged(c),f=c.foes[0];
