@@ -40,9 +40,10 @@ const Records=(()=>{
  ['bell','Gate Bell','city-bell','forge','In phase II, break the clapper and hold the stair together to prevent reinforcements.','concord.hale'],
  ['clapper','Clapper','city-clapper','forge','Break it to stop Signal and cut High by 8. Mara’s Shatter breaks it in one hit.']
  ];
+ const roads=entries.length;entries.push(...Hunts.entries);
  const regions=['Aster Vale','Eastern roads','Saltmere','Drowned Station','Concord'];
- const region=i=>regions[[6,11,19,29,38].findIndex(n=>i<n)];
- const has=flag=>flag&&(flag.startsWith('trail/')?state.xpGot.includes(flag):flag.split('.').reduce((x,k)=>x?.[k],state));
+ const region=i=>regions[i>=roads?[0,1,2,2,3,3,4,4][i-roads]:[6,11,19,29,38].findIndex(n=>i<n)];
+ const has=flag=>flag&&(/^(trail|hunt)\//.test(flag)?state.xpGot.includes(flag):flag.split('.').reduce((x,k)=>x?.[k],state));
  const known=e=>state.species?.includes(e[0])||has(e[5]);
  function witness(c){
   const list=state.species??=[];let changed=false;
@@ -89,7 +90,8 @@ const Records=(()=>{
    ['Two old roads','Defeat both hidden guardians.',Number(!!has('trail/village/58'))+Number(!!has('trail/grain/73')),2],
    ['Field naturalist','Record 15 opponents.',entries.filter(known).length,15],
    ['Veterans','Reach party level 6.',level(),6],
-   ['Practised hands','Learn five skills.',Object.values(state.skills).reduce((a,b)=>a+(b?.length||0),0),5]
+   ['Practised hands','Learn five skills.',Object.values(state.skills).reduce((a,b)=>a+(b?.length||0),0),5],
+   ['Eight warrants','Win every hunt.',Hunts.entries.filter(e=>has(e[5])).length,8]
   ];
  }
  const done=([,,v,n])=>n?v>=n:!!v;
@@ -100,7 +102,7 @@ const Records=(()=>{
    const [name,desc,v,n]=g;
    const row=entry(name,desc+(n?' · '+Math.min(n,v)+' / '+n:''));
    row.className='illustrated-note '+(done(g)?'earned':'pending');
-   row.insertAdjacentHTML('afterbegin',RoadArt.tile('seal'+all.indexOf(g)));
+   row.insertAdjacentHTML('afterbegin',RoadArt.tile(g[0]==='Eight warrants'?'loot12':'seal'+all.indexOf(g)));
    row.querySelector('b').insertAdjacentText('beforeend',done(g)?' · Earned':'');
   }
  }
@@ -114,7 +116,7 @@ const Records=(()=>{
     const owner=state;
     setTimeout(()=>{if(owner!==state)return;
      const msg='Achievement · '+fresh.join(' · '),footer=document.querySelector('.outfitter .counter');
-     const seal='seal'+all.findIndex(g=>g[0]===fresh[0]);
+     const seal=fresh[0]==='Eight warrants'?'loot12':'seal'+all.findIndex(g=>g[0]===fresh[0]);
      if(footer){footer.textContent=msg;footer.insertAdjacentHTML('afterbegin',RoadArt.tile(seal,'reward-coin'))}
      else toast(msg,seal)
     },450);

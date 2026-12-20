@@ -2,11 +2,14 @@
 // the current command, selected target or attack pose. Portrait uses stageDepth.
 const Footing=(()=>{
  // Back edge of the walkable strip, as a percentage down each painted scene.
- const decks={milljaw:77,patrol:69,gate:71,wolf:71,hounds:57,warden:66,sentinel:65,
+ const decks={tusk:77,zephyr:66,keel:71,haven:73,socket:64,jaw:70,foil:77,canticle:81,milljaw:77,patrol:69,gate:71,wolf:71,hounds:57,warden:66,sentinel:65,
   road:69,gulls:74,crabs:73,eel:73,cutters:71,quell:69,lampreys:70,
   sentry:70,divers:64,engine:60,stairward:74,slag:77,compact:77,chimes:69,towerward:83,gatebell:81};
  function place(c){
-  if(!c||!matchMedia('(orientation:landscape)').matches)return;
+  if(!c)return;
+  // In portrait a 150% tall crop puts each deck edge 74% down the stage.
+  if(c.key==='hunt')view.style.setProperty('--hunt-y',(3*decks[c.kind]-148)+'%');
+  if(!matchMedia('(orientation:landscape)').matches)return;
   const scene=view.classList.contains('road-battle')?'road':c.boss&&c.key==='gate'?'sentinel':c.key==='gate'?'warden':c.kind;
   const lip=decks[scene];if(!lip)return;
   const H=view.clientHeight,W=view.clientWidth;
@@ -54,6 +57,7 @@ const Footing=(()=>{
    compact:[[55,front],[73,right],[90,right+1]],gatebell:[null,[57,front-1],null,[47,back-3],[91,right]],
    towerward:[[58,front-1],[83,right]]
   };
+  if(c.key==='hunt')positions[scene]=[[72,four?right:right+1]];
   if(scene==='hounds')stand('horse',86,59);
   for(const f of c.foes){
    const el=document.getElementById('unit-'+f.uid);

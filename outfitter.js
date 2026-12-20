@@ -17,7 +17,7 @@ const Outfitter=(()=>{
   [2,'Amber band',0,-2,1,'trail/cartroad/43','Search the cart road for amber resin.'],
   [2,'Nell’s knot',0,6,0,'nell2','Visit Nell again after the wheel turns.'],
   [2,'Split reed charm',0,1,1,'trail/grain/25','Mend the split whistle on the Grain Road.'],
-  ...Workshop.catalogue(h)
+  ...Workshop.catalogue(h),...Hunts.relics
  ]);
   return cache.get(h)
  }
@@ -48,6 +48,7 @@ const Outfitter=(()=>{
   return Workshop.bonuses(h,slots.map((_,s)=>items[s===slot?index:worn(h,s)]))
  }
  function emblem(h,i){
+  if(kit(h)[i]?.[7]?.huntIcon)return RoadArt.tile(kit(h)[i][7].huntIcon,'gear-art');
   if(i>=10)return Workshop.icon(h,i);
   const id=i<3?h+i:['coat0','coat1','coat2','clasp','band','knot','charm'][i-3];
   return RoadArt.tile(id,'gear-art');

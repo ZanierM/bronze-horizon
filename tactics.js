@@ -133,6 +133,7 @@ const Tactics=(()=>{
  // Report current defences without committing a future block. An earlier
  // action may consume Cover before a later hit arrives.
  function read(c){
+  if(c.key==='hunt')return Hunts.advice(c);
   if(c.earlyResolved)return '';
   const [first,mate]=c.foes;
   if(c.kind==='cutters'&&first.plan?.pincer&&mate.plan?.followPin){
@@ -149,6 +150,7 @@ const Tactics=(()=>{
   return c.advice
  }
  function respond(c,f,blocked,lines){
+  if(c.key==='hunt')Hunts.respond(c,f,blocked,lines);
   const p=f.plan;
   if(p.fist&&blocked&&f.hp>0){
    f.armRound=c.round+1;

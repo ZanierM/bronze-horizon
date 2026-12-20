@@ -309,6 +309,7 @@ function fieldMenu(msg = '') {
   ...(hasTech ? [['Techniques', () => campTech()]] : []),
   ...(hasMap ? [['Map', () => showWorldMap(() => fieldMenu())]] : []),
   ...(coast ? [['Keepsakes', () => {keepsakeMenu(() => fieldMenu());panel.classList.add('party-menu','keepsake-menu')}]] : []),
+  ...(state.joined ? [['Hunts',Hunts.open]] : []),
   ['Equipment',Outfitter.open],['Journal',()=>openRoadBook()],['Settings',soundMix],['Close',close]]);
  panel.classList.add('party-menu');showSaveWarning();
  const levelText=document.createElement('span');levelText.className='menu-level';levelText.textContent='Level '+level();
