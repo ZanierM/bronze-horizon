@@ -27,7 +27,6 @@ html body .frame #view#view.peak-battle:is(.peak-weight,.peak-cairn,.peak-drift)
 /* The pass has a low road. Keep conversations above the actors. */
 .frame:has(#view.peak-field) #panel[data-kind=dialog]{top:max(23px,env(safe-area-inset-top));bottom:auto;overflow:visible}
 .frame:has(#panel[data-kind=dialog]) #view.peak-field :is(.badge,.nearby,.quest-gem,.interact-prompt){visibility:hidden}
-.frame:has(#view.peak-field) .bellcap{top:46%;font-size:clamp(14px,4vh,25px)}
 @media(max-height:400px){
  .frame:has(#view.peak-field) #panel[data-kind=dialog]:not(.advance-line) p{font-size:15px}
  .frame:has(#view.peak-field) #panel[data-kind=dialog] .actions button:not(.dialog-advance){font-size:14px;min-height:40px}

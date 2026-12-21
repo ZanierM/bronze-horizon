@@ -84,6 +84,77 @@ function goalChart(){
  const region=regionFor(chartGoal());
  return chartNames[region]&&visited(region)?region:'world'
 }
+// Each leg has one centreline, used by both the painted route and the traveller.
+const roadBends={
+ 'vale:gate':'C220 244 229 272 256 251 S305 243',
+ 'gate:grain':'C355 248 380 216 400 250 Q410 271',
+ 'grain:saltmere':'C473 327 448 347 492 360 Q514 365',
+ 'grain:concord':'C497 301 535 243 599 256 S709 295 750 266 Q775 248',
+ 'gate:frostbell':'C303 176 379 189 350 154 Q337 136',
+ 'gate:glasswind':'C427 159 485 209 532 163 Q559 134',
+ 'glasswind:cinder':'C727 98 812 169',
+ 'concord:cinder':'C814 188 898 205',
+ 'vale:mirewood':'C179 332 101 320 135 391 Q157 433',
+ 'saltmere:concord':'C594 329 656 381 716 319 Q760 279',
+ 'drowned:concord':'C802 477 747 403 809 368 Q845 340',
+ 'saltmere:drowned':'C551 459 608 536'
+};
+const cityStreets={
+ 'cStair:cRow':'M137 380 Q173 353 199 309 L257 288 Q282 274 305 220',
+ 'cFoundry:cRow':'M490 336 L424 309 Q398 301 394 267 L305 220',
+ 'cHall:cRow':'M645 246 L580 215 L547 146 Q533 126 508 141 L430 180 L365 175 L305 220',
+ 'cFoundry:cHall':'M490 336 L555 315 L602 317 L645 246',
+ 'cHall:cTower':'M645 246 L692 208 L686 166 L727 111'
+};
+function mapRoad(d,status='walked',kind='land',key=''){
+ const open=status==='walked',pipe=kind==='pipe',sea=kind==='sea',lift=kind==='lift';
+ const ink=pipe?'#071e30':sea?'#112c46':'#321c23';
+ const band=(width,color,dash='')=>`<path d="${d}" stroke="${color}" stroke-width="${width}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
+ let edge,face,dash='';
+ if(!open){
+  const shut=status==='blocked';
+  dash=shut?'9 10':'3 13';
+  edge=band(shut?9:7,ink,dash);face=shut?'#ffac88':'#f9ebba';
+ }else if(pipe){
+  edge=band(21,ink)+band(17,'#ad6a3d')+band(13,'#ffd88a')+band(9,'#583833')+band(6,'#126478');
+  face='#91f1ed';dash='10 7';
+ }else if(lift){
+  edge=band(11,ink)+band(8,'#f5c16c')+band(5,'#1b3753');
+  face='#acf6ff';dash='2 14';
+ }else if(sea){
+  edge=band(10,ink,'11 10')+band(7,'#289baf','11 10');
+  face='#dbffff';dash='11 10';
+ }else{
+  edge=band(12,ink)+band(8,'#d99439')+band(5,'#844125');
+  face='#ffe7a0';dash='10 4';
+ }
+ return `<g fill="none" stroke-linejoin="round" stroke-linecap="round" pointer-events="none" opacity="${status?1:.7}">${edge}<path class="map-road ${status}${sea?' sea-route':''}" d="${d}" ${key?'data-route="'+key+'"':''} stroke="${face}" stroke-width="${pipe?3:4}" stroke-dasharray="${dash||'none'}"/></g>`
+}
+
+function stationDetails(){
+ const gauge=tide()==='high'?108:197;
+ const cog=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r})" fill="none" stroke="#93c4c8" opacity=".17">
+  <circle r="80" stroke-width="16" stroke-dasharray="14 11.13"/><circle r="70" stroke-width="4"/><circle r="59"/>
+  <circle r="25" stroke-width="6"/><circle r="14"/>
+  <path stroke-width="6" d="M0 25V59 M0 -25V-59 M25 0H59 M-25 0H-59 M18 18L42 42 M-18 18L-42 42 M18 -18L42 -42 M-18 -18L-42 -42"/>
+ </g>`;
+ return cog(437,117,1.14)+cog(570,151,.54)+cog(163,428,.73)+cog(691,420,.88)+
+ `<g transform="translate(782 0)" stroke="#58301d">
+ <rect x="-13" y="60" rx="10" width="26" height="174" fill="#d9974c" stroke-width="3"/>
+ <rect x="-8" y="66" width="16" height="161" rx="7" fill="#0c1c31"/>
+ <path d="M0 222V${gauge}" stroke="#78eee4" stroke-width="9" stroke-linecap="round"/>
+ <path d="M-24 73V224" stroke="#e9c586" stroke-width="10" stroke-dasharray="2 10"/>
+ <path d="M-17 ${gauge}h34" stroke="#fff4bb" stroke-width="5"/>
+ </g>`
+}
+function stationPlate(x,y){
+ return `<g transform="translate(${x} ${y})">
+ <path fill="#142435" stroke="#a56134" stroke-width="7" d="M-91 -24L-79 -36H79L91 -24V41L79 53H-79L-91 41Z"/>
+ <path fill="#172a3d" stroke="#ffe0a0" stroke-width="2" d="M-90 -24L-79 -35H79L90 -24V41L79 52H-79L-90 41Z"/>
+ <path fill="none" stroke="#57747b" d="M-83 -20L-74 -29H74L83 -20V10M-59 43H59"/>
+ <path stroke="#ce974f" stroke-width="2" d="M-64 0H-24 M24 0H64"/>
+ <g fill="#fddb8c" stroke="#8c512f" stroke-width="2"><circle cx="-73" r="4"/><circle cx="73" r="4"/></g></g>`
+}
 function districtSVG(city){
  const here=chartArea(),goal=chartGoal(),d=state.drowned||{},c=state.concord||{};
  const rooms=city?[['cStair',137,380,true],['cRow',305,220,c.wardens],['cFoundry',490,336,c.schedule],['cHall',645,246,c.schedule],['cTower',727,111,c.cantor]]:
@@ -92,8 +163,9 @@ function districtSVG(city){
  let s='<svg class="world-svg district" viewBox="0 0 840 510" role="group" aria-label="'+title+'">'+(city?
  '<image href="assets/concord/chart.webp" width="840" height="510"/>':
  '<defs><pattern id="grid-brass" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#346071"/></pattern></defs><rect width="840" height="510" fill="#11283b"/><rect width="840" height="510" fill="url(#grid-brass)"/>'
- +'<path stroke="#6ab3ba" fill="#236a7a55" d="M12 196q34 -12 68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0V498H12Z"/>'
+ +'<path stroke="#6ab3ba" fill="#236a7a55" d="M12 '+(tide()==='high'?108:197)+'q34 -12 68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0t68 0V498H12Z"/>'
  +'<text class="map-sea" x="662" y="78">'+(tide()==='high'?'HIGH TIDE':'LOW TIDE')+'</text>');
+ if(!city)s+=stationDetails();
  s+=mapTitle(title);
  const routes=city?concordRoutes():drownRoutes();
  const shown=rooms.filter(([id,,,open])=>open||id===here||id===goal);
@@ -101,12 +173,11 @@ function districtSVG(city){
   if(a>=b)continue;
   const links=routes.filter(([p,q])=>p===a&&q===b||p===b&&q===a);
   if(!links.length)continue;
-  const line='M'+x+' '+y+' L'+u+' '+v;
-  if(!city)s+='<path d="'+line+'" stroke="#967045" stroke-width="17"/><path d="'+line+'" stroke="#162b3b" stroke-width="12"/>';
-  s+='<path class="map-road '+(links.some(l=>l[3])?'walked':'blocked')+'" d="'+line+'"/>'
+  const line=cityStreets[a+':'+b]||'M'+x+' '+y+' L'+u+' '+v;
+  s+=mapRoad(line,links.some(l=>l[3])?'walked':'blocked',city?'land':'pipe')
  }
  for(const [id,x,y] of shown){
-  if(!city)s+='<rect x="'+(x-86)+'" y="'+(y-36)+'" width="172" height="89" rx="14" fill="#142435" stroke="#daaa62" stroke-width="3"/>';
+  if(!city)s+=stationPlate(x,y);
   s+=mapPin(id,{x,y,name:areas[id].name.replace(/^The /,'')},'visited',39,id===here)
  }
  return s+mapBorder(840,510)+'</svg>'
@@ -117,11 +188,13 @@ function mapSVG(trail) {
  let s = '<svg class="world-svg" viewBox="0 0 1000 620" role="group" aria-label="Map of the bronze roads">';
  s += mapArtwork('bronze-roads', 1000, 620);
  s += '<text x="864" y="591" class="map-sea">THE SALT SEA</text>';
- for (const [a, b] of ROADS) {
-  const A = PLACES[a], B = PLACES[b], walked = visited(a) && visited(b);
-  s += '<path d="M' + A.x + ' ' + A.y + 'L' + B.x + ' ' + B.y + '" class="map-road' + (walked ? ' walked' : '') + '"/>';
+ const legs=known('drowned')?[...ROADS,['saltmere','drowned']]:ROADS;
+ for(const [a,b] of legs){
+  const A=PLACES[a],B=PLACES[b],key=a+':'+b;
+  const walked=b==='drowned'?state.saltmere?.done:visited(a)&&visited(b);
+  const d='M'+A.x+' '+A.y+' '+roadBends[key]+' '+B.x+' '+B.y;
+  s+=mapRoad(d,walked?'walked':'',a==='drowned'||b==='drowned'?'sea':'land',key)
  }
- if (known('drowned')) s += '<path d="M' + PLACES.saltmere.x + ' ' + PLACES.saltmere.y + 'Q578 535 ' + PLACES.drowned.x + ' ' + PLACES.drowned.y + '" class="map-road sea-route' + (state.saltmere?.done ? ' walked' : '') + '"/>';
  for (const [id, P] of Object.entries(PLACES)) {
   if (!known(id)) continue;
   const v = visited(id), dy = id === 'drowned' ? 34 : id === 'frostbell' ? 34 : 44;
@@ -132,7 +205,7 @@ function mapSVG(trail) {
  s += mapTitle('The Bronze Roads', blank ? blank + ' lands still uncharted' : '');
  s += mapBorder(1000, 620);
  if (trail) s += '<circle class="map-traveller" r="9" cx="' + PLACES[trail[0]].x + '" cy="' + PLACES[trail[0]].y + '"/>';
- s += '<g class="map-compass" transform="translate(930 70)"><circle r="30"/><path d="M0 -26L7 0L0 26L-7 0Z"/><text y="-34">N</text></g>';
+ s += '<g class="map-compass" transform="translate(930 70)"><circle r="34"/><circle r="29" stroke-dasharray="2 4"/><path d="M-20 -20L0 -10 20 -20 10 0 20 20 0 10 -20 20 -10 0Z"/><path d="M0 -34L7 -7 32 0 7 7 0 34 -7 7 -32 0 -7 -7Z"/><path style="fill:#fff6c9;stroke:none" d="M0 -33V0L-7 -7ZM31 0H0L7 -7ZM0 33V0L7 7ZM-31 0H0L-7 7Z"/><circle r="5"/><text y="-36">N</text></g>';
  return s + '</svg>';
 }
 function mapPin(id, place, style, offset = 40, current = false) {
@@ -141,7 +214,7 @@ function mapPin(id, place, style, offset = 40, current = false) {
  return `<g class="map-place ${style}${small ? ' small' : ''}" data-place="${id}" role="button" tabindex="0" aria-label="${name}${current?", party here":""}${goal?", quest":""}"${current ? ' aria-current="location"' : ''}>
  <circle class="map-hit" cx="${x}" cy="${y}" r="27"/>
  ${current?chartGlyph(false,x-(goal?19:0),y):''}${goal?chartGlyph(true,x+(current?20:0),y):''}
- ${!goal&&!current?'<circle class="map-dot" cx="'+x+'" cy="'+y+'" r="9"/>':''}
+ ${!goal&&!current?'<g transform="translate('+x+' '+y+')"><circle r="14" fill="#352033" stroke="#ffe1a0" stroke-width="2"/><circle class="map-dot" r="10"/><path fill="#fff5c3" d="M0 -7L2 -2 7 0 2 2 0 7 -2 2 -7 0 -2 -2Z"/></g>':''}
  <text x="${labelX}" y="${y + offset}">${name}</text></g>`;
 }
 function mapTitle(title, sub = '') {
@@ -151,7 +224,9 @@ function mapTitle(title, sub = '') {
  ${sub ? `<text x="16" y="63" class="map-note">${sub}</text>` : ''}</g>`;
 }
 function mapBorder(width, height) {
- return `<rect class="map-border" x="5" y="5" width="${width - 10}" height="${height - 10}"/><rect class="map-border inner" x="11" y="11" width="${width - 22}" height="${height - 22}"/>`;
+ const corners=[[11,11,0],[width-11,11,90],[width-11,height-11,180],[11,height-11,270]].map(([x,y,angle])=>
+  `<g transform="translate(${x} ${y}) rotate(${angle})" pointer-events="none"><path d="M-6 -6H49L39 1H23L1 23V39L-6 49Z" fill="#905232" stroke="#ffe19c" stroke-width="2"/><path fill="#ffdf81" d="M5 -2L12 5 5 12 -2 5Z"/></g>`).join('');
+ return `<rect class="map-border" x="5" y="5" width="${width - 10}" height="${height - 10}"/><rect class="map-border inner" x="11" y="11" width="${width - 22}" height="${height - 22}"/>${corners}`;
 }
 
 const COAST_PLACES = {
@@ -178,8 +253,8 @@ function coastSVG() {
  ${mapTitle('Saltmere Coast')}
  <text x="35" y="119" class="map-note map-outgoing">To the Grain Road</text>
  <text x="257" y="446" class="map-sea">THE SALT SEA</text>
- <path d="M29 154 Q77 169 120 143" class="map-road walked"/>
- ${routes.map(route => `<path data-route="${route.from}:${route.to}" d="${route.d}" class="map-road ${route.open ? 'walked' : 'blocked'}"/>`).join('')}
+ ${mapRoad('M29 154 Q77 169 120 143')}
+ ${routes.map(r=>mapRoad(r.d,r.open?'walked':'blocked','land',r.from+':'+r.to)).join('')}
  ${Object.entries(COAST_PLACES).filter(([id])=>id===here||id===chartGoal()||id==="saltCliff"||routes.some(r=>r.to===id&&r.open)).map(([id, place]) => mapPin(id, place, id === here || id === 'saltCliff' || routes.some(route => route.to === id && route.open) ? 'visited' : 'heard', id === 'saltFlats' ? 43 : 38, id === here)).join('')}
  ${mapBorder(840, 510)}</svg>`;
 }
@@ -268,15 +343,14 @@ function showWorldMap(done, travel = null, chart='world') {
   const dot = layer.querySelector('.map-traveller'), path = travel.map(id => PLACES[id]);
   const frames = path.map(P => ({cx: P.x, cy: P.y}));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sea = layer.querySelector('.sea-route');
-  const seaLength = sea?.getTotalLength() || 0;
   let k = 0; const step = () => { if (++k >= frames.length || !dot.isConnected) return;
    const a = frames[k - 1], b = frames[k], t0 = performance.now(), dur = reduced ? 1 : 900;
-   const crossing = seaLength && travel[k - 1] === 'saltmere' && travel[k] === 'drowned';
+   const leg=(i,j)=>layer.querySelector('[data-route="'+travel[i]+':'+travel[j]+'"]');
+   const forward=leg(k-1,k),road=forward||leg(k,k-1),length=road?.getTotalLength();
    const tick = now => {
     if (!dot.isConnected) return;
     const t = Math.min(1, (now - t0) / dur);
-    const point = crossing ? sea.getPointAtLength(seaLength * t) : {x:a.cx + (b.cx - a.cx) * t, y:a.cy + (b.cy - a.cy) * t};
+    const point = length ? road.getPointAtLength(length * (forward?t:1-t)) : {x:a.cx + (b.cx - a.cx) * t, y:a.cy + (b.cy - a.cy) * t};
     dot.setAttribute('cx', point.x);
     dot.setAttribute('cy', point.y);
     if (t < 1) requestAnimationFrame(tick); else step();

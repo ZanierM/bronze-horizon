@@ -32,7 +32,7 @@ const Frost=(()=>{
   openField(field.area,null,msg+(xp?' · +'+xp+' XP · 2 marks':''))
  }
  function menu(title,body,actions){
-  view.parentElement.querySelector('.bellcap')?.remove();panel.style.minHeight='';
+  view.querySelector('.bell-signal')?.remove();panel.style.minHeight='';
   cancelAnimationFrame(raf);held.clear();mode='dialog';controls('Frostbell Peaks',title,body,actions)
  }
  const back=()=>backToField();
@@ -52,14 +52,19 @@ const Frost=(()=>{
   const here=chartArea(),a=s(),shown=[true,a.kit,a.winch,a.ropes,a.brake];
   const points=[[123,375],[286,246],[452,126],[523,375],[734,116]];
   let svg='<svg class="world-svg district" viewBox="0 0 840 510" role="group" aria-label="Frostbell Peaks"><image href="assets/frost/chart.webp" width="840" height="510"/>'+mapTitle('Frostbell Peaks');
-  const path=(i,j)=>'<path class="map-road walked" d="M'+points[i].join(' ')+' L'+points[j].join(' ')+'"/>';
-  for(let i=1;i<5;i++)if(shown[i])svg+=path(i-1,i);
-  if(a.brake)svg+=path(3,0);
+  const trails=[
+   'M123 375 Q156 334 184 339 L221 309 L223 284 L286 246',
+   'M286 246 Q341 223 389 188 L452 126',
+   'M452 126 L525 209 Q532 219 506 226 L491 232 L547 274 Q561 284 546 292 L507 305 L523 375',
+   'M523 375 L608 332 L614 290 L715 266 Q734 260 708 248 L637 221 L725 189 L683 163 L734 116'
+  ];
+  trails.forEach((d,i)=>{if(shown[i+1])svg+=mapRoad(d)});
+  if(a.brake)svg+=mapRoad('M523 375 Q329 484 123 375','walked','lift');
   PEAKS.forEach((id,i)=>{
    const [x,y]=points[i];
    if(shown[i]||id===here)svg+=mapPin(id,{x,y,name:areas[id].name.replace(/^The /,'')},'visited',39,id===here)
   });
-  return svg+'</svg>'
+  return svg+mapBorder(840,510)+'</svg>'
  }
  function objective(){
   const a=s(),at=(area,x,here,id)=>({area,x,id,here,goal:here});
@@ -124,7 +129,7 @@ const Frost=(()=>{
    ['Ilyan · Lift the flag',()=>lines([
     ['','A thread of wind flips the flag upright. Kit kicks the pin free. The sled slips into the shelter.'],
     ['Kit','■ Clear · The lantern’s up! You can take the span now.',()=>{const el=unit('watcher-kit','peak-kit-1',54,16,16);el.classList.add('frost-person');sfx('ward')}],
-    ['','DONG · Orra pulls once. The span folds against the cliff.',()=>sfx('ring')],
+    ['','Orra sounds the bell once. The span folds against the cliff.',()=>sfx('ring')],
     ['Ilyan','He could have been under that.'],['Orra','He usually is. He greases the hinges.',()=>pose('orra',2)],
     ['','The trapdoor bangs. Kit takes the cold broth and sets a crimson cog on the table.'],
     ['Mara','An automatic lift. Next time it hears the third note, that bridge goes up. Whether Kit’s clear or not.'],
@@ -132,7 +137,7 @@ const Frost=(()=>{
    ],()=>finish('kit','Go east to the Long Span',25))],['Step back',back]]));
   lines([
    ['',open()?'Six families sleep by the stove. A woman picks burnt husks from the last sack of flour.':'Sacks of flour fill the bunks. The families named in chalk on each sack are still at the city gates.'],
-   ['','DONG · DONG · DING. Ilyan reaches for the rope. A monk puts a hot kettle in his hands.',()=>{bellSignal();pose('orra',1)}],
+   ['','Two low notes, then a high one. Ilyan reaches for the rope. A monk puts a hot kettle in his hands.',()=>{bellSignal(83.8,54);pose('orra',1)}],
    ['Ilyan','They’ve called for the bridge.'],['Orra','And I’ve called for my nephew. Let’s see who answers first.']
   ],()=>menu('One blue mitten','A single woollen mitten hangs on the rope.',[
    ['Look below the span',look],['Ask about the mitten',()=>lines([['Orra','Kit leaves one up here so I know he’s down there. I’ve knitted that boy nine left hands.']],look)]]))
@@ -182,7 +187,7 @@ const Frost=(()=>{
   lines([
    ['',family?'Six lamps answer along the ridge. The monks open their spring seed for supper.':'The store fills to the rafters. Three lamps stay dark. Kit packs letters for the lower shelter.'],
    ['Orra',family?'Ask Aster to save us seed in spring. I’ll send a watcher to guide you to the kite yard.':'Show this tally at Glasswind. The provision cart owes us a ride.'],
-   ['','DONG · East Gate answers in its own time. A faint copper rattle follows from the east.',()=>sfx('ring')],
+   ['','The bell at East Gate answers in its own time. A faint copper rattle follows from the east.',()=>sfx('ring')],
    ['','Brine holds a strip of sailcloth over the parapet. It snaps taut. Far down the valley every kite hangs straight down.'],
    ['Brine','Plenty of wind up here.'],['Ilyan','Then let’s go and see what’s holding them down.']
   ],card);

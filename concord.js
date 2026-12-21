@@ -103,7 +103,7 @@ function concordTalk(){
  ];controls('Camp','By the stove','Choose who to sit with.',[...talks.map(([label,lines])=>[label,()=>cityLines(lines,concordTalk)]),['Back',concordCamp]]);
 }
 function concordTick(f,foe){
- if(f.area==='cStair'&&!city().landed&&!f.arrive&&f.x>11){persistField();bellSignal();cityLines([['Brine','Tie on the third post. The first two were rooftops when I was a girl.'],['Ilyan','Shift change. They answer it like I used to.'],['Rowan','Even the children put their bowls down. All at once.']],()=>{citySave({landed:true});backToField()});return true}
+ if(f.area==='cStair'&&!city().landed&&!f.arrive&&f.x>11){persistField();bellSignal();cityLines([['','Two low notes and a high one carry across the water.'],['Brine','Tie on the third post. The first two were rooftops when I was a girl.'],['Ilyan','Shift change. They answer it like I used to.'],['Rowan','Even the children put their bowls down. All at once.']],()=>{citySave({landed:true});backToField()});return true}
  if(foe){persistField();mode='approach';held.clear();f.prompt.hidden=true;foe.el.classList.add('warning');setTimeout(()=>{if(mode==='approach')startBattle('concord',{kind:foe.kind})},450);return true}
  const dir=f.x<2.5?-1:f.x>97.5?1:0,next=dir&&concordExit(f.area,dir);if(next){openField(...next);return true}return false;
 }
