@@ -23,6 +23,12 @@ const {chromium,devices}=require('playwright');const URL=process.env.GAME_URL||'
  const imgs=await p.evaluate(()=>[...document.querySelectorAll('#view img')].map(i=>[i.src.split('/').pop(),i.complete&&i.naturalWidth>0]));
  const bg=await p.evaluate(()=>getComputedStyle(view).backgroundImage.slice(0,80));
  check(imgs.length&&imgs.every(x=>x[1]),'offline: the Long Span loads with every picture ('+imgs.length+')');
+ // Scenery whose file names are built in code (signs, sacks, loaves) comes from the offline file list.
+ await p.evaluate(()=>{if(mode==='dialog')backToField();state.v={...state.v,milljaw:1};openField('village',40)});
+ await p.waitForFunction(()=>mode!=='loading',null,{timeout:20000});await p.waitForTimeout(1200);
+ const props=await p.evaluate(()=>[...document.querySelectorAll('#view img')].filter(i=>/prop-/.test(i.src)).map(i=>[i.src.split('/').pop(),i.complete&&i.naturalWidth>0]));
+ check(props.length&&props.every(x=>x[1]),'offline: Aster scenery loads ('+props.map(x=>x[0]).join(', ')+')');
+ await p.evaluate(()=>openField('fSpan',20));await p.waitForFunction(()=>mode!=='loading',null,{timeout:20000});await p.waitForTimeout(800);
  // A fight, offline.
  await p.evaluate(()=>{if(mode==='dialog')backToField();const foe=field.foes.find(f=>f.kind==='cairn');field.x=foe.x;Frost.tick(field,foe)});
  await p.waitForFunction(()=>mode==='encounter'&&!busy&&combat?.step==='cmd',null,{timeout:30000});

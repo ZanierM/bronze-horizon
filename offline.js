@@ -31,7 +31,9 @@ const Offline=(()=>{
  }
  function everything(){
   const pictures=typeof art==='object'?Object.values(art).filter(v=>typeof v==='string'&&!v.startsWith('data:')):[];
-  return [...current(),...pictures,...cssUrls(),...SOUNDS,...MUSIC,'assets/fonts/Spectral-SemiBold.woff2'];
+  // OFFLINE_FILES (offline-files.js) lists every asset, including names the code builds from parts.
+  const listed=typeof OFFLINE_FILES==='object'?OFFLINE_FILES:[];
+  return [...current(),...pictures,...cssUrls(),...listed,...SOUNDS,...MUSIC,'assets/fonts/Spectral-SemiBold.woff2'];
  }
  // Pictures named directly in the code (charts, props) are found by reading the game's own scripts and styles.
  async function named(){
@@ -49,12 +51,13 @@ const Offline=(()=>{
  function note(){
   if(!enabled)return '';
   if(!status.total)return 'Offline play · getting ready';
-  return status.done>=status.total?'Offline play · ready':'Offline play · saving '+Math.floor(100*status.done/status.total)+'%';
+  if(status.done<status.total)return 'Offline play · saving '+Math.floor(100*status.done/status.total)+'%';
+  return status.failed?'Offline play · '+status.failed+' files still to save · reopen online':'Offline play · ready';
  }
  if(enabled){
   navigator.serviceWorker.addEventListener('message',e=>{
    if(e.data?.type!=='offline-progress')return;
-   status={done:e.data.done,total:e.data.total};localStorage.setItem(KEY,JSON.stringify(status));
+   status={done:e.data.done,total:e.data.total,failed:e.data.failed||0};localStorage.setItem(KEY,JSON.stringify(status));
    listeners.forEach(f=>f(note()));
   });
   addEventListener('load',()=>{
