@@ -41,9 +41,9 @@ const Records=(()=>{
  ['clapper','Clapper','city-clapper','forge','Break it to stop Signal and cut High by 8. Mara’s Shatter breaks it in one hit.']
  ];
  const roads=entries.length;entries.push(...Hunts.entries);
- const regions=['Aster Vale','Eastern roads','Saltmere','Drowned Station','Concord'];
- const region=i=>regions[i>=roads?[0,1,2,2,3,3,4,4][i-roads]:[6,11,19,29,38].findIndex(n=>i<n)];
- const has=flag=>flag&&(/^(trail|hunt)\//.test(flag)?state.xpGot.includes(flag):flag.split('.').reduce((x,k)=>x?.[k],state));
+ const regions=['Aster Vale','Eastern roads','Saltmere','Drowned Station','Concord','Frostbell Peaks'];
+ const region=i=>regions[i>=roads+Hunts.entries.length?5:i>=roads?[0,1,2,2,3,3,4,4][i-roads]:[6,11,19,29,38].findIndex(n=>i<n)];
+ const has=flag=>flag&&(/^(trail|hunt|frost)\//.test(flag)?state.xpGot.includes(flag):flag.split('.').reduce((x,k)=>x?.[k],state));
  const known=e=>state.species?.includes(e[0])||has(e[5]);
  function witness(c){
   const list=state.species??=[];let changed=false;
@@ -124,5 +124,5 @@ const Records=(()=>{
   }
   adventure=state;previous=unlocked;
  }
- return {book,medals,witness,check};
+ return {book,medals,witness,check,register:rows=>entries.push(...rows)};
 })();

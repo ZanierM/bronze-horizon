@@ -129,7 +129,7 @@ const score=(()=>{
  }
  function field(area){
   atmosphere(area);
-  theme(CONCORD.includes(area)?(area==='cStair'?'town':area==='cTower'?'boss':state.concord?.shift==='curfew'?'coast':area==='cFoundry'?'station':area==='cHall'?'tower':'town'):area==='saltLight'||area==='sky'?'tower':DROWNED.includes(area)?'station':
+  theme(PEAKS.includes(area)?({fPost:'town',fSpan:'road',fRopes:'tower',fBelow:'station',fCourt:'tower'})[area]:CONCORD.includes(area)?(area==='cStair'?'town':area==='cTower'?'boss':state.concord?.shift==='curfew'?'coast':area==='cFoundry'?'station':area==='cHall'?'tower':'town'):area==='saltLight'||area==='sky'?'tower':DROWNED.includes(area)?'station':
    SALTMERE.includes(area)?'coast':['village','riverside','tollhouse'].includes(area)?'town':'road');
  }
  function battle(c){

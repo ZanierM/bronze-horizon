@@ -73,7 +73,9 @@
 @keyframes fire{to{transform:scale(.88,1.14)}}
 .walker.voss{filter:brightness(.16) drop-shadow(0 0 3px #ffcf6acc) drop-shadow(0 0 6px #ffcf6a66)}
 .bellring{position:absolute;z-index:1150;width:5%;aspect-ratio:1;translate:-50% -50%;border:3px solid #ffd36b;border-radius:50%;pointer-events:none;box-shadow:0 0 12px #ffb54a}
-.bellcap{position:absolute;z-index:1390;left:50%;top:22%;translate:-50% 0;padding:.15em .6em;background:#20234899;border:2px ridge #e5bd71;font:bold clamp(18px,4vw,38px) Georgia;color:#ffe4a0;letter-spacing:.12em;text-shadow:2px 2px 0 #5a1d16;pointer-events:none;white-space:nowrap}
+.bell-signal{position:absolute;z-index:1150;width:17%;aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.bell-signal>div{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse,#fff6ab80,transparent 49%)}
+.bell-signal svg{display:block;width:100%;filter:drop-shadow(0 1px 1px #87401b) drop-shadow(0 0 3px #ffc452)}
 .unit.road-wolf{filter:sepia(.85) saturate(1.7) hue-rotate(-18deg) brightness(.78) contrast(1.1) drop-shadow(1px 3px 1px #45362366)}
 .frame .view.battlefield img.unit.wolf.road-wolf{max-height:27%!important;max-width:31%}
 .camp-dim{position:absolute;inset:0;z-index:1100;background:radial-gradient(ellipse at 46% 60%,#ff9b3d2e,#0c1022c4 55%);pointer-events:none}

@@ -35,7 +35,9 @@ const {devices}=require('playwright');const {boot,talk}=require('./h.js');
   check(!errors.length,'errors '+errors);await browser.close()}
  // Continue without spending.
  {const {browser,page,errors}=await boot({save:null,device:{...devices['iPhone 13 landscape'],deviceScaleFactor:1}});await win(page);
-  await page.locator('#panel .actions button',{hasText:'Continue'}).click();await talk(page);
+  await page.locator('#panel .actions button',{hasText:'Continue'}).click();
+  // The first walk loads the field atlases, so wait past the loading screen.
+  await page.waitForFunction(()=>mode!=='loading',null,{timeout:15000});await talk(page);
   const r=await page.evaluate(()=>({mode,points:partyIds().map(h=>points(h)),badge:document.querySelector('#skills-toggle')?.textContent}));
   check(r.mode==='field'&&r.points.some(p=>p>0),'Continue leaves the points for later: '+JSON.stringify(r));
   const x=await xpOnce(page);check(x.xp===140&&x.hounds===1&&x.horse===1&&!x.dupes.length,'XP paid once: '+JSON.stringify(x));

@@ -17,7 +17,8 @@ const Outfitter=(()=>{
   [2,'Amber band',0,-2,1,'trail/cartroad/43','Search the cart road for amber resin.'],
   [2,'Nell’s knot',0,6,0,'nell2','Visit Nell again after the wheel turns.'],
   [2,'Split reed charm',0,1,1,'trail/grain/25','Mend the split whistle on the Grain Road.'],
-  ...Workshop.catalogue(h),...Hunts.relics
+  ...Workshop.catalogue(h),...Hunts.relics,
+  [2,'Blue enamel clasp',0,8,0,'frost/drift','Track the Drift Hart under the Long Span.',{grade:'Relic',trait:'enamel',huntIcon:'seal12',effect:'First hurt Guard heals 3 HP. Answer heals 6 more.'}]
  ]);
   return cache.get(h)
  }

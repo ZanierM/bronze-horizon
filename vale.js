@@ -1184,7 +1184,7 @@ migrateSave(); save(); updateSkillBadge();
 panel.innerHTML = '<p>Loading…</p>';
 title();
 {
- const queue = [...new Set([...needs.village, ...needs.cartroad, ...needs.vfight, ...needs.riverside, ...needs.pond, ...needs.mill, ...needs.tollhouse, 'road', ...needs.sky, ...needs.bronze, ...Object.keys(art).filter(k=>!['assets/saltmere/','assets/concord/'].some(prefix=>art[k]?.startsWith?.(prefix)))])];
+ const queue = [...new Set([...needs.village, ...needs.cartroad, ...needs.vfight, ...needs.riverside, ...needs.pond, ...needs.mill, ...needs.tollhouse, 'road', ...needs.sky, ...needs.bronze, ...Object.keys(art).filter(k=>!['assets/saltmere/','assets/concord/','assets/frost/'].some(prefix=>art[k]?.startsWith?.(prefix)))])];
  let next = 0; const worker = () => next < queue.length && load(queue[next++]).then(worker);
  load('opening').then(() => { for (let i = 0; i < 3; i++) worker() });
 }

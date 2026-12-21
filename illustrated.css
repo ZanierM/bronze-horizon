@@ -467,11 +467,6 @@ html body .frame #view.battlefield.salt-battle img.unit.salt-hero:is(#unit-0,#un
 .world-map::before{content:'';position:absolute;inset:-16px;background:linear-gradient(#181b31ab,#12172de8),var(--map-art) center/cover;filter:blur(12px);pointer-events:none}
 .world-map .world-svg{width:100%;height:100%;min-height:0;max-height:100%;filter:drop-shadow(0 4px 10px #0009)}
 .frame:has(.world-map) #panel[data-kind=map]{z-index:1370;min-height:0;pointer-events:auto}
-.map-road{fill:none;stroke:#f1deaf;stroke-width:3;stroke-dasharray:3 10;stroke-linecap:round;opacity:.58;filter:drop-shadow(0 1px 1px #1e1814)}
-.map-road.walked{stroke:#ffda82;stroke-width:5;stroke-dasharray:none;opacity:1}
-.map-road.sea-route{stroke:#bcecef}
-.map-road.sea-route.walked{stroke:#d4f9f0;stroke-dasharray:8 6}
-.coast-svg .map-road.blocked{stroke:#f4ded2;stroke-width:3.5;stroke-dasharray:7 10;opacity:.86}
 .map-place{cursor:pointer;outline:none}
 .map-hit{fill:transparent;pointer-events:all}
 .map-dot{fill:#24223a;stroke:#fff0c4;stroke-width:3;filter:drop-shadow(0 2px 1px #171219)}

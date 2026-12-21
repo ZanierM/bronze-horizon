@@ -385,6 +385,7 @@ async function act(cmd,ti=null){
  view.querySelectorAll('.cursor').forEach(e=>e.remove());c.foes.forEach(f=>document.getElementById('unit-'+f.uid)?.classList.remove('targeted','dim'));
  let foe=null,dmg=0,free=false,hit=null;
  if(c.kind==='gatebell'&&(cmd==='cover'||cmd==='skill'&&['pell','wenna'].includes(H.id)))c.stairHeld=true;
+ if(cmd==='answer'&&c.key==='frost'){Frost.answer(c,H,lines);cmd='guard'}
  Mastery.support(c,H,cmd,lines);
  if(cmd==='guard'){
   if(level()>=8&&!H.resolveUsed&&H.hp<H.max){

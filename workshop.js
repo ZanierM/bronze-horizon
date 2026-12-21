@@ -40,6 +40,7 @@ const Workshop=(()=>{
  const bosses=new Set(['sentinel','harrow','saltmere:quell','drowned:engine','concord:hale']);
  const battles=new Set(['milljaw','patrol','hounds','gate','wolf','warden','roadwolf','mastery','saltmere:gulls','saltmere:crabs','saltmere:eel','saltmere:cutters','drowned:lampreys','drowned:sentry','drowned:divers','concord:wardens','concord:foundry','concord:clerk','concord:drones','concord:towerward']);
  function loot(id){
+  if(typeof id==='string'&&id.startsWith('frost/'))return ['frost/surveyor','frost/weight','frost/drift'].includes(id)?[3,2,2]:[1,1,0];
   if(typeof id==='string'&&id.startsWith('hunt/'))return ['zephyr','haven','jaw','canticle'].includes(id.slice(5))?[3,2,2]:[2,1,1];
   if(bosses.has(id))return [3,2,2];
   if(typeof id==='string'&&(id.startsWith('trail/')||id.startsWith('mastery/')))return [0,1,1];
@@ -76,6 +77,7 @@ const Workshop=(()=>{
   const has=t=>out.traits.includes(t);
   if(has('haven'))out.tough++;
   if(has('foil'))out.skill+=3;
+  if(has('enamel'))out.guard+=3;
   if(has('vest'))out.guard+=4;
   if(has('plate'))out.tough+=2;
   if(has('legend')){
