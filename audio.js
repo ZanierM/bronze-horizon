@@ -197,5 +197,11 @@ function soundMix(){
   input.onchange=()=>{save();if(key==='effectsVolume')sfx('ward')};
   panel.querySelector('.actions').before(row);
  }
+ // Offline play: how much of the game is saved on this device.
+ if(typeof Offline==='object'&&Offline.enabled){
+  const line=document.createElement('small');line.className='offline-note';line.setAttribute('aria-live','polite');line.textContent=Offline.note();
+  panel.querySelector('.actions').before(line);
+  const stop=Offline.watch(text=>{if(line.isConnected)line.textContent=text;else stop()});
+ }
  buttons[0].focus({preventScroll:true});
 }

@@ -167,3 +167,5 @@ html body .frame .battlefield~#panel[data-kind=turn] .actions button.target-arro
 }
 /* An open enemy plan stays readable when a Field naturalist award appears. */
 html body .frame .intent-pop:not([hidden]){z-index:1460}
+/* Offline play status in Settings. */
+.frame #panel.settings-menu .offline-note{display:block;margin:2px 0 6px;font:600 13px/1.2 var(--ui);color:#a9e9d4;letter-spacing:.02em}
