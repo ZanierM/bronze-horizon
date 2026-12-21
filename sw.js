@@ -65,8 +65,8 @@ self.addEventListener('fetch',event=>{
 
 // Save the rest of the game in the background, three files at a time, and report progress to open pages.
 let saving=null;
-async function report(done,total){
- for(const client of await self.clients.matchAll())client.postMessage({type:'offline-progress',done,total});
+async function report(done,total,failed=0){
+ for(const client of await self.clients.matchAll())client.postMessage({type:'offline-progress',done,total,failed});
 }
 async function saveAll(urls,current){
  const cache=await caches.open(CACHE);
@@ -77,18 +77,19 @@ async function saveAll(urls,current){
   if(/\.(js|css)$/.test(u.pathname)&&u.search&&!keep.has(u.href))await cache.delete(request);
  }
  const wanted=[...new Set(urls.map(u=>new URL(u,self.registration.scope).href))];
- let done=0;const queue=[...wanted];
+ let done=0,failed=0;const queue=[...wanted];
  const missing=[];for(const u of queue)if(!(await cache.match(u)))missing.push(u);else done++;
  await report(done,wanted.length);
  async function worker(){
   while(missing.length){
    const u=missing.shift();
-   try{const r=await fetch(u);if(r.ok&&r.status===200)await cache.put(u,r)}catch{}
-   done++;if(done%10===0||!missing.length)await report(done,wanted.length);
+   // A file that fails (no signal, or storage full) is counted, and tried again on the next visit.
+   try{const r=await fetch(u);if(r.ok&&r.status===200)await cache.put(u,r);else failed++}catch{failed++}
+   done++;if(done%10===0||!missing.length)await report(done,wanted.length,failed);
   }
  }
  await Promise.all([worker(),worker(),worker()]);
- await report(wanted.length,wanted.length);
+ await report(wanted.length,wanted.length,failed);
 }
 self.addEventListener('message',event=>{
  const data=event.data||{};
