@@ -58,6 +58,7 @@ function openRoadBook(fromTitle=false,catchUp=false){
    const next=entry('Next step',guide(area)?.text||'Continue from your last save.');
    if(area){
     next.className='journal-guide';
+    next.insertAdjacentHTML('beforeend',FieldArt.legend());
     next.querySelector('b').insertAdjacentHTML('afterend',routeLegend(area));
     if(!fromTitle&&(state.ended||state.saltmere?.arrived)){
      const go=document.createElement('button');go.textContent=chartNames[goalChart()]||'World map';

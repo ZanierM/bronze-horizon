@@ -458,6 +458,7 @@ function positionFieldPrompt(f){
   if(label.right+6+width<=right)px=label.right+6;
   else py=label.bottom+height+6;
  }
+ [px,py]=FieldArt.clearNeighbours(f,x,px,py,width,height,left,right,(label?.bottom||frame.top)+6);
  px=FieldArt.clearMark(f,x,px,py,width,height,left,right);
  f.prompt.style.setProperty('--prompt-tail',clamp(x-px,12,width-12)+'px');
  f.prompt.style.left=px-stage.left+'px';
@@ -490,6 +491,7 @@ function talkMarks(f=field){
   show.set(el,show.get(el)||((!s.when||s.when())&&!state.seen?.[f.area+'|'+s.label]))}
  for(const [el,on] of show){let m=el.querySelector('.talk-mark');if(on&&!m){m=document.createElement('i');m.className='talk-mark';m.innerHTML=RoadArt.tile('talk');m.setAttribute('aria-hidden','true');el.append(m)}else if(!on&&m)m.remove()}}
 function fieldText(message=''){
+ field.hasNotice=!!message;
  const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)useSpot(f,current)}]]:[];
  updateFieldPrompt(f);
  if(PEAKS.includes(f.area))return Frost.text(f,message,spot);
@@ -505,10 +507,17 @@ function fieldText(message=''){
  controls('Part II · The sky road',name,message||goal,spot.length?spot:state.bossWon?[['Practise sentinel battle',()=>startEncounter(true)],['Title screen',()=>{persistField();title()}]]:[]);
 }
 const questToggle=document.querySelector('#quest-toggle');
+function fieldWarningPriority(f){
+ return !f.hasNotice&&state.joined&&f.banner&&!f.banner.hidden&&!panel.querySelector('.actions button:not([hidden])')
+}
 function showObjective(open) {
+ const auto=field.goalStart!==null;
+ // Explicitly opened quests, story notes and alternative actions take priority.
+ if(auto&&fieldWarningPriority(field))open=false;
  field.showGoal=open;
  const heading=panel.querySelector('h2');
  if(heading&&heading.textContent.toLowerCase()===areas[field.area].name.toLowerCase())heading.textContent='Current objective';
+ panel.classList.toggle('field-brief',heading?.textContent==='Current objective');
  questToggle.setAttribute('aria-expanded',String(open));
  panel.classList.toggle('compact-field',!open);
  positionFieldPrompt(field);
@@ -521,7 +530,10 @@ function controlsHint(){
  const tip=matchMedia('(pointer:coarse)').matches?'Tap to walk or drag to steer':'Move with arrows or WASD · E to interact';
  hint.textContent=tip;if(state.joined||field.area!=='village')return;const t=document.createElement('small');t.className='controls-hint';t.textContent=tip;panel.append(t)
 }
-function openField(area,edge=null,msg='',after=null){gate([...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(DROWNED.includes(area)?drownNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
+const fieldAtlases=['objects','finds','vale','city'].map(name=>{
+ const key='field20-'+name;art[key]='assets/field20/'+name+'.webp';return key
+});
+function openField(area,edge=null,msg='',after=null){gate([...fieldAtlases,...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(DROWNED.includes(area)?drownNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
 function openFieldNow(area,edge=null,msg=''){
  const previousArea=view.classList.contains('field')?field?.area:null;
  cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;
@@ -766,6 +778,7 @@ function tick(now){
  ny=clamp(ny,endLane.back,endLane.front);
  const travel=Math.hypot(nx-f.x,(ny-f.y)/ratio);if(Math.abs(f.vx)>1)f.face=Math.sign(f.vx);
  f.x=nx;f.y=ny;f.dist+=travel;updateRouteLabel(f);
+ if(f.showGoal&&f.goalStart!==null&&fieldWarningPriority(f))showObjective(false);
  if(f.showGoal&&f.goalStart!==null&&f.dist-f.goalStart>(f.area==='village'?3:5)){showObjective(false);f.goalStart=null}
  const moving=travel>.004,ax=Math.abs(f.vx),ay=Math.abs(f.vy);
  if(moving)f.heading=ay>ax*1.35?(f.vy<0?2:0):f.vy>0&&ay>ax*.42?3:1;
@@ -881,9 +894,36 @@ function beacon(){state.bossWon=true;state.mage=true;state.scene='beacon';save()
 // ───────── Chapter III · The Grain Road ─────────
 const TESSA={who:'Tessa',face:'tessaFace'},VOSS={who:'The Warden',face:'vossFace'},HARROW={who:'Captain Harrow',face:'harrowFace'},PELL={who:'Pell'},WENNA={who:'Wenna'},BRAM={who:'Bram'};
 // Voss's signal: low, low, high. Gold rings from the tower and a caption, so it is just as clear with the sound off.
-function bellSignal(){sfx('bell');const fr=view.parentElement;fr.querySelector('.bellcap')?.remove();const cap=document.createElement('div');cap.className='bellcap';cap.setAttribute('aria-hidden','true');fr.append(cap);
- ['DONG','DONG','DING'].forEach((w,i,all)=>setTimeout(()=>{cap.textContent=all.slice(0,i+1).join(' · ');const r=document.createElement('i');r.className='bellring';r.style.left='90.8%';r.style.top='21%';view.append(r);r.animate([{transform:'scale(.3)',opacity:1},{transform:'scale('+(i===2?5:3.5)+')',opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>r.remove()},i*750));
- setTimeout(()=>cap.remove(),3700)}
+// Keep the three beats attached to the scene, including during fast dialogue skips.
+function bellSignal(x=90.8,y=21){
+ sfx('bell');
+ view.querySelector('.bell-signal')?.remove();
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const signal=document.createElement('div');
+ signal.className='bell-signal';
+ signal.style.left=x+'%';signal.style.top=y+'%';
+ signal.setAttribute('aria-hidden','true');
+ view.append(signal);
+ for(let i=0;i<3;i++){
+  const pulse=document.createElement('div');
+  pulse.innerHTML=`<svg viewBox="-60 -60 120 120" fill="none">
+   <g stroke-linecap="round">
+    <path d="M-29 -18A34 34 0 0 0 -29 18 M29 -18A34 34 0 0 1 29 18" stroke="#d2792a" stroke-width="4"/>
+    <path d="M-29 -18A34 34 0 0 0 -29 18 M29 -18A34 34 0 0 1 29 18" stroke="#fff2a6" stroke-width="2.2"/>
+    <path d="M-40 -20Q-50 0 -40 20 M40 -20Q50 0 40 20" stroke="#ffd078" stroke-width="1.4"/>
+   </g>
+   <path fill="#fffad0" d="M-36 -35l2 7 6 2 -6 2 -2 7 -2 -7 -6 -2 6 -2Z M37 17l2 7 6 2 -6 2 -2 7 -2 -7 -6 -2 6 -2Z"/>
+  </svg>`;
+  signal.append(pulse);
+  const size=i===2?1.23:1;
+  const motion=pulse.animate([
+   {opacity:0,transform:reduced?'none':'scale(.54)'},
+   {opacity:1,offset:.18},
+   {opacity:0,transform:reduced?'none':'scale('+size+')'}
+  ],{delay:i*750,duration:reduced?500:820,easing:'ease-out'});
+  motion.onfinish=()=>{pulse.remove();if(i===2)signal.remove()}
+ }
+}
 function showVoss(on=true){let v=view.querySelector('.voss');if(!on){v?.animate([{opacity:1},{opacity:0}],{duration:900}).finished.then(()=>v.remove());return}
  if(v)return;v=walker('n-voss','vossSteps',103,62.5,21);v.classList.add('voss');let x=103,step=0;const t=setInterval(()=>{if(!v.isConnected)return clearInterval(t);x=Math.max(90.5,x-.4);step+=.5;if(x<=90.5){clearInterval(t);place(v,x,62.5,1,1,0)}else place(v,x,62.5,-1,step,1)},45)}
 // At rest a speaker takes a half-step to the open side. Leave their interaction
@@ -916,7 +956,7 @@ function noticeTraveller(el,f,now,ratio){
   el.attentive=nearby;el.lookFace=face;el.lookRow=row;
   el.style.backgroundPosition='28.571429% '+row*100/3+'%';
  }
- el.style.setProperty('--walk-facing',row===1||row===3?face:1);
+ el.style.setProperty('--walk-facing',el.classList.contains('field-resident')||row===1||row===3?face:1);
 }
 function giveSpeakerSpace(f,moving){
  const companion=f.followers[0],track=f.partyMotion[0];
@@ -1021,12 +1061,12 @@ function setupGrain(f){
  else{const h=stand('n-harrow','harrowSteps',68,72,21,-1,1);if(state.choice&&!state.wagonAftermath)f.wolf=h}
  f.spots=[
   {x:16,r:3,label:'Ilyan · Hear the signal',when:()=>state.mage,act:()=>say([{...ILYAN,text:'Two low notes before the high one. He has to lift his bell arm. That is when I can catch it.'}],()=>{vset('heardSignal');backToField()})},
-  {x:33,r:4,label:'Tessa · Check Pell’s splint',when:()=>state.tessa && state.wagonAftermath!=='queue' && (!state.choice || state.choice==='family'),act:()=>say([{...TESSA,text:'See the bruise on the inside of his arm? He was holding the axle back. Pell was holding the cart back from the family behind him. His dressing is clean. I can keep one bandage in reserve.'}],()=>{if(!state.v.splint)award('splint',10,'Checked Pell’s splint');vset('splint');backToField('Tessa has a spare dressing. She starts the Harrow fight with 1 extra SP.')})},
-  {x:12,r:5,label:'Rowan · Read the order',act:()=>say(orderLinesNow(),()=>{state.readOrder=true;save();backToField()})},
+  {x:33,r:4,sprite:'n-pell',label:'Tessa · Check Pell’s splint',when:()=>state.tessa && state.wagonAftermath!=='queue' && (!state.choice || state.choice==='family'),act:()=>say([{...TESSA,text:'See the bruise on the inside of his arm? He was holding the axle back. Pell was holding the cart back from the family behind him. His dressing is clean. I can keep one bandage in reserve.'}],()=>{if(!state.v.splint)award('splint',10,'Checked Pell’s splint');vset('splint');backToField('Tessa has a spare dressing. She starts the Harrow fight with 1 extra SP.')})},
+  {x:12,r:5,el:view.querySelector('.notice'),label:'Rowan · Read the order',act:()=>say(orderLinesNow(),()=>{state.readOrder=true;save();backToField()})},
   {x:47,y:74,r:7,el:view.querySelector('.cart-pin'),label:'Mara · Release the brake',when:()=>state.wolfDown&&!state.tessa,act:brakeScene},
   {x:state.choice==='grain'?20:33,y:70,r:6,el:view.querySelector(state.choice==='grain'?'#n-wenna':'#n-pell'),label:state.choice==='grain'?'Help Wenna pack for Aster':'Help Pell tally the seized grain',when:()=>state.wagonAftermath==='queue',act:helpAtQueue},
   {x:46,y:71,r:6,el:view.querySelector('#fire-ilyan'),label:'Talk to Ilyan by the fire',when:()=>state.wagonAftermath==='fire',act:roadFireTalk},
-  {x:46,r:5,label:'Rest at the camp fire',when:()=>!!state.choice&&state.wagonAftermath!=='fire',act:camp},
+  {x:46,r:5,el:view.querySelector('.fire'),label:'Rest at the camp fire',when:()=>!!state.choice&&state.wagonAftermath!=='fire',act:camp},
   {x:84,r:8,el:view.querySelector('.chalk'),label:'Rowan · Read the chalk mark',when:()=>state.harrowWon,act:markScene}
  ]
 }
@@ -1099,7 +1139,7 @@ function gateScene(nx,ny){place(field.hero,nx,ny,1,1,1);
  say([
   {text:'At the toll gate, a captain in a red plume plants his halberd across the road.',fx:()=>look(66)},
   {...HARROW,text:'That’s far enough. The gate opens for one wagon before the Warden’s bell. One.'},
-  {text:'From the bell tower beyond the bridge: DONG… DONG… DING.',fx:()=>{bellSignal();look(88)}},
+  {text:'The tower beyond the bridge sounds two low notes, then a high one.',fx:()=>{bellSignal();look(88)}},
   {...ILYAN,text:'Low, low, high. That’s his signal.',fx:()=>showVoss()},
   {text:'A tall figure stands under the bell tower, too far off to make out a face: a bell-crested helm, a heavy mantle, a staff with a small bell at its head.',fx:()=>look(88)},
   {...HARROW,fx:()=>look(60),text:'You heard him. Pell’s grain for Hollin, or Wenna’s family cart home to Saltmere. The other waits for the next convoy, and the order says what happens to carts that wait.'},

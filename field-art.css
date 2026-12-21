@@ -4,15 +4,11 @@
 #quest-toggle .action-symbol{width:18px;height:18px;margin-right:4px;box-shadow:none}
 #quest-toggle .action-symbol svg{width:16px;height:16px}
 .quest-gem{position:absolute;width:24px;height:24px;transform:translateX(-50%);pointer-events:none;z-index:940;filter:drop-shadow(0 2px 1px #21132eaa)}
-.frame:not(:has(#panel[data-kind=field])) .quest-gem,.frame:has(.skills) .quest-gem,#view.field .walker.quest-focus :is(.talk-mark,.parcel-star),.field .field-service>i,.field .field-service:is(.interact-ready,.quest-focus)>.action-symbol{display:none}
+.frame:not(:has(#panel[data-kind=field])) .quest-gem,.frame:has(.skills) .quest-gem,#view.field .walker.quest-focus :is(.talk-mark,.parcel-star){display:none}
 @media(prefers-reduced-motion:no-preference){
  .quest-gem svg{animation:waystar 1.5s ease-in-out infinite alternate}
  @keyframes waystar{to{transform:translateY(-3px)}}
 }
-.field-service>.action-symbol{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;width:19px;height:19px;box-shadow:0 0 0 1px #ffdc8f,0 2px 2px #170e23}
-.field-service>.action-symbol svg{width:15px;height:15px}
-.field-fixture>img{visibility:hidden}
-.field-fixture>svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:120%;min-width:25px;filter:drop-shadow(0 2px 0 #2a162950)}
 .field .walker::before{inset:auto 25% 4%;height:6%;background:radial-gradient(ellipse,#21132988 12%,#21132955 55%,transparent 72%)}
 .road-fade{position:absolute;inset:0;pointer-events:none;background:#1a1527;z-index:890}
 /* The seized valve has a cross brace. A free valve has a brass spindle and a green rim. */
@@ -20,3 +16,49 @@
 .field-valve>span{pointer-events:none;position:absolute;inset:0;display:grid;place-items:center}
 .field-valve>span svg{width:100%}
 .bench-anchor{pointer-events:none}
+
+/* Exploration objects use the same foot line as their action targets. */
+#view.field .field-resident{background-image:none!important;overflow:visible}
+.field-tile{position:absolute;display:block;background-size:400% 400%;background-repeat:no-repeat;image-rendering:auto;pointer-events:none;aspect-ratio:1;width:100%;bottom:0;left:0}
+#view .field-resident>.field-tile{width:86%;left:7%;bottom:6%;filter:drop-shadow(0 1px 0 #341a2580)}
+#view .field-resident>.field-tile:before,.field-furnishing>.field-tile:before{content:"";pointer-events:none;position:absolute;left:22%;right:22%;bottom:-2%;height:10%;background:radial-gradient(ellipse,#2a1129aa,transparent 72%);z-index:-1}
+#view.field .field-furnishing{transform:translate(-50%,-100%);overflow:visible}
+#view.field .field-furnishing>:is(i,img,svg),#view.field .field-furnishing:after,#view.field .field-furnishing:before{display:none!important}
+.field-furnishing>.field-tile{filter:drop-shadow(0 1px 1px #2c1429a1)}
+.field-furnishing.westward>.field-tile{transform:scaleX(-1)}
+.field-furnishing:is(.quest-focus,.interact-ready)>.field-tile{filter:drop-shadow(0 0 1px #fffce0) drop-shadow(0 0 3px #ffbd4c)}
+#view.field .walker .talk-mark{top:auto;bottom:97%;width:clamp(14px,2vw,19px);height:auto;aspect-ratio:1;filter:drop-shadow(0 1px 1px #301723ab)}
+#view.field .field-accent{display:block;position:absolute;top:auto;bottom:101%;left:50%;width:clamp(15px,2vw,20px);height:auto;aspect-ratio:1;transform:translateX(-50%);filter:drop-shadow(0 1px 1px #261827);pointer-events:none}
+#view.field .walker .field-accent{bottom:96%}
+#view.field .field-accent svg{display:block;width:100%}
+#view.field .field-accent[data-type=find]{width:16px;bottom:80%;left:80%}
+#view.field .walker:has(.field-accent) .talk-mark,#view.field :is(.quest-focus,.interact-ready,.trail-empty) .field-accent,.frame:not(:has(#panel[data-kind=field])) #view.field :is(.field-accent,.talk-mark),.frame:has(.skills) #view .field-accent{display:none}
+#view.field .quest-gem{filter:drop-shadow(0 1px 1px #201629) drop-shadow(0 0 3px #ffcf72)}
+@media(prefers-reduced-motion:no-preference){
+ #view.field .field-accent[data-type=find] svg{animation:waystar 2s ease-in-out infinite alternate}
+}
+.frame:has(#view.field) button:is(#skills-toggle,#quest-toggle){
+ min-height:44px;border-radius:7px;border:1px solid #efc47b;box-shadow:inset 0 0 0 2px #47394a,0 2px 3px #1b111760;
+ background:linear-gradient(#30354e,#161c34);color:#fff0cc
+}
+.frame:has(#view.field) button#quest-toggle[aria-expanded=true]{background:linear-gradient(#fff4d6,#efc989);box-shadow:inset 0 0 0 2px #a46838,0 2px 3px #1b111760;color:#301c26}
+.frame #view.field .badge{border-radius:4px 4px 10px 4px;background:linear-gradient(#fff2d8,#f4d294);color:#392331;text-shadow:none;border-color:#885132}
+.frame #view.field .nearby{background:linear-gradient(110deg,#492333f7,#181933ee);color:#ffedc3;border:1px solid #db9f5d;border-left:4px solid #ed8954;border-radius:5px;box-shadow:0 2px 4px #271a2866;padding:5px 9px}
+.frame #panel[data-kind=field].field-brief h2{display:none}
+.frame #panel[data-kind=field].field-brief p{margin:0}
+.frame #panel[data-kind=field].field-brief:not(.compact-field){border-radius:7px;background:linear-gradient(110deg,#1c2037f5,#17223af5)}
+.frame #view.field .field-prompt{border-radius:7px;box-shadow:0 2px 0 #412232,0 3px 6px #1f132945}
+.field-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:14px;color:#f4d39a}
+.field-key>span{display:inline-flex;align-items:center;gap:5px}
+.field-key svg{width:17px;height:17px}
+#view.field .field-discovery,#view.field .cart-pin{aspect-ratio:1}
+#view.field .field-discovery>.road-art,#view.field .trail-find>.glimmer,#view.field .cart-pin>svg,#view.field .fire:after{display:none}
+#view.field .fire{width:4.8%;aspect-ratio:1;background:none;animation:none;filter:drop-shadow(0 0 5px #ffb74b)}
+#view.city-scene .city-desk.field-furnishing{background:none;padding:0}
+#view.field .field-sheen:not(.quest-focus){filter:drop-shadow(0 0 2px #ffedb1)}
+#view.field .field-furnishing[data-fixture=lamp]>.field-tile{filter:drop-shadow(0 0 4px #ffad4b)}
+@media(orientation:landscape) and (max-height:500px){
+ html body .frame:not(.panel-left) #view.field[data-area=saltVillage]~#panel[data-kind=field]{right:calc(95px + env(safe-area-inset-right))!important;left:auto!important}
+ html body .frame:has(#view.field.salt-scene):has(#panel[data-kind=field]) .toast{top:auto;bottom:calc(5px + var(--n,0)*36px);left:50%;max-width:85%;pointer-events:none}
+}
+.frame:not(:has(#panel[data-kind=field])) #view.field .field-accent,.frame:has(.skills) #view.field .field-accent{display:none}
