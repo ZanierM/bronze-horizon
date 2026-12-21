@@ -174,7 +174,7 @@ function setupConcord(f){
  if(f.area==='cTower'){
   if(!s.towerward)fight('towerward',40,'bellward','The rope guard','Two wardens defend the rope in alternating ranks.');
   else if(!s.hale)fight('gatebell',66,'hale','Hale and the Gate Bell','The great bell moves before anyone pulls.');
-  else spot(69,s.choice?'Look west from the tower':'Take the Gate Bell rope',s.choice?cityEnding:cityChoice);
+  else spot(69,s.choice?'Western road · Frostbell':'Take the Gate Bell rope',s.choice?cityEnding:cityChoice);
  }
 }
 function crewScene(){
@@ -210,7 +210,7 @@ function finishCity(choice){
  ],()=>{citySave({choice,done:true});hearRumour('frostbell');hearRumour('glasswind');cityEnding()}))}
 function cityEnding(){
  cancelAnimationFrame(raf);held.clear();mode='card';score.theme('sailing');screen('city-ending');
- controls('Act I · The Answering Towers','The western road',city().choice==='open'?'Behind them the gate stands open. Ahead lies the first frost on the inland road.':'Behind them the supper bell rings. Ahead, beyond the hills, another tower answers late.',[['Explore Concord',()=>openField('cTower',55)],['World map',()=>showWorldMap(cityEnding)],['Title screen',title]]);
+ controls('Act I · The Answering Towers','The western road',city().choice==='open'?'Behind them the gate stands open. Ahead lies the first frost on the inland road.':'Behind them the supper bell rings. Ahead, beyond the hills, another tower answers late.',[['Frostbell Peaks',Frost.depart],['Explore Concord',()=>openField('cTower',55)],['World map',()=>showWorldMap(cityEnding)],['Title screen',title]]);
 }
 
 // Each encounter introduces one part of the final score before the tower fight.
@@ -417,4 +417,3 @@ function applyCapstoneHit(c,H,f,dmg,lines){
   const n=gust?Math.ceil(dmg/2):dmg;other.hp=other.show=Math.max(0,other.hp-n);numberAt(other.uid,'−'+n);if(!other.hp)foeDown(other);
  }
 }
-bootGame();

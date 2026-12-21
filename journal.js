@@ -36,6 +36,7 @@ function roadNotes(save,area){
   if(d.ledger&&!d.valveOrder&&!d.engine)job('dVaults','Copy the valve order beside the reading desk.');
  }
  if(CONCORD.includes(area)&&c.bunk==='ledger')job('cFoundry','Give Jem his letter near the furnace.');
+ Frost.notes(save.frostbell,note,job);
  return {story,jobs};
 }
 function openRoadBook(fromTitle=false,catchUp=false){

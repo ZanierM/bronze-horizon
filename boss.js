@@ -10,8 +10,10 @@ const BossView=(()=>{
   wolf:['#ebaa88','M1 1l8 6 3-3 3 3 8-6-3 11 2 4-5-1-5 8-5-8-5 1 2-4z','M5 9l5 2v2l-4-1zM19 9l-5 2v2l4-1z'],
   beetle:['#a5dfbb','M5 2l5 3h4l5-3-2 5 5 5-2 8-8 3-8-3-2-8 5-5z','M6 10h12v2H6zM11 12h2v9h-2z']
  };
+ designs.frost=designs.engine;
  designs.hunt=designs.sentinel;
  function identity(c){
+  if(c.key==='frost'&&c.boss)return 'frost';
   if(c.key==='hunt'&&c.boss)return 'hunt';
   if(c.key==='greyback'||c.key==='vale'&&c.kind==='wolf')return 'wolf';
   if(c.key==='sluiceShell'||c.warden)return 'beetle';
@@ -63,7 +65,8 @@ const BossView=(()=>{
   }
   const info=document.createElement('p');
   info.textContent=choosing?'Choose a target, then confirm on the battlefield.':c.earlyResolved?'Enemies have already acted this round.':'Enemy actions follow the order shown. Select an attack to choose a target.';
-  if(c.key==='hunt')info.textContent=Hunts.advice(c);
+  if(c.key==='frost')info.textContent=Frost.advice(c);
+  else if(c.key==='hunt')info.textContent=Hunts.advice(c);
   else if(c.advice)info.textContent=c.advice;
   list.append(info);
   for(const f of visibleFoes(c)){
@@ -88,7 +91,7 @@ const BossView=(()=>{
    hud.style.setProperty('--accent',designs[k][0]);
    const main=c.quietHUD?(focused||live[0]):base;
    if(main===base){
-    if(['hunt','bell','engine','quell','sentinel','harrow'].includes(k)){
+    if((k==='frost'&&c.kind==='surveyor')||['hunt','bell','engine','quell','sentinel','harrow'].includes(k)){
      card.classList.add('half-mark');
      const line=document.createElement('i');line.className='half-notch';line.setAttribute('aria-hidden','true');card.append(line);
     }

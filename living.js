@@ -5,6 +5,7 @@ const LivingWorld=(()=>{
  let frame,active;
  // Time progresses at area crossings. Menus, reloads and retries never advance it.
  function conditions(a){
+  if(PEAKS.includes(a))return {evening:a==='fCourt',indoors:a==='fRopes'||a==='fBelow',rain:false,coast:false};
   const step=state.crossings||0,city=CONCORD.includes(a),coast=SALTMERE.includes(a);
   const indoors=['tollhouse','dGallery','dPipes','dVaults','dEngine','cHall','cFoundry'].includes(a);
   const evening=city?curfew():step%6>=3;
@@ -17,6 +18,7 @@ const LivingWorld=(()=>{
  }
  function report(a){
   const {evening,rain,indoors}=conditions(a);
+  if(PEAKS.includes(a)&&!indoors)return (evening?'Sunset':'Daylight')+(state.clearSky?' · Clear':' · Light snow');
   const light=evening?'Evening':'Daylight';
   return light+' · '+(indoors?'Sheltered':rain?'Showers':'Fair skies');
  }
@@ -281,6 +283,11 @@ const LivingWorld=(()=>{
     if(!night)stroll('shift-walker','city-carter-steps',rain?51:48,rain?59:69,67,14,rain?12:21,5);break;
    case 'cFoundry':for(const x of [33,42,49]){flame(x,43,4);vapour(x,37,-5,true)}break;
    case 'cHall':dust(12,19,40,55);dust(65,16,25,40);break;
+   case 'fPost':vapour(10,61,8,true);glints(80,38,8,15,4,gold);break;
+   case 'fRopes':dust(24,26,51,47);break;
+   case 'fSpan':glints(42,68,16,5,5,gold);break;
+   case 'fBelow':glints(78,11,16,32,8,gold);break;
+   case 'fCourt':glints(75,21,10,25,6,gold);break;
    case 'cTower':flame(10,53,2);flame(26,53,2);birds(42,14,34);cloud(35,5,32);break;
   }
   if(!state.clearSky){
@@ -309,6 +316,13 @@ const LivingWorld=(()=>{
      rect(x,Y(16+52*noise(i+7))+6*Math.sin(i+t),a==='sky'?14:3,1,a==='sky'?'#fffffd59':'#ffe997bd')
     }
    });
+   if(PEAKS.includes(a)&&!indoors)effects.push(t=>{
+    for(let i=0;i<66;i++){
+     const p=(noise(i)+t*(.052+.09*noise(i+14)))%1;
+     const x=(W*noise(i+11)+W-p*69+Math.sin(i+t)*6)%W;
+     rect(x,p*H,1+i%2,1+i%2,p<.85?'#ffffffc2':'#d2ecff75')
+    }
+   });
    const wash=ctx.createLinearGradient(0,0,0,H);
    wash.addColorStop(0,evening?'#28205b68':rain?'#34447544':'#ffe49c12');
    wash.addColorStop(.56,evening?'#da6a393c':rain?'#4c669332':'#ffd68409');
@@ -323,7 +337,7 @@ const LivingWorld=(()=>{
      if(p>.94)rect(x,Math.round(H*(.72+.24*noise(i+8))),4,1,'#edfaffaa');
     }
    });
-   if(!indoors&&!rain&&evening){
+   if(!indoors&&!rain&&evening&&!PEAKS.includes(a)){
     effects.push(t=>{
      for(let i=0;i<13;i++){
       const x=W*noise(i+13)+Math.cos(t+i)*10,y=H*(.47+.38*noise(i+6))+Math.sin(t*.7+i)*6;

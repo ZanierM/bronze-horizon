@@ -17,7 +17,9 @@ const CH3=['grain','roadwolf','harrow','ch3end'];
 const SALTMERE=['saltCliff','saltVillage','saltFlats','saltHarbour','saltLight'];
 const DROWNED=['dChannel','dGallery','dPipes','dVaults','dEngine'];
 const CONCORD=['cStair','cRow','cFoundry','cHall','cTower'];
+const PEAKS=['fPost','fSpan','fRopes','fBelow','fCourt'];
 const ACT1=[...SALTMERE,...DROWNED,...CONCORD];
+const REGIONS=[...ACT1,...PEAKS];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 // Never replace unreadable progress with a blank adventure on startup.
 let saveSlot=key,saveWarning='',saveBlocked=false;
@@ -25,8 +27,8 @@ function readAdventure(raw){
  if(raw===null)return fresh();
  try{
   const s=JSON.parse(raw);
-  if(!s||!['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...ACT1].includes(s.scene))return null;
-  for(const name of ['skills','v','saltmere','drowned','concord','position','seen','tech']){
+  if(!s||!['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...REGIONS].includes(s.scene))return null;
+  for(const name of ['skills','v','saltmere','drowned','concord','frostbell','position','seen','tech']){
    const v=s[name];if(v!=null&&(typeof v!=='object'||Array.isArray(v)))return null;
   }
   for(const list of [s.xpGot,s.party,s.lineup,...Object.values(s.skills||{})])
@@ -79,7 +81,7 @@ function showSaveWarning(){
  warn.className='save-warning';warn.setAttribute('role','status');warn.textContent=saveWarning;
  panel.querySelector('.actions').before(warn);
 }
-function screen(bg,label=''){LivingWorld.stop();clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=ACT1.includes(state.scene)?'ACT I':CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';delete view.dataset.area;view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
+function screen(bg,label=''){LivingWorld.stop();clearOrder();view.parentElement.querySelector('.camp-dim')?.remove();if(bg==='mill'&&!state.v?.wheel)bg='millDry';view.style.removeProperty('--cam');view.style.transition='';view.onpointerdown=view.onpointermove=view.onpointerup=view.onpointercancel=null;view.onclick=null;document.querySelector('header small').textContent=PEAKS.includes(state.scene)?'ACT II · FROSTBELL':ACT1.includes(state.scene)?'ACT I':CH3.includes(state.scene)?'PROLOGUE · PART III':['sky','warden','sentinel','beacon'].includes(state.scene)?'PROLOGUE · PART II':'PROLOGUE · PART I';clearInterval(walkTimer);stats.className='';stats.replaceChildren();view.className='view';delete view.dataset.area;view.style.backgroundImage='url('+art[bg]+')';view.parentElement.style.setProperty('--scene-art',view.style.backgroundImage);view.innerHTML=label?'<span class="badge">'+label+'</span>':'';hint.textContent='Tab + Enter or tap to choose'}
 function frameChapter(){
  const title=view.querySelector('.title.end');
  if(!title||mode!=='card')return;
@@ -109,6 +111,7 @@ const needs={village:['plaza','townSteps','maraSteps','maraFace','rowanFace','br
 function gate(keys,fn){const miss=keys.filter(k=>!loaded[k]);if(!miss.length)return fn();cancelAnimationFrame(raf);held.clear();mode='loading';panel.className='';panel.innerHTML='<p>Loading…</p>';Promise.all(miss.map(load)).then(fn)}
 function title(){gate(['opening'],titleNow)}
 function titleChapter(){
+ if(PEAKS.includes(state.scene))return ['Act II · Frostbell Peaks',areas[state.scene].name];
  if(CONCORD.includes(state.scene))return ['Act I · Concord',areas[state.scene]?.name||'Concord'];
  if(DROWNED.includes(state.scene))return ['Act I · The Answering Towers',state.drowned?.done?'East along the causeway':areas[state.scene].name];
  if(SALTMERE.includes(state.scene))return ['Act I · The Answering Towers',state.saltmere?.done?'The Drowned Station awaits':areas[state.scene].name];
@@ -153,13 +156,14 @@ function routeLinks(){const v=state.v||{},s=state.saltmere||{};return [
  ['saltHarbour','saltFlats','Head west to the Salt Flats',1],
  ['saltLight','saltHarbour','Head west back to the harbour',1],
  ['saltLight','dChannel','Sail with Brine from the end of the breakwater',s.done],
- ...(typeof concordRoutes==='function'?concordRoutes():[]),...(typeof drownRoutes==='function'?drownRoutes():[])].filter(l=>l[3])}
+ ...Frost.routes(),...(typeof concordRoutes==='function'?concordRoutes():[]),...(typeof drownRoutes==='function'?drownRoutes():[])].filter(l=>l[3])}
 // The first step of the shortest open route between two areas (the main road first when routes tie).
 function routeStep(from,to){if(from===to)return null;const links=routeLinks(),seen=new Set([from]);let q=[[from,null]];
  while(q.length){const next=[];for(const [a,first] of q)for(const [x,y,text] of links)if(x===a&&!seen.has(y)){const step=first||text;if(y===to)return step;seen.add(y);next.push([y,step])}q=next}
  return null}
 // The current objective: the area it's in, what to do there (here), and the same in a few words for elsewhere (goal).
 function objective(){const v=state.v||{},s=state.saltmere||{};
+ if(state.concord?.done)return Frost.objective();
  if(state.concord?.arrived&&typeof concordObjective==='function')return concordObjective();
  if(state.drowned?.arrived&&typeof drownObjective==='function')return drownObjective();
  if(s.arrived){const here=saltGoal(),at=(area,goal,h=here)=>({area,goal,here:h});
@@ -196,7 +200,7 @@ for(const [name,top] of Object.entries({greyback:.20,sluice:.26,thorn:.23,sunwar
  FRAME_OF[name+'-0']=name;
  for(let i=0;i<4;i++)art[name+'-'+i]='assets/frames/'+name+'-'+i+'.webp';
 }
-const AREAS_WALKED=['village','cartroad','riverside','tollhouse','pond','mill','sky','grain',...ACT1],SCENE_AREA={warden:'sky',sentinel:'sky',beacon:'sky',roadwolf:'grain',harrow:'grain',ch3end:'grain'};
+const AREAS_WALKED=['village','cartroad','riverside','tollhouse','pond','mill','sky','grain',...REGIONS],SCENE_AREA={warden:'sky',sentinel:'sky',beacon:'sky',roadwolf:'grain',harrow:'grain',ch3end:'grain'};
 function partyArea(){if(mode==='field'&&field?.area)return field.area;const p=state.position?.area,s=SCENE_AREA[state.scene]||state.scene;return AREAS_WALKED.includes(p)?p:AREAS_WALKED.includes(s)?s:null}
 // The guidance itself: {text} for the Quest panel, plus the area and the step for the Continue line.
 function guide(area=partyArea()){try{const o=objective(),step=area&&area!==o.area?routeStep(area,o.area):null;
@@ -365,7 +369,7 @@ let field=null,raf=0,held=new Set();
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function persistField(){if(mode==='field'&&field){state.position={area:field.area,x:field.x,y:field.y};save()}}
 window.addEventListener('pagehide',persistField);
-function resume(){if(ACT1.includes(state.scene))return openField(state.scene);if(state.scene==='vbattle'){const K=VKINDS[state.vbKind]||VKINDS.milljaw;if(!state.v[K.flag])return startVale(state.vbKind||'milljaw');state.position={area:K.back[0],x:K.back[1],y:K.back[2]};state.scene=K.back[0]}if(state.scene==='village'&&!state.v.intro)return newGame();if(VALE.includes(state.scene))return openField(state.scene);if(CH3.includes(state.scene)){state.ch3=true;if(state.scene==='roadwolf')return startRoad('wolf');if(state.scene==='harrow')return startRoad('harrow');if(state.scene==='ch3end')return chapterThreeEnd();return openField('grain')}
+function resume(){if(REGIONS.includes(state.scene))return openField(state.scene);if(state.scene==='vbattle'){const K=VKINDS[state.vbKind]||VKINDS.milljaw;if(!state.v[K.flag])return startVale(state.vbKind||'milljaw');state.position={area:K.back[0],x:K.back[1],y:K.back[2]};state.scene=K.back[0]}if(state.scene==='village'&&!state.v.intro)return newGame();if(VALE.includes(state.scene))return openField(state.scene);if(CH3.includes(state.scene)){state.ch3=true;if(state.scene==='roadwolf')return startRoad('wolf');if(state.scene==='harrow')return startRoad('harrow');if(state.scene==='ch3end')return chapterThreeEnd();return openField('grain')}
  if(state.scene==='sentinel'||state.scene==='warden')state.mage=true; if(state.scene==='warden')return startEncounter(false,true); if(state.scene==='sentinel')return startEncounter(true);
  if(state.scene==='upgrade')return upgrade();
  const area=state.scene==='village'?'village':state.scene==='mill'||state.scene==='ending'?'mill':'sky';
@@ -427,6 +431,7 @@ function useSpot(f,s){
   f.face=Math.sign(s.x-f.x);f.heading=1;
   place(f.hero,f.x,f.y,f.face,1,1);
  }
+ if(f.peakPeople)giveSpeakerSpace(f,false);
  (state.seen??={})[f.area+'|'+s.label]=1;
  save();
  if(/ledger|notice|order|letter/i.test(s.label))sfx('page');
@@ -487,6 +492,7 @@ function talkMarks(f=field){
 function fieldText(message=''){
  const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)useSpot(f,current)}]]:[];
  updateFieldPrompt(f);
+ if(PEAKS.includes(f.area))return Frost.text(f,message,spot);
  if(CONCORD.includes(f.area))return concordFieldText(f,message,spot);
  if(DROWNED.includes(f.area))return drownFieldText(f,message,spot);
  if(SALTMERE.includes(f.area))return saltFieldText(f,message,spot);
@@ -533,6 +539,7 @@ function openFieldNow(area,edge=null,msg=''){
   f.npc.insertAdjacentHTML('beforeend','<i class="parcel-star" aria-hidden="true">◆</i>');
  }
  if(SALTMERE.includes(area))setupSalt(f);
+ if(PEAKS.includes(area))Frost.setup(f);
  if(CONCORD.includes(area))setupConcord(f);
  if(DROWNED.includes(area))setupDrowned(f);
  if(area==='grain')setupGrain(f);if(VALE.includes(area))setupVale(f);
@@ -578,7 +585,7 @@ function openFieldNow(area,edge=null,msg=''){
  view.onpointerup=e=>{if(e.pointerId!==f.drag)return;f.drag=null;if(f.steering){f.target=f.next=f.tapSpot=null;f.vx=f.vy=0}else {
   if(area==='village')aimAtVillager(f,e);
   if(VALE.includes(area)&&!f.tapSpot)aimAtProp(f,e);
-  if(ACT1.includes(area)||area==='sky'||area==='grain')aimAtFieldObject(f,e);
+  if(REGIONS.includes(area)||area==='sky'||area==='grain')aimAtFieldObject(f,e);
   FieldArt.aim(f,e);
   if(f.tapSpot&&!f.next&&area!=='riverside')approachSpot(f,f.tapSpot);
   const end=f.next || f.target;
@@ -710,7 +717,7 @@ function townFloor(x){
  return {back:39+left*13+right*3,front:91-left*13-right*27}
 }
 // Edges without an exit stop the party while the whole figure is still on the stage.
-function edgeOpen(f,side,y){if(SALTMERE.includes(f.area))return !!saltExit(f.area,side);if(CONCORD.includes(f.area))return !!concordExit(f.area,side);if(DROWNED.includes(f.area))return !!drownExit(f.area,side);if(VALE.includes(f.area))return !!valeExit(f,side<0?0:100,y);if(f.area==='grain'||f.area==='sky')return side<0||(f.area==='sky'?!!state.ended:!!state.mark);return false}
+function edgeOpen(f,side,y){if(PEAKS.includes(f.area))return !!Frost.exit(f.area,side);if(SALTMERE.includes(f.area))return !!saltExit(f.area,side);if(CONCORD.includes(f.area))return !!concordExit(f.area,side);if(DROWNED.includes(f.area))return !!drownExit(f.area,side);if(VALE.includes(f.area))return !!valeExit(f,side<0?0:100,y);if(f.area==='grain'||f.area==='sky')return side<0||(f.area==='sky'?!!state.ended:!!state.mark);return false}
 function keepOnStage(f,nx){
  const half=f.hero.offsetHeight*.32/view.clientWidth*100;
  if(nx<half&&nx<f.x&&!edgeOpen(f,-1,f.y))return Math.min(f.x,half);
@@ -746,6 +753,7 @@ function tick(now){
  if(f.area==='grain')nx=Math.min(nx,grainLimit());
  if(f.area==='riverside')nx=riverX(f,nx);
  if(f.area==='saltFlats'&&!salt().northDry&&nx>43){nx=43;f.target=null;f.vx=0}
+ if(f.area==='fBelow'&&!state.frostbell?.service&&nx>48){nx=48;f.target=f.tapSpot=null;f.vx=0}
  let alertWolf=false;
  if(f.wolf&&(f.wolf.naturalWidth||f.wolf.classList.contains('walker'))){
   const box=view.getBoundingClientRect(),wolf=f.wolf.getBoundingClientRect(),body=f.hero.getBoundingClientRect();
@@ -832,6 +840,7 @@ function tick(now){
   if(state.mark&&nx>94.5)return state.ch3done?enterSaltmere():chapterThreeEnd();
  }
  if(SALTMERE.includes(f.area)&&saltTick(f,engage))return;
+ if(PEAKS.includes(f.area)&&Frost.tick(f,engage))return;
  if(CONCORD.includes(f.area)&&concordTick(f,engage))return;
  if(DROWNED.includes(f.area)&&drownTick(f,engage))return;
  if(VALE.includes(f.area)&&valeTick(f,nx,ny,engage))return;
@@ -916,12 +925,12 @@ function giveSpeakerSpace(f,moving){
  companion?.style.removeProperty('--aside');
  if(moving)return;
  const s=spotAt(f,f.x,f.y),el=s&&spotAnchor(s);
- const neighbours=f.npcs.map(node=>({
+ const neighbours=(f.peakPeople?f.npcs.concat(f.peakPeople):f.npcs).map(node=>({
   node,x:parseFloat(node.style.getPropertyValue('--walk-x')),y:parseFloat(node.style.getPropertyValue('--walk-y'))
  }));
  const blocked=(x,y,skip)=>neighbours.some(n=>n.node!==skip&&Math.abs(n.x-x)<(stageParty?5.6:3.8)&&Math.abs(n.y-y)<11);
- const stageParty=CONCORD.includes(f.area)||VALE.includes(f.area)||['sky','grain'].includes(f.area);
- const gap=stageParty?clamp(f.hero.offsetHeight/view.clientWidth*57,5.6,7):4.6;
+ const stageParty=PEAKS.includes(f.area)||CONCORD.includes(f.area)||VALE.includes(f.area)||['sky','grain'].includes(f.area);
+ const gap=f.peakPeople?7.4:stageParty?clamp(f.hero.offsetHeight/view.clientWidth*57,5.6,7):4.6;
  const speaker=neighbours.find(n=>n.node===el)||
   (stageParty&&neighbours.find(n=>!n.node.classList.contains('festival-guest')&&Math.abs(n.x-f.x)<gap&&Math.abs(n.y-f.y)<11));
  if(speaker&&stageParty){
@@ -1226,7 +1235,7 @@ const TALKS=[
 // A talk with a third entry waits until that test passes (both heroes have joined).
 function campTalk(){const seen=state.talks??=[];const ready=k=>!TALKS[k][2]||TALKS[k][2]();
  const i=TALKS.findIndex((_,k)=>!seen.includes(k)&&ready(k));const k=i<0?(seen.length?seen.at(-1):0):i;
- const inn=typeof ACT1!=='undefined'&&ACT1.includes(field?.area),mess=field?.area==='dGallery';
+ const inn=typeof ACT1!=='undefined'&&REGIONS.includes(field?.area),mess=field?.area==='dGallery';
  say(TALKS[k][1],()=>{if(!seen.includes(k))seen.push(k);save();campMenu(i<0?(mess?'Everyone has talked. The lamps hiss over the long table.':inn?'Everyone has talked. The inn fire crackles.':'Everyone has talked. The fire crackles.'):TALKS[k][0]+(mess?' talked over supper at the Keepers’ Mess.':inn?' talked over supper at the inn.':' talked by the fire.'))})}
 function campMastery(){mode='camp';controls('Camp · Mastery','Mastery spar: the road wolf',(state.steady?'Already mastered. ':'')+'The road wolf is back, angrier: 130 HP and a frenzy that makes everyone bleed. Win for Steady Hands: every hero’s skill recharges a turn faster.',[['Spar',()=>startRoad('wolf',false,true)],['Back',()=>campMenu()]])}
 const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];

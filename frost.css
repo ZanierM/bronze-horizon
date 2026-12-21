@@ -1,0 +1,34 @@
+.peak-field .frost-person{margin-left:var(--aside,0%);pointer-events:none;filter:drop-shadow(0 3px 2px #27130980)}
+.peak-battle img.unit[data-k=echo]{filter:hue-rotate(32deg) brightness(1.22)}
+html body .frame #view#view.peak-battle img.unit:is(#unit-fr0,#unit-fr1){max-width:30%!important;object-fit:contain;object-position:center bottom;width:auto!important}
+@media(orientation:portrait){
+ html body .frame #view#view.peak-battle{background-size:auto 150%!important;background-position:center var(--hunt-y)!important;background-repeat:no-repeat!important}
+ html body .frame #view#view#view.peak-battle img.unit:is(#unit-1,#unit-3){bottom:14%!important}
+ html body .frame #view#view#view.peak-battle img.unit:is(#unit-0,#unit-2){bottom:23%!important}
+ html body .frame #view#view#view.peak-battle img.unit#unit-fr0{bottom:15%!important;left:65%!important}
+ html body .frame #view#view#view.peak-battle img.unit#unit-fr1{bottom:23%!important;left:85%!important}
+}
+.peak-field .peak-light{border-radius:50%;background:#fff6ac;box-shadow:0 0 4px #fe9c26,0 0 12px 5px #ffb33c;outline:1px solid #7a4212}
+.peak-field .peak-light.dark{background:#273555;box-shadow:none}
+html body .frame #view#view.peak-battle img.unit:is(#unit-fr0,#unit-fr1){height:var(--peak-h,29%)!important;max-width:24%!important}
+.peak-battle [data-k=drum]{--peak-h:20%}
+.peak-battle [data-k=caller],.peak-battle [data-k=echo]{--peak-h:23%}
+.peak-battle [data-k=hart]{--peak-h:36%}
+html body .frame #view#view.peak-battle:is(.peak-weight,.peak-cairn,.peak-drift) img.unit#unit-fr0{max-width:35%!important}
+@media(max-height:360px) and (orientation:landscape){
+ html body .frame #view#view.peak-battle img.unit#unit-fr1{max-height:23%!important}
+ .peak-battle [data-k=hart]{--peak-h:32%}
+}
+@media(orientation:portrait){
+ html body .frame #view#view#view.peak-battle img.unit#unit-fr1{max-width:19%!important;left:87%!important}
+ html body .frame #view#view#view.peak-battle:is(.peak-weight,.peak-cairn,.peak-drift) img.unit#unit-fr0{left:74%!important}
+}
+.peak-field .frost-person.interact-ready{filter:drop-shadow(0 0 3px #ffe296)}
+/* The pass has a low road. Keep conversations above the actors. */
+.frame:has(#view.peak-field) #panel[data-kind=dialog]{top:max(23px,env(safe-area-inset-top));bottom:auto;overflow:visible}
+.frame:has(#panel[data-kind=dialog]) #view.peak-field :is(.badge,.nearby,.quest-gem,.interact-prompt){visibility:hidden}
+.frame:has(#view.peak-field) .bellcap{top:46%;font-size:clamp(14px,4vh,25px)}
+@media(max-height:400px){
+ .frame:has(#view.peak-field) #panel[data-kind=dialog]:not(.advance-line) p{font-size:15px}
+ .frame:has(#view.peak-field) #panel[data-kind=dialog] .actions button:not(.dialog-advance){font-size:14px;min-height:40px}
+}

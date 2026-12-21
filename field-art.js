@@ -29,6 +29,7 @@ const FieldArt=(()=>{
   const v=state.v,s=state.saltmere||{},d=state.drowned||{},c=state.concord||{};
   const at=x=>f.spots.find(o=>o.x===x&&(!o.when||o.when())&&!o.el?.classList.contains('trail-find'));
   const foe=k=>f.foes?.find(o=>o.kind===k);
+  if(PEAKS.includes(f.area)){const o=Frost.objective();return o.area===f.area?(foe(o.id)||at(o.x)):null}
   switch(f.area){
    case 'village':return !state.joined?{el:f.npc,x:76,y:52}:v.tooth&&v.flour&&v.bridge&&!v.end?at(76):null;
    case 'pond':return !v.wagon?at(24):null;

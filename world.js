@@ -11,7 +11,7 @@ const PLACES = {
  saltmere:  {name: 'Saltmere Coast',    x: 533, y: 402, note: 'White cliffs, salt flats and a fishing harbour on the Salt Sea.'},
  drowned:   {name: 'The Drowned Station', x: 701, y: 519, note: 'A sunken bronze roof in the bay. Wren’s marks point there.'},
  glasswind: {name: 'Glasswind Steppe',  x: 638, y: 143, note: ''},
- frostbell: {name: 'Frostbell Peaks',   x: 365, y: 92,  note: ''},
+ frostbell: {name: 'Frostbell Peaks',   x: 365, y: 92,  note: 'The mountain watch answers only when the crossing is clear.'},
  concord:   {name: 'Concord',           x: 820, y: 262, note: ''},
  cinder:    {name: 'Cinder Marches',    x: 910, y: 121, labelX: 877, note: ''},
  mirewood:  {name: 'The Mirewood',      x: 118, y: 490, note: ''}
@@ -29,7 +29,7 @@ const RUMOURS = {
 const heard = id => !!state.heard?.[id];
 function visited(id) {
  const s = state.saltmere;
- return {vale: true, concord: !!state.concord?.arrived, gate: !!state.ch2, grain: !!state.ch3, saltmere: !!s?.arrived, drowned: !!state.drowned?.arrived}[id] ?? false;
+ return {vale: true, frostbell:!!state.frostbell?.arrived, concord: !!state.concord?.arrived, gate: !!state.ch2, grain: !!state.ch3, saltmere: !!s?.arrived, drowned: !!state.drowned?.arrived}[id] ?? false;
 }
 // Known without a rumour: Wren's chalk mark names the Drowned Station at the end of the Prologue.
 const known = id => visited(id) || heard(id) || (['saltmere', 'drowned'].includes(id) && !!(state.ended || state.saltmere?.arrived));
@@ -37,6 +37,7 @@ function placeHere() {
  return regionFor(chartArea());
 }
 function regionFor(a=''){
+ if (PEAKS.includes(a))return 'frostbell';
  if (CONCORD.includes(a)) return 'concord';
  if (typeof DROWNED !== 'undefined' && DROWNED.includes(a)) return 'drowned';
  if (a.startsWith('salt')) return 'saltmere';
@@ -78,7 +79,7 @@ function routeLegend(area){
  return '<span class="route-line">'+chartIcon(false)+'Here · '+(areas[area]?.name||PLACES[regionFor(area)].name)+'</span>'+
  (goal?'<span class="route-line">'+chartIcon(true)+'Quest · '+(destination||'Uncharted road')+'</span>':'')
 }
-const chartNames={saltmere:'Coast map',concord:'City chart',drowned:'Station chart'};
+const chartNames={frostbell:'Peaks map',saltmere:'Coast map',concord:'City chart',drowned:'Station chart'};
 function goalChart(){
  const region=regionFor(chartGoal());
  return chartNames[region]&&visited(region)?region:'world'
@@ -192,7 +193,7 @@ function coastPlaceText(id) {
 
 function mapBody() {
  const here = PLACES[placeHere()].name;
- const next = state.concord?.arrived ? concordObjective().here : state.drowned?.done ? 'The causeway runs east from the station to Concord.' :
+ const next = state.concord?.done ? Frost.objective().here : state.concord?.arrived ? concordObjective().here : state.drowned?.done ? 'The causeway runs east from the station to Concord.' :
   state.drowned?.arrived ? 'Wren’s trail runs through the Drowned Station.' :
   state.saltmere?.done ? 'Brine’s crossing is charted.' :
   state.saltmere?.mark3 ? 'Wren’s trail leads across the bay.' :
@@ -211,7 +212,7 @@ function showWorldMap(done, travel = null, chart='world') {
  const layer = document.createElement('div'); layer.className = 'world-map'; layer.innerHTML = mapSVG(travel); fr.append(layer);
  const draw=()=>{
   layer.classList.toggle('world-map-coast',chart==='saltmere');
-  layer.innerHTML=chart==='world'?mapSVG():chart==='saltmere'?coastSVG():districtSVG(chart==='concord');
+  layer.innerHTML=chart==='world'?mapSVG():chart==='saltmere'?coastSVG():chart==='frostbell'?Frost.chart():districtSVG(chart==='concord');
  };
  if(chart!=='world')draw();
  const close = () => {
