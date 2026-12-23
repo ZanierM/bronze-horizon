@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const URL=process.env.GAME_URL||'http://localhost:8123/index.html';
 const SHOTS=require('path').join(__dirname,'shots')+'/';require('fs').mkdirSync(SHOTS,{recursive:true});
 async function boot(opts={}){
- const browser=await chromium.launch();
+ const browser=await chromium.launch(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {});
  const ctx=await browser.newContext(opts.device||{viewport:{width:1280,height:800}});
  const page=await ctx.newPage();const errors=[];
  page.on('pageerror',e=>errors.push('pageerror: '+e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' ')));

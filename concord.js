@@ -95,12 +95,66 @@ function concordCamp(msg=''){
  ['Party',campParty],['Skills',()=>openSkills(null,true,()=>concordCamp())],['Techniques',()=>campTech()],['Talk',concordTalk],
  [curfew()?'Wait for day':'Wait for curfew',changeShift],['Keepsakes',()=>keepsakeMenu(concordCamp)],['Map',()=>showWorldMap(concordCamp)],['Leave',leaveCamp]]);Company.home();
 }
+function supperScenes(){
+ const scenes=[
+  ['spoon','Mara and Brine',[
+   ['Brine','Have you got a minute to straighten this spoon?'],
+   ['Mara','That bend took somebody a good ten minutes with a vice.'],
+   ['Brine','My father. He used to hook it over the rim so it wouldn’t slide into the soup at sea.'],
+   ['Mara','How long have you been eating round that crack?'],
+   ['Brine','Two winters.'],
+   ['Mara','I can mend the crack and leave the bend.'],
+   ['Brine','I was hoping you’d say that.']]],
+  ['letter','Rowan and Tessa',[
+   ['Tessa','How much to get a letter back to Aster?'],
+   ['Rowan','Depends on the weight.'],
+   ['','Tessa slides a single folded sheet across the table.'],
+   ['Rowan','You’ve written “I’m well” on both sides.'],
+   ['Tessa','My mother turns the page over when she thinks I’m keeping something from her.'],
+   ['Rowan','Room for a postscript? I saw you eat two bowls of stew.'],
+   ['Tessa','Three. Give me the pen.']]],
+  ['beat','Ilyan and Mara',[
+   ['','Ilyan taps two low notes on his cup. Mara catches his hand before the third.'],
+   ['Ilyan','Sorry. I didn’t know I was doing it.'],
+   ['Mara','Try the handle.'],
+   ['','The handle gives a dull little clunk. Mara answers with two quick taps on the stove.'],
+   ['Ilyan','That’s the dance they play at the mill.'],
+   ['Mara','You owe me a turn. You spent the whole festival up that tower.'],
+   ['Ilyan','Move the bench.']]]
+ ];
+ if(salt().recruit==='pell')scenes.push(['heel','Pell and Tessa',[
+  ['Pell','You always leave the heel. Bad tooth?'],
+  ['Tessa','I save it for the walk home after a long shift.'],
+  ['Pell','Your bed’s upstairs.'],
+  ['Tessa','I know. Funny what the hands keep doing.'],
+  ['','Pell wraps the heel in a clean scrap of cloth.'],
+  ['Pell','Take the long way. I could use the air.']]]);
+ if(salt().recruit==='wenna')scenes.push(['verse','Wenna and Ilyan',[
+  ['Wenna','Play that bit again. Slowly.'],
+  ['Ilyan','The end of the coast song?'],
+  ['Wenna','Pip sings “and the gull took the captain’s trousers.” I wanted to learn the proper words.'],
+  ['Ilyan','I learned it from a man who sailed with the captain.'],
+  ['Wenna','And?'],
+  ['Ilyan','It was his boots. I like Pip’s better.']]]);
+ return scenes;
+}
+function supperTalk(){
+ mode='camp';
+ const scenes=supperScenes(),heard=city().supper||{};
+ const choices=scenes.map(([id,label,lines])=>[label+(heard[id]?' ✓':''),()=>cityLines(lines,()=>{
+  if(!heard[id])citySave({supper:{...heard,[id]:true}});
+  supperTalk();
+ })]);
+ const count=scenes.filter(([id])=>heard[id]).length;
+ controls('Camp','After supper',count+' of '+scenes.length+' heard. Choose a pair to listen again.',[...choices,['Back',concordTalk]]);
+}
 function concordTalk(){
+ mode='camp';
  const talks=[
  ['Ilyan and Brine',[['Brine','At sea, three knocks meant drop sail. You could ask why when the squall passed.'],['Ilyan','And if it never came?'],['Brine','You asked louder.']]],
  ['Tessa and Marta',[['Marta','You think I count tokens because I like counting? A pot holds eighty bowls. Eighty-one hungry people is a very different number.'],['Tessa','Then give me a knife. I can stretch a stew further than I can stretch a rule.']]],
  [city().wren?'Rowan and Mara':'The coast crew',city().wren?[['Rowan','She’s not coming.'],['Mara','She’s not stopping either. That’s different.']]:[[salt().recruit==='pell'?'Pell':'Wenna','I know that song from the coast. Someone carried it all this way.'],['Brine','Hush, then. Let’s hear the last verse.']]]
- ];controls('Camp','By the stove','Choose who to sit with.',[...talks.map(([label,lines])=>[label,()=>cityLines(lines,concordTalk)]),['Back',concordCamp]]);
+ ];controls('Camp','By the stove','Choose who to sit with.',[...talks.map(([label,lines])=>[label,()=>cityLines(lines,concordTalk)]),['After supper',supperTalk],['Back',concordCamp]]);
 }
 function concordTick(f,foe){
  if(f.area==='cStair'&&!city().landed&&!f.arrive&&f.x>11){persistField();bellSignal();cityLines([['','Two low notes and a high one carry across the water.'],['Brine','Tie on the third post. The first two were rooftops when I was a girl.'],['Ilyan','Shift change. They answer it like I used to.'],['Rowan','Even the children put their bowls down. All at once.']],()=>{citySave({landed:true});backToField()});return true}

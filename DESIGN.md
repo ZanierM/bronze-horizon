@@ -357,7 +357,7 @@ has named is ever labelled, so the map shows how big the world is without giving
 | Act I, regions 1–3: Saltmere Coast, the Drowned Station and Concord | The other regions on the world map |
 | Six heroes (Pell or Wenna), party select, techniques with previews and respec | The Master Bell, the Voss fight and the ending |
 | Act I rotation: four fighters, bench, tag-ins and the bell | Aster's closed bridge (set up by Voss's line in Part III) |
-| Road wolf, Captain Harrow, Quell and the crane, the Tide Engine and Dace, mastery spar | More mastery fights (sentinel rematch with a changed pattern) |
+| Road wolf, Captain Harrow, Quell and the crane, the Tide Engine and Dace, wolf spar and Sentinel mastery trial | More mastery fights |
 | Voss's order, signal, silhouette and two-way choice | Pair moments for later regions |
 | World map and rumours | Recorded audio and music (the current sounds are synthesised effects) |
 | Bram's honey cake → Pell → Tessa's salve; Wren's marks; the Cantor | |

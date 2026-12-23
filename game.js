@@ -90,7 +90,7 @@ function frameChapter(){
 }
 const chapterFit=new ResizeObserver(frameChapter);
 chapterFit.observe(panel);chapterFit.observe(view);
-function controls(eyebrow,title,body,buttons,face=null){panel.className='';panel.scrollTop=0;document.querySelectorAll('.intent-pop').forEach(e=>e.remove());if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;if(fn)b.onclick=e=>{if(mode==='camp'&&!label.startsWith('Sound')&&!label.startsWith('Effects'))sfx('select');return fn.call(b,e)};else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=HEROES[combat.heroes[combat.actor]?.id]?.face;if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
+function controls(eyebrow,title,body,buttons,face=null){panel.className='';panel.scrollTop=0;document.querySelectorAll('.intent-pop').forEach(e=>e.remove());if(mode!=='encounter')clearOrder();if(mode!=='dialog'){panel.style.minHeight='';dialogLock=null}panel.dataset.kind=mode==='encounter'?'turn':mode;panel.innerHTML='<div class="kicker">'+eyebrow+'</div><h2>'+title+'</h2><p>'+body+'</p><div class="actions"></div>';for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;{const n=String(label).length;if(n<=2)b.classList.add('short-label');else if(n<=5)b.classList.add('compact-label')}if(fn)b.onclick=e=>{if(mode==='camp'&&!label.startsWith('Sound')&&!label.startsWith('Effects'))sfx('select');return fn.call(b,e)};else b.disabled=true;panel.lastChild.append(b)}let portrait=face;if(!portrait&&mode==='encounter'&&title.includes('turn'))portrait=HEROES[combat.heroes[combat.actor]?.id]?.face;if(portrait){const face=document.createElement('img');face.src=art[portrait];face.alt='';face.className='face';panel.prepend(face);panel.classList.add('has-face')}
  if(mode==='card'){
   frameChapter();panel.querySelector('button')?.focus({preventScroll:true})
  }
@@ -1277,6 +1277,12 @@ function campTalk(){const seen=state.talks??=[];const ready=k=>!TALKS[k][2]||TAL
  const i=TALKS.findIndex((_,k)=>!seen.includes(k)&&ready(k));const k=i<0?(seen.length?seen.at(-1):0):i;
  const inn=typeof ACT1!=='undefined'&&REGIONS.includes(field?.area),mess=field?.area==='dGallery';
  say(TALKS[k][1],()=>{if(!seen.includes(k))seen.push(k);save();campMenu(i<0?(mess?'Everyone has talked. The lamps hiss over the long table.':inn?'Everyone has talked. The inn fire crackles.':'Everyone has talked. The fire crackles.'):TALKS[k][0]+(mess?' talked over supper at the Keepers’ Mess.':inn?' talked over supper at the inn.':' talked by the fire.'))})}
-function campMastery(){mode='camp';controls('Camp · Mastery','Mastery spar: the road wolf',(state.steady?'Already mastered. ':'')+'The road wolf is back, angrier: 130 HP and a frenzy that makes everyone bleed. Win for Steady Hands: every hero’s skill recharges a turn faster.',[['Spar',()=>startRoad('wolf',false,true)],['Back',()=>campMenu()]])}
+function sentinelTrialMenu(){
+ const reward=state.xpGot.includes('sentinelTrial')?'Mastered · Replay for practice.':'First win earns 60 XP.';
+ controls('Camp · Mastery','Sentinel · The double beat',
+  'Rowan, Mara and Ilyan face 240 HP. Two strikes, then a sweep. Guard the marked hero. Save Mara’s hammer and Ilyan’s Gust for the sweep. '+reward,
+  [['Begin trial',()=>startSentinelTrial()],['Back',campMastery]]);
+}
+function campMastery(){mode='camp';controls('Camp · Mastery','Mastery spar: the road wolf',(state.steady?'Already mastered. ':'')+'The road wolf is back, angrier: 130 HP and a frenzy that makes everyone bleed. Win for Steady Hands: every hero’s skill recharges a turn faster.',[['Spar',()=>startRoad('wolf',false,true)],...(state.bossWon?[[ 'Sentinel',sentinelTrialMenu ]]:[]),['Back',()=>campMenu()]])}
 const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;

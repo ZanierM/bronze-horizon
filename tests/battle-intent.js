@@ -10,6 +10,9 @@ const {boot,SHOTS}=require('./h.js');
  const active=()=>page.locator('.turn-diamonds .current').getAttribute('data-combatant');
  // The Sentinel's Skill menu stands in the middle of the paving instead of the left corner (its text would cover Ilyan).
  const capture=async name=>{
+  const actor=page.locator('.turn-diamonds .current');
+  assert.equal(await actor.count(),1);
+  assert.ok(await actor.evaluate(el=>getComputedStyle(el,'::after').display!=='none'&&getComputedStyle(el).overflow==='visible'),'acting pointer visible');
   const {left,right}=await page.evaluate(()=>{
    const P=panel.getBoundingClientRect(),F=view.getBoundingClientRect(),S=stats.getBoundingClientRect();
    return {left:P.left<F.left+F.width*.04&&P.right<S.left,right:S.right>F.right-F.width*.04};
