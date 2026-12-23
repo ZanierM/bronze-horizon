@@ -2,7 +2,7 @@
 // Damage history follows the hero, so a reserve never inherits another hero's threat.
 const Tactics=(()=>{
  const stages={
-  sentinel:['Blazing runes','Heavy strikes hunt the strongest hitter. Guard or Cover one to expose the core for the next sweep.'],
+  sentinel:['Blazing runes','Heavy strikes hunt the strongest hitter. Guard or Cover one to expose the core for the next round.'],
   harrow:['Last stand','Harrow targets high damage and repeated attacks. Block his bash to smash the shield and open his guard.'],
   quell:['Storm chain','The crane powers a 34 damage sweep. Break its gear to cut the sweep to 20.'],
   engine:['Overpressure','Unvented discharge rises to 24. Break the governor to cap it at 14. Gust or Harpoon still works.'],

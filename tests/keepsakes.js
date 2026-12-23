@@ -13,6 +13,8 @@ const {devices}=require('playwright');const {boot}=require('./h.js');const {salt
  // Advance dialogue; with stopAt, stop when a choice with that text appears (choices are dialogue screens too).
  const talkThrough=async(page,stopAt)=>{for(let i=0;i<30&&await page.evaluate(()=>mode==='dialog');i++){if(stopAt&&await page.locator('#panel .actions button',{hasText:stopAt}).count())return;const adv=page.locator('#panel button.dialog-advance');if(await adv.count())await adv.first().click();else await page.locator('#panel .actions button').first().click();await page.waitForTimeout(120)}};
  // Waits for the spot to exist: under a busy machine an area can take longer than a fixed pause to set up.
+ // The message after a quest, read once the area has finished loading (a busy machine can show Loading… first).
+ const panelText=async page=>{await page.waitForFunction(()=>mode!=='loading',null,{timeout:15000});return page.evaluate(()=>document.querySelector('#panel p')?.textContent||'')};
  const useSpot=async(page,label)=>{await page.waitForFunction(l=>mode==='field'&&field?.spots?.some(s=>s.label===l&&(!s.when||s.when())),label,{timeout:15000});
   await page.evaluate(l=>{const s=field.spots.find(s=>s.label===l&&(!s.when||s.when()));s.act()},label);await page.waitForTimeout(250)};
  const village=async(page,flags)=>{await page.evaluate(f=>{Object.assign(state.saltmere,f);save();openFieldNow('saltVillage',50)},flags);await page.waitForTimeout(900)};
@@ -23,18 +25,18 @@ const {devices}=require('playwright');const {boot}=require('./h.js');const {salt
   // Nessa's forged order.
   await village(page,{});await useSpot(page,'Check Nessa’s order');await talkThrough(page,'Show Nessa the duplicate seal');
   await page.locator('#panel .actions button',{hasText:'Show Nessa the duplicate seal'}).click();await page.waitForTimeout(200);await talkThrough(page);
-  done.push(['net',await page.evaluate(()=>document.querySelector('#panel p')?.textContent)]);
+  done.push(['net',await panelText(page)]);
   // Ossin's fevers: ask, fill the pot, treat the rakers on the flats.
   await village(page,{});await useSpot(page,'Ask about the fevers');await talkThrough(page);await village(page,{});await useSpot(page,'Fill a pot at the well');await talkThrough(page);
   await page.evaluate(()=>{openFieldNow('saltFlats',20)});await page.waitForTimeout(900);await useSpot(page,'Check the salt-rakers');await talkThrough(page);
-  done.push(['bark',await page.evaluate(()=>document.querySelector('#panel p')?.textContent)]);
+  done.push(['bark',await panelText(page)]);
   // Linn's sign: found at the harbour, returned at the inn.
   await village(page,{sign:'found'});await useSpot(page,'Return the inn sign');await talkThrough(page);
-  done.push(['gull',await page.evaluate(()=>document.querySelector('#panel p')?.textContent)]);
+  done.push(['gull',await panelText(page)]);
   // The store: Pell moves the crate on the quay, or Wenna opens the store in the village.
   if(recruit==='pell'){await page.evaluate(()=>{Object.assign(state.saltmere,{cutters:true,quell:true,brine:true,flats:true});save();openFieldNow('saltHarbour',20)});await page.waitForTimeout(900);await useSpot(page,'Pell · Move the heavy crate')}
   else{await village(page,{});await useSpot(page,'Ask Wenna about the locked store')}
-  await talkThrough(page);done.push(['stores',await page.evaluate(()=>document.querySelector('#panel p')?.textContent)]);
+  await talkThrough(page);done.push(['stores',await panelText(page)]);
   for(const [id,msg] of done)check(/Keepsake: .+\(Menu › Keepsakes\)/.test(msg||''),recruit+' save · '+id+': finishing the quest names the keepsake: '+(msg||'').slice(0,140));
   // The Menu lists all four.
   await page.evaluate(()=>{if(mode!=='field')backToField()});await page.waitForTimeout(300);
@@ -74,11 +76,12 @@ const {devices}=require('playwright');const {boot}=require('./h.js');const {salt
   const {browser,page,errors}=await boot({save:null,device:dev});
   await page.evaluate(([S,recruit])=>{Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:recruit==='wenna'?'family':'grain',party:['rowan','mara','tessa'],xp:1200});state.saltmere={...S,recruit};state.drowned={arrived:1,landed:1,tide:'high',lampreys:1,ione:1};save()},[SALT_DONE,recruit]);
   const open=async(area,x)=>{await page.evaluate(([a,x])=>openFieldNow(a,x),[area,x]);await page.waitForTimeout(900)};
-  const msg=()=>page.evaluate(()=>document.querySelector('#panel p')?.textContent||'');
+  const msg=()=>panelText(page);
   const done=[];
   // The damp lung: Abel asks, Brine rows up to the top store at high tide, Tessa treats him.
   await open('dGallery',60);await useSpot(page,'Talk to the coughing keeper');await talkThrough(page);
-  await open('dVaults',40);await useSpot(page,'Brine · Row up to the top store');await talkThrough(page);
+  // Brine rows the punt up first (a short animation), then the dialogue starts.
+  await open('dVaults',40);await useSpot(page,'Brine · Row up to the top store');await page.waitForFunction(()=>mode==='dialog',null,{timeout:8000});await talkThrough(page);
   await open('dGallery',60);await useSpot(page,'Tessa · Treat Abel');await talkThrough(page);done.push(['lavender',await msg()]);
   // A voice in the pipes: Ilyan listens, finds the pump-room pipe, and talks Sella out at low tide.
   await open('dPipes',40);await useSpot(page,'Ilyan · Listen at the pipes');await talkThrough(page);

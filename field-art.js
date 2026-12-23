@@ -18,6 +18,7 @@ const FieldArt=(()=>{
  };
  const icon=kind=>'<span class="action-symbol" aria-hidden="true">'+svg(icons[kind])+'</span>';
  function kind(s){
+  if(s.el?.classList.contains('shared-work'))return s.el.dataset.built==='0'?'gear':'talk';
   const t=(s.prompt||s.label).split(' · ').pop();
   if(/^(Rest |Camp )/i.test(t))return 'rest';
   if(/^(Harbour stair|Exit|Go |Out to|Climb|Cross |Stairs|Take the harbour|Descend|Slip through|Leave |Sail |Enter |Return to the)/i.test(t))return 'exit';

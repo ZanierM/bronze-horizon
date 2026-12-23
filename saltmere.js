@@ -344,6 +344,7 @@ function feverQuest(){
   {...OSSIN,text:'Two rakers down with fever. We rinse the salt off in the ditch, but it stings worse every day.'},
   {...TESSA,text:'I’ll see them at the first pan. Bring a pot of fresh water to the windmill before the noon shift.'}
  ];
+ if(state.hearth?.saltVillage)lines.push({...OSSIN,text:state.hearth.saltVillage===1?'The new wraps saved my thumb. See? I can hold a rake again.':'My boy took the first turn carrying water. He made me sit down and let him undo the laces.'});
  say(lines,()=>f==='done'?(heard('mirewood')?backToField():tellRumour('mirewood')):saltReturn({fevers:'asked'},'Get fresh water from the village well.'));
 }
 function treatRakers(){
@@ -454,7 +455,7 @@ const saltBattles={
 };
 // Act I fields four heroes and benches up to two more. The lineup keeps the Prologue party first,
 // then everyone else in the order they joined; the camp's Party screen chooses the four.
-function saltLineup(){const ids=partyIds(),l=(state.lineup||state.party||[]).filter(id=>ids.includes(id));for(const id of ids)if(!l.includes(id))l.push(id);return l.slice(0,6)}
+function saltLineup(){const ids=partyIds(),l=[...new Set((state.lineup||state.party||[]).filter(id=>ids.includes(id)))];for(const id of ids)if(!l.includes(id))l.push(id);return l.slice(0,6)}
 const saltParty=()=>saltLineup().slice(0,4);
 const saltBench=()=>saltLineup().slice(4,6);
 // Four fighters instead of three: foes get about a third more health to match.

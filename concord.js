@@ -146,7 +146,7 @@ function supperTalk(){
   supperTalk();
  })]);
  const count=scenes.filter(([id])=>heard[id]).length;
- controls('Camp','After supper',count+' of '+scenes.length+' heard. Choose a pair to listen again.',[...choices,['Back',concordTalk]]);
+ controls('Camp','After supper',count+' of '+scenes.length+' heard. '+(count?'✓ marks conversations you can replay.':'Choose a pair to hear their story.'),[...choices,['Back',concordTalk]]);
 }
 function concordTalk(){
  mode='camp';
@@ -188,6 +188,10 @@ function setupConcord(f){
    ['Talk to Marta',chat([['Marta','When my youngest came here his wrists were thinner than the ladle. He’s taller than me now. Remember that when you pull the rope.']])];
   if(s.burns==='done'&&s.done){
    burnLine[1]=chat([['Marta',s.choice==='open'?'The grain store burned. The first Saltmere boat is already unloading. Can you carry this bowl to the east stair?':'We fed every shift today. Now count the names on the gate list. They’re still waiting.']]);
+  }
+  if(state.hearth?.cRow&&burnLine[0]==='Talk to Marta'){
+   const old=burnLine[1];
+   burnLine[1]=()=>cityLines([['Marta',state.hearth.cRow===1?'I leave the ladle in the pot until the last amber shutter closes. Nobody misses supper now.':'The boat crews always bring their own spoons. Still haven’t worked out where all mine go.']],old)
   }
   spot(26,...burnLine,marta);
   if(!curfew()){

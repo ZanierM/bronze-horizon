@@ -54,7 +54,7 @@ gate, the second on the Cliff Road milestone ("She didn't walk. She sailed."), t
 
 The party levels up together, so a reserve hero never falls behind.
 
-- **Party levels 1–8** at 0 / 100 / 260 / 520 / 760 / 1150 / 1600 / 2150 XP. HP growth stops at level 3. Each of the fourteen branches has a level-7 capstone. Points are calculated from saved XP and skills, including XP earned before the cap rose. At level 8 the party can still earn techniques and keepsakes.
+- **Party levels 1–12** at 0 / 100 / 260 / 520 / 760 / 1150 / 1600 / 2150 / 2325 / 2500 / 2675 / 2850 XP. HP growth stops at level 3. Each of the fourteen branches has a level-7 capstone. Points are calculated from saved XP and skills, including XP earned before the cap rose.
 - **Skill trees for every hero:** two branches each. Each level after the first gives a skill point, but every hero
   can learn all but one node, so each build leaves something out. Rowan's and Mara's trees have a third tier at
   level 5; Ilyan, Tessa, Brine, Pell and Wenna have tiers at levels 3 and 5. Their techniques are separate and still
@@ -237,8 +237,14 @@ say where the build differs. The code is `drowned.js`, the art `assets/drowned/`
 
 Ration Row, the Foundry and the Tuning Hall change between day and curfew. The Full Bowl offers party changes and conversations. The Gate Bell changes initiative on its first low note, summons wardens on the second and causes ringing on the high note. The player can silence it, break its clapper or defeat Hale to weaken the high note. Choosing who keeps the rope changes the departure and Marta’s report back in the city. Region progress is saved under `state.concord`. See `docs/locations/03-concord.md`.
 
+### Act II · Frostbell Peaks
+
+From Concord, the party travels through Kettle Post, the Long Span, House of Ropes, Underbridge and Reply Court. The last haul brings up either the six watch families or the seed. Orra reports the consequences back at the post.
+
+After the winch patrol, the two ladders on the Long Span reach a maintenance walk. The lamp loft puzzle awards 25 XP once. Both the lit shutters and the service stair must be unlocked to ride the chain between the loft and Underbridge. The chain is optional.
+
 ### Later (planned, not designed in detail)
-- The world map already names the regions still to come once rumours reach them: Glasswind Steppe, Frostbell Peaks,
+- The world map already names the regions still to come once rumours reach them: Glasswind Steppe,
   the Cinder Marches (seeded by the "OCHRE FOUNDRY" ingots in Saltmere's harbour) and the Mirewood.
 - **The Master Bell:** Aster's own bridge is closed by garrison order, and the familiar town square has changed. A
   confrontation with Voss in the master tower, where his bell signal controls the fight's turn order and Ilyan can
@@ -353,11 +359,11 @@ has named is ever labelled, so the map shows how big the world is without giving
 
 | Playable now | Planned |
 |---|---|
-| Prologue Parts I–III end to end | Act II beyond the western road |
+| Prologue Parts I–III and Act II through Frostbell Peaks | Glasswind Steppe |
 | Act I, regions 1–3: Saltmere Coast, the Drowned Station and Concord | The other regions on the world map |
 | Six heroes (Pell or Wenna), party select, techniques with previews and respec | The Master Bell, the Voss fight and the ending |
 | Act I rotation: four fighters, bench, tag-ins and the bell | Aster's closed bridge (set up by Voss's line in Part III) |
 | Road wolf, Captain Harrow, Quell and the crane, the Tide Engine and Dace, wolf spar and Sentinel mastery trial | More mastery fights |
 | Voss's order, signal, silhouette and two-way choice | Pair moments for later regions |
-| World map and rumours | Recorded audio and music (the current sounds are synthesised effects) |
+| World map, rumours, MP3 audio and synthesised effects | Further regional scores |
 | Bram's honey cake → Pell → Tessa's salve; Wren's marks; the Cantor | |

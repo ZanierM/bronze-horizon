@@ -12,7 +12,7 @@ const {boot,talk}=require('./h.js');
  ]){
   const {browser,page,errors}=await boot({save});
   const t=await page.evaluate(()=>document.querySelector('#panel h2')?.textContent);
-  await page.locator('#panel button').first().click();await page.waitForTimeout(2200);
+  await page.locator('#panel .actions button').first().click();await page.waitForFunction(()=>!['loading','title'].includes(mode));
   const r=await page.evaluate(()=>({mode,scene:state.scene,area:field?.area,x:field?.x&&+field.x.toFixed(1),title:document.querySelector('#panel h2')?.textContent,hp:typeof combat!=='undefined'&&combat?.max}));
   console.log(save.scene.padEnd(9),'title:',t,'->',JSON.stringify(r),errors.length?errors:'');
   await browser.close()}})();

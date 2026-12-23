@@ -54,3 +54,26 @@ html body .frame #view#view.peak-battle:is(.peak-weight,.peak-cairn,.peak-drift)
  html body .frame #view#view#view.peak-battle img.unit#unit-2{left:34%!important}
  html body .frame #view#view#view.peak-battle img.unit#unit-3{left:46%!important}
 }
+
+/* Service walk above the Long Span */
+html body .frame #panel[data-kind=camp] .actions button,
+html body .frame #panel[data-kind=turn] .turn-intent>summary,
+html body .frame button:is(.focus-key,.focus-guide){min-height:44px!important;min-width:44px!important;box-sizing:border-box}
+.frame:has(.on-catwalk){overflow:clip}
+.frame:has(.on-catwalk) #panel[data-kind=field]{top:auto!important;bottom:8px!important}
+html body .frame #panel[data-kind=travel]{display:none!important}
+:is(.lift-jib,.span-support,.span-deck,.span-ladder,.loft-door,.loft-room,.lift-chain,.herb-jar,.vault-punt)>canvas{
+ display:block;width:100%;height:100%;image-rendering:pixelated;pointer-events:none
+}
+.loft-room{aspect-ratio:174/88;max-width:min(90vw,91vh);box-shadow:0 0 0 150vw #101227ba}
+.vault-punt>canvas:last-child{position:absolute;left:46%;top:-43%;width:8%;height:170%;transform-origin:50% 22%}
+
+#view[data-area=village] .signpost:is(.edge-r,.edge-l){z-index:330!important}
+html body .frame:has(#panel[data-kind=camp]) .toast{bottom:auto;top:calc(6px + var(--n,0)*36px);pointer-events:none}
+@media(orientation:landscape){
+ html body .frame:has(.camp-dim):has(#panel[data-kind=camp]) .toast{left:28%;max-width:54%}
+}
+@media(orientation:landscape) and (max-width:619px){
+ html body .frame:has(.camp-dim):has(#panel[data-kind=camp]) .toast{left:72%;max-width:52%}
+}
+#view:has(.field-prompt.reading-road:not([hidden])) .signpost.near b{display:none}

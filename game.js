@@ -28,7 +28,7 @@ function readAdventure(raw){
  try{
   const s=JSON.parse(raw);
   if(!s||!['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...REGIONS].includes(s.scene))return null;
-  for(const name of ['skills','v','saltmere','drowned','concord','frostbell','position','seen','tech']){
+  for(const name of ['skills','v','hearth','friendships','saltmere','drowned','concord','frostbell','position','seen','tech']){
    const v=s[name];if(v!=null&&(typeof v!=='object'||Array.isArray(v)))return null;
   }
   for(const list of [s.xpGot,s.party,s.lineup,...Object.values(s.skills||{})])
@@ -59,6 +59,20 @@ try{
   if(!data){saveBlocked=true;saveWarning='Unreadable saves protected. This session will not be saved.'}
  }
  state=data||fresh();
+ // Keep the untouched slot before rewriting damaged formation data.
+ const base=['rowan',...(state.joined?['mara']:[]),...(state.mage?['ilyan']:[]),...(state.tessa?['tessa']:[])];
+ const coast=state.saltmere,all=[...base,...(['pell','wenna'].includes(coast?.recruit)?[coast.recruit]:[]),...(coast?.brine?['brine']:[])];
+ for(const [slot,ids,size] of [['party',base,3],['lineup',all,6]]){
+  if(state[slot]==null)continue;
+  const clean=[...new Set([...state[slot].filter(id=>ids.includes(id)),...ids])].slice(0,size);
+  if(JSON.stringify(clean)===JSON.stringify(state[slot]))continue;
+  state[slot]=clean;
+  try{
+   const backup=saveSlot+'-party-backup';
+   if(!localStorage.getItem(backup))localStorage.setItem(backup,localStorage.getItem(saveSlot));
+   saveWarning='Party restored. Original save backed up.';
+  }catch{saveBlocked=true;saveWarning='Party restored in memory. Storage full. Saving paused.'}
+ }
 }catch{saveBlocked=true;saveWarning='Storage unavailable. This session will not be saved.'}
 function save(){
  if(typeof Records!=="undefined")Records.check();
@@ -367,7 +381,7 @@ const areas={
 };
 let field=null,raf=0,held=new Set();
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-function persistField(){if(mode==='field'&&field){state.position={area:field.area,x:field.x,y:field.y};save()}}
+function persistField(){if(mode==='field'&&field){state.position={area:field.area,x:field.x,y:field.y,...(field.upper?{upper:true}:{})};save()}}
 window.addEventListener('pagehide',persistField);
 function resume(){if(REGIONS.includes(state.scene))return openField(state.scene);if(state.scene==='vbattle'){const K=VKINDS[state.vbKind]||VKINDS.milljaw;if(!state.v[K.flag])return startVale(state.vbKind||'milljaw');state.position={area:K.back[0],x:K.back[1],y:K.back[2]};state.scene=K.back[0]}if(state.scene==='village'&&!state.v.intro)return newGame();if(VALE.includes(state.scene))return openField(state.scene);if(CH3.includes(state.scene)){state.ch3=true;if(state.scene==='roadwolf')return startRoad('wolf');if(state.scene==='harrow')return startRoad('harrow');if(state.scene==='ch3end')return chapterThreeEnd();return openField('grain')}
  if(state.scene==='sentinel'||state.scene==='warden')state.mage=true; if(state.scene==='warden')return startEncounter(false,true); if(state.scene==='sentinel')return startEncounter(true);
@@ -460,6 +474,14 @@ function positionFieldPrompt(f){
  }
  [px,py]=FieldArt.clearNeighbours(f,x,px,py,width,height,left,right,(label?.bottom||frame.top)+6);
  px=FieldArt.clearMark(f,x,px,py,width,height,left,right);
+ // Keep travel prompts clear of the two fixed field controls.
+ for(const button of [questToggle,skillsToggle]){
+  const rect=button.getBoundingClientRect();
+  if(rect.width&&px+width>rect.left-6&&py-height<rect.bottom+5&&py>rect.top-5){
+   if(rect.left-width-6>=left)px=rect.left-width-6;
+   else py=rect.bottom+height+5;
+  }
+ }
  f.prompt.style.setProperty('--prompt-tail',clamp(x-px,12,width-12)+'px');
  f.prompt.style.left=px-stage.left+'px';
  f.prompt.style.top=py-stage.top+'px';
@@ -478,6 +500,7 @@ function updateFieldPrompt(f){
  const atStart=f.area==='village'&&!state.joined&&f.dist<1&&f.spot?.sprite==='n-bram';
  const text=!atStart&&f.spot&&(f.spot.prompt||f.spot.label);
  f.prompt.hidden=!text;FieldArt.sync(f);
+ f.prompt.classList.toggle('reading-road',!!text&&f.area==='village'&&!!f.spot?.el?.classList.contains('signpost'));
  if(!text&&f.readingSign)f.readingSign.el.querySelector('b').style.visibility='';
  if(text){
   FieldArt.prompt(f,text);
@@ -533,13 +556,14 @@ function controlsHint(){
 const fieldAtlases=['objects','finds','vale','city'].map(name=>{
  const key='field20-'+name;art[key]='assets/field20/'+name+'.webp';return key
 });
-function openField(area,edge=null,msg='',after=null){gate([...fieldAtlases,...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(DROWNED.includes(area)?drownNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
+function openField(area,edge=null,msg='',after=null){gate([...fieldAtlases,...Hearth.needsFor(area),...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(DROWNED.includes(area)?drownNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
 function openFieldNow(area,edge=null,msg=''){
  const previousArea=view.classList.contains('field')?field?.area:null;
  cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;
- const x=clamp(edge??savedPos?.x??a.start,3,area==='grain'?grainLimit():97),y0=savedPos?.y??(area==='grain'&&x>76?64:a.feet),fl=floorOf(area,x,y0),y=clamp(y0,fl.back,fl.front);
+ const upper=area==="fSpan"&&!!savedPos?.upper&&!!state.frostbell?.winch;
+ const x=clamp(edge??savedPos?.x??a.start,3,area==='grain'?grainLimit():97),y0=savedPos?.y??(area==='grain'&&x>76?64:a.feet),fl=area==="fSpan"?{back:a.top,front:a.bottom}:floorOf(area,x,y0),y=upper?53:clamp(y0,fl.back,fl.front);
  state.scene=area;LivingWorld.enter(area);mode='field';score.field(area);screen(a.art,a.name);view.classList.add('field');view.dataset.area=area;document.querySelector('header small').textContent=area==='grain'?'PROLOGUE · PART III':area==='sky'?'PROLOGUE · PART II':'PROLOGUE · PART I';
- const f=field={area,x,y,vx:0,vy:0,face:x>50?-1:1,target:null,dist:0,trail:[],followers:[],npcs:[],signs:[],spots:[],spot:null,last:0,lastSave:0,showGoal:true,goalStart:0,drag:null,pace:0,partyMotion:[]};
+ const f=field={area,upper,x:upper?clamp(x,25,75):x,y,vx:0,vy:0,face:x>50?-1:1,target:null,dist:0,trail:[],followers:[],npcs:[],signs:[],spots:[],spot:null,last:0,lastSave:0,showGoal:true,goalStart:0,drag:null,pace:0,partyMotion:[]};
  f.heading=area==='village'?0:1;
  f.hero=walker('walker-rowan','townSteps',x,y,a.size);
  // Only Rowan and Mara walk the field: a longer line crowds a phone screen and mixes with the townsfolk.
@@ -566,6 +590,7 @@ function openFieldNow(area,edge=null,msg=''){
   }else f.wolf=wardenUnit();
  }
  if(area==='sky'){const w=unit('watcher','bronze',81,44,39);if(state.bossWon)w.classList.add('dormant');if(state.ended)lights()}
+ Hearth.mount(f);
  fitStage();snapWalkers();
  setFollowerSpacing(f);
  const trailLength=Math.ceil(f.spacing*f.followers.length+2);
@@ -713,6 +738,7 @@ function floorOf(area,x,y){
  return {back:Math.min(back,lane.front),front:lane.front};
 }
 function terrainLane(area,x,y){
+ if(area==='fSpan'&&field?.upper)return {back:53,front:53};
  if(area==='village')return townFloor(x);
  if(area==='riverside')return riverFloor(x,y);
  const a=areas[area];
@@ -731,6 +757,7 @@ function townFloor(x){
 // Edges without an exit stop the party while the whole figure is still on the stage.
 function edgeOpen(f,side,y){if(PEAKS.includes(f.area))return !!Frost.exit(f.area,side);if(SALTMERE.includes(f.area))return !!saltExit(f.area,side);if(CONCORD.includes(f.area))return !!concordExit(f.area,side);if(DROWNED.includes(f.area))return !!drownExit(f.area,side);if(VALE.includes(f.area))return !!valeExit(f,side<0?0:100,y);if(f.area==='grain'||f.area==='sky')return side<0||(f.area==='sky'?!!state.ended:!!state.mark);return false}
 function keepOnStage(f,nx){
+ if(f.upper)return clamp(nx,25,75);
  const half=f.hero.offsetHeight*.32/view.clientWidth*100;
  if(nx<half&&nx<f.x&&!edgeOpen(f,-1,f.y))return Math.min(f.x,half);
  if(nx>100-half&&nx>f.x&&!edgeOpen(f,1,f.y))return Math.max(f.x,100-half);
@@ -1280,9 +1307,16 @@ function campTalk(){const seen=state.talks??=[];const ready=k=>!TALKS[k][2]||TAL
 function sentinelTrialMenu(){
  const reward=state.xpGot.includes('sentinelTrial')?'Mastered · Replay for practice.':'First win earns 60 XP.';
  controls('Camp · Mastery','Sentinel · The double beat',
-  'Rowan, Mara and Ilyan face 240 HP. Two strikes, then a sweep. Guard the marked hero. Save Mara’s hammer and Ilyan’s Gust for the sweep. '+reward,
+  'The Sentinel has 240 HP. Guard the two strikes, then use Mara’s hammer and Ilyan’s Gust to break the sweep. '+reward,
   [['Begin trial',()=>startSentinelTrial()],['Back',campMastery]]);
 }
-function campMastery(){mode='camp';controls('Camp · Mastery','Mastery spar: the road wolf',(state.steady?'Already mastered. ':'')+'The road wolf is back, angrier: 130 HP and a frenzy that makes everyone bleed. Win for Steady Hands: every hero’s skill recharges a turn faster.',[['Spar',()=>startRoad('wolf',false,true)],...(state.bossWon?[[ 'Sentinel',sentinelTrialMenu ]]:[]),['Back',()=>campMenu()]])}
+function campMastery(){
+ mode='camp';
+ controls('Camp · Mastery','Mastery spars','<strong>Road wolf</strong> · '+(state.steady?'Steady Hands earned':'Win Steady Hands')+
+  (state.bossWon?'<br><strong>Sentinel</strong> · '+(state.xpGot?.includes('sentinelTrial')?'Practice only':'60 XP on first win'):'')+
+  '<br>Boss trials · Skills → Mastery → Trials',
+ [['Road wolf',wolfSpar],...(state.bossWon?[['Sentinel',sentinelTrialMenu]]:[]),['Back',campMenu]])
+}
+function wolfSpar(){controls('Camp · Mastery','Road wolf',(state.steady?'Already mastered. ':'')+'The road wolf is back, angrier: 130 HP and a frenzy that makes everyone bleed. Win for Steady Hands: every hero’s skill recharges a turn faster.',[['Spar',()=>startRoad('wolf',false,true)],['Back',campMastery]])}
 const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;
