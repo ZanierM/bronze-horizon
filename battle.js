@@ -930,55 +930,62 @@ function hammerText(c){
  if(state.upgrade==='Sunder')t+=' Your next two hits deal +5.';
  return t
 }
+function startSentinelTrial(retry=false){
+ startBattle('gate',{boss:true,trial:true,retry});
+}
 FIGHTS.gate={
  assets:o=>[o.boss?'sentinelCourt':'gateCourt',...needs.fight,...needs.bronze,...(o.boss?[]:CombatArt.frames('sunward')),...(o.boss?['bronzePlanted','bronzeLoose','bronzeFalling']:[])],
  party:()=>['rowan','mara','ilyan'],
- setup(c,o){c.boss=!!o.boss;c.warden=!!o.warden;c.loose=c.delayed=c.staggered=false},
- bg:o=>o.boss?'sentinelCourt':'gateCourt',label:o=>o.boss?'East Gate':'EAST GATE · WARDEN',
+ setup(c,o){c.trial=!!o.trial;c.boss=!!o.boss;c.warden=!!o.warden;c.loose=c.delayed=c.staggered=false},
+ bg:o=>o.boss?'sentinelCourt':'gateCourt',label:o=>o.trial?'Sentinel · Mastery':o.boss?'East Gate':'EAST GATE · WARDEN',
  classes:o=>o.boss?['sentinel-stage']:['warden-stage','arena-grounded'],
- foes:o=>[{...(o.boss?{k:'sentinel',name:'Sentinel',hp:160,art:'bronzePlanted',x:84,bottom:42,h:60,cls:['sentinel']}:{k:'warden',name:'Bronze warden',hp:90,art:'sunward-0',x:79,bottom:21,h:20,cls:['small-foe','bronze-foe']}),uid:'enemy',aff:'forge',openLabel:'staggered',openTag:'Staggered +6'}],
+ foes:o=>[{...(o.boss?{k:'sentinel',name:'Sentinel',hp:o.trial?240:160,art:'bronzePlanted',x:84,bottom:42,h:60,cls:['sentinel']}:{k:'warden',name:'Bronze warden',hp:90,art:'sunward-0',x:79,bottom:21,h:20,cls:['small-foe','bronze-foe']}),uid:'enemy',aff:'forge',openLabel:'staggered',openTag:'Staggered +6'}],
  // The warden fight stands on the courtyard below the gate steps; the Sentinel's stage places its own heroes.
  heroAt:(i,o)=>[[10,25,41][i],o?.boss?44+(i%2)*2:19+(i%2)*3,36],
  layout:c=>{if(c.warden)sizeWarden()},
  plans(c){const f=c.foes[0],fury=()=>c.secondPhase?4:0;f.exposed=c.staggered;
-  const living=aliveHeroes(c),target=living[Math.floor((c.round-1)/2)%living.length];
-  f.plan=c.round%2?{act:'sweep',targets:aliveHeroes(c),dmg:()=>(c.boss?20:16)+fury(),chip:'Sweep → everyone'}:{act:'strike',t:target,dmg:()=>(c.boss?24:14)+fury(),danger:c.boss,chip:(c.warden?'Snap':'Heavy strike')+' → '+c.heroes[target].name}},
- intent(c){const odd=c.round%2,fury=enraged(c),f=c.foes[0];
+  const living=aliveHeroes(c);
+  const sweep=c.trial?c.round%3===0:c.round%2===1;
+  const strikes=c.trial?c.round-1-Math.floor((c.round-1)/3):Math.floor((c.round-1)/2);
+  const target=living[strikes%living.length];
+  f.plan=sweep?{act:'sweep',targets:aliveHeroes(c),dmg:()=>(c.boss?20:16)+fury(),chip:'Sweep → everyone'}:{act:'strike',t:target,dmg:()=>(c.boss?24:14)+fury(),danger:c.boss,chip:(c.warden?'Snap':'Heavy strike')+' → '+c.heroes[target].name}},
+ intent(c){const sweeping=c.foes[0].plan.act==='sweep',fury=enraged(c),f=c.foes[0];
   if(c.delayed)return f.plan.text;
   if(compactCombat()&&!selectSkill){
-   if(c.loose)return 'The grip is loose. A sweep is coming.';
+   if(sweeping&&c.loose)return 'The grip is loose. A sweep is coming.';
    if(c.warden&&c.round===1)return 'Mara can loosen its grip. Follow with Ilyan’s Gust to stop the sweep.';
-   if(odd)return fury?'Blazing sweep at the whole party.':'Incoming sweep at the whole party.';
+   if(sweeping)return fury?'Blazing sweep at the whole party.':'Incoming sweep at the whole party.';
    return (c.staggered?'Staggered (+6). ':'')+f.plan.chip}
-  let t=c.warden?(odd?'The warden rears up for a sweep at everyone.':'The warden snaps at Rowan.'):odd?(fury?'Its runes blaze: a stronger sweep at everyone!':'The sentinel anchors its hand for a sweep at everyone.'):(fury?'Its runes blaze: a stronger strike at Rowan!':'The sentinel sights Rowan for a heavy strike.');
-  if(c.boss&&odd&&c.loose)t+=' Its fingers are slipping.';
-  if(!odd&&f.plan.t!=null)t=t.replace('Rowan',c.heroes[f.plan.t].name);
-  if(!odd&&c.staggered)t+=' It’s staggered: +6 to every hit.';
+  let t=c.warden?(sweeping?'The warden rears up for a sweep at everyone.':'The warden snaps at Rowan.'):sweeping?(fury?'Its runes blaze: a stronger sweep at everyone!':'The sentinel anchors its hand for a sweep at everyone.'):(fury?'Its runes blaze: a stronger strike at Rowan!':'The sentinel sights Rowan for a heavy strike.');
+  if(c.boss&&sweeping&&c.loose)t+=' Its fingers are slipping.';
+  if(!sweeping&&f.plan.t!=null)t=t.replace('Rowan',c.heroes[f.plan.t].name);
+  if(!sweeping&&c.staggered)t+=' It’s staggered: +6 to every hit.';
   return t},
- hint(c,H){const odd=c.round%2,p=c.foes[0].plan;
+ hint(c,H){const sweeping=c.foes[0].plan.act==='sweep',p=c.foes[0].plan;
   if(c.delayed)return '';
-  if(odd&&c.loose&&canSkill(c,H,'ilyan'))return 'Gust flips it now';
-  if(odd&&!c.loose&&canSkill(c,H,'mara'))return 'Mara’s skill loosens it';
-  if(odd)return 'Guard halves it';
+  if(sweeping&&c.loose&&canSkill(c,H,'ilyan'))return 'Gust flips it now';
+  if(sweeping&&!c.loose&&canSkill(c,H,'mara'))return 'Mara’s skill loosens it';
+  if(sweeping)return 'Guard halves it';
   if(c.staggered)return 'Staggered: hit hard';
   return answerHint(c,H,p)},
- tip(c){const odd=c.round%2;if(selectSkill)return '';
-  if(c.warden&&odd&&c.round<4)return 'Mara’s skill pries it loose, then Ilyan’s Gust flips it before the sweep lands.';
-  if(!odd&&!c.staggered&&(c.warden||c.round===2))return 'Guard to recharge skills for the next sweep.';
+ tip(c){const sweeping=c.foes[0].plan.act==='sweep';if(selectSkill)return '';
+  if(c.trial&&c.round===1)return 'Two strikes, then a sweep. Guard the marked hero.';
+  if(c.warden&&sweeping&&c.round<4)return 'Mara’s skill pries it loose, then Ilyan’s Gust flips it before the sweep lands.';
+  if(!sweeping&&!c.staggered&&(c.warden||c.round===2))return 'Guard to recharge skills for the next sweep.';
   return ''},
  skillText:(c,H)=>H.id==='mara'?hammerText(c):H.id==='ilyan'?'After Mara loosens its grip, breaks the sweep and staggers it. 10 damage.':'',
  afterHit(c,H,cmd,foe,lines){
-  if(cmd!=='skill')return;const odd=c.round%2;
-  if(H.id==='mara'){c.loose=true;if(odd)lines.push(c.boss?'The bronze fingers come loose.':'Its legs come loose from the stones.')}
-  if(H.id==='ilyan'&&c.loose&&odd&&!c.delayed){c.delayed=true;foe.plan={act:'none',danger:false,chip:'Sweep broken',text:'Sweep interrupted. Its grip is loose.'}}},
+  if(cmd!=='skill')return;const sweeping=c.foes[0].plan.act==='sweep';
+  if(H.id==='mara'&&sweeping){c.loose=true;lines.push(c.boss?'The bronze fingers come loose.':'Its legs come loose from the stones.')}
+  if(H.id==='ilyan'&&c.loose&&sweeping&&!c.delayed){c.delayed=true;foe.plan={act:'none',danger:false,chip:'Sweep broken',text:'Sweep interrupted. Its grip is loose.'}}},
  onContact:sentinelPose,onRender:sentinelPose,
  foeTurn(c,f,lines){if(!c.delayed)return false;spark(f.uid,'#91ffe8','wind');animateUnit(f.uid,'hurt');lines.push(c.warden?'Ilyan’s gust flips the warden onto its back. The sweep misses and it staggers!':'Ilyan blows the loosened hand clear. The sweep misses and the sentinel staggers!');return true},
  foeTags:c=>(c.loose?'<em class="tag foe">'+(c.delayed?'Off balance':'Grip loose')+'</em>':'')+(enraged(c)?'<em class="tag foe">Runes blaze +4</em>':''),
  onStats:c=>document.getElementById('unit-enemy')?.classList.toggle('enraged',enraged(c)),
  endRound(c){c.staggered=c.delayed;c.loose=c.delayed=false},
  victory:gateVictory,
- retry:c=>startEncounter(c.boss,c.warden,true),
- stepBack:c=>retreat(c)};
+ retry:c=>c.trial?startSentinelTrial(true):startEncounter(c.boss,c.warden,true),
+ stepBack:c=>c.trial?openField('grain',44,'You leave the trial and return to camp.'):retreat(c)};
 function startEncounter(boss=false,warden=false,retry=false){startBattle('gate',{boss,warden,retry})}
 function startEncounterNow(boss=false,warden=false,retry=false){startBattleNow('gate',{boss,warden,retry})}
 async function gateVictory(c){if(c.warden){await victoryCard('The warden is down',[['warden',40,'Bronze warden']]);state.warden=true;state.position={area:'sky',x:74,y:57};save();openField('sky');return say(afterWarden,()=>backToField())}if(c.boss){mode='victory';const s=document.getElementById('unit-enemy');s?.classList.remove('enraged');s?.classList.add('dormant');
@@ -987,7 +994,12 @@ async function gateVictory(c){if(c.warden){await victoryCard('The warden is down
   s.animate([{scale:'1'},{scale:'1 .90'},{scale:'1 .94'}],{duration:620,fill:'forwards'});
   spark('enemy','#ffca79','smash');
  }
- await pause(700);await victoryCard('The sentinel’s hand opens',[['sentinel',100,'The bronze sentinel']]);if(state.ended)return openField('sky',70,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}}
+ await pause(700);
+ if(c.trial){
+  await victoryCard('The double beat mastered',[['sentinelTrial',60,'Sentinel mastery']]);
+  return openField('grain',44,'The bronze hand rests. You can replay the trial at camp.');
+ }
+ await victoryCard('The sentinel’s hand opens',[['sentinel',100,'The bronze sentinel']]);if(state.ended)return openField('sky',70,'The sentinel settles back into sleep. Practice complete.');state.bossWon=true;state.scene='beacon';save();return beacon()}}
 function retreat(c){
  openField('sky',state.bossWon?90:60,'You fall back from the arch to catch your breath.')
 }

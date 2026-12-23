@@ -22,12 +22,12 @@
 .foe-list:disabled{pointer-events:none}
 .foe-list:focus-visible,.foe-list:enabled:hover{outline:2px solid #ffe090;outline-offset:-2px}
 .frame #view .turn-diamonds{gap:3px;right:2%;background:#111529eb;padding:3px;border-radius:4px;box-shadow:0 0 0 1px #bb8f57}
-.frame #view .turn-diamonds:before,.frame #view .turn-diamonds span.current:after{display:none}
+.frame #view .turn-diamonds:before{display:none}
 html body .frame #view.battlefield .turn-diamonds span{width:clamp(25px,3.45vw,42px);transform:none;scale:1;opacity:1;border:1px solid #77694f;border-radius:2px;overflow:hidden;background:#303954;position:relative}
 .frame #view .turn-diamonds span img{width:100%;height:100%;margin:0;object-fit:contain;transform:none;image-rendering:pixelated;clip-path:none}
 .frame #view .turn-diamonds .portrait img{object-fit:cover;object-position:center 17%}
 html body .frame #view.battlefield .turn-diamonds span.hostile{background:#4f2b38;border-color:#d28670}
-html body .frame #view.battlefield .turn-diamonds span.current{border:2px solid #fff1a9;box-shadow:0 0 0 1px #efad4e;background:#79512c}
+html body .frame #view.battlefield .turn-diamonds span.current{overflow:visible;border:2px solid #fff1a9;box-shadow:0 0 0 1px #efad4e;background:#79512c}
 .frame #view .turn-diamonds .severe:before{content:'!';position:absolute;right:0;top:0;background:#a63021;color:#fff5cc;font:900 11px/1 sans-serif;padding:0 2px;border-radius:0 0 0 3px}
 .frame #view .turn-diamonds .turn-label{top:calc(100% + 4px)}
 .frame .battlefield~#panel[data-kind=turn] .turn-intent.warning>summary{border-color:#fc9c72;box-shadow:inset 3px 0 #ff855e}
@@ -93,3 +93,11 @@ html body .frame #view.battlefield .turn-diamonds span.current{border:2px solid 
 .boss-fragment.last-steam{width:20px;height:16px;translate:-50% -50%;background:#e6f8ff;box-shadow:6px 5px #add3e0,-5px 2px #d1e7eb,0 -4px #ebffff}
 .boss-entry b small{display:block;font:700 11px/1.3 var(--ui);letter-spacing:.12em;color:var(--accent);text-transform:uppercase;text-align:center}
 .boss-fragment.broken-rim{width:12px;height:7px;border:2px solid;border-radius:7px;background:transparent}
+/* The square portraits need a straight pointer beneath the acting combatant. */
+.frame #view .turn-diamonds span.current::after{
+ display:block;left:50%;top:calc(100% + 2px);transform:translateX(-50%);
+ width:11px;height:7px;background:#fff1a9;filter:drop-shadow(0 1px 1px #111529)
+}
+html body .frame #view.battlefield .turn-diamonds span.available{
+ border:1px dashed #ebc886;background:#242d45
+}

@@ -1277,6 +1277,12 @@ function campTalk(){const seen=state.talks??=[];const ready=k=>!TALKS[k][2]||TAL
  const i=TALKS.findIndex((_,k)=>!seen.includes(k)&&ready(k));const k=i<0?(seen.length?seen.at(-1):0):i;
  const inn=typeof ACT1!=='undefined'&&REGIONS.includes(field?.area),mess=field?.area==='dGallery';
  say(TALKS[k][1],()=>{if(!seen.includes(k))seen.push(k);save();campMenu(i<0?(mess?'Everyone has talked. The lamps hiss over the long table.':inn?'Everyone has talked. The inn fire crackles.':'Everyone has talked. The fire crackles.'):TALKS[k][0]+(mess?' talked over supper at the Keepers’ Mess.':inn?' talked over supper at the inn.':' talked by the fire.'))})}
-function campMastery(){mode='camp';controls('Camp · Mastery','Mastery spar: the road wolf',(state.steady?'Already mastered. ':'')+'The road wolf is back, angrier: 130 HP and a frenzy that makes everyone bleed. Win for Steady Hands: every hero’s skill recharges a turn faster.',[['Spar',()=>startRoad('wolf',false,true)],['Back',()=>campMenu()]])}
+function sentinelTrialMenu(){
+ const reward=state.xpGot.includes('sentinelTrial')?'Mastered · Replay for practice.':'First win earns 60 XP.';
+ controls('Camp · Mastery','Sentinel · The double beat',
+  'Rowan, Mara and Ilyan face 240 HP. Two strikes, then a sweep. Guard the marked hero. Save Mara’s hammer and Ilyan’s Gust for the sweep. '+reward,
+  [['Begin trial',()=>startSentinelTrial()],['Back',campMastery]]);
+}
+function campMastery(){mode='camp';controls('Camp · Mastery','Mastery spar: the road wolf',(state.steady?'Already mastered. ':'')+'The road wolf is back, angrier: 130 HP and a frenzy that makes everyone bleed. Win for Steady Hands: every hero’s skill recharges a turn faster.',[['Spar',()=>startRoad('wolf',false,true)],...(state.bossWon?[[ 'Sentinel',sentinelTrialMenu ]]:[]),['Back',()=>campMenu()]])}
 const actors=['Rowan','Mara','Ilyan'], portraits=['blade','hammer','wind'];
 let combat=null, selectSkill=false, busy=false;

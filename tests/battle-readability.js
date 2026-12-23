@@ -4,7 +4,7 @@
 // folded and unfolded, the Skill menu, choosing a target, the Tag screen, and Quell's hook and whistle turns.
 // Fails if the command bar or the expanded intent covers a foe (6%, or 15% for a giant like the Sentinel), a foe's
 // warning label or health plate, or the chosen target's plate; if a command label doesn't fit its button, a button is
-// smaller than a fingertip (40×36) or sticks out of the bar; if a party card is cut off; or if the short intent line
+// smaller than a fingertip (44×44) or sticks out of the bar; if a party card is cut off; or if the short intent line
 // runs past two lines.
 // Usage: node tests/battle-readability.js [fight,fight…]   (SIZES=568x320,390x664 to choose sizes; GAME_URL for another build)
 const {devices}=require('playwright');const {boot,SHOTS}=require('./h.js');
@@ -41,7 +41,7 @@ const measure=({label,fight})=>{const R=e=>{const b=e.getBoundingClientRect();re
   const range=document.createRange();range.selectNodeContents(b);const cs=getComputedStyle(b),inner=r.w-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),bf=getComputedStyle(b,'::before');
   let tw=range.getBoundingClientRect().width;if(bf.content&&bf.content!=='none'&&bf.position!=='absolute'){const cx=document.createElement('canvas').getContext('2d');cx.font=bf.font||cs.font;tw+=cx.measureText(bf.content.replace(/^["']|["']$/g,'')).width}
   if(tw>inner+1)issues.push('label "'+b.textContent+'" '+Math.round(tw)+'px > '+Math.round(inner)+'px');
-  if(r.w<40||r.h<36)issues.push('button "'+b.textContent+'" small '+Math.round(r.w)+'x'+Math.round(r.h));
+  if(r.w<44||r.h<44)issues.push('button "'+b.textContent+'" small '+Math.round(r.w)+'x'+Math.round(r.h));
   if(r.r>innerWidth+1||r.l<-1)issues.push('button "'+b.textContent+'" off screen');
   if(r.l<P.l-1||r.r>P.r+1)issues.push('button "'+b.textContent+'" outside the bar')}
  for(const e of document.querySelectorAll('#stats>span'))if(e.offsetParent&&e.scrollWidth>e.clientWidth+1)issues.push((e.querySelector('strong')?.textContent||'card')+' card cut off ('+e.clientWidth+'px, bar '+getComputedStyle(view.parentElement).getPropertyValue('--bar-w')+')');
