@@ -98,6 +98,8 @@ html body .frame #panel.settings-menu .actions{grid-template-columns:1.7fr 1fr .
 html body .frame .battlefield~#panel[data-kind=turn] .turn-intent>summary{align-items:center;min-height:30px;padding:4px 7px;color:var(--paper);background:#161e37;border-color:#c39d61}
 html body .frame .battlefield~#panel[data-kind=turn] .turn-intent .sum-short{font:600 clamp(13px,1.27vw,17px)/1.15 var(--ui)}
 html body .frame .battlefield~#panel[data-kind=turn] .actions button:not(.dialog-advance){font-family:var(--ui);min-height:44px!important;min-width:max-content!important}
+/* A label fits its button; a short one (◀, ▶, Tag, Skill) still gets a 44-pixel target. */
+html body .frame .battlefield~#panel[data-kind=turn] .actions button.short-label:not(.dialog-advance){min-width:44px!important}
 .frame .battlefield~#panel[data-kind=turn] .actions button:not(.dialog-advance)+button:not(.dialog-advance){border-left:1px solid #655b53}
 .frame .battlefield~#panel[data-kind=turn] .actions:not(:focus-within) button.default:not(.dialog-advance){background:#403953;color:#ffdc90}
 .frame .battlefield~#panel[data-kind=turn] .actions:focus-within button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
