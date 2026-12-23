@@ -7,24 +7,33 @@ const Footing=(()=>{
   sentry:70,divers:64,engine:60,stairward:74,slag:77,compact:77,chimes:69,towerward:83,gatebell:81};
  function place(c){
   if(!c)return;
-  // In portrait a 150% tall crop puts each deck edge 74% down the stage.
-  if(c.key==='hunt'||c.key==='frost')view.style.setProperty('--hunt-y',(3*decks[c.kind]-148)+'%');
+  // Place the deck at 74% in portrait using a 120% crop for Peaks and 150% for hunts.
+  if(c.key==='frost')view.style.setProperty('--peak-y',(6*decks[c.kind]-370)+'%');
+  if(c.key==='hunt')view.style.setProperty('--hunt-y',(3*decks[c.kind]-148)+'%');
   if(!matchMedia('(orientation:landscape)').matches)return;
   const scene=view.classList.contains('road-battle')?'road':c.boss&&c.key==='gate'?'sentinel':c.key==='gate'?'warden':c.kind;
   const lip=decks[scene];if(!lip)return;
   const H=view.clientHeight,W=view.clientWidth;
   if(!H||!W)return;
   const short=clamp((425-H)/105,0,1),four=c.heroes.length>=4;
-  // Split the existing illustration at the deck. Both layers sample exactly the
-  // same scanline at the join. The lower section expands into the space behind the HUD.
-  const edge=Math.min(lip,(four?65:67)-(four?10:6)*short);
-  const set=(name,n)=>view.style.setProperty('--'+name,n+'%');
-  set('deck-start',edge);
-  // On wide screens crop spare sky instead of flattening towers and trees.
-  const upper=Math.max(edge/lip,Math.min(1,W/H*.51));
-  set('upper-scale',100*upper);
-  view.style.setProperty('--sky-y',(edge-upper*lip)*H/100+'px');
-  set('floor-scale',100*(100-edge)/(100-lip));
+  const edge=c.key==='frost'?70-12*short:Math.min(lip,(four?65:67)-(four?10:6)*short);
+  if(c.key==='frost'){
+   // Keep the panorama intact. Align its deck with the rearmost fighter,
+   // cropping equally on both sides and keeping the bottom edge covered.
+   const scale=Math.max(W/H/ratios[c.def.area(scene)],edge/lip,(100-edge)/(100-lip));
+   view.style.setProperty('--peak-height',scale*H+'px');
+   view.style.setProperty('--peak-top',(edge-scale*lip)*H/100+'px');
+  }else{
+   // Split the existing illustration at the deck. Both layers sample exactly the
+   // same scanline at the join. The lower section expands into the space behind the HUD.
+   const set=(name,n)=>view.style.setProperty('--'+name,n+'%');
+   set('deck-start',edge);
+   // On wide screens crop spare sky instead of flattening towers and trees.
+   const upper=Math.max(edge/lip,Math.min(1,W/H*.51));
+   set('upper-scale',100*upper);
+   view.style.setProperty('--sky-y',(edge-upper*lip)*H/100+'px');
+   set('floor-scale',100*(100-edge)/(100-lip));
+  }
   view.classList.add('staged');
   const narrow=scene==='lampreys';
   const front=narrow?70-9*short:scene==='divers'?73-7*short:77-9*short;

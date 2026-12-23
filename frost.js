@@ -200,6 +200,7 @@ const Frost=(()=>{
  function setup(f){
   document.querySelector('header small').textContent='ACT II · FROSTBELL';
   view.classList.add('salt-scene','peak-field');
+  view.style.setProperty('--peak-ratio',ratios[f.area]);
   const a=s(),y=areas[f.area].feet;f.foes=[];
   const spot=(x,label,act,el,hint)=>f.spots.push({x,y,r:5.4,label,el:el||fieldFeature(x,y-4),hint,act:()=>{persistField();act()}});
   const chat=script=>()=>lines(script,back);
@@ -364,6 +365,7 @@ const Frost=(()=>{
  }
  FIGHTS.frost={
   party:saltParty,bench:saltBench,techs:true,chooseOrder:()=>true,foes,plans,
+  area:kind=>battles[kind][0],
   bg:o=>areas[battles[o.kind][0]].art,label:o=>places[battles[o.kind][0]][0],
   assets(o){return [this.bg(o),...foes(o).flatMap(f=>[f.art,...[0,1,2].map(i=>f.art+'-'+i)]),'peak-ansel-face','peak-kit-face']},
   classes:o=>['salt-battle','arena-grounded','peak-battle','peak-'+o.kind],heroClass:'salt-hero',heroAt:i=>[[10,20,30,40][i],24,28],
