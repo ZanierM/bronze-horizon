@@ -2,7 +2,7 @@
 .peak-battle img.unit[data-k=echo]{filter:hue-rotate(32deg) brightness(1.22)}
 html body .frame #view#view.peak-battle img.unit:is(#unit-fr0,#unit-fr1){max-width:30%!important;object-fit:contain;object-position:center bottom;width:auto!important}
 @media(orientation:portrait){
- html body .frame #view#view.peak-battle{background-size:auto 150%!important;background-position:center var(--hunt-y)!important;background-repeat:no-repeat!important}
+ html body .frame #view#view.peak-battle{background-size:auto 120%!important;background-position:center var(--peak-y)!important;background-repeat:no-repeat!important}
  html body .frame #view#view#view.peak-battle img.unit:is(#unit-1,#unit-3){bottom:14%!important}
  html body .frame #view#view#view.peak-battle img.unit:is(#unit-0,#unit-2){bottom:23%!important}
  html body .frame #view#view#view.peak-battle img.unit#unit-fr0{bottom:15%!important;left:65%!important}
@@ -30,4 +30,27 @@ html body .frame #view#view.peak-battle:is(.peak-weight,.peak-cairn,.peak-drift)
 @media(max-height:400px){
  .frame:has(#view.peak-field) #panel[data-kind=dialog]:not(.advance-line) p{font-size:15px}
  .frame:has(#view.peak-field) #panel[data-kind=dialog] .actions button:not(.dialog-advance){font-size:14px;min-height:40px}
+}
+
+/* Desktop fields keep the standard frame height while the camera follows Rowan. */
+@media (min-width:951px) and (pointer:fine){
+ .frame #view.field.peak-field{
+  aspect-ratio:var(--peak-ratio);
+  width:calc(100% * var(--peak-ratio) / 1.81);
+  max-width:none;transform:translateX(var(--cam,0px))
+ }
+ html body .frame #view.peak-battle~#panel[data-kind=turn] .actions:has(button:nth-child(5)) button:not(.dialog-advance){
+  padding-inline:4px!important;font-size:15px!important
+ }
+}
+@media (orientation:landscape){
+ html body .frame #view#view.peak-battle.staged{
+  background-size:auto var(--peak-height)!important;
+  background-position:center var(--peak-top)!important
+ }
+ .frame #view.peak-battle.staged::before{content:none}
+}
+@media (orientation:portrait){
+ html body .frame #view#view#view.peak-battle img.unit#unit-2{left:34%!important}
+ html body .frame #view#view#view.peak-battle img.unit#unit-3{left:46%!important}
 }
