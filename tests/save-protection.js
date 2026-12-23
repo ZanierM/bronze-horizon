@@ -4,7 +4,7 @@
 const {chromium,devices}=require('playwright');const URL=process.env.GAME_URL||'http://localhost:8123/index.html';
 const KEY='bronze-horizon-stage1-v1',REC=KEY+'-recovery';
 const GOOD=JSON.stringify({scene:'village',joined:true,v:{intro:1,milljaw:1},position:{area:'village',x:40,y:80},xp:200,skills:{rowan:['Brace']},xpGot:[],party:['rowan','mara']});
-(async()=>{const fail=[];const check=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)fail.push(m)};const b=await chromium.launch();
+(async()=>{const fail=[];const check=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)fail.push(m)};const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
  const open=async seed=>{const ctx=await b.newContext({...devices['iPhone 13 landscape']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(s=>{if(!sessionStorage.getItem('s')){sessionStorage.setItem('s',1);localStorage.clear();for(const [k,v] of Object.entries(s))localStorage.setItem(k,v)}},seed);
   await p.goto(URL);await p.waitForTimeout(1200);

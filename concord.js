@@ -146,7 +146,7 @@ function supperTalk(){
   supperTalk();
  })]);
  const count=scenes.filter(([id])=>heard[id]).length;
- controls('Camp','After supper',count+' of '+scenes.length+' heard. Choose a pair to listen again.',[...choices,['Back',concordTalk]]);
+ controls('Camp','After supper',count+' of '+scenes.length+' heard. '+(count?'✓ marks conversations you can replay.':'Choose a pair to hear their story.'),[...choices,['Back',concordTalk]]);
 }
 function concordTalk(){
  mode='camp';

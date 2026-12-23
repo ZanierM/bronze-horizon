@@ -85,7 +85,7 @@ const drownArtNeeds={
  dChannel:['drown-mark4','drown-sacks','salt-brine-steps','salt-boat','brineFace','ioneFace','drown-ending','pellFace'],
  dGallery:['drown-ione-steps','drown-abel-steps','drown-keeper-child-steps','drown-guard-steps','drown-sacks','salt-notice','ioneFace','abelFace','wennaFace'],
  dPipes:['bridgeDeck','drown-pipes-low','drown-pipes-high','drown-wheel-seized','drown-wheel-fixed','drown-pipe-mouth','drown-sentry'],
- dVaults:['drown-vaults-low','drown-vaults-high','drown-ledger','drown-mark4','drown-valve-stand','drown-chalk-desk','drown-diver-steps','salt-cantor-steps','cantorFace'],
+ dVaults:['salt-brine-steps','drown-vaults-low','drown-vaults-high','drown-ledger','drown-mark4','drown-valve-stand','drown-chalk-desk','drown-diver-steps','salt-cantor-steps','cantorFace'],
  dEngine:['drown-dace-steps','daceFace']
 };
 function drownNeeds(area){return [areas[area].art,'drown-gauge-low','drown-gauge-high',...drownArtNeeds[area]]}
@@ -232,7 +232,8 @@ function setupDrowned(f){
    }
   }
   spot(62,'Read the tide marks',()=>say([{...ROWAN,text:'Tide marks, painted up the pillar with dates. A hundred years of them.'},{...ROWAN,text:'The highest has no date. Just two words: THE SINKING. The water hasn’t been near it since.'}],()=>backToField()),fieldFeature(62,52,5,14));
-  if(d.lung==='asked')spot(50,low?'The keepers’ top store':'Brine · Row up to the top store',herbStore,null,null,low?'Search the keepers’ top store':null);
+  if(d.lung==='asked')spot(50,low?'The keepers’ top store':'Brine · Row up to the top store',herbStore,
+   RoadProps.mount(prop('herb-jar',50,45,7,'',380,13),RoadProps.jar()),low?'Green jar · Flood the station at the Pipe Hall wheel.':'Green jar · Brine can reach it by punt.',low?'Search the keepers’ top store':null);
  }
  if(f.area==='dEngine'){
   if(!d.engine)spawn('engine',60,'dace','Sluicemaster Dace','The engine hall roars.',true);
@@ -302,8 +303,24 @@ function lungQuest(){
  ],()=>drownReturn({lung:'asked'},'Find the herb store on the top shelf in the Ledger Vaults. At high tide, Brine can row up to it.'));
 }
 function herbStore(){
- if(tide()==='low')return say([{...MARA,text:'That top shelf is three times my height. At high water a boat would float right up to it.'}],()=>backToField());
- say([{text:'Brine rows the keepers’ punt along the flooded shelves until its bow knocks against the top store.'},{...TESSA,text:'Sea-lavender, tied in bundles and dry as paper. Somebody up here knew what they were doing.'}],()=>drownReturn({lung:'herbs'},'Take the dried sea-lavender to Abel in the Roof Gallery.'));
+ if(tide()==='low')return say([{...MARA,text:'See the green jar above the tide line? That shelf is three times my height. At high water a boat would float right up to it.'}],()=>backToField());
+ const f=field;
+ held.clear();cancelAnimationFrame(raf);mode='travel';f.prompt.hidden=true;
+ controls('Ledger Vaults','The keepers’ punt','Brine rows toward the green jar.',[]);
+ const punt=RoadProps.mount(prop('vault-punt',32,75,16,'',850,10),RoadProps.boat());
+ const oar=RoadProps.oar();punt.append(oar);
+ const rower=walker('vault-rower','salt-brine-steps',32,71,areas.dVaults.size);
+ const start=performance.now(),ms=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1650;
+ function row(now){
+  if(mode!=='travel'||field!==f)return;
+  const t=ms?clamp((now-start)/ms,0,1):1,x=32+15*t*(2-t),y=79+Math.sin(4*Math.PI*t)*.65;
+  punt.style.left=x+'%';punt.style.top=y+'%';
+  oar.style.transform='rotate('+(32*Math.cos(4*Math.PI*t))+'deg)';
+  place(rower,x,y-4,1,1,1);
+  if(t<1)return requestAnimationFrame(row);
+  say([{text:'The bow taps the shelf. Brine lifts down the green jar.'},{...TESSA,text:'Sea-lavender, tied in bundles and dry as paper. Somebody up here knew what they were doing.'}],()=>drownReturn({lung:'herbs'},'Take the dried sea-lavender to Abel in the Roof Gallery.'));
+ }
+ requestAnimationFrame(row)
 }
 function wennaStores(){
  say([
@@ -372,7 +389,7 @@ function wheelTalk(){
 function tideMenu(note=''){
  mode='dialog';cancelAnimationFrame(raf);held.clear();fStop();
  const high=tide()==='high';
- controls('The Pipe Hall','Sluice wheel',(note?note+' ':'')+(high?'High tide: the floor is flooded, and only the catwalk is above water. Brine can row the keepers’ punt up to the vaults’ top shelves.':'Low tide: the hall floor is dry, and the vault door and the engine hatch are clear.'),[
+ controls('The Pipe Hall','Sluice wheel',(note?note+' ':'')+(high?'High tide: the floor is flooded, and only the catwalk is above water. Brine can row the keepers’ punt up to the vaults’ top shelves.':'Low tide: the hall floor is dry, and the vault door and the engine hatch are clear. Flooding covers the hatch and brings the top store within reach.'),[
   [high?'Drain the station':'Flood the station',()=>setTide(high?'low':'high')],['Back',()=>backToField()]]);
 }
 // The water rises or falls into place: the other tide's painting is uncovered from the waterline, then the area reopens

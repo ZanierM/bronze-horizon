@@ -68,3 +68,7 @@ Targets to aim for when tuning:
   more) than plain attacking. For the cutters the trick is focusing one, so compare `attack` (focused) with `spread`.
 
 Use `ONLY=Concord node tests/sim.js 5` for the six encounters at 1600 XP. Use `CONCORD_PARTIES=1 node tests/sim.js` for every legal four-hero opening party on both recruit branches, with normal bench replacements.
+
+## Roads
+
+Run `node tests/roads.js` for landscape and `PORTRAIT=1 node tests/roads.js` for portrait. These checks seed a damaged party, verify the backup, climb and reload on the upper walk, retry the shutters, check the service gate and both directions of travel, collect the herbs, hear both postgame reports and use both village signs. Screenshots go to `tests/shots/`.

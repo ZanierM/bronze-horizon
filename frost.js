@@ -59,6 +59,7 @@ const Frost=(()=>{
    'M523 375 L608 332 L614 290 L715 266 Q734 260 708 248 L637 221 L725 189 L683 163 L734 116'
   ];
   trails.forEach((d,i)=>{if(shown[i+1])svg+=mapRoad(d)});
+  if(a.hoist&&a.service)svg+=mapRoad('M286 246 Q358 357 523 375','walked','chain');
   if(a.brake)svg+=mapRoad('M523 375 Q329 484 123 375','walked','lift');
   PEAKS.forEach((id,i)=>{
    const [x,y]=points[i];
@@ -80,12 +81,13 @@ const Frost=(()=>{
   if(!a.brake)return at('fBelow',83,'Have Mara release the bronze brake.');
   if(!a.surveyor)return at('fCourt',65,'Stop Ansel at the Reply Court.','surveyor');
   if(!a.haul)return at('fCourt',84,'Meet Orra at the bell for the last haul.');
-  return at('fPost',78,'Frostbell has answered. Return to the post for news or explore the pass.')
+  return at('fPost',78,a.briefed?'Frostbell complete. Explore the pass while the Glasswind road is closed.':'Ask Sister Orra at the post about the kite yard.')
  }
  function routes(){
   const a=s();
   return [['cTower','fPost','Take the western road at the Gate Bell',city().done],['fPost','cTower','Walk west to the Concord road',1],
    ...PEAKS.slice(1).flatMap((to,i)=>[[PEAKS[i],to,'Go east to '+areas[to].name,[a.kit,a.winch,a.ropes,a.brake][i]],[to,PEAKS[i],'Return west to '+areas[PEAKS[i]].name,1]]),
+   ['fSpan','fBelow','Climb to the lamp loft and ride the chain',a.hoist&&a.service],['fBelow','fSpan','Ride the chain at the workbench',a.hoist&&a.service],
    ['fBelow','fPost','Take the service lift at the brake',a.brake],['fPost','fBelow','Take the lift by the stove',a.brake]]
  }
  function exit(area,dir){
@@ -102,7 +104,7 @@ const Frost=(()=>{
   if(next){openField(...next);return true}return false
  }
  function text(f,message,spot){
-  controls('Act II · Frostbell',areas[f.area].name,message||f.spot?.hint||guide()?.text||objective().here,spot);
+  controls('Act II · Frostbell',areas[f.area].name,message||f.spot?.hint||(f.upper?'Lamp loft in the middle · Ladders at both ends.':'')||guide()?.text||objective().here,spot);
   panel.classList.toggle('salt-route',!spot.length)
  }
  function notes(a,note,job){
@@ -113,6 +115,8 @@ const Frost=(()=>{
   note(a.brake,'Underbridge','The lift has one loaded ascent left. We can ride the empty service cage back to the post.');
   note(a.haul,'The last haul',a.haul==='families'?'Six lamps are lit. Aster will need to send spring seed.':'The seed is safe. Kit carries letters to the families below.');
   note(a.done,'Glasswind','The sailcloth pulled taut. Far below, every kite hung still.');
+  if(a.winch&&!a.hoist)job('fSpan','Climb either ladder and inspect the lamp loft.');
+  note(a.hoist,'Lamp loft',a.service?'The chain connects the loft to the workbench below.':'Open the service stair below to release the chain.');
   if(!a.bowl)job('fSpan','Inspect the scratched bowl in the bridge shelter.');
   else if(!a.song)job('fPost','Bring the seventh bowl to the driver by the stove.');
   if(!a.mail)job('fBelow','Look for a mailbag under the span.');
@@ -197,6 +201,65 @@ const Frost=(()=>{
     ['Explore Frostbell',()=>openField('fCourt',78)],['Kettle Post',()=>openField('fPost',39)],['World map',()=>showWorldMap(card)],['Title screen',title]])
   }
  }
+ function chain(x,y){
+  RoadProps.mount(prop('lift-jib',x-2.6,y,7.6,'',355,40),RoadProps.jib());
+  return RoadProps.mount(prop('lift-chain',x,y+3,6.6,'',370,38),RoadProps.lift())
+ }
+ function ride(f,x,area,to,y,upper){
+  const lift=area!==f.area,up=upper;
+  cancelAnimationFrame(raf);held.clear();mode='travel';f.prompt.hidden=true;
+  controls('Frostbell Peaks',lift?'Service chain':up?'Climbing up':'Climbing down','',[]);
+  const start=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1100;
+  const platform=lift&&view.querySelector('.lift-chain');
+  const people=[f.hero,...f.followers].map(el=>({el,...el.homePose}));
+  function frame(now){
+   if(field!==f||mode!=='travel')return;
+   const t=duration?clamp((now-start)/duration,0,1):1;
+   if(platform)platform.style.top=(f.y+3+(up?-60:60)*clamp((t-.3)/.7,0,1))+'%';
+   people.forEach((p,i)=>{
+    const u=lift?t:clamp(t*1.25-i*.18,0,1),v=clamp((u-.3)/.7,0,1);
+    const top=lift?f.y+(up?-60:60):y;
+    place(p.el,p.x+(x+(lift?(i?-1.65:1.65):0)-p.x)*Math.min(1,u/.3),p.y+(top-p.y)*v,1,lift&&u>.3?0:Math.floor(u*12)%3,lift?1:up?2:0);
+   });
+   if(t<1)return requestAnimationFrame(frame);
+   state.position={area,x:to,y,upper};state.scene=area;save();openField(area)
+  }
+  requestAnimationFrame(frame)
+ }
+ function catwalk(f,a){
+  for(const x of [20,35,65,80])RoadProps.mount(prop('span-support',x,77,8,'',300,21),RoadProps.support());
+  RoadProps.mount(prop('span-deck',50,61,63,'',320,17),RoadProps.deck());
+  function action(x,label,el,act){
+   f.spots.push({x,y:f.upper?53:83,r:4.4,label,el,act:()=>{persistField();act()}})
+  }
+  for(const x of [25,75]){
+   const ladder=RoadProps.mount(prop('span-ladder',x,84,6.6,'',340,39),RoadProps.ladder(x===75));
+   action(x,f.upper?'Climb down':'Climb to the lamp loft',ladder,()=>ride(f,x,'fSpan',x,f.upper?83:53,!f.upper))
+  }
+  const door=RoadProps.mount(prop('loft-door',50,53,11,'',350,25),RoadProps.house());
+  if(!f.upper)return;
+  view.classList.add('on-catwalk');
+  action(50,'Enter the lamp loft',door,()=>{
+   const inside=RoadProps.mount(prop('loft-room',50,86,34,'',1600),RoadProps.room(a.hoist?2:0));
+   const center=()=>inside.style.left=(view.parentElement.clientWidth/2+(f.cam||0))+'px';
+   center();
+   const resize=new ResizeObserver(center);resize.observe(view.parentElement);
+   const clear=()=>{resize.disconnect();inside.remove()};
+   const leave=()=>{clear();back()};
+   if(a.hoist)return menu('Lamp loft',a.service?'The chain just east of the door runs down to the workbench.':'The chain is latched at the workbench in Underbridge.',[['Leave',leave]]);
+   function locks(step=0,miss=false){
+    menu('Lamp loft · '+(step?'East':'West')+' shutter',(miss?'The shutter snaps shut. ':'')+'Match the marks above the ladders. West is left.',[
+     ...['Sun','Moon'].map((name,i)=>[name,()=>{
+      if(i!==step)return locks(step,true);
+      RoadProps.mount(inside,RoadProps.room(step+1));sfx('ring');
+      if(!step)return locks(1);
+      clear();finish('hoist',a.service?'Chain unlocked east of the loft':'Shutters lit · Release the chain at the Underbridge workbench',25)
+     }]),['Leave',leave]])
+   }
+   locks()
+  });
+  if(a.hoist&&a.service)action(60,'Ride to Underbridge',chain(60,54),()=>ride(f,60,'fBelow',18,81,false))
+ }
  function setup(f){
   document.querySelector('header small').textContent='ACT II · FROSTBELL';
   view.classList.add('salt-scene','peak-field');
@@ -215,7 +278,10 @@ const Frost=(()=>{
   }
   if(f.area==='fPost'){
    const orra=figure('orra',78,19);
-   spot(78,a.kit?'Talk to Sister Orra':'Orra · The blue rope',a.kit?chat([['Orra',a.done?(a.haul==='families'?'All six lamps, right on time. The children draw little mills on their letters to Aster.':'Kit’s worn through both boots on the lower stair. His mother sends wool in every letter.'):'The Long Span is east. Wait for the second pull before you let go.']]):rescue,orra);
+   spot(78,a.kit?'Talk to Sister Orra':'Orra · The blue rope',a.haul&&!a.briefed?()=>lines([
+    ['Orra',a.haul==='families'?'Six families upstairs. Six empty seed bins. Send word to Aster before the thaw.':'The seed is safe. Kit takes letters down to the families every morning.'],
+    ['Orra',a.haul==='families'?'One of the watchers can guide you to the kite yard once the road opens.':'The provision cart owes you a ride to the kite yard once the road opens.']
+   ],()=>{commit({briefed:true});backToField('Frostbell complete · The Glasswind road is still closed.')}):a.kit?chat([['Orra',a.done?(a.haul==='families'?'All six lamps, right on time. The children draw little mills on their letters to Aster.':'Kit’s worn through both boots on the lower stair. His mother sends wool in every letter.'):'The Long Span is east. Wait for the second pull before you let go.']]):rescue,orra);
    spot(19,a.kit?'Rest by the kettle':'Look in the window',a.kit?stove:chat([['',open()?'Empty bowls. Someone has written six names in the frost.':'Flour sacks fill the bunks right up to the window.']]));
    if(a.kit){
     const kit=figure('kit',61,15,a.haul==='families'?2:0);
@@ -228,6 +294,8 @@ const Frost=(()=>{
    }
   }
   if(f.area==='fSpan'){
+   if(a.winch)catwalk(f,a);
+   if(f.upper)return;
    if(!a.cairn)foe('cairn');
    else if(!a.winch)foe('winch');
    if(!a.bowl)spot(14,'Search the shelter',()=>lines([['','Six hooks. A seventh bowl under the bunk, scratched with a driver’s number.'],['Tessa','There’s an old man by the kettle who keeps turning his cup in his hands.']],()=>finish('bowl','Return the bowl to the stove')));
@@ -246,6 +314,7 @@ const Frost=(()=>{
     ['Rowan','These names are on the Station list too. Who signed for the second crew?'],
     ['','The foreman lays the two sheets side by side. “Nobody. Take the stair. I’ll hold the load.”']
    ]:[['Mara','Dace stamped that pump number into the casing. Hold the paper flat.'],['','Graphite darkens the old serial. The keeper checks it against his key and unlocks the service stair.']],()=>finish('service','The service stair is open',25)));
+   if(a.hoist&&a.service)spot(18,'Ride the chain to the loft',()=>ride(f,18,'fSpan',60,53,true),chain(18,81));
    if(!a.mail)spot(6,'Inspect the mailbag',()=>finish('mail','Washed-out address · Warm it by the kettle'));
    if(!a.cache)spot(30,a.lamps?'Open the marked crate':'Search between lamps',()=>lines([cacheClue(),['','A dry packing crate holds bronze, flax and a scrap of the winding diagram.']],()=>finish('cache','Bronze and flax recovered',15)));
    if(!a.drift)spot(43,'Follow the hoofprints',()=>menu('Drift Hart · Elite','Its antlers track the last attacker’s place. Guard to wedge them in the rails. Reward · Blue enamel clasp.',[

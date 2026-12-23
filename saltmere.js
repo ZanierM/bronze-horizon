@@ -454,7 +454,7 @@ const saltBattles={
 };
 // Act I fields four heroes and benches up to two more. The lineup keeps the Prologue party first,
 // then everyone else in the order they joined; the camp's Party screen chooses the four.
-function saltLineup(){const ids=partyIds(),l=(state.lineup||state.party||[]).filter(id=>ids.includes(id));for(const id of ids)if(!l.includes(id))l.push(id);return l.slice(0,6)}
+function saltLineup(){const ids=partyIds(),l=[...new Set((state.lineup||state.party||[]).filter(id=>ids.includes(id)))];for(const id of ids)if(!l.includes(id))l.push(id);return l.slice(0,6)}
 const saltParty=()=>saltLineup().slice(0,4);
 const saltBench=()=>saltLineup().slice(4,6);
 // Four fighters instead of three: foes get about a third more health to match.

@@ -973,7 +973,7 @@ FIGHTS.gate={
   if(c.warden&&sweeping&&c.round<4)return 'Mara’s skill pries it loose, then Ilyan’s Gust flips it before the sweep lands.';
   if(!sweeping&&!c.staggered&&(c.warden||c.round===2))return 'Guard to recharge skills for the next sweep.';
   return ''},
- skillText:(c,H)=>H.id==='mara'?hammerText(c):H.id==='ilyan'?'After Mara loosens its grip, breaks the sweep and staggers it. 10 damage.':'',
+ skillText:(c,H)=>c.foes[0].plan.act!=='sweep'?'':H.id==='mara'?hammerText(c):H.id==='ilyan'?'After Mara loosens its grip, breaks the sweep and staggers it. 10 damage.':'',
  afterHit(c,H,cmd,foe,lines){
   if(cmd!=='skill')return;const sweeping=c.foes[0].plan.act==='sweep';
   if(H.id==='mara'&&sweeping){c.loose=true;lines.push(c.boss?'The bronze fingers come loose.':'Its legs come loose from the stones.')}

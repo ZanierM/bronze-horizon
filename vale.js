@@ -552,7 +552,17 @@ function setupVillage(f) {
  const v = state.v;
  prop('forge-chimney',80,12,3.9,'<img src="assets/forgeChimney.webp" alt=""><i></i>',140);
  prop('bakery-awning',44.6,29,9,'<img src="assets/bakeryAwning.webp" alt="">',230);
- if (state.joined) { signpost(91, 49, 'East gate · Cart Road →', 'gate'); signpost(7, 60, '← Riverside Steps', 'reed') }
+ const roads=[];
+ if(state.joined){
+  const path=(x,y,text,mark,label,hint)=>{
+   const el=signpost(x,y,text,mark);
+   roads.push({x,y:y+4,r:4.5,el,label,hint,act:()=>{
+    f.target={x:x<50?1:99,y:y+4};f.drag=null;
+   }})
+  };
+  path(91,49,'East gate · Cart Road →','gate','Walk east to Cart Road','Follow the wagon tracks toward the pond.');
+  path(7,60,'← Riverside Steps','reed','Take the west steps','The river path rejoins Cart Road at the pond.');
+ }
  // The landing runs out of the lane beside the bakery, behind Oren.
  const bridgeLanding = prop('bridge-landing grounded-prop', 35, 36, 9.5,
   sceneryImage(v.bridge?'bridgeLanding':'bridgeSill'), 355);
@@ -575,6 +585,7 @@ function setupVillage(f) {
  if (state.ch3done && state.choice === 'grain') { npc('n-wenna', 'wennaSteps', 36, 58, 1, 20); npc('n-pip', 'pipSteps', 39.5, 59, -1, 20, .68) }
  if (state.ch3done && state.choice === 'family') npc('n-pell', 'pellSteps', 27, 65, -1, 20);
  f.spots = [
+  ...roads,
   {x: 47, y: 39, r: 3.5, sprite: 'n-ada', label: 'Talk to Ada', act: adaTalk},
   {x: 43, y: 38, r: 2.8, el:sacks, label: 'Look at the flour sacks', when: () => !v.flour, act: sacksLook},
   {x: 36, y: 42, r: 4, el:bridgeLanding, label: 'Cross the footbridge to the mill', when: () => v.bridge, act: () => go('mill', 9, 73)},
