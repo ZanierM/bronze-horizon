@@ -28,7 +28,7 @@ function readAdventure(raw){
  try{
   const s=JSON.parse(raw);
   if(!s||!['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...REGIONS].includes(s.scene))return null;
-  for(const name of ['skills','v','saltmere','drowned','concord','frostbell','position','seen','tech']){
+  for(const name of ['skills','v','hearth','friendships','saltmere','drowned','concord','frostbell','position','seen','tech']){
    const v=s[name];if(v!=null&&(typeof v!=='object'||Array.isArray(v)))return null;
   }
   for(const list of [s.xpGot,s.party,s.lineup,...Object.values(s.skills||{})])
@@ -556,7 +556,7 @@ function controlsHint(){
 const fieldAtlases=['objects','finds','vale','city'].map(name=>{
  const key='field20-'+name;art[key]='assets/field20/'+name+'.webp';return key
 });
-function openField(area,edge=null,msg='',after=null){gate([...fieldAtlases,...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(DROWNED.includes(area)?drownNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
+function openField(area,edge=null,msg='',after=null){gate([...fieldAtlases,...Hearth.needsFor(area),...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(DROWNED.includes(area)?drownNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
 function openFieldNow(area,edge=null,msg=''){
  const previousArea=view.classList.contains('field')?field?.area:null;
  cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;
@@ -590,6 +590,7 @@ function openFieldNow(area,edge=null,msg=''){
   }else f.wolf=wardenUnit();
  }
  if(area==='sky'){const w=unit('watcher','bronze',81,44,39);if(state.bossWon)w.classList.add('dormant');if(state.ended)lights()}
+ Hearth.mount(f);
  fitStage();snapWalkers();
  setFollowerSpacing(f);
  const trailLength=Math.ceil(f.spacing*f.followers.length+2);

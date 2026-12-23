@@ -78,7 +78,8 @@ const {devices}=require('playwright');const {boot}=require('./h.js');const {salt
   const done=[];
   // The damp lung: Abel asks, Brine rows up to the top store at high tide, Tessa treats him.
   await open('dGallery',60);await useSpot(page,'Talk to the coughing keeper');await talkThrough(page);
-  await open('dVaults',40);await useSpot(page,'Brine · Row up to the top store');await talkThrough(page);
+  // Brine rows the punt up first (a short animation), then the dialogue starts.
+  await open('dVaults',40);await useSpot(page,'Brine · Row up to the top store');await page.waitForFunction(()=>mode==='dialog',null,{timeout:8000});await talkThrough(page);
   await open('dGallery',60);await useSpot(page,'Tessa · Treat Abel');await talkThrough(page);done.push(['lavender',await msg()]);
   // A voice in the pipes: Ilyan listens, finds the pump-room pipe, and talks Sella out at low tide.
   await open('dPipes',40);await useSpot(page,'Ilyan · Listen at the pipes');await talkThrough(page);

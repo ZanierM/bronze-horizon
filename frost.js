@@ -285,7 +285,7 @@ const Frost=(()=>{
    spot(19,a.kit?'Rest by the kettle':'Look in the window',a.kit?stove:chat([['',open()?'Empty bowls. Someone has written six names in the frost.':'Flour sacks fill the bunks right up to the window.']]));
    if(a.kit){
     const kit=figure('kit',61,15,a.haul==='families'?2:0);
-    spot(61,'Talk to Kit',chat([['Kit',a.haul==='seed'?'I carry letters down and mittens up. Want me to take one?':'When you see the blue rope in a fight, pull it. The first hit still lands. I’ll catch the next one.']]),kit);
+    spot(61,'Talk to Kit',chat([...(state.hearth?.fPost?[['Kit',state.hearth.fPost===1?'See the blue sail hesitate? The next gust comes from below. Watch your hat.':'When the snow covers the railing I can still count the red sails from the bend.']]:[]),['Kit',a.haul==='seed'?'I carry letters down and mittens up. Want me to take one?':'When you see the blue rope in a fight, pull it. The first hit still lands. I’ll catch the next one.']]),kit);
     const guest=npc('peak-guest','city-worker-steps',39,y-1,-1,18);
     spot(39,a.warm&&!a.letter?'Deliver the letter':open()?'Talk to the baker':'Talk to the keeper',a.warm&&!a.letter?()=>lines([
      ['Rowan','Two hands on the envelope. A child wrote the name. Someone else drew the road.'],

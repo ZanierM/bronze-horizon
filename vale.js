@@ -727,6 +727,7 @@ const OPENING = [
 function adaTalk() {
  const v = state.v;
  if (v.flour) return ask(ADA, v.loaf ? 'Ada slides another tray into the oven.' : 'Ada lifts the first loaf from the oven and wraps it in a cloth.', [
+  {q:'Ask about the pump',when:()=>!!state.hearth?.village,lines:()=>[{...ADA,text:state.hearth.village===1?'That mare won’t pass the bakery without stopping for a drink. Dov thinks she likes my singing.':'I can carry two pails now without spilling half of one. The trick is to fill them to the same line.'}]},
   {q: 'Ask about the flour', lines: () => [{...ADA, text: 'Dov brought the wagon down the cart road with Edda shouting directions the whole way.'}, {...ADA, text: v.horse === 'saved' ? 'And the horse, calm as you like. Somebody was kind to her.' : v.horse === 'bolted' ? 'The horse came home on her own an hour before, shaking. Somebody frightened her badly.' : 'Dov pulled it himself the last mile. The horse is still out there somewhere.'}]},
   {q: 'Take the loaf to Edda', when: () => !v.loaf, once: true, lines: [{...ADA, text: 'First loaf of the day goes to the miller. It always has. Take it up to Edda for me?'}], after: () => { vset('loaf'); toast('Rowan carries a warm loaf for Edda') }}
  ]);

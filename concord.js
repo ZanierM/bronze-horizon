@@ -189,6 +189,10 @@ function setupConcord(f){
   if(s.burns==='done'&&s.done){
    burnLine[1]=chat([['Marta',s.choice==='open'?'The grain store burned. The first Saltmere boat is already unloading. Can you carry this bowl to the east stair?':'We fed every shift today. Now count the names on the gate list. They’re still waiting.']]);
   }
+  if(state.hearth?.cRow&&burnLine[0]==='Talk to Marta'){
+   const old=burnLine[1];
+   burnLine[1]=()=>cityLines([['Marta',state.hearth.cRow===1?'I leave the ladle in the pot until the last amber shutter closes. Nobody misses supper now.':'The boat crews always bring their own spoons. Still haven’t worked out where all mine go.']],old)
+  }
   spot(26,...burnLine,marta);
   if(!curfew()){
    spot(36,'Talk to the shift worker',chat([['','She folds a hot ration token into her cuff. “They pay for the shift in advance. Ever tried to give back a meal?”']]),actor('worker',36,1));

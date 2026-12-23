@@ -3,10 +3,10 @@ const RoadProps=(()=>{
  const ink='#211525',deep='#382135',oak='#67362b',wood='#a65532',light='#df8c49',
  bronze='#a95825',gold='#eea746',shine='#ffdf86',cream='#fffac7',
  teal='#154454',blue='#21677a',aqua='#51afae',ice='#b3d8f2',snow='#f7ffff';
- function paint(w,h,draw){
-  const el=document.createElement('canvas');el.width=w;el.height=h;
+ function paint(w,h,draw,scale=1){
+  const el=document.createElement('canvas');el.width=w*scale;el.height=h*scale;
   el.setAttribute('aria-hidden','true');
-  const ctx=el.getContext('2d');
+  const ctx=el.getContext('2d');ctx.scale(scale,scale);
   function r(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
   function box(x,y,w,h,base=wood,hi=light,lo=oak){
    r(x,y,w,h,ink);r(x+1,y+1,w-2,h-2,lo);r(x+1,y+1,w-3,h-3,base);
@@ -36,7 +36,9 @@ const RoadProps=(()=>{
    r(x-3,y+3,7,7,'#ff8b21');r(x-2,y+3,5,6,shine);r(x-1,y+4,3,4,cream);
    r(x-5,y+2,11,1,oak);r(x-5,y+10,11,1,oak);brass(x-3,y+12,7,4)
   }
-  draw({r,box,brass,disk,mark,lamp});return el
+  draw({r,box,brass,disk,mark,lamp,fine:(x,y,w,h,col)=>{
+   ctx.fillStyle=col;ctx.fillRect(x/scale,y/scale,w/scale,h/scale)
+  }});return el
  }
  function deck(){return paint(361,38,({r,box,brass})=>{
   for(let x=8;x<352;x++){
@@ -168,5 +170,5 @@ const RoadProps=(()=>{
   box(2,0,4,33);box(0,27,7,13);brass(1,24,6,5)
  })}
  function mount(el,sprite){el.replaceChildren(sprite);return el}
- return {mount,support,jib,deck,ladder,house,room,lift,jar,boat,oar}
+ return {paint,mount,support,jib,deck,ladder,house,room,lift,jar,boat,oar}
 })();

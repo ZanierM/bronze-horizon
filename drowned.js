@@ -279,6 +279,8 @@ function ioneTalk(){
 }
 function tamTalk(){
  const d=stn();
+ if(state.hearth?.dGallery)return say([{...TAM,text:state.hearth.dGallery===1?'I painted the last step myself! The white came off on my knees.':'When I see red I shout down to the punts. Yesterday a boatman shouted my name back!'},
+  {...TAM,text:tide()==='high'?'Float’s up. I’m staying on the gallery.':'Float’s down. Race you to the dry stair!'}],()=>backToField());
  say([{...TAM,text:d.engine?'The floor didn’t get wet last night! Gran says I can sleep on the low bunk now.':d.wheel?'You turned the wheel? Gran says that’s been stuck since the soldiers came.':'Are you going to break the engine? It eats our floor every night.'}],()=>backToField());
 }
 function guardTalk(){

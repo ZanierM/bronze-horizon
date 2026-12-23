@@ -172,3 +172,5 @@ html body .frame .battlefield~#panel[data-kind=turn] .actions button.target-arro
 html body .frame .intent-pop:not([hidden]){z-index:1460}
 /* Offline play status in Settings. */
 .frame #panel.settings-menu .offline-note{display:block;margin:2px 0 6px;font:600 13px/1.2 var(--ui);color:#a9e9d4;letter-spacing:.02em}
+/* Very short landscape phones (iPhone SE): the plan bar keeps a compact height so the command panel clears the foes. */
+@media (orientation:landscape) and (max-height:330px){html body .frame #view.battlefield~#panel[data-kind=turn] .turn-intent>summary{min-height:34px!important}}

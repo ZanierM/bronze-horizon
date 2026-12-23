@@ -37,6 +37,7 @@ function roadNotes(save,area){
  }
  if(CONCORD.includes(area)&&c.bunk==='ledger')job('cFoundry','Give Jem his letter near the furnace.');
  Frost.notes(save.frostbell,note,job);
+ Hearth.notes(save,note,job);
  return {story,jobs};
 }
 function openRoadBook(fromTitle=false,catchUp=false){
@@ -75,12 +76,29 @@ function openRoadBook(fromTitle=false,catchUp=false){
      area==='cRow'&&state.concord?.done?(state.concord.choice==='open'?'The gate is open. Smoke rises behind the granary.':'The convoy is in. Families still wait at the gate.'):'';
     entry(areas[area].name,LivingWorld.report(area)+(note?' · '+note:''));
    }
+   if(state.joined){
+    const b=document.createElement('button');b.className='pair-link';b.textContent='Shared work · '+Hearth.count(state)+'/5';
+    b.onclick=()=>show(6);body.append(b)
+   }
    story.slice(0,2).forEach(row=>entry(...row));
   }else if(i===1){
    if(!jobs.length)entry('Local errands','No unfinished errands recorded here. Speak to people along the road.');
    for(const [to,task] of jobs){
     const route=area===to?'Here':routeStep(area,to);
     entry(areas[to]?.name||to,task+' '+(area===to?'You’re here.':route?route+'.':'No open route from here yet.'));
+   }
+  }else if(i===6){
+   entry('Shared work · '+Hearth.count(state)+'/5',Hearth.count(state)===5?'Five towns fly one another’s colours.':'Work with companions in town, even when they are in reserve. Revisit each finished project to hear from them.');
+   for(const a of Object.keys(Hearth.sites)){
+    const p=Hearth.project(a,state),n=Hearth.picked(state,a);
+    if(!n&&!p.ready(state))continue;
+    const row=entry(p.pair.join(' & ')+' · '+areas[a].name,n?p.results[n-1]:p.task);
+    row.className='pair-entry';
+    for(const h of [...p.pair].reverse()){
+     const portrait=new Image();portrait.src=art[HEROES[h.toLowerCase()].face];portrait.alt=h;row.prepend(portrait)
+    }
+    if(n&&state.friendships?.[a]!==true){const tip=document.createElement('em');tip.textContent='Return to '+p.name+' to hear what changed.';row.append(tip)}
+    if(n&&state.friendships?.[a]===true){const quote=document.createElement('em');quote.textContent='Shared skill · '+p.skill+' · “'+p.reply[1]+'” — '+p.reply[0];row.append(quote)}
    }
   }else if(i===4)Records.book(entry);else if(i===5)Records.medals(entry);else if(i===3)Trails.notes(entry,area);else story.forEach(row=>entry(...row));
   body.scrollTop=0;

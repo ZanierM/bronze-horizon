@@ -249,6 +249,15 @@ const LivingWorld=(()=>{
     node.style.backgroundPosition=(moving?Math.floor(pace*8)%8:2)*100/7+'% '+(moving?'33.333%':watch?'100%':'0%');
    });
   }
+  const work=Hearth.picked(state,a);
+  if(work){
+   // A resident makes a round to the new work site. The route follows the local shift.
+   if(a==='village'&&state.ch3done)stroll('water-run','salt-child-steps',44,55,62,12,18,2);
+   if(a==='saltVillage')stroll('wash-run','city-worker-steps',rain?42:24,44,areas[a].feet,15,29,1);
+   if(a==='dGallery')stroll('float-run','salt-netter-steps',44,51,65,15,26,2);
+   if(a==='cRow'&&night)stroll('late-run','city-carter-steps',62,82,79,16,24,3);
+   if(a==='fPost')stroll('watch-run','city-worker-steps',work===1?52:24,work===1?72:48,84,15,27,7);
+  }
   switch(a){
    case 'village':
     flame(72,22,4);butterfly(7,68);leaves(82,12,13,25);

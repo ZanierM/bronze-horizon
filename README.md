@@ -36,6 +36,7 @@ which plays battles at double speed) and the sound.
 | `concord.js` | Concord, the Gate Bell and After Supper conversations. |
 | `frost.js`, `frost.css` | Frostbell Peaks, lamp loft, service chain and startup. |
 | `company.js` | Party selection and reserves. |
+| `hearth.js`, `hearth-art.js`, `hearth.css` | Shared Work projects, companion scenes and pixel props. See UPDATE.md for prerequisites. |
 | `assets/` | Art (WebP/PNG) and the Spectral font with its licence (`assets/fonts/`). |
 | `tools/` | Python scripts used to paint, pack and restyle some of the sprites. |
 | `tests/` | Playwright playtests and a balance simulator. See `tests/README.md`. |
