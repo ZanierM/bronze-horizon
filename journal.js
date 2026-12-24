@@ -19,6 +19,7 @@ function roadNotes(save,area){
  note(d.ledger,'Ledger Vaults','Three kingdoms agreed to sink the roads so nobody could control them with one bell.');
  note(d.mark4,'The reading desk','Wren’s chalk points east to Concord.');
  note(c.pit,'The Foundry','Mara found the empty mould. Someone moved a bell big enough to leave a pit.');
+ note(c.cantor,'The Compact','The Cantor gave me his copy. One passage is missing. He says the stone was broken there.');
  note(c.wren,'Tuning Hall','I found Wren. She stayed to uncouple the gates. The master bell is going to Aster.');
  if(['village','cartroad','pond','riverside','tollhouse','mill'].includes(area)&&save.joined){
   if(!v.ledger)job('tollhouse','Read the keeper’s ledger on the desk.');

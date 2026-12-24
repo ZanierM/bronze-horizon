@@ -53,11 +53,11 @@ exception is the gap in the Compact, which he calls broken stone.
 | House of Ropes | A rope has been freshly cut, just as he is standing by it | In the game, explained another way by Mara |
 | Saltmere | Ossin's rumour: half a Mirewood village has lost its voice | In the game |
 | Saltmere | Nessa's rumour: last spring the kites hung dead still | In the game |
-| Tuning Hall | Rowan notices the gap in his copy has straight edges. "Stone doesn't break that neatly." | **Add** |
-| Kite Yard | The child: "An old man with paper listened to our tower all afternoon." | **Add** |
-| After Supper, Concord | Tessa: he never sings along, and he leaves the room when others do | **Add** |
+| Tuning Hall | Rowan notices the gap in his copy has straight edges. "The stone was broken there. I always leave the gap." The journal records it. | In the game |
+| Kite Yard | The child: an old man listened to the tower all afternoon and wrote it down | In the game |
+| After Supper, Concord | Tessa sees him leave his soup whenever people join in a song | In the game |
 
-The three additions are one or two lines each. Alone, each sounds harmless.
+Alone, each one sounds harmless.
 
 ## The road to the ending
 
@@ -219,7 +219,7 @@ Levels stop at 12 and stay there. New regions give **techniques** and **keepsake
 
 ## Build order
 
-1. **Clues:** the three added lines, and the Oren fix below.
+1. **Clues:** done, with Oren's line about the First Bell corrected to match the station's hundred years.
 2. **Cinder Marches:** full region brief, then build.
 3. **The Mirewood:** full region brief, then build, with Wren as a playable hero.
 4. **Aster, Act III:** the five changed areas and errands.
@@ -229,9 +229,6 @@ Levels stop at 12 and stay there. New regions give **techniques** and **keepsake
 
 ## Things to fix or settle
 
-- **Oren contradicts the station.** He says the First Bell rang when he was a boy and every tower answered. The station
-  says the roads have been sunk, and the bells still, for a hundred years. Suggested line: "It hasn't rung since my
-  grandmother was a girl."
 - **Old saves** need no conversion. Every choice in the table is already saved: `choice`, `harrowSpared`,
   `drowned.bell`, `concord.choice`, `frostbell.haul`, `glasswind.warning`, `glasswind.cargo` and `hearth`.
 - **The garrison in Aster:** by Glasswind's end, Rowan is still sending letters home. Someone should mention that no

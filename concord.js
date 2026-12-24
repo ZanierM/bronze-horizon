@@ -136,6 +136,14 @@ function supperScenes(){
   ['Ilyan','I learned it from a man who sailed with the captain.'],
   ['Wenna','And?'],
   ['Ilyan','It was his boots. I like Pip’s better.']]]);
+ if(city().cantor)scenes.push(['song','Tessa and Ilyan',[
+  ['','The kitchen crew starts a song. One by one the tables join in.'],
+  ['Tessa','There he goes.'],
+  ['Ilyan','Who?'],
+  ['Tessa','The Cantor. Coat on, soup half finished. Same as last night.'],
+  ['Ilyan','He might be tired.'],
+  ['Tessa','He hums to himself all day. He only leaves when people join in.'],
+  ['','She sets a plate over his bowl to keep it warm.']]]);
  return scenes;
 }
 function supperTalk(){
@@ -226,7 +234,7 @@ function setupConcord(f){
   if(s.pit&&s.clerk&&!s.drones)fight('chimes',42,'low1','Tuning drones','Three bells answer in sequence.');
   if(s.drones){
    spot(63,s.wren?'Talk to Wren':'Speak to Wren at the bench',s.wren?chat([['Wren','Leave the third note a breath late. That gives someone else room to answer.']]):wrenScene,actor('wren',63));
-   if(s.wren&&!s.cantor){const cantor=npc('city-cantor','salt-cantor-steps',83,y-3);spot(83,'Read the Compact with the Cantor',scene([['Cantor','Give the ink a moment. That little hook is the oldest hand for “together”. Concord meant agreement once.'],['Ilyan','Each of these towers had a note of its own.'],['Cantor','And a choir needs somebody willing to come in second. Here, keep my copy. A friend in Frostbell is expecting me.']],'cantor',true,30),cantor)}
+   if(s.wren&&!s.cantor){const cantor=npc('city-cantor','salt-cantor-steps',83,y-3);spot(83,'Read the Compact with the Cantor',scene([['Cantor','Give the ink a moment. That little hook is the oldest hand for “together”. Concord meant agreement once.'],['Ilyan','Each of these towers had a note of its own.'],['Cantor','And a choir needs somebody willing to come in second. Here, keep my copy.'],['Rowan','There’s a piece missing. The gap has straight edges.'],['Cantor','The stone was broken there. I always leave the gap. Now, a friend in Frostbell is expecting me.']],'cantor',true,30),cantor)}
   }else if(!s.clerk)spot(63,'Read the tuner’s work slip',chat([['Rowan','The inspection crew sealed the tuning bench. Their clerk keeps the key at the foundry after curfew.']]));
  }
  if(f.area==='cTower'){
