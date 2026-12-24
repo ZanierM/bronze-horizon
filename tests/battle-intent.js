@@ -30,11 +30,11 @@ const {boot,SHOTS}=require('./h.js');
  try{
   await sentinel();
   assert.equal(await active(),'Rowan');
-  assert.match(await summary(),/Sentinel · Sweep → everyone/);
+  assert.match(await summary(),/Sentinel · Sweep 20 → everyone/);
   assert.equal(await page.locator('.threat').count(),3);
   await capture('sentinel-command');
   await button('Skill').click();
-  assert.match(await summary(),/Sweep → everyone/);
+  assert.match(await summary(),/Sweep 20 → everyone/);
   await capture('sentinel-skill');
   await button('Back').click();
   for(let i=0;i<2;i++){await button('Guard').click();await ready()}
@@ -42,7 +42,7 @@ const {boot,SHOTS}=require('./h.js');
   await page.waitForFunction(()=>document.querySelector('.turn-diamonds .current')?.dataset.combatant==='Sentinel');
   await capture('sentinel-enemy');
   await ready();
-  assert.match(await summary(),/Heavy strike → Rowan/);
+  assert.match(await summary(),/Heavy strike \d+ → Rowan/);
   assert.equal(await page.locator('.threat').count(),1);
 
   await sentinel();
@@ -52,7 +52,7 @@ const {boot,SHOTS}=require('./h.js');
   await page.waitForFunction(()=>document.querySelector('.sum-short')?.textContent.includes('Sweep broken')&&!document.querySelector('.threat'));
   await capture('sentinel-interrupt');
   await ready();
-  assert.match(await summary(),/Heavy strike → Rowan/);
+  assert.match(await summary(),/Heavy strike \d+ → Rowan/);
   console.log('Sentinel actor handoff, Sweep, interrupt and next target passed');
 
   const engine=async valveOrder=>{
@@ -99,7 +99,7 @@ const {boot,SHOTS}=require('./h.js');
   assert.equal(await page.locator('.enemy-plate').count(),1);
   await capture('engine-target');
   await button('Back').click();
-  for(const [hero,expected,damage] of [['ilyan','Pressure vented',10],['brine','Valve jammed',0]]){
+  for(const [hero,expected,damage] of [['ilyan','Pressure vented',17],['brine','Valve jammed',0]]){
    await engine(true);
    await page.evaluate(id=>{combat.actor=combat.heroes.findIndex(h=>h.id===id);renderBattle()},hero);
    await attackSkill();
