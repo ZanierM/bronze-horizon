@@ -36,7 +36,7 @@ const {boot,talk}=require('./h.js');const {devices}=require('playwright');
  const re=await page.evaluate(()=>({warn:document.querySelector('.save-warning')?.textContent||'',w:Outfitter.worn('rowan',0)}));
  check(!re.warn&&re.w===0,'a save with gear reloads with no warning and keeps it: '+JSON.stringify(re));
  await page.evaluate(()=>openRoadBook());await page.waitForTimeout(400);
- for(const [tab,re2] of [['Bestiary',/Field guide · \d+ \/ 55/],['Achievements',/Achievements · \d+ \/ 17/]]){
+ for(const [tab,re2] of [['Bestiary',/Field guide · \d+ \/ 57/],['Achievements',/Achievements · \d+ \/ 17/]]){
   await page.locator('dialog[open] nav button',{hasText:tab}).click();await page.waitForTimeout(300);
   const t=await page.evaluate(()=>document.querySelector('dialog[open] section')?.innerText||'');check(re2.test(t),'Journal '+tab+': '+t.split('\n')[0].slice(0,60))}
  await page.keyboard.press('Escape');await page.waitForTimeout(200);

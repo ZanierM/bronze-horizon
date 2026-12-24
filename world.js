@@ -10,14 +10,14 @@ const PLACES = {
  grain:     {name: 'Grain Road',        x: 448, y: 285, small: true, note: 'The old convoy road and Harrow’s toll gate.'},
  saltmere:  {name: 'Saltmere Coast',    x: 533, y: 402, note: 'White cliffs, salt flats and a fishing harbour on the Salt Sea.'},
  drowned:   {name: 'The Drowned Station', x: 701, y: 519, note: 'A sunken bronze roof in the bay. Wren’s marks point there.'},
- glasswind: {name: 'Glasswind Steppe',  x: 638, y: 143, note: ''},
+ glasswind: {name: 'Glasswind Steppe',  x: 638, y: 143, note: 'The relay overlooks the convoy road and the scattered huts.'},
  frostbell: {name: 'Frostbell Peaks',   x: 365, y: 92,  note: 'The mountain watch answers only when the crossing is clear.'},
  concord:   {name: 'Concord',           x: 820, y: 262, note: ''},
  cinder:    {name: 'Cinder Marches',    x: 910, y: 121, labelX: 877, note: ''},
  mirewood:  {name: 'The Mirewood',      x: 118, y: 490, note: ''}
 };
 // The old bronze roads that join the regions. Drawn faint everywhere: the network is older than any map.
-const ROADS = [['vale','gate'],['gate','grain'],['grain','saltmere'],['grain','concord'],['gate','frostbell'],['gate','glasswind'],['glasswind','cinder'],['concord','cinder'],['vale','mirewood'],['saltmere','concord'],['drowned','concord']];
+const ROADS = [['vale','gate'],['gate','grain'],['grain','saltmere'],['grain','concord'],['gate','frostbell'],['frostbell','glasswind'],['glasswind','cinder'],['concord','cinder'],['vale','mirewood'],['saltmere','concord'],['drowned','concord']];
 // Who told you about each place, and what they said. Heard once, kept for good.
 const RUMOURS = {
  glasswind: {from: 'Nessa', text: 'Kite-traders from the Glasswind Steppe came down for salt every autumn. Last spring their kites hung dead still, and they walked home.'},
@@ -29,7 +29,7 @@ const RUMOURS = {
 const heard = id => !!state.heard?.[id];
 function visited(id) {
  const s = state.saltmere;
- return {vale: true, frostbell:!!state.frostbell?.arrived, concord: !!state.concord?.arrived, gate: !!state.ch2, grain: !!state.ch3, saltmere: !!s?.arrived, drowned: !!state.drowned?.arrived}[id] ?? false;
+ return {vale: true, glasswind:!!state.glasswind?.arrived, frostbell:!!state.frostbell?.arrived, concord: !!state.concord?.arrived, gate: !!state.ch2, grain: !!state.ch3, saltmere: !!s?.arrived, drowned: !!state.drowned?.arrived}[id] ?? false;
 }
 // Known without a rumour: Wren's chalk mark names the Drowned Station at the end of the Prologue.
 const known = id => visited(id) || heard(id) || (['saltmere', 'drowned'].includes(id) && !!(state.ended || state.saltmere?.arrived));
@@ -37,6 +37,7 @@ function placeHere() {
  return regionFor(chartArea());
 }
 function regionFor(a=''){
+ if (STEPPE.includes(a))return 'glasswind';
  if (PEAKS.includes(a))return 'frostbell';
  if (CONCORD.includes(a)) return 'concord';
  if (typeof DROWNED !== 'undefined' && DROWNED.includes(a)) return 'drowned';
@@ -79,7 +80,7 @@ function routeLegend(area){
  return '<span class="route-line">'+chartIcon(false)+'Here · '+(areas[area]?.name||PLACES[regionFor(area)].name)+'</span>'+
  (goal?'<span class="route-line">'+chartIcon(true)+'Quest · '+(destination||'Uncharted road')+'</span>':'')
 }
-const chartNames={frostbell:'Peaks map',saltmere:'Coast map',concord:'City chart',drowned:'Station chart'};
+const chartNames={glasswind:'Steppe map',frostbell:'Peaks map',saltmere:'Coast map',concord:'City chart',drowned:'Station chart'};
 function goalChart(){
  const region=regionFor(chartGoal());
  return chartNames[region]&&visited(region)?region:'world'
@@ -91,7 +92,7 @@ const roadBends={
  'grain:saltmere':'C473 327 448 347 492 360 Q514 365',
  'grain:concord':'C497 301 535 243 599 256 S709 295 750 266 Q775 248',
  'gate:frostbell':'C303 176 379 189 350 154 Q337 136',
- 'gate:glasswind':'C427 159 485 209 532 163 Q559 134',
+ 'frostbell:glasswind':'C451 41 502 165 573 114 Q602 104',
  'glasswind:cinder':'C727 98 812 169',
  'concord:cinder':'C814 188 898 205',
  'vale:mirewood':'C179 332 101 320 135 391 Q157 433',
@@ -268,7 +269,7 @@ function coastPlaceText(id) {
 
 function mapBody() {
  const here = PLACES[placeHere()].name;
- const next = state.concord?.done ? Frost.objective().here : state.concord?.arrived ? concordObjective().here : state.drowned?.done ? 'The causeway runs east from the station to Concord.' :
+ const next = state.concord?.done ? objective().here : state.concord?.arrived ? concordObjective().here : state.drowned?.done ? 'The causeway runs east from the station to Concord.' :
   state.drowned?.arrived ? 'Wren’s trail runs through the Drowned Station.' :
   state.saltmere?.done ? 'Brine’s crossing is charted.' :
   state.saltmere?.mark3 ? 'Wren’s trail leads across the bay.' :
@@ -282,7 +283,7 @@ function placeText(id) {
 }
 // Open the map over whatever is on screen. done() runs when it is closed. With travel [from, to], a marker walks the road.
 // Walking pace is optional once a road is open: any visited region with an open route from here can be travelled to.
-const ARRIVE={vale:'village',gate:'sky',grain:'grain',saltmere:'saltVillage',drowned:'dChannel',concord:'cStair',frostbell:'fPost'};
+const ARRIVE={vale:'village',gate:'sky',grain:'grain',saltmere:'saltVillage',drowned:'dChannel',concord:'cStair',frostbell:'fPost',glasswind:'gYard'};
 function canTravel(id){const to=ARRIVE[id];return !!to&&visited(id)&&id!==placeHere()&&!!routeStep(chartArea(),to)}
 // go: opened while walking, so places can be travelled to.
 function showWorldMap(done, travel = null, chart='world', go = false) {
@@ -291,7 +292,7 @@ function showWorldMap(done, travel = null, chart='world', go = false) {
  const layer = document.createElement('div'); layer.className = 'world-map'; layer.innerHTML = mapSVG(travel); fr.append(layer);
  const draw=()=>{
   layer.classList.toggle('world-map-coast',chart==='saltmere');
-  layer.innerHTML=chart==='world'?mapSVG():chart==='saltmere'?coastSVG():chart==='frostbell'?Frost.chart():districtSVG(chart==='concord');
+  layer.innerHTML=chart==='world'?mapSVG():chart==='saltmere'?coastSVG():chart==='glasswind'?Glass.chart():chart==='frostbell'?Frost.chart():districtSVG(chart==='concord');
  };
  if(chart!=='world')draw();
  const travelTo = id => {close(false);menuFrom='camp';openField(ARRIVE[id])};

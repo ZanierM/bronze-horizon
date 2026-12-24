@@ -140,6 +140,7 @@ function heroDamage(c,H,cmd,foe){
  const skill=cmd==='skill',hammer=H.id==='mara',bonus=[];let dmg=skill?(saltSkillPower(H.id)??skillBase(c,H.id)):H.atk;
  dmg+=Mastery.damage(c,H,cmd,foe,bonus)+Workshop.damage(H,cmd,foe,bonus);
  if(cmd==="attack"&&c.focus?.armed){dmg+=Focus.drive();bonus.push("Drive +"+Focus.drive())}
+ if(H.tandem){dmg+=H.tandem;bonus.push('Tandem +'+H.tandem)}
  if(H.rally){dmg+=H.rally;bonus.push('rallied +'+H.rally)}
  if(H.charm){dmg+=H.charm;bonus.push('Linn’s gull +'+H.charm)}
  {const k=skill?'skill':'attack',add=perk(H.id,k);if(add){dmg+=add;bonus.push(perkNames(H.id,k).join(', ')+' +'+add)}}
@@ -408,7 +409,7 @@ async function act(cmd,ti=null){
   foe=c.foes[ti??c.foes.findIndex(f=>f.hp>0)];
   const skill=cmd==='skill';hit=heroDamage(c,H,cmd,foe);dmg=hit.dmg;
   if(H.id!=='mara'&&foe.flankRound===c.round)foe.flankRound=0;
-  if(dmg){H.rally=0;H.charm=0;H.burst=0;H.firstHit=true}
+  if(dmg){H.tandem=0;H.rally=0;H.charm=0;H.burst=0;H.firstHit=true}
   c.weak=Math.max(0,c.weak-1);
   if(hit.breaks)foe.shell=false;
   foe.hp=Math.max(0,foe.hp-dmg);
@@ -533,7 +534,7 @@ async function enemies(c,early=false){
  controls('Enemy turn',D.enemyTitle?.(c)||c.foes[0].name,response,[]);skipHint();
  // One plain hit from one foe, after the first round, reads quickly; statuses, sweeps and set pieces keep their time.
  const plain=c.round>1&&lines.filter(Boolean).length===1&&!/knocked|pinned|bleed|deaf|ring|bolt|falls|steps in|Cover|sweep/i.test(response);
- await hold(plain?clamp(600+response.length*10,1100,1900):clamp(900+response.length*17,1600,3200));busy=false;
+ await hold(plain?clamp(600+response.length*10,1100,1900):clamp(900+response.length*17,1600,3200));c.step="resolving";busy=false;
  if(combat!==c)return;
  if(c.foes.every(f=>f.hp<=0))return battleVictory(c);
  if(c.bench?.length)await stepInForFallen(c);

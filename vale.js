@@ -1201,7 +1201,7 @@ function preloadNear(area){preload(routeLinks().filter(l=>l[0]===area&&areas[l[1
 // Hunts load on their own, and the station's art waits for the coast.
 function beginPlay(){
  if(playing)return;playing=true;
- const later=['assets/saltmere/','assets/concord/','assets/frost/','assets/hunts/',...(state.saltmere?.arrived?[]:['assets/drowned/'])];
+ const later=['assets/saltmere/','assets/concord/','assets/frost/','assets/glasswind/','assets/hunts/',...(state.saltmere?.arrived?[]:['assets/drowned/'])];
  setTimeout(()=>preload([...needs.vfight,'road',...needs.sky,...needs.bronze,...Object.keys(art).filter(k=>!later.some(prefix=>art[k]?.startsWith?.(prefix)))]),1500);
  if(typeof Offline==='object')Offline.start();
 }

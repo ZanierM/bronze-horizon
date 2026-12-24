@@ -5,6 +5,7 @@ const LivingWorld=(()=>{
  let frame,active;
  // Time progresses at area crossings. Menus, reloads and retries never advance it.
  function conditions(a){
+  if(STEPPE.includes(a))return {evening:a==='gTor',indoors:a==='gScale',rain:false,coast:false};
   if(PEAKS.includes(a))return {evening:a==='fCourt',indoors:a==='fRopes'||a==='fBelow',rain:false,coast:false};
   const step=state.crossings||0,city=CONCORD.includes(a),coast=SALTMERE.includes(a);
   const indoors=['tollhouse','dGallery','dPipes','dVaults','dEngine','cHall','cFoundry'].includes(a);
@@ -292,6 +293,11 @@ const LivingWorld=(()=>{
     if(!night)stroll('shift-walker','city-carter-steps',rain?51:48,rain?59:69,67,14,rain?12:21,5);break;
    case 'cFoundry':for(const x of [33,42,49]){flame(x,43,4);vapour(x,37,-5,true)}break;
    case 'cHall':dust(12,19,40,55);dust(65,16,25,40);break;
+   case 'gYard':cloud(24,8,48);birds(44,24,21);leaves(0,51,96,28);break;
+   case 'gRidge':cloud(10,14,64);birds(42,16,45);leaves(4,24,93,51);break;
+   case 'gCut':dust(7,12,81,65);flame(85,39);break;
+   case 'gScale':dust(8,21,84,53);break;
+   case 'gTor':leaves(1,20,96,55);birds(15,12,48);break;
    case 'fPost':vapour(10,61,8,true);glints(80,38,8,15,4,gold);break;
    case 'fRopes':dust(24,26,51,47);break;
    case 'fSpan':glints(42,68,16,5,5,gold);break;

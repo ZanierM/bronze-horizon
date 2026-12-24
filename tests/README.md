@@ -80,3 +80,7 @@ Run `node tests/hearth.js` with Wenna in landscape, then `PORTRAIT=1 node tests/
 ## Fast travel and save backup
 
 Run `node tests/travel-backup.js`. It travels between all seven regions, checks that closed roads and camp maps offer no travel, restores a save from a file and from a code, tries bad codes, and measures the title screen's download.
+
+## Glasswind
+
+Glasswind browser checks use the same server as the other field tests. Run `node tests/glasswind.js` for both fights, Tandem, eight story combinations and reload. Run `node tests/glasswind-routes.js` for Kettle Post, the repair, both paths, the shortcut and the district map.

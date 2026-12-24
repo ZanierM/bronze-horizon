@@ -17,9 +17,10 @@ const CH3=['grain','roadwolf','harrow','ch3end'];
 const SALTMERE=['saltCliff','saltVillage','saltFlats','saltHarbour','saltLight'];
 const DROWNED=['dChannel','dGallery','dPipes','dVaults','dEngine'];
 const CONCORD=['cStair','cRow','cFoundry','cHall','cTower'];
+const STEPPE=['gYard','gRidge','gCut','gScale','gTor'];
 const PEAKS=['fPost','fSpan','fRopes','fBelow','fCourt'];
 const ACT1=[...SALTMERE,...DROWNED,...CONCORD];
-const REGIONS=[...ACT1,...PEAKS];
+const REGIONS=[...ACT1,...PEAKS,...STEPPE];
 let state=fresh(),mode='title',fight,submenu=false,walkTimer,seed=1;
 // Never replace unreadable progress with a blank adventure on startup.
 let saveSlot=key,saveWarning='',saveBlocked=false;
@@ -28,7 +29,7 @@ function readAdventure(raw){
  try{
   const s=JSON.parse(raw);
   if(!s||!['village','battle','upgrade','ending','lane','lesson','mill','sky','warden','sentinel','beacon','grain','roadwolf','harrow','ch3end','cartroad','riverside','tollhouse','pond','vbattle',...REGIONS].includes(s.scene))return null;
-  for(const name of ['skills','v','hearth','friendships','saltmere','drowned','concord','frostbell','position','seen','tech']){
+  for(const name of ['skills','v','glasswind','hearth','friendships','saltmere','drowned','concord','frostbell','position','seen','tech']){
    const v=s[name];if(v!=null&&(typeof v!=='object'||Array.isArray(v)))return null;
   }
   for(const list of [s.xpGot,s.party,s.lineup,...Object.values(s.skills||{})])
@@ -125,6 +126,7 @@ const needs={village:['plaza','townSteps','maraSteps','maraFace','rowanFace','br
 function gate(keys,fn){if(keys[0]!=='opening')beginPlay();const miss=keys.filter(k=>!loaded[k]);if(!miss.length)return fn();cancelAnimationFrame(raf);held.clear();mode='loading';panel.className='';panel.innerHTML='<p>Loading…</p>';Promise.all(miss.map(load)).then(fn)}
 function title(){gate(['opening'],titleNow)}
 function titleChapter(){
+ if(STEPPE.includes(state.scene))return ['Act II · Glasswind Steppe',areas[state.scene].name];
  if(PEAKS.includes(state.scene))return ['Act II · Frostbell Peaks',areas[state.scene].name];
  if(CONCORD.includes(state.scene))return ['Act I · Concord',areas[state.scene]?.name||'Concord'];
  if(DROWNED.includes(state.scene))return ['Act I · The Answering Towers',state.drowned?.done?'East along the causeway':areas[state.scene].name];
@@ -170,13 +172,14 @@ function routeLinks(){const v=state.v||{},s=state.saltmere||{};return [
  ['saltHarbour','saltFlats','Head west to the Salt Flats',1],
  ['saltLight','saltHarbour','Head west back to the harbour',1],
  ['saltLight','dChannel','Sail with Brine from the end of the breakwater',s.done],
- ...Frost.routes(),...(typeof concordRoutes==='function'?concordRoutes():[]),...(typeof drownRoutes==='function'?drownRoutes():[])].filter(l=>l[3])}
+ ...Glass.routes(),...Frost.routes(),...(typeof concordRoutes==='function'?concordRoutes():[]),...(typeof drownRoutes==='function'?drownRoutes():[])].filter(l=>l[3])}
 // The first step of the shortest open route between two areas (the main road first when routes tie).
 function routeStep(from,to){if(from===to)return null;const links=routeLinks(),seen=new Set([from]);let q=[[from,null]];
  while(q.length){const next=[];for(const [a,first] of q)for(const [x,y,text] of links)if(x===a&&!seen.has(y)){const step=first||text;if(y===to)return step;seen.add(y);next.push([y,step])}q=next}
  return null}
 // The current objective: the area it's in, what to do there (here), and the same in a few words for elsewhere (goal).
 function objective(){const v=state.v||{},s=state.saltmere||{};
+ if(state.frostbell?.briefed||state.glasswind?.arrived)return Glass.objective();
  if(state.concord?.done)return Frost.objective();
  if(state.concord?.arrived&&typeof concordObjective==='function')return concordObjective();
  if(state.drowned?.arrived&&typeof drownObjective==='function')return drownObjective();
@@ -517,6 +520,7 @@ function fieldText(message=''){
  field.hasNotice=!!message;
  const f=field,current=f.spot,spot=current?[[current.label,()=>{if(mode==='field'&&f.spot===current)useSpot(f,current)}]]:[];
  updateFieldPrompt(f);
+ if(STEPPE.includes(f.area))return Glass.text(f,message,spot);
  if(PEAKS.includes(f.area))return Frost.text(f,message,spot);
  if(CONCORD.includes(f.area))return concordFieldText(f,message,spot);
  if(DROWNED.includes(f.area))return drownFieldText(f,message,spot);
@@ -576,6 +580,7 @@ function openFieldNow(area,edge=null,msg=''){
   f.npc.insertAdjacentHTML('beforeend','<i class="parcel-star" aria-hidden="true">◆</i>');
  }
  if(SALTMERE.includes(area))setupSalt(f);
+ if(STEPPE.includes(area))Glass.setup(f);
  if(PEAKS.includes(area))Frost.setup(f);
  if(CONCORD.includes(area))setupConcord(f);
  if(DROWNED.includes(area))setupDrowned(f);
@@ -756,7 +761,7 @@ function townFloor(x){
  return {back:39+left*13+right*3,front:91-left*13-right*27}
 }
 // Edges without an exit stop the party while the whole figure is still on the stage.
-function edgeOpen(f,side,y){if(PEAKS.includes(f.area))return !!Frost.exit(f.area,side);if(SALTMERE.includes(f.area))return !!saltExit(f.area,side);if(CONCORD.includes(f.area))return !!concordExit(f.area,side);if(DROWNED.includes(f.area))return !!drownExit(f.area,side);if(VALE.includes(f.area))return !!valeExit(f,side<0?0:100,y);if(f.area==='grain'||f.area==='sky')return side<0||(f.area==='sky'?!!state.ended:!!state.mark);return false}
+function edgeOpen(f,side,y){if(STEPPE.includes(f.area))return !!Glass.exit(f.area,side);if(PEAKS.includes(f.area))return !!Frost.exit(f.area,side);if(SALTMERE.includes(f.area))return !!saltExit(f.area,side);if(CONCORD.includes(f.area))return !!concordExit(f.area,side);if(DROWNED.includes(f.area))return !!drownExit(f.area,side);if(VALE.includes(f.area))return !!valeExit(f,side<0?0:100,y);if(f.area==='grain'||f.area==='sky')return side<0||(f.area==='sky'?!!state.ended:!!state.mark);return false}
 function keepOnStage(f,nx){
  if(f.upper)return clamp(nx,25,75);
  const half=f.hero.offsetHeight*.32/view.clientWidth*100;
@@ -881,6 +886,7 @@ function tick(now){
   if(state.mark&&nx>94.5)return state.ch3done?enterSaltmere():chapterThreeEnd();
  }
  if(SALTMERE.includes(f.area)&&saltTick(f,engage))return;
+ if(STEPPE.includes(f.area)&&Glass.tick(f))return;
  if(PEAKS.includes(f.area)&&Frost.tick(f,engage))return;
  if(CONCORD.includes(f.area)&&concordTick(f,engage))return;
  if(DROWNED.includes(f.area)&&drownTick(f,engage))return;
@@ -997,7 +1003,7 @@ function giveSpeakerSpace(f,moving){
   node,x:parseFloat(node.style.getPropertyValue('--walk-x')),y:parseFloat(node.style.getPropertyValue('--walk-y'))
  }));
  const blocked=(x,y,skip)=>neighbours.some(n=>n.node!==skip&&Math.abs(n.x-x)<(stageParty?5.6:3.8)&&Math.abs(n.y-y)<11);
- const stageParty=PEAKS.includes(f.area)||CONCORD.includes(f.area)||VALE.includes(f.area)||['sky','grain'].includes(f.area);
+ const stageParty=STEPPE.includes(f.area)||PEAKS.includes(f.area)||CONCORD.includes(f.area)||VALE.includes(f.area)||['sky','grain'].includes(f.area);
  const gap=f.peakPeople?7.4:stageParty?clamp(f.hero.offsetHeight/view.clientWidth*57,5.6,7):4.6;
  const speaker=neighbours.find(n=>n.node===el)||
   (stageParty&&neighbours.find(n=>!n.node.classList.contains('festival-guest')&&Math.abs(n.x-f.x)<gap&&Math.abs(n.y-f.y)<11));

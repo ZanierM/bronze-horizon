@@ -13,7 +13,7 @@ const BossView=(()=>{
  designs.frost=designs.engine;
  designs.hunt=designs.sentinel;
  function identity(c){
-  if(c.key==='frost'&&c.boss)return 'frost';
+  if((c.key==='glass'||c.key==='frost')&&c.boss)return 'frost';
   if(c.key==='hunt'&&c.boss)return 'hunt';
   if(c.key==='greyback'||c.key==='vale'&&c.kind==='wolf')return 'wolf';
   if(c.key==='sluiceShell'||c.warden)return 'beetle';
@@ -65,7 +65,8 @@ const BossView=(()=>{
   }
   const info=document.createElement('p');
   info.textContent=choosing?'Choose a target, then confirm on the battlefield.':c.earlyResolved?'Enemies have already acted this round.':'Enemy actions follow the order shown. Select an attack to choose a target.';
-  if(c.key==='frost')info.textContent=Frost.advice(c);
+  if(c.key==='glass')info.textContent=Glass.advice(c);
+  else if(c.key==='frost')info.textContent=Frost.advice(c);
   else if(c.key==='hunt')info.textContent=Hunts.advice(c);
   else if(c.advice)info.textContent=c.advice;
   list.append(info);
