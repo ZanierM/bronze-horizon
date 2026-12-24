@@ -248,6 +248,8 @@ The party follows a shared brake line from Kite Yard to Signal Tor. Both approac
 
 ### Later (planned, not designed in detail)
 - The world map already names the regions still to come once rumours reach them: the Cinder Marches (seeded by the "OCHRE FOUNDRY" ingots in Saltmere's harbour) and the Mirewood.
+- **The full proposed ending** (spoilers) is in `docs/story/ending.md`: the Cantor's motive, the route home, both final
+  bosses, how every saved choice pays off, and the epilogue.
 - **The Master Bell:** Aster's own bridge is closed by garrison order, and the familiar town square has changed. A
   confrontation with Voss in the master tower, where his bell signal controls the fight's turn order and Ilyan can
   contest it.
