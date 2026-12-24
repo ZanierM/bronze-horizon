@@ -5,6 +5,9 @@ const RoadArt=(()=>{
  const tile=(id,cls='')=>{
   const i=treasury.indexOf(id);
   if(i>=0)return '<i aria-hidden="true" class="road-art treasury '+cls+'" data-art="'+id+'" style="--u:'+((i%8)*100/7)+'%;--v:'+(Math.floor(i/8)*100/8)+'%"></i>';
+  // Chests (region, then shut, full or empty) and the finger signs are painted, on their own sheet.
+  const box=/^box(\d)_(\d)$/.exec(id),cell=box?[+box[1],+box[2]]:{left:[5,0],right:[5,1]}[id];
+  if(cell)return '<i aria-hidden="true" class="road-art chest '+cls+'" data-art="'+id+'" style="--u:'+cell[0]*20+'%;--v:'+cell[1]*50+'%"></i>';
   const n=names.indexOf(id);
   if(n<0)throw Error('Unknown road sprite '+id);
   return '<i aria-hidden="true" class="road-art '+cls+'" data-art="'+id+'" style="--u:'+((n%12)*100/11)+'%;--v:'+(Math.floor(n/12)*100/11)+'%"></i>';

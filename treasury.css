@@ -1,4 +1,5 @@
 .road-art.treasury{background-image:url(assets/treasury.png);background-size:800% 900%}
+.road-art.chest{background-image:url(assets/chests.webp);background-size:600% 300%;image-rendering:auto}
 .road-book.outfitter nav{grid-template-columns:1fr 1fr 1.16fr .65fr}
 .road-book.outfitter nav .gear-art{width:25px;margin-right:4px;vertical-align:middle}
 .road-book.outfitter article>div{grid-template-columns:54px minmax(0,1fr);column-gap:10px;flex-basis:265px}

@@ -202,8 +202,8 @@ const Frost=(()=>{
   }
  }
  function chain(x,y){
-  RoadProps.mount(prop('lift-jib',x-2.6,y,7.6,'',355,40),RoadProps.jib());
-  return RoadProps.mount(prop('lift-chain',x,y+3,6.6,'',370,38),RoadProps.lift())
+  RoadProps.mount(prop('lift-jib',x-2.6,y,7.6,'',355),RoadProps.jib());
+  return RoadProps.mount(prop('lift-chain',x,y+3,6.6,'',370),RoadProps.lift())
  }
  function ride(f,x,area,to,y,upper){
   const lift=area!==f.area,up=upper;
@@ -227,16 +227,16 @@ const Frost=(()=>{
   requestAnimationFrame(frame)
  }
  function catwalk(f,a){
-  for(const x of [20,35,65,80])RoadProps.mount(prop('span-support',x,77,8,'',300,21),RoadProps.support());
-  RoadProps.mount(prop('span-deck',50,61,63,'',320,17),RoadProps.deck());
+  for(const x of [20,35,65,80])RoadProps.mount(prop('span-support',x,77,8,'',300),RoadProps.support());
+  RoadProps.mount(prop('span-deck',50,58.7,63,'',320),RoadProps.deck());
   function action(x,label,el,act){
    f.spots.push({x,y:f.upper?53:83,r:4.4,label,el,act:()=>{persistField();act()}})
   }
   for(const x of [25,75]){
-   const ladder=RoadProps.mount(prop('span-ladder',x,84,6.6,'',340,39),RoadProps.ladder(x===75));
+   const ladder=RoadProps.mount(prop('span-ladder',x,84,6.6,'',340),RoadProps.ladder(x===75));
    action(x,f.upper?'Climb down':'Climb to the lamp loft',ladder,()=>ride(f,x,'fSpan',x,f.upper?83:53,!f.upper))
   }
-  const door=RoadProps.mount(prop('loft-door',50,53,11,'',350,25),RoadProps.house());
+  const door=RoadProps.mount(prop('loft-door',50,54,8.8,'',350),RoadProps.house());
   if(!f.upper)return;
   view.classList.add('on-catwalk');
   action(50,'Enter the lamp loft',door,()=>{
@@ -336,7 +336,7 @@ const Frost=(()=>{
    spot(24,'Read the shelter plaque',chat([['','“For the drivers who waited two nights in the pass. Built by Ansel, first winter of the watch.”'],['Ilyan','I remember the drill after that. Never miss an answer.']]));
    if(a.haul){
     for(let i=0;i<6;i++){
-     const fire=prop('peak-light'+(a.haul==='seed'&&i%2?' dark':''),14+i*10,70,1.2,'',5,3);
+     const fire=RoadProps.mount(prop('peak-light',14+i*10,73,2.3,'',5),RoadProps.watchfire(a.haul==='seed'&&i%2));
      fire.setAttribute('aria-hidden','true')
     }
    }

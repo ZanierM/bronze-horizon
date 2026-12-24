@@ -37,6 +37,15 @@ Known: the Mill Pond horse's battle frames still wear a blanket where her field 
 colours now match; the shapes need a redraw). A few older Prologue backgrounds are lower resolution than 1376×688 and
 look slightly softer (Mill Pond, the gate and sentinel courtyards, the cart road).
 
+Small props pass (December 2026): every field prop, icon sheet and added effect was checked against the scenes. The
+ones drawn in code from flat rectangles were replaced with sprites cut and assembled from the painted backgrounds:
+the Long Span's walkway, ladders, supports and lamp loft, the service lift, the watch fires, the winter stores, the
+five Shared Work benches and their bunting, the brake wheels, sling posts and wind sock, the herb jar and punt, and the
+treasure chests and finger signs. `tools/art/build-props.py` builds them all into `assets/props.webp` and
+`assets/chests.webp` (needs Pillow and numpy; run it from the repo root, then `node tests/make-offline-list.js`).
+**Make new small props there too**, from the same timber, brass, rope, lantern and cloth pieces, not from canvas
+rectangles, CSS shapes or smooth SVG. The kites, the 64 px inventory icons and the prompt icons matched and were kept.
+
 Replaced in December 2026 (art pack 3, made from the hand-off brief):
 - Brine's, Pell's and Wenna's battle frames, redrawn at Rowan's scale (a 351 px canvas, `FRAMESETS` top .236) and
   matching their walk sheets and portraits: Pell young in his straw cap, Wenna in her purple starred headscarf.
