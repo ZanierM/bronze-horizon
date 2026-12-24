@@ -283,6 +283,7 @@
 .prop.highwater{animation:tide 3.5s ease-in-out infinite alternate}
 @keyframes tide{to{filter:brightness(1.08)}}
 .prop.signpost{width:clamp(19px,2.65%,32px)!important;white-space:nowrap}
+.prop.signpost:has(.oak-sign){width:clamp(26px,3.7%,46px)!important}
 .prop.signpost b{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:3px 6px;background:#302b28;color:#fff3d3;border:1px solid #b39061;border-radius:2px;font:bold clamp(11px,1vw,14px)/1.2 Georgia}
 .prop.signpost.near{z-index:880!important}
 .prop.signpost.near b{display:block}

@@ -1,31 +1,9 @@
 // Painted scenery stays at its natural ratio. All moving pieces share the field coordinate system.
 const WindArt=(()=>{
  const paint=RoadProps.paint;
+ const S=PropArt.sprite;
  function provisions(family){
-  const shelf=prop('winter-stores',34,84,18,'',780);
-  shelf.append(paint(132,42,({r,box,brass})=>{
-   const ink='#231529',snow='#f7f6dc';
-   box(6,31,6,11);box(118,31,6,11);box(0,28,132,6);
-   for(let i=0;i<6;i++){
-    const x=3+21*i;
-    if(family){
-     r(x,35,17,2,'#477090');r(x+4,37,11,1,'#80babc');
-     for(const j of [0,9]){
-      const b=x+j,y=12+i%3;
-      box(b,y,7,28-y,['#a9502f','#416778','#784030'][i%3],'#efa75f','#482739');
-      box(b-1,y,9,4,snow,snow,'#aa91a0');box(b,23,10,6,'#783f2d','#cb7543');
-      r(b+3,18,3,1,'#e6b761');r(b+3,20,3,1,'#e6b761')
-     }
-    }else{
-     const y=3+i%2*3;
-     box(x+6,y,8,6,'#ce9049','#ffdb8c');brass(x+5,y+4,10,3);
-     box(x+3,y+7,14,15,'#e0a45c','#ffe9a2','#a5623b');
-     box(x+1,y+10,18,19-y,'#dea361','#ffe1a0','#965533');
-     r(x+8,y+12,3,6,'#904837');r(x+6,y+12,7,2,'#904837');
-     box(x+4,22,12,7,'#3f8493','#9ad8dc','#1a415d');box(x+2,20,16,5,snow,'#fff8d6','#78aabe');r(x+4,22,12,1,'#53364b')
-    }
-   }
-  }))
+  prop('winter-stores',34,84,18,'',780).append(S(family?'stores-boots':'stores-sacks'))
  }
  function kite(sun=false,blue=false){
   return paint(48,84,({r,disk})=>{
@@ -52,31 +30,13 @@ const WindArt=(()=>{
  }
  function post(x,pattern){
   const el=prop('wind-post',x,84,5,'',720);
-  el.append(paint(32,68,({r,box,brass})=>{
-   box(11,1,10,65);brass(8,4,16,8);brass(6,56,20,10);
-   for(let j=0;j<11;j++){r(10+j,21+j,3,2,'#3a1822');r(20-j,21+j,3,2,'#f6c36e')}
-   for(const y of [14,38,43])brass(7,y,18,5)
-  }));
+  el.append(S('post'));
   if(pattern){const tag=kite(true);tag.className='sling-tag';el.append(tag)}
   return el
  }
  function reel(x){
   const el=prop('wind-reel',x,84,8,'',755);
-  el.append(paint(56,56,({box,brass,r})=>{
-   box(2,45,52,10);for(const u of [6,42]){box(u,23,8,28);brass(u-2,44,12,9)}
-   r(10,48,36,2,'#217181');brass(22,42,12,11)
-  }));
-  const wheel=paint(52,52,({disk,r})=>{
-   for(const [rad,c] of [[25,'#341e25'],[24,'#bc6126'],[22,'#ffe795'],[21,'#8a401c'],[18,'#271926'],[16,'#217185']])disk(26,26,rad,c);
-   for(let i=0;i<8;i++){
-    const a=i*Math.PI/4;
-    for(let j=5;j<18;j++)r(24+j*Math.cos(a),24+j*Math.sin(a),4,4,'#daa047');
-    disk(Math.round(26+20*Math.cos(a)),Math.round(26+20*Math.sin(a)),1,'#ffdc77')
-   }
-   disk(26,26,7,'#412436');disk(26,26,5,'#f1b245');disk(25,25,2,'#ffeda9')
-  });
-  wheel.className='brass-wheel';el.append(wheel);
-  const tooth=document.createElement('i');tooth.className='brake-tooth';el.append(tooth);return el
+  el.append(S('reel'),S('reel-wheel','brass-wheel'),S('reel-tooth','brake-tooth'));return el
  }
  function cart(x){return prop('wind-cart',x,84,16,'<img alt="Provision cart" src="'+art.wagon+'">',722)}
  function field(a,g){
@@ -85,7 +45,7 @@ const WindArt=(()=>{
    if(g.warning==='huts'||g.done){fly(55,30,4,true,true);fly(62,48,3,true)}
   }
   if(a==='gTor'&&g.warning==='huts')fly(43,44,6,true);
-  if(a==='gRidge'){fly(59,34,3,true,true);prop('wind-sleeve',37,48,12,'',130,6)}
+  if(a==='gRidge'){fly(59,34,3,true,true);prop('wind-sleeve',57,80,5.4,'',640).append(S('sock-pole'),S('sock','sock'))}
   if(g.tested)view.classList.add('teeth-down');
   if(g.warning)view.classList.add('after-dust');
   if(a==='gScale'||a==='gTor')prop('dust-front',50,78,100,'',40,45)

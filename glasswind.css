@@ -1,15 +1,18 @@
 .steppe-field :is(.wind-post,.wind-reel,.wind-cart,.wind-kite) :is(canvas,img){display:block;width:100%;height:auto;image-rendering:pixelated}
+.steppe-field canvas.painted{image-rendering:auto}
 .steppe-field .wind-cart img{image-rendering:auto}
 .wind-post,.wind-reel,.wind-cart{filter:drop-shadow(0 3px 1px #42162366)}
 .steppe-field .wind-post .sling-tag{position:absolute;width:84%;left:64%;top:12%}
-.wind-reel .brass-wheel{position:absolute;left:0;bottom:10%;animation:spindle 2.8s steps(32) infinite}
-.brake-tooth{position:absolute;bottom:98%;left:39%;width:20%;height:22%;border:2px solid #3e2029;background:#d4852b;box-shadow:inset 2px 2px #ffd778;transition:translate .12s}
-.teeth-down .brake-tooth{translate:0 73%}
+.steppe-field .wind-reel .brass-wheel{position:absolute;width:88%;left:6%;top:-5%;animation:spindle 2.8s steps(32) infinite}
+.steppe-field .wind-reel .brake-tooth{position:absolute;bottom:103%;left:39%;width:22%;transition:translate .12s}
+.teeth-down .brake-tooth{translate:0 45%}
 .teeth-down .brass-wheel{animation-play-state:paused}
 .wind-kite{animation:kite-drift 5s ease-in-out infinite alternate;transform-origin:50% 70%;filter:drop-shadow(1px 2px #2a18254a)}
 .wind-kite:after{content:'';position:absolute;top:56%;left:51%;width:1px;height:165%;background:#56403885;transform-origin:top;transform:rotate(32deg)}
 .kite-shadow{background:#4a302854;clip-path:polygon(0 50%,42% 0,100% 50%,59% 100%);animation:paper-run 6s ease-in-out infinite alternate}
-.wind-sleeve{background:repeating-linear-gradient(90deg,#c4412a 0 17%,#fff1a5 17% 34%);clip-path:polygon(0 53%,33% 24%,65% 36%,100% 0,100% 100%,61% 70%,30% 55%,0 78%);animation:cloth 1.2s steps(7) infinite alternate}
+.wind-sleeve>canvas{display:block;width:100%;height:auto}
+.wind-sleeve{filter:drop-shadow(0 3px 1px #42162366)}
+.wind-sleeve>.sock{position:absolute;width:128%;left:79%;top:14%;transform-origin:0 30%;animation:cloth 1.4s steps(7) infinite alternate}
 .dust-front{background:linear-gradient(transparent,#f9a74466);animation:dust-pulse 5s ease-in-out infinite alternate}
 .after-dust .dust-front{display:none}
 .wave-bell{aspect-ratio:1;border:3px solid #ffec91;box-shadow:0 0 0 2px #67251a;border-radius:50%;animation:wave-out 1.1s both}
@@ -17,10 +20,10 @@
 @keyframes spindle{to{rotate:360deg}}
 @keyframes kite-drift{from{rotate:-8deg;translate:-15% 9%}to{rotate:9deg;translate:24% -12%}}
 @keyframes paper-run{from{translate:-80% 0}to{translate:140% 0}}
-@keyframes cloth{to{scale:1 .54;rotate:-6deg}}
+@keyframes cloth{from{rotate:3deg}to{scale:1 .86;rotate:-7deg}}
 @keyframes dust-pulse{to{opacity:.36}}
 @media(prefers-reduced-motion:reduce){
- .steppe-field :is(.wind-kite,.brass-wheel,.kite-shadow,.wind-sleeve,.dust-front){animation:none}
+ .steppe-field :is(.wind-kite,.brass-wheel,.kite-shadow,.sock,.dust-front){animation:none}
  .steppe-field .wave-bell{animation-name:still-bell}
  @keyframes still-bell{from{opacity:1}to{opacity:.6}}
 }
@@ -30,4 +33,4 @@ dialog.cart-choice{height:auto;width:min(90vw,390px)}
 .focus-book .orders .tandem-order{background:linear-gradient(115deg,#16494c,#152336 75%);border-color:#efba65;color:#ffebae}
 .tandem-order img{width:23px;height:23px;image-rendering:pixelated;border:1px solid #d9a453;background:#1b1526;margin:0 1px}
 .journal-kite{float:left;width:30px;margin:0 9px 3px 0;image-rendering:pixelated}
-.winter-stores canvas{display:block;width:100%;height:auto;image-rendering:pixelated;filter:drop-shadow(0 2px 1px #291a3577)}
+.winter-stores canvas{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 1px #291a3577)}

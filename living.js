@@ -27,7 +27,7 @@ const LivingWorld=(()=>{
   if(!active)return;
   const {f,canvas}=active;canvas.remove();view.querySelectorAll('.street-extra').forEach(n=>n.remove());start(f);
  }
- function stop(){cancelAnimationFrame(frame);active=null}
+ function stop(){cancelAnimationFrame(frame);active?.cast?.clear();active=null}
  function start(f){
   stop();
   const a=f.area,night=CONCORD.includes(a)&&curfew();
@@ -49,6 +49,7 @@ const LivingWorld=(()=>{
    return;
   }
   const effects=[],people=[];
+  const cast=active.cast=TravelLife.mount(f);effects.push(cast.tick);
   const X=x=>Math.round(x*W/100),Y=y=>Math.round(y*H/100);
   const rect=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
   const noise=i=>{const v=Math.sin(54.23*i+4.1)*5398;return v-Math.floor(v)};
@@ -306,6 +307,7 @@ const LivingWorld=(()=>{
    case 'cTower':flame(10,53,2);flame(26,53,2);birds(42,14,34);cloud(35,5,32);break;
   }
   if(!state.clearSky){
+   TravelLife.weather(a,{effects,rect,X,Y,W,H,noise,indoors,evening,rain,coast});
    if(a==='cFoundry')effects.push(t=>{
     for(let i=0;i<16;i++){
      const u=(noise(i)+t*(.37+.3*noise(i+7)))%1;

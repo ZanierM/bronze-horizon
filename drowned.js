@@ -233,7 +233,7 @@ function setupDrowned(f){
   }
   spot(62,'Read the tide marks',()=>say([{...ROWAN,text:'Tide marks, painted up the pillar with dates. A hundred years of them.'},{...ROWAN,text:'The highest has no date. Just two words: THE SINKING. The water hasn’t been near it since.'}],()=>backToField()),fieldFeature(62,52,5,14));
   if(d.lung==='asked')spot(50,low?'The keepers’ top store':'Brine · Row up to the top store',herbStore,
-   RoadProps.mount(prop('herb-jar',50,45,7,'',380,13),RoadProps.jar()),low?'Green jar · Flood the station at the Pipe Hall wheel.':'Green jar · Brine can reach it by punt.',low?'Search the keepers’ top store':null);
+   RoadProps.mount(prop('herb-jar',50,45,7,'',380),RoadProps.jar()),low?'Green jar · Flood the station at the Pipe Hall wheel.':'Green jar · Brine can reach it by punt.',low?'Search the keepers’ top store':null);
  }
  if(f.area==='dEngine'){
   if(!d.engine)spawn('engine',60,'dace','Sluicemaster Dace','The engine hall roars.',true);
@@ -309,7 +309,7 @@ function herbStore(){
  const f=field;
  held.clear();cancelAnimationFrame(raf);mode='travel';f.prompt.hidden=true;
  controls('Ledger Vaults','The keepers’ punt','Brine rows toward the green jar.',[]);
- const punt=RoadProps.mount(prop('vault-punt',32,75,16,'',850,10),RoadProps.boat());
+ const punt=RoadProps.mount(prop('vault-punt',32,75,16,'',850),RoadProps.boat());
  const oar=RoadProps.oar();punt.append(oar);
  const rower=walker('vault-rower','salt-brine-steps',32,71,areas.dVaults.size);
  const start=performance.now(),ms=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1650;

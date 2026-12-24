@@ -1,13 +1,14 @@
-.shared-work,.work-line{pointer-events:none;line-height:0;image-rendering:pixelated}
-.shared-work canvas,.work-line canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.shared-work,.work-line{pointer-events:none;line-height:0}
+.shared-work canvas,.work-line canvas{display:block;width:100%;height:auto}
 .shared-work{filter:drop-shadow(0 2px 1px #27132f66)}
-.shared-work .sail-wheel{position:absolute;width:66%;left:17%;top:0;transform-origin:51% 51%;animation:wind-sails 5s steps(60) infinite}
+.shared-work .sail-wheel{position:absolute;width:66%;left:17%;top:-11%;transform-origin:50% 50%;animation:wind-sails 5s steps(60) infinite}
 .shared-work[data-built="2"] .sail-wheel{animation-direction:reverse}
 .work-motion{position:absolute;display:block;pointer-events:none}
-[data-site=village] .work-motion{top:53%;height:18%;width:3%;background:repeating-linear-gradient(#b3fffe 0 25%,#36abce 25% 65%,#fff 65% 85%);background-size:100% 50%;animation:pump-flow .48s steps(5) infinite}
+[data-site=village] .work-motion{left:47.5%;top:56%;height:16%;width:3%;background:repeating-linear-gradient(#b3fffe 0 25%,#36abce 25% 65%,#fff 65% 85%);background-size:100% 50%;animation:pump-flow .48s steps(5) infinite}
 [data-site=village] .work-motion:after{content:'';position:absolute;bottom:0;left:-120%;width:340%;height:12%;background:#e4fffe;box-shadow:3px -3px #95efef,-4px -1px white}
-[data-site=cRow] .work-motion,[data-site=dGallery] .work-motion{width:6%;height:7%;left:47%;top:56%;background:currentColor;color:#baffe9;box-shadow:0 0 10px 3px currentColor;animation:work-beacon 3s steps(6) infinite}
+[data-site=cRow] .work-motion,[data-site=dGallery] .work-motion{width:6%;height:7%;left:47%;top:57%;color:#baffe9;box-shadow:0 0 12px 5px currentColor;border-radius:50%;animation:work-beacon 3s steps(6) infinite}
 [data-site=saltVillage] .work-motion{left:60%;top:47%;width:3px;height:3px;background:#fff5ae;box-shadow:4px -2px #ffe38a,-3px 3px #ffd790;animation:herb-drift 3.4s steps(14) infinite}
+[data-site=dGallery] .work-motion{left:37%}
 @keyframes herb-drift{from{transform:translate(-12px,12px);opacity:0}35%{opacity:1}to{transform:translate(9px,-15px);opacity:0}}
 @keyframes pump-flow{to{background-position:0 100%}}
 @keyframes work-beacon{0%,32%,62%,100%{opacity:.12}24%,50%{opacity:.85}}
@@ -26,4 +27,5 @@
 .work-line[data-town=dGallery] canvas{height:auto}
 .work-scene .street-extra{visibility:hidden}
 .shared-work .work-tool{position:absolute;left:11%;top:26%;width:37%;transform-origin:50% 95%;opacity:0}
+.shared-work .work-tool:is([data-sprite=tool-lamp],[data-sprite=tool-cloth]){width:20%}
 .frame:has(.work-scene) #panel[data-kind=dialog]:not(.advance-line) .actions button{min-height:44px!important}
