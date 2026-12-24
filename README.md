@@ -54,6 +54,7 @@ new files.
 - [`docs/locations/01-saltmere.md`](docs/locations/01-saltmere.md): the Saltmere Coast region brief.
 - [`docs/locations/02-drowned-station.md`](docs/locations/02-drowned-station.md): the Drowned Station region brief, with notes on where the build differs.
 - [`docs/locations/03-concord.md`](docs/locations/03-concord.md): the design brief for Concord, Act I's finale, and the levelling plan.
+- [`docs/locations/04-cinder-marches.md`](docs/locations/04-cinder-marches.md): the proposed next region. Spoilers.
 - [`docs/story/ending.md`](docs/story/ending.md): the proposed ending. Spoilers for the whole game.
 - [`docs/PLAYTEST.md`](docs/PLAYTEST.md): how to run a playtest with real players.
 - [`PHONE-CHECKS.md`](PHONE-CHECKS.md): what to check on a real phone after a big change.
