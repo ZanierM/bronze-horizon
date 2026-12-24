@@ -941,10 +941,10 @@ const VKINDS = {
  wolf: {bg: 'mill', label: 'MILL BRIDGE · THORN WOLF', foes: ['wolf'], flag: 'wolf', xp: [90, 'Drove the Thorn Wolf off the bridge'], back: ['mill', 56, 73]}
 };
 const VFOE = {
- reedhorn: {name:'Reedhorn Beetle', the:'the Reedhorn', aff:'steel', art:'roster-reedhorn', hp:34, h:14, r:.49, cls:'beetle-foe'},
+ reedhorn: {name:'Reedhorn Beetle', the:'the Reedhorn', aff:'steel', art:'roster-reedhorn', hp:46, h:14, r:.49, cls:'beetle-foe'},
  milljaw: {name: 'Milljaw Beetle', the: 'the Milljaw', aff: 'steel', art: 'milljaw', hp: 34, h: 14, r: .64, cls: 'beetle-foe'},
- gate: {name: 'Gate Beetle', the: 'the Gate Beetle', aff: 'steel', art: 'gate-0', hp: 72, h: 25, r: .76, armour: true, cls: 'beetle-foe'},
- hound: {name: 'Briar Hound', aff: 'wild', art: 'hound', hp: 28, h: 18, r: .49, cls: 'hound-foe'},
+ gate: {name: 'Gate Beetle', the: 'the Gate Beetle', aff: 'steel', art: 'gate-0', hp: 84, h: 25, r: .76, armour: true, cls: 'beetle-foe'},
+ hound: {name: 'Briar Hound', aff: 'wild', art: 'hound', hp: 34, h: 18, r: .49, cls: 'hound-foe'},
  wolf: {name: 'Thorn Wolf', the: 'the wolf', aff: 'wild', art: 'thorn-0', hp: 180, h: 37, r: 1.27, cls: 'wolf-foe'}
 };
 function startVale(kind, retry = false, practice = false) { startBattle('vale', {kind, retry, practice}) }
@@ -959,7 +959,7 @@ function valeSizes() {
 }
 // A guarded hero sidesteps the towpath beetle's rush and the wolf's pounce, leaving the foe open.
 function valeDodge(c, f, H, lines) {
- f.missed = true; if (c.kind === 'wolf') c.forceRecover = true;
+ f.missed = true; if (c.kind === 'wolf') { c.forceRecover = true; c.wseq = 0 }
  lines.push(H.name + (c.kind === 'wolf' ? ' sidesteps. The wolf skids on the boards, flank exposed.' : ' sidesteps. The beetle buries its horn in the bank.'));
 }
 function vPlans(c) {
@@ -980,8 +980,9 @@ function vPlans(c) {
  }
  if (c.kind === 'gate') {
   const f = alive[0], step = c.gseq % 3;
-  if (step === 0) { const t = up(Math.floor(c.gseq / 3) % 2 ? 0 : 1); f.shell = false; f.exposed = false; f.plan = {act: 'charge', t, dmg: 32, attach: 'down', tell: 'lower', chip: 'Horn charge → ' + H[t].name, text: 'The Gate Beetle lowers its horn towards ' + H[t].name + '. The charge will knock its target flat.'} }
-  else if (step === 1) { f.shell = false; f.exposed = true; f.plan = {act: 'none', tell: 'exposed', chip: 'Belly exposed', text: 'The charge carried the beetle over its own feet. Its pale underside is open: hammer blows land +8, sword cuts +4.'} }
+  if (step === 0) { const t = up(Math.floor(c.gseq / 3) % 2 ? 0 : 1); f.shell = false; f.exposed = false; f.plan = {act: 'charge', t, dmg: 32, attach: 'down', tell: 'lower', chip: 'Horn charge → ' + H[t].name, after: (c, f, blocked, lines) => { if (blocked) lines.push('The beetle bounces off the block and tips onto its back.'); else { c.gseq++; lines.push('Nothing stopped it. The beetle keeps its feet and tucks back into its shell.') } },
+   text: 'The Gate Beetle lowers its horn towards ' + H[t].name + '. The charge knocks its target flat. Block it and the beetle tips over.'} }
+  else if (step === 1) { f.shell = false; f.exposed = true; f.plan = {act: 'none', tell: 'exposed', chip: 'Belly exposed', text: 'The block tipped the beetle over its own feet. Its pale underside is open: hammer blows land +8, sword cuts +4.'} }
   else { f.exposed = false; f.shell = true; const t = up(c.round % 2); f.plan = {act: 'snap', t, dmg: 10, tell: 'shell', chip: 'Shell up · snap → ' + H[t].name, text: 'The Gate Beetle tucks into its shell: hits are halved unless they crack it. It snaps at ' + H[t].name + '.'} }
  }
  if (c.kind === 'hounds') {
@@ -1001,11 +1002,11 @@ function vPlans(c) {
   if (c.forceRecover) { c.forceRecover = false; f.exposed = true; f.plan = {act: 'none', tell: 'recover', chip: 'Recovering · open', text: 'The wolf struggles to regain its footing, flank open: every hit deals +6.'} }
   else if (c.round === 1 && state.v.den) { f.exposed = true; f.plan = {act: 'none', tell: 'recover', chip: 'Caught unaware', text: 'You came from the orchard side, downwind. The wolf is still turned towards its den: it is open, and every hit deals +6.'} }
   else {
-   const seq = p2 ? ['brace', 'brace', 'recover'] : ['stalk', 'brace', 'recover'], s = seq[c.wseq % seq.length]; c.wseq++;
-   f.exposed = s === 'recover';
+   // It is only open after a pounce that failed. One that lands runs straight on into the next stalk.
+   const s = p2 || c.wseq % 2 ? 'brace' : 'stalk'; c.wseq++;
+   f.exposed = false;
    if (s === 'stalk') { const t = up(c.round % 2 ? 1 : 0); f.plan = {act: 'claw', t, dmg: 12, tell: 'stalk', chip: 'Stalking → ' + name(t), text: 'The Thorn Wolf stalks low along the boards, eyes on ' + name(t) + '. A raking claw is coming; a leap will follow.'} }
-   else if (s === 'brace') { const t = up((c.pounces = (c.pounces || 0) + 1) % 2 ? 1 : 0); f.plan = {act: 'pounce', t, dmg: p2 ? 30 : 26, attach: 'pinned', tell: 'brace', dodge: valeDodge, chip: (p2?'Fury · Pounce → ':'Pounce → ') + name(t), text: (p2 ? 'Thorns raised, the wolf no longer waits between leaps. ' : '') + 'It plants its back feet and braces, haunches trembling, fixed on ' + name(t) + '. It will pounce this turn.'} }
-   else f.plan = {act: 'none', tell: 'recover', chip: 'Recovering · open', text: 'The wolf lands heavily and shakes itself, flank open: every hit deals +6.'};
+   else { const t = up((c.pounces = (c.pounces || 0) + 1) % 2 ? 1 : 0); f.plan = {act: 'pounce', t, dmg: p2 ? 30 : 26, attach: 'pinned', tell: 'brace', dodge: valeDodge, after: (c, f, blocked) => { if (blocked) { c.forceRecover = true; c.wseq = 0 } }, chip: (p2?'Fury · Pounce → ':'Pounce → ') + name(t), text: (p2 ? 'Thorns raised, the wolf no longer waits between leaps. ' : '') + 'It plants its back feet and braces, haunches trembling, fixed on ' + name(t) + '. It will pounce this turn.'} }
   }
  }
 }
@@ -1037,8 +1038,8 @@ function vTip(c) {
   return c.cd[a] ? 'Guard recharges the skill faster.' : '';
  }
  if (c.kind === 'gate') {
-  if (p.act === 'charge' && p.t === 1 && coverable) return 'Cover takes the charge for Mara' + (hasSkill('rowan', 'Brace') ? ', and Brace keeps Rowan on his feet.' : '. Whoever takes it is knocked flat.');
-  if (p.act === 'charge' && p.t === a) return 'Guard halves it, but ' + H.name + ' will still be knocked flat.';
+  if (p.act === 'charge' && p.t === 1 && coverable) return 'Cover takes the charge for Mara and tips the beetle over' + (hasSkill('rowan', 'Brace') ? ', and Brace keeps Rowan on his feet.' : '. Whoever takes it is knocked flat.');
+  if (p.act === 'charge' && p.t === a) return 'Guard halves it and tips the beetle over, but ' + H.name + ' will be knocked flat.';
   if (p.tell === 'exposed') return H.id === 'mara' ? 'Hit the underside now: +8.' : 'Hit it while it’s over: +4.';
   if (p.tell === 'shell') return H.id === 'mara' ? (hasSkill('mara', 'Split Shell') ? 'Split Shell: even Mara’s plain swing cracks the shell.' : 'Hammerfall cracks the shell; plain hits are halved.') : 'Sword cuts are halved by the shell. Guard to recharge Cover?';
  }

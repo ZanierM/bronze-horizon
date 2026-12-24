@@ -523,19 +523,19 @@ function showDrownEnding(){
 
 // ───────── Battles ─────────
 const drownBattles={
- lampreys:{area:'dChannel',x:58,flag:'lampreys',xp:45,name:'Silt lampreys',tip:'A lamprey latches onto one hero and drains them every round, harder each time. Tag that hero out and it loses its grip. A hero on Guard can’t be latched.'},
- sentry:{area:'dPipes',x:74,flag:'sentry',xp:55,name:'Drowned sentries',tip:'Sleeping sentries halve hits unless jammed. Block a waking fist with Guard or Cover to jam it for a round.'},
- divers:{area:'dVaults',x:40,flag:'divers',xp:60,name:'Garrison divers',tip:'The flare marks one hero: every hit on them gains +8. Ilyan’s Gust blows it out. Drop the diver who lit it and it goes out with him.'},
+ lampreys:{area:'dChannel',x:58,flag:'lampreys',xp:45,name:'Silt lampreys',tip:'A latched lamprey drains its hero harder every round, and hits on it are halved. Tag that hero out and it falls off, open. A hero on Guard can’t be latched.'},
+ sentry:{area:'dPipes',x:74,flag:'sentry',xp:55,name:'Drowned sentries',tip:'Sleeping sentries halve hits unless jammed. Block a waking fist with Guard or Cover to jam it for a round. Let it land and it stays awake.'},
+ divers:{area:'dVaults',x:40,flag:'divers',xp:60,name:'Garrison divers',tip:'The flare adds 10 to every hit on the marked hero, and its glare halves yours. Ilyan’s Gust blows it out. So does dropping the diver who lit it.'},
  engine:{area:'dEngine',x:60,flag:'engine',xp:130,name:'The Tide Engine',tip:''}
 };
 function drownFoe(k,i,d){return {k,uid:'df'+i,art:'drown-'+k,...d}}
 function drownFoeList({kind}){
  if(kind==='lampreys')return [0,1,2].map(i=>drownFoe('lamprey',i,{...([0,2].includes(i)?{art:i?'roster-pale':'roster-grey',species:i?'pale':'grey'}:{}),name:['Grey lamprey','Silt lamprey','Pale lamprey'][i],aff:'wild',hp:42,x:[63,76,89][i],bottom:[20.5,24,27.5][i],h:15}));
  if(kind==='sentry')return [0,1].map(i=>drownFoe('sentry',i,{...(i?{art:'roster-weed',species:'weed'}:{}),name:i?'Weeded sentry':'Barnacled sentry',aff:'forge',hp:76,x:[68,86][i],bottom:[25,21][i],h:31}));
- if(kind==='divers')return [0,1].map(i=>drownFoe('diver',i,{...(!i?{art:'roster-flare',species:'flare'}:{}),name:i?'Hook diver':'Flare diver',aff:'steel',hp:i?60:55,x:[67,85][i],bottom:[25,21][i],h:30,flarer:!i}));
+ if(kind==='divers')return [0,1].map(i=>drownFoe('diver',i,{...(!i?{art:'roster-flare',species:'flare'}:{}),name:i?'Hook diver':'Flare diver',aff:'steel',hp:i?78:80,x:[67,85][i],bottom:[25,21][i],h:30,flarer:!i}));
  const v=!!stn().valveOrder;
  return [
-  drownFoe('tide-engine',0,{k:'engine',name:'The Tide Engine',short:'Tide Engine',the:'the engine',aff:'forge',hp:270,x:78,bottom:22,h:62,cls:['drown-engine'],anchored:true}),
+  drownFoe('tide-engine',0,{k:'engine',name:'The Tide Engine',short:'Tide Engine',the:'the engine',aff:'forge',hp:312,x:78,bottom:22,h:62,cls:['drown-engine'],anchored:true}),
   drownFoe('dace',1,{name:'Sluicemaster Dace',short:'Dace',the:'Dace',aff:'steel',hp:90,x:60,bottom:24,h:29,cls:['drown-dace'],anchored:true}),
   {k:'governor',uid:'df2',art:'drown-governor',name:'Governor wheel',short:'Governor',the:'the governor',aff:'forge',hp:v?30:0,hidden:!v,openTag:'Weak point',x:74,bottom:56,h:12,cls:['drown-governor'],anchored:true},
   ...[3,4].map(i=>drownFoe('diver',i,{name:i===3?'Intake diver':'Channel diver',aff:'steel',hp:0,hidden:true,x:[53,69][i-3],bottom:[20,21][i-3],h:27}))];
@@ -554,29 +554,32 @@ function drownPlans(c){
   if(f.k==='lamprey'){
    const slot=f.latch?c.heroes.findIndex(h=>h.id===f.latch&&h.hp>0):-1;
    if(slot<0){f.latch=null;f.held=0}
-   if(slot>=0){f.plan={act:'drain',t:slot,dmg:8+5*(f.held||0),chip:'Draining → '+nm(slot),noCover:true,danger:f.held>0}}
+   if(slot>=0){f.plan={act:'drain',t:slot,dmg:12+7*(f.held||0),chip:'Draining → '+nm(slot),noCover:true,danger:f.held>0}}
    else{
     const taken=c.foes.filter(g=>g!==f&&g.k==='lamprey'&&g.hp>0&&g.latch).map(g=>g.latch);
     const free=alive.filter(i=>!taken.includes(c.heroes[i].id)),pool=free.length?free:alive,u=pool[(c.round+f.i-1)%pool.length];
-    f.plan={act:'latch',t:u,dmg:5,chip:'Latch → '+nm(u),verb:'bites'};
+    f.plan={act:'latch',t:u,dmg:8,chip:'Latch → '+nm(u),verb:'bites'};
    }
   }else if(f.k==='sentry'){
-   f.awake=(c.round+f.i)%2===0;
-   f.plan=f.awake?saltStrike(t,26,'Waking · Fist → '+nm(t),{danger:true,windup:true,verb:'swings a bronze fist'}):saltWait('Dormant · hits halved','The sentry’s eye-lamp gutters. It sleeps on its feet.');
+   f.awake=(c.round+f.i)%2===0||!!f.roused;f.roused=false;
+   f.plan=f.awake?saltStrike(t,38,'Waking · Fist → '+nm(t),{danger:true,windup:true,verb:'swings a bronze fist'}):saltWait('Dormant · hits halved','The sentry’s eye-lamp gutters. It sleeps on its feet.');
   }else if(f.k==='diver'){
    const lit=c.flare!=null?c.heroes.findIndex(h=>h.id===c.flare&&h.hp>0):-1;
    if(lit<0)c.flare=null;
    if(f.flarer&&lit<0)f.plan={act:'flare',t,chip:'Light flare → '+nm(t),windup:true,danger:true};
-   else{const u=lit>=0?lit:t;f.plan=saltStrike(u,(c)=>(c.kind==='engine'?9:17)+(c.flare&&c.heroes[u]?.id===c.flare?8:0),(lit>=0?'Flare · ':'')+(f.flarer?'Bash':'Hook')+' → '+nm(u),{verb:f.flarer?'swings a brass gauntlet':'swings a hooked pole'})}
+   else{const u=lit>=0?lit:t;f.plan=saltStrike(u,(c)=>(c.kind==='engine'?9:30)+(c.flare&&c.heroes[u]?.id===c.flare?10:0),(lit>=0?'Flare · ':'')+(f.flarer?'Bash':'Hook')+' → '+nm(u),{verb:f.flarer?'swings a brass gauntlet':'swings a hooked pole'})}
   }else if(f.k==='engine'){
-   const front=alive.slice(-2);
+   const front=alive.slice(-2),eased=c.phase===2&&(c.vented||c.jammed);
+   // Easing the pressure opens the works for a round. A full Discharge slams the boiler plates shut for one.
+   if(c.phase===1)c.sealed=false;
+   f.exposed=!!c.govBroken||eased;if(!c.govBroken)f.openTag='Relief open';
    if(c.phase===0)f.plan=c.govBroken?saltWait('Intake · governor broken','The broken governor spins loose. The intakes stay dry.'):{act:'intake',targets:front,chip:'Intake → soaks '+front.map(nm).join(', '),noCover:true,danger:false};
    else if(c.phase===1)f.plan={act:'pressure',chip:'Pressure building',windup:true,danger:true,line:'The engine shudders as pressure builds. Next round it discharges.'};
-   else{const dmg=c.jammed?0:c.vented||!daceUp(c)?10:20;
-    f.plan={act:'discharge',targets:alive,dmg,chip:c.jammed?'Valve jammed':'Discharge → everyone'+(dmg<20?' · halved':''),noCover:true,danger:!c.jammed};
+   else{const dmg=c.jammed?0:c.vented||!daceUp(c)?17:34;
+    f.plan={act:'discharge',targets:alive,dmg,chip:c.jammed?'Valve jammed':'Discharge → everyone'+(dmg<34?' · halved':''),noCover:true,danger:!c.jammed};
    }
   }else if(f.k==='dace'){
-   f.plan=c.phase===2?saltWait('At the lever','Dace hauls on the discharge lever.'):saltStrike(t,13,'Valve key → '+nm(t),{verb:'swings a valve key'});
+   f.plan=c.phase===2?saltWait('At the lever','Dace hauls on the discharge lever.'):saltStrike(t,28,'Valve key → '+nm(t),{verb:'swings a valve key'});
   }else if(f.k==='governor'){
    f.plan=saltWait(f.exposed?'Weak point':'Governor exposed','');
   }
@@ -722,7 +725,7 @@ async function drownFoeTurn(c,f,lines){
   if(el)pose(el,2);
   spark(p.t,'#ff6a3d','ward');sfx('ward');await pause(420);if(el)pose(el,0);
   c.flare=H.id;
-  lines.push(cap(f.the)+' lights a red flare and hurls it at '+H.name+'’s feet. Every hit on '+H.name+' gains +8 while it burns.');
+  lines.push(cap(f.the)+' lights a red flare and hurls it at '+H.name+'’s feet. Every hit on '+H.name+' gains +10 while it burns, and its glare halves your hits.');
   return true;
  }
  if(p.act==='pressure'){
@@ -758,6 +761,7 @@ async function drownFoeTurn(c,f,lines){
    if(!H.hp){const u=document.getElementById('unit-'+i);if(u)u.style.opacity='.32';after.push(H.name+' falls.')}
   }
   await pause(520);if(el)pose(el,0);
+  c.sealed=!c.vented&&daceUp(c);if(c.sealed)lines.push('Nothing eased the pressure. The boiler plates slam shut: hits on the engine are halved next round.');
   c.heroes.forEach(h=>h.soaked=false);c.vented=c.jammed=false;
   lines.push('The engine discharges. Steam and seawater hit everyone: '+parts.join(', ')+'.',...after);
   return true;
@@ -774,7 +778,7 @@ function drownFlare(c){
 }
 const DROWN_ENGINE_TIPS=[
  'Intake soaks the two heroes nearest the engine: a soaked hero takes double from the Discharge. Tag them out, or Mara’s skill opens a sluice and drains everyone.',
- 'Pressure is building. Ilyan’s Gust on the engine vents it (the Discharge is halved); Brine’s harpoon jams the valve (no Discharge this cycle).',
+ 'Pressure is building. Ilyan’s Gust halves the Discharge; Brine’s harpoon stops it. Either way the engine is open next round, +6. Do neither and its plates slam shut.',
  'The Discharge hits everyone. Guard halves it. While Dace works the lever it hits twice as hard: knock him out and every Discharge is halved.'];
 function drownLayout(c){
  if(c.kind!=='engine')return;
@@ -829,12 +833,15 @@ FIGHTS.drowned={
  },
  afterHit:drownAfterHit,foeTurn:drownFoeTurn,foeStrike:drownFoeStrike,onTag:drownOnTag,
  pullForward:(c,f,lines)=>saltPull(f,lines),
- halves:(c,f)=>f.k==='sentry'&&!f.awake&&!f.jammedArm,
+ halves:(c,f)=>f.k==='sentry'&&!f.awake&&!f.jammedArm?'Its sleeping bronze turns half of it.':
+  f.k==='lamprey'&&f.latch?'Clamped tight, it gives with the blow: halved.':f.k==='engine'&&c.sealed?'The boiler plates are shut and turn half of it.':f.k==='diver'&&c.kind==='divers'&&c.flare!=null&&'The flare’s glare spoils the aim: halved.',
+ targetNote(c,f){const on=f.latch&&c.heroes.find(h=>h.id===f.latch);
+  return on?'Latched: halved until '+on.name+' tags out.':c.kind==='divers'&&c.flare!=null?'Flare lit: your hits are halved.':f.k==='sentry'&&!f.awake&&!f.jammedArm?'Asleep: hits halved.':''},
  markText(c,f){const p=f.plan;
   if(f.k==='engine'&&p?.act==='pressure')return p.chip+(c.vented?' · vented':'');
   if(f.k==='engine'&&p?.act==='discharge'&&p.dmg)return p.chip+(drownSoakTag(c)?' · soaked ×2':'');
   return ''},
- foeTags:(c,f)=>f.k==='sentry'&&f.hp>0?(f.jammedArm?'<em class="tag foe">Jammed</em>':f.awake?'<em class="tag foe">Waking</em>':'<em class="tag shield">Dormant</em>'):f.k==='lamprey'&&f.latch?'<em class="tag bleed">Latched</em>':'',
+ foeTags:(c,f)=>f.k==='engine'&&c.sealed?'<em class="tag shield">Plates shut ½</em>':f.k==='sentry'&&f.hp>0?(f.jammedArm?'<em class="tag foe">Jammed</em>':f.awake?'<em class="tag foe">Waking</em>':'<em class="tag shield">Dormant ½</em>'):f.k==='lamprey'&&f.latch?'<em class="tag bleed">Latched ½</em>':f.k==='diver'&&c.kind==='divers'&&c.flare!=null?'<em class="tag shield">Glare ½</em>':'',
  heroTags:(c,h)=>(h.soaked?'<em class="tag ring">Soaked</em>':'')+(c.flare&&c.flare===h.id?'<em class="tag bleed">Flare</em>':'')+(c.foes.some(f=>f.k==='lamprey'&&f.hp>0&&f.latch===h.id)?'<em class="tag bleed">Latched</em>':''),
  hint:drownHint,
  layout:drownLayout,

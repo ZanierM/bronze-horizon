@@ -164,23 +164,22 @@ The party levels up together, so a reserve hero never falls behind.
   Owning one is read from the quest's flag, so saves that finished a quest earlier have its keepsake.
 - Fights: Saltgulls (a flock: while two or more fly together, single hits are halved and they all mob one hero; Sweep
   hits every gull and scatters them for the round), shore crabs (shells Mara breaks; their claws punish hitting through
-  the shell), a tide eel (dives on alternate rounds and bites anyone who strikes the water), toll cutters (every
-  second round both close on one hero and the second blade pins them; dropping either cutter first breaks the
-  pincer), and the boss.
+  the shell), a tide eel (dives on alternate rounds: leave the water still and it comes up open, strike it and it comes up in a frenzy),
+  toll cutters (back to back they halve every hit; every second round both close on one hero, and blocking the first
+  blade opens them both), and the boss.
 - **Boss: Harbourmaster Quell and the Boom Crane**, a three-round cycle:
-  1. **Chain sweep** hits the front row for 30. Guard halves it.
-  2. **Hook** lifts one hero off the quay and drops them: 20 damage and a lost turn. Rowan's Cover cuts the line,
-     or **Signal Brine** and her harpoon knocks the hook clear.
+  1. **Chain sweep** hits the front row for 32. Guard halves it.
+  2. **Hook** lifts one hero off the quay and drops them: 36 damage and a lost turn. Rowan's Cover cuts the line,
+     or **Signal Brine** and her harpoon knocks the hook clear. Either way Quell stumbles and is open next round.
   3. **Whistle** calls a fresh cutter. Ilyan's Gust drowns it out and throws Quell off balance, so he loses his
-     next move (the chain sweep).
+     next move (the chain sweep). A cutter who does arrive screens Quell and halves hits on him.
 
   Below half HP the crane's gear is exposed, and Mara's skill breaks it so the hook can't rise again.
   The short intent line names the answer the party can still give this round (Rowan's Cover while he hasn't acted,
   else Signal Brine; Ilyan's Gust while it's ready), Quell's label shows a counter once it's set ("Brine ready",
   "Rowan covering"), and his turn says whether it worked.
-  Quell has 260 HP (200, plus the third more every Saltmere foe gets for facing four heroes). In `tests/sim.js`
-  only attacking barely wins (13% of the party's HP left; Harrow: 6%), and answering his moves leaves about 70%
-  (Harrow: 81%).
+  Every Saltmere foe gets 30% more HP for facing four heroes. In `tests/sim.js` only attacking loses,
+  and answering his moves leaves about 87% (Harrow: 82%).
 - Ends with Brine's boat leaving for the Drowned Station.
 
 **Region 2 · The Drowned Station (playable).** The full brief is `docs/locations/02-drowned-station.md`; its notes
@@ -206,26 +205,27 @@ say where the build differs. The code is `drowned.js`, the art `assets/drowned/`
     them home; Pell (grain first) carries Brine's boat stores down to the hungry keepers. **Hardtack ration:** heroes
     on the bench recover 5 HP every round.
 - Fights (each teaches one thing):
-  - **Silt lampreys** (the arrival): each latches onto a hero and drains them harder every round (8, 13, 18…),
-    healing itself. Tagging that hero out shakes it off (it loses its turn and lies open, +6); a hero on Guard can't
+  - **Silt lampreys** (the arrival): each latches onto a hero and drains them harder every round, healing itself and
+    halving hits while it holds on. Tagging that hero out shakes it off (it loses its turn and lies open, +6); a hero on Guard can't
     be latched. Focusing one lamprey or tagging wins; spreading hits loses.
-  - **Drowned sentries** (the Pipe Hall floor): one sleeps (hits halved) while the other wakes and swings for 26.
-    Hit the waking one; Wild heroes hit bronze hardest.
-  - **Garrison divers** (the vaults): a lit flare marks a hero for +8 on every hit. Ilyan's Gust blows it out (or
+  - **Drowned sentries** (the Pipe Hall floor): one sleeps (hits halved) while the other wakes and swings for 38.
+    Block the fist and the arm jams, open for a round; let it land and the sentry stays awake.
+  - **Garrison divers** (the vaults): a lit flare marks a hero for +10 on every hit and its glare halves the
+    party's own. Ilyan's Gust blows it out (or
     stops it being lit); dropping the diver who lit it puts it out too.
 - **Boss: the Tide Engine and Sluicemaster Dace**, a three-round cycle:
   1. **Intake** soaks the two heroes nearest the engine: the next Discharge hits them twice as hard. Tag a soaked
      hero out (the fresh one comes in dry), or Mara's skill springs a floor sluice and drains everyone.
   2. **Pressure** builds. Ilyan's Gust on the engine (or his Updraft tag-in) vents it: the Discharge is halved.
      Brine's harpoon on the engine (or her tag-in) jams the valve: no Discharge this cycle.
-  3. **Discharge** hits everyone for 20 (10 vented). Guard halves it.
+  3. **Discharge** hits everyone for 34 (17 vented). Guard halves it. Easing the Pressure opens the engine that
+     round; an unanswered Discharge shuts its plates (hits halved) for the Intake after it.
 
-  Dace swings a valve key (13) and works the lever: knock him out and every Discharge is halved. Below half the
+  Dace swings a valve key (28) and works the lever: knock him out and every Discharge is halved. Below half the
   engine's casing buckles and the **governor wheel** is exposed (marked from the start if Rowan copied the valve
   order): Mara's skill breaks it at once, ending the Intakes and opening the works (+6 on every hit). Family first:
-  the fed garrison sends two divers below half; grain first: nobody comes. The engine has 351 HP (270, plus the third
-  more for four heroes). In `tests/sim.js` (1200 XP) only attacking barely wins against the fed garrison (8% of the
-  party's HP left) and wins with about half against the hungry one; answering its moves always wins.
+  the fed garrison sends two divers below half; grain first: nobody comes. In `tests/sim.js` (1200 XP)
+  only attacking loses; answering its moves leaves about 70%.
 - **The bell choice** at sunset: **Silence** it (Mara drives out the striker; at dusk a garrison officer burns the
   keepers' ledgers in reply: Voss is dangerous) or let it **Answer** (Saltmere's lighthouse answers; at dusk an
   engineer charts the station "repaired, awaiting crew": Voss is capable). Either way Brine's boat follows the
@@ -235,7 +235,7 @@ say where the build differs. The code is `drowned.js`, the art `assets/drowned/`
 
 **Region 3 · Concord.** Brine follows the causeway to the Water Stair. The party reads the shift schedule, investigates the empty casting pit and finds Wren tuning bells. She stays with the workers. The master bell has gone west to Aster.
 
-Ration Row, the Foundry and the Tuning Hall change between day and curfew. The Full Bowl offers party changes and conversations. The Gate Bell changes initiative on its first low note, summons wardens on the second and causes ringing on the high note. The player can silence it, break its clapper or defeat Hale to weaken the high note. Choosing who keeps the rope changes the departure and Marta’s report back in the city. Region progress is saved under `state.concord`. See `docs/locations/03-concord.md`.
+Ration Row, the Foundry and the Tuning Hall change between day and curfew. The Full Bowl offers party changes and conversations. The Gate Bell changes initiative on its first low note, summons wardens on the second (they steady the bell and halve hits on it) and causes ringing on the high note. The stair wardens read a hero's second plain Attack in a row. The player can silence it, break its clapper or defeat Hale to weaken the high note. Choosing who keeps the rope changes the departure and Marta’s report back in the city. Region progress is saved under `state.concord`. See `docs/locations/03-concord.md`.
 
 ### Act II · Frostbell Peaks
 
@@ -267,6 +267,13 @@ has named is ever labelled, so the map shows how big the world is without giving
 
 ## Combat rules
 
+- **Every fight asks a question.** Answer what the enemy shows and it opens up (+6 on every hit) or loses its move;
+  ignore it and it takes half or hits harder. Attack alone loses to every boss, and
+  costs about half the party's HP elsewhere from Part II on. A party without gear can still win every fight by
+  answering it. If a fight can be won without its trick, change the fight; don't add HP.
+  - The label over a foe names the move and its damage ("Claw 32 → Rowan"), and anything that halves hits is marked
+    **½** on its plate and explained before the hit is confirmed.
+  - The trick shows by round two. After a loss, the defeat card says what would have answered that enemy.
 - **Turn order:** heroes act in party order, then the enemy acts. The portraits along the top show the order and whose turn it is.
 - **Commands:** Attack, Skill and Guard. A skill needs two more turns to recharge after use (shown as "skill ⟳2"); Guard halves the next hit and recharges the skill a turn faster.
 - **Affinities:** Forge (Mara, Warden, Sentinel) beats Steel (Rowan, beetles, Harrow), Steel beats Wild (Ilyan, Tessa, hounds, wolves), Wild beats Forge. Heroes' hits are ×1.25 when strong and ×0.8 when weak; enemies' hits ignore affinity.

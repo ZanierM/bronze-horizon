@@ -215,8 +215,8 @@ Either way the region ends at sunset: Brine's boat takes the party east along th
 
 Below half HP the **governor** is exposed (a Forge weak point; if Rowan copied the valve order in the Ledger Vaults,
 it's marked from the start). Mara's skill breaks it, and the engine can't take in water any more. Any four heroes
-should be able to win, each team a different way, and only attacking should barely win or lose (check with
-`tests/sim.js`, as for Quell).
+should be able to win, each team a different way, and only attacking should lose (check
+with `tests/sim.js`, as for Quell).
 
 ## Heroes in this region
 
@@ -314,7 +314,7 @@ ending points somewhere new.
 - All 5 areas walk end to end on phone (portrait and landscape) and desktop, with feet on the walkable band, in both
   tides where the area has two.
 - Each fight teaches its one thing; the lampreys teach tagging; the boss can be beaten by any 4 heroes in a different
-  way, and only attacking barely wins or loses (`tests/sim.js`).
+  way, and only attacking loses (`tests/sim.js`).
 - The Part III choice changes the garrison and the stores quest as above.
 - Wren's fourth mark and the Sinking record are found, the Cantor is met, the bell choice is made, and the region
   ends with Brine's boat heading east along the causeway.

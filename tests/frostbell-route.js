@@ -1,7 +1,7 @@
 // Frostbell Peaks, the first Act II region: from Concord's ending to the last haul, following Frost.objective().
-// Fights use a plain policy (Confirm, else Answer, else Attack); the rope puzzle and the haul use their answers.
+// Fights are played by answering what each enemy shows (player.js); the rope puzzle and the haul use their answers.
 // Usage: node tests/frostbell-route.js   (HAUL=seed for the other choice, START=1 to begin at the Reply Court, DEV=fold)
-const {boot}=require('./h.js');const {devices}=require('playwright');
+const {boot}=require('./h.js');const {press}=require('./player.js');const {devices}=require('playwright');
 const DEV=process.env.DEV==='fold'?{viewport:{width:960,height:690},isMobile:true,hasTouch:true}:devices['iPhone 13 landscape'];
 const HAUL=process.env.HAUL||'families';
 (async()=>{const {browser,page,errors}=await boot({save:null,device:DEV});if(process.env.START)await page.evaluate(()=>{window.__START=1});const log=s=>console.log(s);
@@ -24,8 +24,7 @@ const HAUL=process.env.HAUL||'families';
   if(st.mode==='encounter'){
    if(st.busy||!st.b.length){await page.waitForTimeout(120);continue}
    stuck=0;
-   const pick=st.b.find(t=>/^Confirm/.test(t))||st.b.find(t=>t==='Answer')||st.b.find(t=>/^Attack/.test(t))||st.b[0];
-   await page.locator('#panel .actions button',{hasText:pick}).first().click().catch(()=>{});await page.waitForTimeout(120);continue}
+   await press(page);await page.waitForTimeout(120);continue}
   if(st.b.some(t=>/Retry battle/.test(t))){const k=await page.evaluate(()=>combat?.kind);losses[k]=(losses[k]||0)+1;log('LOST '+k);
    if(losses[k]>=3){log('giving up on '+k);break}
    await page.locator('#panel button',{hasText:'Retry battle'}).click();await page.waitForTimeout(600);continue}

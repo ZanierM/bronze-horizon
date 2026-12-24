@@ -281,17 +281,17 @@ function cityEnding(){
 
 // Each encounter introduces one part of the final score before the tower fight.
 const cityFights={
- stairward:['cStair','wardens',70,63,'Water Gate wardens','Every third bell the wardens strike twice. Guard, Prepare, or silence a hand bell.'],
+ stairward:['cStair','wardens',70,63,'Water Gate wardens','Wardens learn a beat: a hero’s second plain Attack in a row is halved, and they go after whoever repeats. Mix in Guard, Skill or Tag.'],
  slag:['cFoundry','foundry',75,39,'Slag hounds','Hot ribs burn whoever hits them. Wait for the dark ribs or cool one with Brine’s line.'],
  compact:['cFoundry','clerk',85,72,'Compact inspection','The stamp binds a hero to the field. Tag early or take out the clerk.'],
  chimes:['cHall','drones',70,42,'Tuning drones','First low, then second low silences High. A wrong finish heals survivors.'],
- towerward:['cTower','towerward',55,40,'The rope guard','Defeat West to strip East’s protection, or interrupt East’s wind-up.'],
+ towerward:['cTower','towerward',55,40,'The rope guard','Defeat West to strip East’s protection. Interrupt or Guard East’s wind-up every round.'],
  gatebell:['cTower','hale',140,66,'Hale and the Gate Bell','Low changes the order. Low calls wardens. High rings everyone’s ears.']
 };
 const cityEnemies={
- bellward:['Bell warden','steel',55,24],slag:['Slag hound','forge',60,20],clerk:['Compact clerk','steel',63,24],
- low1:['First low','forge',38,15],low2:['Second low','forge',38,16],high:['High chime','forge',42,14],
- hale:['Provost Hale','steel',92,29],bell:['Gate Bell','forge',224,38],clapper:['Clapper','forge',31,10]
+ bellward:['Bell warden','steel',68,24],slag:['Slag hound','forge',78,20],clerk:['Compact clerk','steel',72,24],
+ low1:['First low','forge',50,15],low2:['Second low','forge',50,16],high:['High chime','forge',54,14],
+ hale:['Provost Hale','steel',92,29],bell:['Gate Bell','forge',250,38],clapper:['Clapper','forge',31,10]
 };
 for(const id of [...Object.keys(cityEnemies).filter(k=>k!=='clapper'),'cooled']){
  const key='city-'+id;FRAMESETS[key]={n:3,top:.02};FRAME_OF[key]=key;
@@ -311,7 +311,7 @@ function cityFoes({kind}){
 function highNote(c){
  const p=c.foes[0].plan;
  if(!p?.ring||p.act==='none')return;
- p.dmg=(c.foes[1].hp?28:14)-(c.clapperBroken?8:0);
+ p.dmg=(c.foes[1].hp?40:26)-(c.clapperBroken?8:0);
  p.chip='High note → all · '+p.dmg;
 }
 function cityPlans(c){
@@ -320,17 +320,17 @@ function cityPlans(c){
  const up=aliveHeroes(c);
  for(const f of c.foes){
   const t=up[(c.round+f.i-1)%up.length],name=c.heroes[t]?.name;
-  f.plan=saltStrike(t,f.k==='hale'?12:9,'Strike → '+name);
+  f.plan=saltStrike(t,f.k==='hale'?22:20,'Strike → '+name);
   if(f.k==='bellward'){
-   if(c.kind==='towerward'&&f.i===1)f.plan=saltStrike(t,20,'Wind-up → '+name,{windup:true});
-   else if(c.round%3===0)f.plan=saltStrike(t,10,'Double beat → '+name,{double:true,windup:true});
+   if(c.kind==='towerward'&&f.i===1)f.plan=saltStrike(t,40,'Wind-up → '+name,{windup:true,danger:true});
+   else if(c.round%3===0)f.plan=saltStrike(t,16,'Double beat → '+name,{double:true,windup:true});
    else if(c.round%3===2)f.plan.chip='Strike → '+name+' · Double next';
   }
-  if(f.k==='slag'){f.hot=c.round%2===1;f.plan=saltStrike(t,f.hot?13:7,(f.hot?'Hot bite':'Bite')+' → '+name);}
-  if(f.k==='clerk')f.plan=saltStrike(t,8,'Bind → '+name,{bind:true,windup:true});
-  if(['low1','low2','high'].includes(f.k))f.plan=saltStrike(t,9,f.name+' → '+name);
+  if(f.k==='slag'){f.hot=c.round%2===1;f.plan=saltStrike(t,f.hot?18:10,(f.hot?'Hot bite':'Bite')+' → '+name);}
+  if(f.k==='clerk')f.plan=saltStrike(t,14,'Bind → '+name,{bind:true,windup:true});
+  if(['low1','low2','high'].includes(f.k))f.plan=saltStrike(t,21,f.name+' → '+name);
   if(f.k==='clapper')f.plan=saltWait('Exposed clapper','');
-  if(f.k==='bell')f.plan=c.phase===0?{act:'signal',chip:c.clapperBroken?'Broken signal':'Low note → foes act first next round',windup:true}:c.phase===1?{act:'summon',chip:'Low note → call wardens',windup:true}:saltStrike(t,28,'High note → hits everyone',{targets:up,ring:true,windup:true});
+  if(f.k==='bell')f.plan=c.phase===0?{act:'signal',chip:c.clapperBroken?'Broken signal':'Low note → foes act first next round',windup:true}:c.phase===1?{act:'summon',chip:'Low note → call wardens',windup:true}:saltStrike(t,40,'High note → hits everyone',{targets:up,ring:true,windup:true});
   if(f.k==='bell')highNote(c);
  }
 }
@@ -350,8 +350,8 @@ function citySettle(c){
 function cityAfterHit(c,H,cmd,f,lines){
  const skill=cmd==='skill';
  if(f.k==='slag'&&f.hot){
-  if(skill&&H.id==='brine'||H.soaked){f.hot=false;f.plan.dmg=7;f.plan.chip='Cooling → '+c.heroes[f.plan.t].name;lines.push('The slag cools. Its bite drops to 7.')}
-  else if(!(H.burnWard>=c.round)){takeHit(c,H,8);H.burn=true;lines.push(H.name+' takes 8 from the hot ribs.')}
+  if(skill&&H.id==='brine'||H.soaked){f.hot=false;f.plan.dmg=10;f.plan.chip='Cooling → '+c.heroes[f.plan.t].name;lines.push('The slag cools. Its bite drops to 10.')}
+  else if(!(H.burnWard>=c.round)){takeHit(c,H,12);H.burn=true;lines.push(H.name+' takes 12 from the hot ribs.')}
  }
  if(skill&&H.id==='ilyan'&&f.plan?.windup){interrupt(f);lines.push('Gust breaks the beat.')}
  if(skill&&H.id==='ilyan'&&techOf('ilyan')==='Muffle'){c.silent=true;lines.push('The bells are muffled this round.')}
@@ -366,7 +366,8 @@ function cityAfterHit(c,H,cmd,f,lines){
    if(note!==expected){
     c.wrongNote=true;
     for(const g of visibleFoes(c))if(g.hp)g.hp=g.show=Math.min(g.max,g.hp+20);
-    lines.push('Out of tune. Surviving drones recover up to 20 HP.');
+    for(const i of aliveHeroes(c))takeHit(c,c.heroes[i],18);
+    lines.push('Out of tune. The clash hits everyone for 18, and the drones left recover up to 20 HP.');
    }
   }
   if(!c.wrongNote&&notes[0].sounded&&notes[1].sounded&&notes[2].hp){
@@ -382,9 +383,9 @@ async function cityFoeTurn(c,f,lines){
  if(p.act==='signal'){c.foesFirst=!c.silent&&!c.clapperBroken;lines.push(c.foesFirst?'Low. The foes will act first next round.':'The signal fails.');return true}
  if(p.act==='summon'){
   if(c.silent){lines.push('The stair stays quiet.');return true}
-  const count=(c.cover>=0||c.stairHeld?1:2)-(c.secondPhase&&c.clapperBroken?1:0);let brought=0;
+  const count=c.cover>=0||c.stairHeld?0:c.clapperBroken?1:2;let brought=0;
   for(const guard of c.foes.slice(3)){if(!guard.hp&&brought<count){revealCityFoe(c,guard.i);guard.plan=saltWait('On the stair','');brought++}}
-  lines.push(!count?'The broken bell cannot call past the held stair.':brought?brought+' warden'+(brought===1?' arrives.':'s arrive.'):'The wardens hold position.');return true;
+  lines.push(!count?'The stair is held. Nobody comes up.':brought?brought+' warden'+(brought===1?' arrives and leans':'s arrive and lean')+' on the bell frame: hits on the bell are halved while they stand.':'The wardens hold position.');return true;
  }
  if(f.k==='bell'&&p.ring){
   if(c.silent){lines.push('The high note falls silent.');return true}
@@ -410,20 +411,26 @@ function cityBellLayout(c){
  clapper.style.bottom=(stage.bottom-box.bottom+box.height*.16)+'px';
  clapper.style.setProperty('height',box.height*.17+'px','important');
 }
+// Bell wardens fight to a beat: a hero's second plain Attack in a row meets a ready guard. Anything else breaks the beat.
+const cityRead=(c,f,H,cmd)=>cmd==='attack'&&f.k==='bellward'&&!f.exposed&&!!c.previous?.get(H?.id)?.basic;
+// Wardens called up the stair steady the bell with their weight.
+const bellHeld=(c,f)=>f.k==='bell'&&c.foes.slice(3).some(g=>g.hp>0&&!g.hidden);
 function ropeProtected(c,f){
  return c.kind==='towerward'&&f.i===1&&c.foes[0].hp>0&&f.row==='back'&&c.foes[0].row==='front';
 }
 FIGHTS.concord={
- halves:ropeProtected,
+ halves:(c,f,H,cmd)=>ropeProtected(c,f)?'West steps across and takes half of it.':bellHeld(c,f)?'The wardens steady the bell and it takes half.':cityRead(c,f,H,cmd)&&'The warden has the beat of it: a second plain Attack in a row is halved.',
  targetNote(c,f){
   if(f.k==='clapper')return 'Break to stop Signal and cut High by 8.';
   if(f.k==='hale')return 'Defeat Hale to cut High by 14.';
+  if(bellHeld(c,f))return 'Steadied: halved while a called warden stands.';
   if(ropeProtected(c,f))return 'West halves damage.';
+  if(cityRead(c,f,c.heroes[c.actor],c.pending))return 'Second Attack in a row: halved.';
   if(c.kind==='chimes'){
    const next=['low1','low2','high'].find(k=>c.foes.some(g=>g.k===k&&g.hp>0));
    return f.k!==next?'Off-key kill heals others.':f.k==='low2'&&!c.wrongNote?'Finish to silence High.':f.k==='low1'&&!c.wrongNote?'First, then Second low.':'Next note.';
   }
-  if(f.k==='slag'&&f.hot&&!(c.heroes[c.actor]?.burnWard>=c.round)&&!c.heroes[c.actor]?.soaked)return 'Hot ribs · cool or ward to avoid 8.';
+  if(f.k==='slag'&&f.hot&&!(c.heroes[c.actor]?.burnWard>=c.round)&&!c.heroes[c.actor]?.soaked)return 'Hot ribs · cool or ward to avoid 12.';
   return '';
  },
  party:saltParty,bench:saltBench,techs:true,foes:cityFoes,chooseOrder:()=>true,
@@ -436,11 +443,12 @@ FIGHTS.concord={
  layout:cityBellLayout,
  onStats(c){cityBellLayout(c);for(const f of c.foes){const el=document.getElementById('unit-'+f.uid);if(el)el.hidden=!!f.hidden}},
  onMark(c,f,el){if(f.k==='slag'){el.dataset.set=f.hot?'city-slag':'city-cooled';pose(el,0)}},
- afterFoes(c,lines){for(const h of c.heroes)if(h.hp&&h.bound){takeHit(c,h,5);lines.push(h.name+' loses 5 to the binding stamp.')}citySettle(c)},
+ afterFoes(c,lines){for(const h of c.heroes)if(h.hp&&h.bound){takeHit(c,h,9);lines.push(h.name+' loses 9 to the binding stamp.')}citySettle(c)},
  intent:c=>visibleFoes(c).map(f=>f.plan?.chip).filter(Boolean).join(' · '),tip:c=>cityFights[c.kind][5],
  hint(c,H){if(c.kind==='gatebell'&&c.earlyResolved)return 'The bell has sounded. Guard against the next high note.';
- if(c.kind==='gatebell')return c.foes[0].hp?(c.phase===0?'Gust contests the first low note.':c.phase===1?'Cover the stair or use a carter or fisher’s skill.':'Prepare for ringing or Guard.'): 'The bell is down. Finish the provost.';return cityFights[c.kind][5]},
- heroTags:(c,h)=>h.bound?'<em class="tag bleed">Bound</em>':h.burn?'<em class="tag bleed">Burn</em>':'',
+ if(c.kind==='gatebell')return c.foes[0].hp?(c.phase===0?'Gust contests the first low note.':c.phase===1?'Cover holds the stair, so nobody comes. A carter or fisher’s skill does too.':'Prepare for ringing or Guard.'): 'The bell is down. Finish the provost.';return cityFights[c.kind][5]},
+ foeTags:(c,f)=>bellHeld(c,f)?'<em class="tag shield">Steadied ½</em>':ropeProtected(c,f)?'<em class="tag shield">Covered ½</em>':'',
+ heroTags:(c,h)=>c.step==='cmd'&&c.foes.some(f=>f.hp>0&&!f.hidden&&cityRead(c,f,h,'attack'))?'<em class="tag bleed">Read</em>':h.bound?'<em class="tag bleed">Bound</em>':h.burn?'<em class="tag bleed">Burn</em>':'',
  enemyTitle:c=>cityFights[c.kind][4],
  opening(c){
   if(!c.boss||c.practice||city().metHale)return null;

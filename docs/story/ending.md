@@ -64,6 +64,7 @@ Alone, each one sounds harmless.
 Aster and the Mirewood are neighbours on the map, so the route home goes through both remaining regions.
 
 ### Act II, region 3 · Cinder Marches (outline)
+Full brief: [`../locations/04-cinder-marches.md`](../locations/04-cinder-marches.md).
 - **Purpose:** where the bronze comes from, what it costs, and the first real conversation with Voss.
 - The Ochre Foundry's miners were promised grain for bronze. They got it. Their own bell was melted down for the metal.
 - **The parley:** Voss meets Rowan at a table, under truce, with bread on it. He lists the towns that ate this winter
@@ -169,6 +170,7 @@ equal in strength.
 | Concord's rope | **Gates open:** the people who left are in Aster's crowd | **Left to the city:** Marta rings supper a breath late, on purpose |
 | Last haul | **Families:** six ridge lamps answer. Aster sends the seed it owes. | **Seed:** Frostbell sends seed for Aster's spring. Three lamps answer, and then three more from below. |
 | Dust front | **Convoy warned:** the drivers bring the kites | **Huts warned:** the children do |
+| Cinder's last bronze | **Bell poured:** Kilnfoot's new bell answers with the cities and the high road | **Traded for grain:** the miners march, and Mara knows one hanger's flaw |
 | Medicine saved or lost | **Saved:** the signed receipt arrives | **Lost:** the letter asking for help is answered by five towns |
 | Shared Work, all five | The five projects are seen working in the epilogue, with the pairs who built them | Any not built are simply not shown |
 
@@ -220,16 +222,16 @@ Levels stop at 12 and stay there. New regions give **techniques** and **keepsake
 ## Build order
 
 1. **Clues:** done, with Oren's line about the First Bell corrected to match the station's hundred years.
-2. **Cinder Marches:** full region brief, then build.
+2. **Cinder Marches:** brief written, awaiting approval. Then build.
 3. **The Mirewood:** full region brief, then build, with Wren as a playable hero.
 4. **Aster, Act III:** the five changed areas and errands.
 5. **Voss and the Quiet:** prototype the Quiet early, with stand-in art. It carries the ending and is the biggest risk.
 6. **The choice, the epilogue and credits.**
-7. **Balance:** add Act II and Act III to `tests/sim.js`, which stops at Concord today.
+7. **Balance:** add Act III to `tests/sim.js`, which covers everything up to the haulage winch today.
 
 ## Things to fix or settle
 
-- **Old saves** need no conversion. Every choice in the table is already saved: `choice`, `harrowSpared`,
+- **Old saves** need no conversion. Every choice in the table, apart from Cinder's, is already saved: `choice`, `harrowSpared`,
   `drowned.bell`, `concord.choice`, `frostbell.haul`, `glasswind.warning`, `glasswind.cargo` and `hearth`.
 - **The garrison in Aster:** by Glasswind's end, Rowan is still sending letters home. Someone should mention that no
   replies have come.

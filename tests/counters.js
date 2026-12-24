@@ -25,7 +25,7 @@ const {devices}=require('playwright');const {boot}=require('./h.js');
   // Jump to the hook round, aimed at Mara, with Rowan to act first.
   await page.evaluate(()=>{const c=combat;c.round=2;c.def.plans(c);c.foes[0].plan.t=c.heroes.findIndex(h=>h.id==='mara');c.foes[0].plan.chip='Hook → Mara';c.actor=0;renderBattle()});await page.waitForTimeout(300);
   const S=()=>page.evaluate(()=>({short:document.querySelector('.sum-short')?.textContent||'',label:[...document.querySelectorAll('.intent')].map(e=>e.textContent).find(t=>/Hook/.test(t))||'',panel:document.querySelector('#panel')?.innerText||'',actor:combat.heroes[combat.actor]?.id,busy}));
-  let s=await S();check(/Hook → Mara · Rowan can Cover/.test(s.short),counter+': on Rowan’s turn the line names his Cover: '+s.short);
+  let s=await S();check(/Hook 36 → Mara · Rowan can Cover/.test(s.short),counter+': on Rowan’s turn the line names his Cover: '+s.short);
   const press=async t=>{await page.locator('#panel .actions button',{hasText:t}).first().click();await page.waitForTimeout(250)};
   const settle=async()=>{for(let i=0;i<40&&await page.evaluate(()=>busy||mode!=='encounter'||combat.step!=='cmd');i++){await page.keyboard.press('Enter');await page.waitForTimeout(150)}};
   if(counter==='brine'){await press('Signal Brine');await settle();s=await S();

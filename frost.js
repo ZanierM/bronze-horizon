@@ -353,19 +353,19 @@ const Frost=(()=>{
   winch:['fSpan',78,'Winch patrol','Answer stops the drag.', ['guard','tender'],55],
   echoes:['fRopes',30,'Echo jays','Answer or Prepare against the second cry.', ['caller','echo'],50],
   drift:['fBelow',43,'Drift Hart','Guard the last attacker.', ['hart'],45],
-  weight:['fBelow',63,'The Counterweight','Answer the hook, then attack the axle.', ['cart'],75],
-  surveyor:['fCourt',65,'Surveyor Ansel','Answer the drum or break it.', ['ansel','drum'],110]
+  weight:['fBelow',63,'The Counterweight','Its iron sides halve every hit. Answer the hook and the axle opens: Attack it to stop the sweep.', ['cart'],75],
+  surveyor:['fCourt',65,'Surveyor Ansel','While the drum turns, hits on Ansel are halved. Break the drum first, and Answer it when it pulls.', ['ansel','drum'],110]
  };
  const bestiary={
-  ram:['Cairn ram','peak-ram','wild',172,26,'Guard its charge to expose the collar.'],
+  ram:['Cairn ram','peak-ram','wild',185,26,'Guard its charge to expose the collar.'],
   guard:['Span guard','roster-guard','steel',109,28,'Mara can break the guard’s shield.'],
   tender:['Line tender','city-clerk','steel',94,27,'Interrupt the drag or take Answer.'],
   caller:['Echo jay','peak-jay','wild',105,20,'Its call primes the striped jay.'],
   echo:['Striped jay','peak-jay','wild',117,21,'Prepare protects against the ringing echo.'],
-  hart:['Drift Hart','peak-hart','wild',330,36,'Guard the last attacker’s slot to trap its antlers.'],
-  cart:['Counterweight','peak-cart','forge',320,29,'Answer the hook. Strike the open axle to stop the sweep.'],
-  ansel:['Surveyor Ansel','peak-ansel','steel',465,32,'His sweep moves up a round below half HP.'],
-  drum:['Winding drum','peak-drum','forge',99,20,'Break the drum to stop every delayed sweep.']
+  hart:['Drift Hart','peak-hart','wild',300,36,'Guard the last attacker’s slot to trap its antlers.'],
+  cart:['Counterweight','peak-cart','forge',290,29,'Answer the hook. Strike the open axle to stop the sweep. Below half HP it hooks every round.'],
+  ansel:['Surveyor Ansel','peak-ansel','steel',400,32,'Roped to his drum, he takes half. His sweep moves up a round below half HP.'],
+  drum:['Winding drum','peak-drum','forge',90,20,'Break the drum to stop every delayed sweep.']
  };
  Records.register(Object.entries(bestiary).map(([k,[name,img,aff,,,note]])=>['peak-'+k,name,img,aff,note]));
  function foes(o){
@@ -379,7 +379,7 @@ const Frost=(()=>{
  function answer(c,H,lines){
   const f=delayed(c);if(!f)return;
   c.answered=H.name;f.openNext=true;
-  if(f.k==='cart')f.plan={...f.plan,late:false,windup:false,chip:'Hook 23 → '+c.heroes[f.plan.t].name};
+  if(f.k==='cart')f.plan={...f.plan,late:false,windup:false,chip:'Hook '+HOOK_HIT+' → '+c.heroes[f.plan.t].name};
   else f.plan=saltWait('Answered','The blue rope holds.');
   if(f.k==='drum')c.foes[0].openNext=true;
   if(Outfitter.effects(H.id).traits.includes('enamel'))H.hp=Math.min(H.max,H.hp+6);
@@ -388,7 +388,7 @@ const Frost=(()=>{
  function advice(c){
   const [f,g]=c.foes;
   if(c.answered)return c.answered+' holds the rope. Follow-up stopped.';
-  if(delayed(c))return 'Answer guards you and stops the second pull. Gust or Harpoon interrupts it.';
+  if(delayed(c))return 'Answer guards you and stops the second pull. Gust or Harpoon breaks it. Either way it is open next round, +6.';
   if(c.kind==='weight'&&!delayed(c)&&f.plan.act==='none')return 'The carriage is stalled. Strike while it is safe.';
   if(c.kind==='weight'&&f.exposed&&f.plan.act==='sweep')return 'Attack the exposed axle to cancel Sweep.';
   if(f.plan?.open)return 'Guard or Cover the named hero to expose the attacker.';
@@ -398,6 +398,13 @@ const Frost=(()=>{
   if(c.kind==='winch'||c.kind==='echoes')return 'No follow-up pending. Guard any remaining hit.';
   return battles[c.kind][3]
  }
+ const HOOK_HIT=34;
+ const boxed=(c,f)=>f.k==='cart'&&!f.exposed,roped=(c,f)=>f.k==='ansel'&&!f.exposed&&c.foes[1].hp>0;
+ // A charge nobody stopped knocks its target flat.
+ function floored(c,f,blocked,lines){
+  const H=c.heroes[f.plan.t];
+  if(!blocked&&H?.hp>0&&!anchoredHero(H)){H.down=1;lines.push(H.name+' is knocked flat and loses the next turn.')}
+ }
  function plans(c){
   const [f,g]=c.foes,up=aliveHeroes(c),r=c.round-1,t=up[r%up.length];
   const hit=(i,n,name,more={})=>saltStrike(i,n,name+' '+n+' → '+c.heroes[i].name,more);
@@ -406,27 +413,32 @@ const Frost=(()=>{
   c.answered='';
   for(const foe of c.foes){foe.exposed=!!foe.openNext;foe.openNext=false}
   switch(c.kind){
-   case 'cairn':f.plan=r%2?hit(t,15,'Butt'):hit(t,34,'Charge',{danger:true,open:true});break;
+   case 'cairn':{
+    // It only stops to butt after a charge that was blocked. One that lands wheels round into the next.
+    const butt=f.exposed;f.plan=butt?hit(t,18,'Butt'):hit(t,42,'Charge',{danger:true,open:true,after:floored});break
+   }
    case 'winch':
-    f.plan=hit(t,21,'Shield');
-    g.plan=f.hp?hit(t,16,'Drag',{...late,attach:'pinned'}):hit(t,17,'Haul');break;
+    f.plan=hit(t,24,'Shield');
+    g.plan=f.hp?hit(t,24,'Drag',{...late,attach:'pinned'}):hit(t,20,'Haul');break;
    case 'echoes':
-    f.plan=hit(t,16,'Call');
-    g.plan=f.hp?sweep(14,'Echo',{...late,ring:true}):hit(t,19,'Peck');break;
+    f.plan=hit(t,22,'Call');
+    g.plan=f.hp?sweep(24,'Echo',{...late,ring:true}):hit(t,22,'Peck');break;
    case 'drift':{
     const i=up.includes(c.lastSlot)?c.lastSlot:t;
-    f.plan=r%3===2?sweep(16,'Hooves'):hit(i,39,'Antlers',{danger:true,open:true});break
+    f.plan=r%3===2?sweep(22,'Hooves'):hit(i,46,'Antlers',{danger:true,open:true});break
    }
    case 'weight':
     if(!r&&s().song)f.exposed=true;
-    f.plan=r%2?sweep(22,'Sweep'):hit(t,23,'Hook',{...late,chip:'Hook → '+c.heroes[t].name+' + Return 22'});break;
+    // Below half, the load breaks loose: no more sweeps to wait for, just the hook, every round.
+    if(!c.swinging&&f.hp<=f.max/2){c.swinging=true;BossView.start(c,'Loose load')}
+    f.plan=r%2&&!c.swinging?sweep(32,'Sweep'):hit(t,HOOK_HIT,'Hook',{...late,chip:'Hook '+HOOK_HIT+' → '+c.heroes[t].name+' + Return 28'});break;
    case 'surveyor':{
     if(!c.rush&&f.hp<=f.max/2){c.rush=true;BossView.start(c,'Early pull')}
     const stage=r%3;
     if(!stage)c.mark=up.slice().sort((i,j)=>(c.roundHits?.get(c.heroes[j].id)?.damage||0)-(c.roundHits?.get(c.heroes[i].id)?.damage||0))[0];
     const i=up.includes(c.mark)?c.mark:t;
-    f.plan=stage===0?hit(i,17,'Test'):stage===1?hit(i,c.rush?45:37,'Brake',{danger:true}):sweep(c.rush?18:12,'Vent');
-    g.plan=stage===(c.rush?0:1)?sweep(c.rush?31:25,'Drum',late):saltWait(stage===2?'Venting':'Winding','');
+    f.plan=stage===0?hit(i,20,'Test'):stage===1?hit(i,c.rush?48:40,'Brake',{danger:true}):sweep(c.rush?18:12,'Vent');
+    g.plan=stage===(c.rush?0:1)?sweep(c.rush?38:32,'Drum',late):saltWait(stage===2?'Venting':'Winding','');
     if(stage===2)f.exposed=g.exposed=true;break
    }
   }
@@ -449,6 +461,9 @@ const Frost=(()=>{
    if(c.kind==='winch')return battleBeat(c,'peak-kit-face','Kit · Answer','Choose Answer instead of Guard to stop the drag. The first hit still lands. The tender is exposed next round.');
    if(c.kind==='surveyor')return battleBeat(c,'peak-ansel-face','Surveyor Ansel','Two nights. The drivers waited two nights because one keeper fell asleep. My drum never sleeps.')
   },
+  // Two of the bosses shelter behind their machinery until the party deals with it.
+  halves:(c,f)=>boxed(c,f)?'The carriage’s iron sides turn half of it.':roped(c,f)&&'The drum’s taut rope holds him out of reach: halved.',
+  targetNote:(c,f)=>boxed(c,f)?'Boxed in: halved until the hook is answered.':roped(c,f)?'Roped to the drum: halved while it turns.':'',
   extraButtons:c=>delayed(c)?[['Answer',()=>act('answer')]]:[],
   tip:c=>battles[c.kind][3],intent:c=>visibleFoes(c).map(f=>f.plan.chip).join(' · '),
   heroTags:(c,h)=>c.answered===h.name?'<em class="tag prep">Rope</em>':'',
@@ -457,6 +472,12 @@ const Frost=(()=>{
    if(f.k==='cart'&&cmd==='attack'&&f.exposed&&f.plan.act==='sweep'){
     f.plan=saltWait('Axle stalled');lines.push('The axle jams. No sweep.')
    }
+   // Breaking the second pull opens the machine just as holding the rope does.
+   if(f.plan.late&&cmd==='skill'&&['ilyan','brine'].includes(H.id)){
+    f.openNext=true;if(f.k==='drum')c.foes[0].openNext=true;
+    // The carriage is too heavy to stop dead: the hook still lands, but the return is lost.
+    if(f.k==='cart'){f.plan={...f.plan,late:false,windup:false,chip:'Hook '+HOOK_HIT+' → '+c.heroes[f.plan.t].name};lines.push('The rope jumps its groove. The hook still falls, but there is no return.')}
+   }
    if(f.plan.windup&&H.id==='ilyan'&&cmd==='skill'){interrupt(f);lines.push('The wind-up breaks.')}
    settle(c)
   },
@@ -464,12 +485,12 @@ const Frost=(()=>{
    if(c.roundHits?.get(inn.id)?.damage)c.lastSlot=a;
    settle(c)
   },afterFoes:settle,
-  foeTags:(c,f)=>c.rush&&f.k==='ansel'?'<em class="tag foe">Early pull</em>':'',
+  foeTags:(c,f)=>(boxed(c,f)?'<em class="tag shield">Boxed ½</em>':roped(c,f)?'<em class="tag shield">Roped ½</em>':'')+(c.rush&&f.k==='ansel'?'<em class="tag foe">Early pull</em>':c.swinging&&f.k==='cart'?'<em class="tag foe">Loose load</em>':''),
   async foeTurn(c,f,lines){
    if(f.k!=='cart'||!f.plan.late)return false;
    await foeAttack(c,f,lines);
    if(f.hp&&aliveHeroes(c).length){
-    f.plan={act:'sweep',targets:aliveHeroes(c),dmg:22,chip:'Return 22 → all'};
+    f.plan={act:'sweep',targets:aliveHeroes(c),dmg:28,chip:'Return 28 → all'};
     await foeAttack(c,f,lines)
    }
    return true

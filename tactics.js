@@ -5,8 +5,8 @@ const Tactics=(()=>{
   sentinel:['Blazing runes','Heavy strikes hunt the strongest hitter. Guard or Cover one to expose the core for the next round.'],
   harrow:['Last stand','Harrow targets high damage and repeated attacks. Block his bash to smash the shield and open his guard.'],
   quell:['Storm chain','The crane powers a 34 damage sweep. Break its gear to cut the sweep to 20.'],
-  engine:['Overpressure','Unvented discharge rises to 24. Break the governor to cap it at 14. Gust or Harpoon still works.'],
-  bell:['Final toll','Break the clapper to cut reinforcements by one. Hold the stair as well to stop them all.']
+  engine:['Overpressure','Unvented discharge rises to 54. Break the governor to cap it at 24. Gust or Harpoon still works.'],
+  bell:['Final toll','Break the clapper to soften High and weaken the call to one warden. Hold the stair to stop it altogether.']
  };
  function record(c,h,cmd,dmg,foe){
   const moves=c.roundHits??=new Map();
@@ -46,15 +46,13 @@ const Tactics=(()=>{
    const t=attacker(first);
    if(t!=null){aim(first,t,'Snap');c.advice='The warden snaps at its hardest hitter. Guard or Cover.'}
   }
-  if(c.road==='wolf'&&first.plan.act==='lunge'){
+  if(c.road==='wolf'&&!c.mastery&&c.round%2===0){
    const t=best(h=>h.bleed>0);
    if(t!=null){
-    aim(first,t,'Blood trail');
-    const p=first.plan;
-    p.trail=true;p.danger=true;p.dmg=()=>heroes[t].bleed?14:10;
-    p.text='The wolf follows the blood trail towards '+heroes[t].name+'.';
-    p.tip='Mend clears bleeding. Guard halves the hit.';
-    c.advice='Blood trail adds 4 damage. Mend removes the bonus, but the wolf still lunges.'
+    first.exposed=false;
+    first.plan={act:'lunge',t,trail:true,danger:true,dmg:28,feeds:true,chip:'Blood trail → '+heroes[t].name,
+     text:'The wolf follows the blood trail towards '+heroes[t].name+'. It feeds on whatever it bites.',tip:'Mend clears the blood, and the wolf loses the scent.'};
+    c.advice='It hunts by blood and heals by its bite. Mend throws it off the scent, open to +6. Prepare stops the bleed before it starts.'
    }
   }
   if(c.kind==='gulls'&&gullsFlocking(c)){
@@ -69,11 +67,12 @@ const Tactics=(()=>{
     const t=attacker(first)??up[c.round%up.length];
     c.ripple=t;
     first.plan.chip='Ripples → '+heroes[t].name;
-    c.advice='The ripple marks the next surface strike. Guard now to recharge, then defend that slot.'
+    c.advice='Leave the water still and it comes up open, +6 per hit. Strike the water and it bites, then comes up in a frenzy.'
    }else if(c.ripple!=null){
     const t=up.includes(c.ripple)?c.ripple:first.plan.t;
-    aim(first,t,first.hauledOpen?'Open · Strike':'Surface strike');
-    c.advice='The eel surfaces under the ripples. Guard the marked slot or Cover it.';
+    aim(first,t,c.churned?'Frenzied strike':first.exposed?'Open · Strike':'Surface strike');
+    if(c.churned)Object.assign(first.plan,{dmg:36,danger:true});
+    c.advice=c.churned?'Blood in the water: this strike deals 36. Guard the marked slot or Cover it.':first.exposed?'Still water. It came up slowly, open to +6.':'The eel surfaces under the ripples. Guard the marked slot or Cover it.';
     c.ripple=null
    }
   }
@@ -83,7 +82,7 @@ const Tactics=(()=>{
    aim(first,t,'Pincer');aim(live[1],t,'Pin');
    Object.assign(first.plan,{pincer:true,windup:true,danger:true});
    Object.assign(live[1].plan,{followPin:true,danger:true});
-   c.advice='Block the opening cut with Guard or Cover. An interrupt or a knockout also stops the pin.'
+   c.advice='Block the opening cut with Guard or Cover: no pin, and both cutters stay open next round. An interrupt or a knockout also stops it.'
   }
   if(c.kind==='lampreys'){
    const taken=new Set(live.filter(f=>f.latch).map(f=>f.latch));
@@ -94,7 +93,7 @@ const Tactics=(()=>{
     if(t==null){f.plan=saltWait('Circling','');continue}
     aim(f,t,'Latch');taken.add(heroes[t].id)
    }
-   c.advice='One latch per hero. Guard blocks a latch. Tag out to break a drain.'
+   c.advice='Guard blocks a latch. Once it grips, hits on it are halved until you Tag that hero out.'
   }
   if(c.kind==='sentry'){
    for(const f of live){
@@ -104,7 +103,7 @@ const Tactics=(()=>{
     const t=attacker(f);
     if(t!=null)aim(f,t,'Reprisal');
     f.plan.fist=true;
-    c.advice=(t!=null?'It remembers who hit it in its sleep. ':'')+'Guard or Cover the fist to deny its armour next round.'
+    c.advice=(t!=null?'It remembers who hit it in its sleep. ':'')+'Guard or Cover the fist and the arm jams, open to full hits. Let it land and the sentry stays awake.'
    }
    if(live.some(f=>f.jammedArm))c.advice='Jammed arm. The sleeping sentry takes full damage this round.'
   }
@@ -113,7 +112,7 @@ const Tactics=(()=>{
    first.plan={act:'stoke',ally:mate.i,chip:'Stoke ally',windup:true,danger:true};
    aim(mate,t,'Pack bite');
    Object.assign(mate.plan,{pack:true,danger:true});
-   c.advice=(heroes[t].burn?'The pack tracks a burn. ':'')+'Interrupt Stoke with Gust or Harpoon to cut the bite from 14 to 7.'
+   c.advice=(heroes[t].burn?'The pack tracks a burn. ':'')+'Interrupt Stoke with Gust or Harpoon to cut the bite from 24 to 10.'
   }
   if(c.kind==='towerward'&&first.i===0&&live.length===2){
    const t=attacker(live[1]);
@@ -151,24 +150,31 @@ const Tactics=(()=>{
   if(c.kind==='compact'&&mate.hp&&(!mate.plan?.bind||mate.stunned))return 'Bind stopped. Watch the remaining guards.';
   return c.advice
  }
- function respond(c,f,blocked,lines){
+ function respond(c,f,blocked,lines,hurt=0){
   if(c.key==='frost'&&blocked&&f.plan.open)f.openNext=true;
   if(c.key==='hunt')Hunts.respond(c,f,blocked,lines);
   const p=f.plan;
+  // What a plan does after it lands: opened by a block, or stronger for being let through.
+  if(f.hp>0)p.after?.(c,f,blocked,lines,hurt);
+  if(p.feeds&&hurt&&f.hp>0&&f.hp<f.max){
+   const n=Math.min(f.max-f.hp,hurt);f.hp+=n;f.show=f.hp;numberAt(f.uid,'+'+n);
+   lines.push(cap(f.the)+' feeds and recovers '+n+' HP.')
+  }
+  if(p.fist&&!blocked&&f.hp>0){f.roused=true;lines.push('Nothing stopped the fist. '+cap(f.the)+' stays awake.')}
   if(p.fist&&blocked&&f.hp>0){
    f.armRound=c.round+1;
    lines.push('The blocked fist jams. Full damage next round.')
   }
   if(p.pincer){
    p.linked=!blocked&&f.hp>0;
-   if(blocked)lines.push('The first cut is blocked. No pin.')
+   if(blocked){for(const g of visibleFoes(c))g.openNext=true;lines.push('The first cut is blocked. No pin, and the pair lose their footing: +6 per hit next round.')}
   }
  }
  function stoke(c,f,lines){
   const mate=c.foes[f.plan.ally];
   if(!mate.hp||!mate.plan.pack||mate.stunned)return;
-  mate.plan.dmg=14;
-  mate.plan.chip='Bite 14 → '+c.heroes[mate.plan.t].name;
+  mate.plan.dmg=24;
+  mate.plan.chip='Bite 24 → '+c.heroes[mate.plan.t].name;
   lines.push('The second hound’s bite is powered up.')
  }
  function linked(c){
@@ -191,21 +197,21 @@ const Tactics=(()=>{
   }
   if(c.kind==='slag'&&mate.hp&&mate.plan?.pack&&(!lead.hp||lead.stunned||lead.plan.act!=='stoke')){
    mate.plan.pack=false;mate.plan.danger=false;
-   mate.plan.chip='Bite 7 → '+c.heroes[mate.plan.t].name;
-   c.advice='Stoke stopped. The bite stays at 7.'
+   mate.plan.chip='Bite 10 → '+c.heroes[mate.plan.t].name;
+   c.advice='Stoke stopped. The bite stays at 10.'
   }
   if(c.kind==='gulls'&&!gullsFlocking(c)){
    c.advice='The flock is split. Each dive deals 5 before defence.';
    for(const f of visibleFoes(c))if(f.plan.chip.startsWith('Mob'))f.plan=saltStrike(f.plan.t,5,'Dive → '+c.heroes[f.plan.t].name)
   }
-  if(c.kind==='divers'&&c.flare)c.advice='Tag the marked hero out or use Gust to remove the +8 flare bonus.';
+  if(c.kind==='divers'&&c.flare)c.advice='The flare halves your hits and adds 10 to theirs. Put it out: Gust, or Tag the marked hero out.';
   if(c.kind==='divers'&&!c.flare&&!visibleFoes(c).some(f=>f.plan.act==='flare'&&!f.stunned)){
    for(const f of visibleFoes(c))f.plan.chip=f.plan.chip.replace(/^Flare · /,'');
    c.advice='No flare bonus. Guard or Cover the incoming hit.'
   }
   if(lead.plan?.trail&&!c.heroes[lead.plan.t].bleed){
-   lead.plan.chip='Lunge → '+c.heroes[lead.plan.t].name;
-   c.advice='Blood trail cleared. The lunge is back to 10 damage.'
+   lead.plan=lostScent(lead);
+   c.advice='The wolf has lost the scent. Every hit deals +6 this round.'
   }
  }
  function plan(c){
@@ -237,8 +243,8 @@ const Tactics=(()=>{
    if(flare&&hook){
     flare.plan.t=threat;flare.plan.chip='Flare → '+name(threat);
     hook.plan.t=threat;hook.plan.chip='Hook → '+name(threat);
-    hook.plan.dmg=()=>17+(c.heroes[threat].id===c.flare?8:0);
-    c.advice='The hook follows the flare. Gust stops the +8 bonus. Guard or Cover the marked slot.'
+    hook.plan.dmg=()=>30+(c.heroes[threat].id===c.flare?10:0);
+    c.advice='Once lit, the flare dazzles: your hits are halved and theirs gain 10 on the marked hero. Stop it with Gust or Harpoon.'
    }
   }
   if(c.key==='concord'){
@@ -252,8 +258,8 @@ const Tactics=(()=>{
     if(f.k==='bellward'&&c.kind==='stairward'&&c.round>1){
      const target=up.find(i=>c.heroes[i].id!==c.lastPursuit&&last.get(c.heroes[i].id)?.basic&&previous?.get(c.heroes[i].id)?.basic);
      if(target!=null){
-      f.plan.t=target;f.plan.dmg=f.plan.double?11:16;f.plan.chip=(f.plan.double?'Double pursuit → ':'Pursuit → ')+name(target);f.plan.danger=true;
-      c.lastPursuit=c.heroes[target].id;c.advice='Wardens pursue repeated basic attacks. Vary actions or guard the named hero.';break
+      f.plan.t=target;f.plan.dmg=f.plan.double?17:28;f.plan.chip=(f.plan.double?'Double pursuit → ':'Pursuit → ')+name(target);f.plan.danger=true;
+      c.lastPursuit=c.heroes[target].id;c.advice='Wardens parry and pursue a repeated Attack. Mix in Guard, Skill or Tag.';break
      }
     }
    }
@@ -282,7 +288,7 @@ const Tactics=(()=>{
    if(p.act==='strike'){p.t=threat;p.chip='Crush → '+name(threat);p.counter='core'}
   }
   if(b.k==='harrow'&&p.act==='bash'){
-   p.t=threat;p.dmg=16;p.danger=true;p.counter='shield';
+   p.t=threat;p.dmg=()=>18+(b.shell?WALL:0);p.danger=true;p.counter='shield';
    p.chip='Bash → '+name(threat);p.text='Harrow rushes '+name(threat)+'. Guard or Cover to open his defence.'
   }
   refresh(c)
@@ -293,6 +299,7 @@ const Tactics=(()=>{
   linked(c);
   if(c.kind==='crabs'){
    if(c.foes.some(f=>f.shelterRound===c.round&&(!f.hp||f.stunned||f.plan?.act!=='shelter')))c.advice='Shelter stopped. The injured crab stays open.';
+   for(const f of c.foes)if(!f.shell&&f.plan?.chip?.startsWith('Crush')){f.plan.chip=f.plan.chip.replace('Crush','Claw');f.plan.danger=false}
    const guard=c.foes.find(f=>f.hp&&f.plan?.act==='shelter');
    if(guard&&(!guard.shell||!c.foes[guard.plan.ally].hp)){
     guard.plan=saltWait('Shelter broken','The crabs cannot regroup.');
@@ -307,7 +314,7 @@ const Tactics=(()=>{
    p.dmg=c.craneBroken?20:34;p.chip='Sweep '+p.dmg+' → '+p.targets.map(i=>c.heroes[i].name).join(', ')
   }
   if(f.k==='engine'&&p.act==='discharge'&&p.dmg>0){
-   const base=c.govBroken?14:24;
+   const base=c.govBroken?24:54;
    p.dmg=c.vented||!daceUp(c)?base/2:base;
    p.chip='Discharge → all · '+p.dmg
   }
@@ -322,5 +329,40 @@ const Tactics=(()=>{
   if(f.shell&&a.hp){a.shell=true;lines.push(f.short+' shelters '+a.short+'. Its shell closes.')}
   else lines.push('The crabs cannot regroup.')
  }
- return {record,plan,block,refresh,shelter,respond,stoke,replaceHero,read}
+ // After a defeat, say what the fight was asking for.
+ const lessons={
+  milljaw:'It turns to whoever it will charge. Guard with that hero, or let Rowan Cover.',
+  patrol:'Guard with the hero it rushes. It buries its horn, and its flank is open.',
+  gate:'Block the horn charge with Guard or Cover and it tips over, belly up. Let it through and it stays shelled.',
+  hounds:'Mara’s hammer knocks a hound off its lunge, or away from the horse.',
+  wolf:'It only opens up when a pounce misses. Guard with the hero it braces for, Cover, or kick the sluice.',
+  warden:'Planted for a sweep, it takes half damage. Mara’s skill loosens it, then Ilyan’s Gust throws it over.',
+  sentinel:'Planted for a sweep, it takes half damage. Mara’s skill loosens it, then Ilyan’s Gust stops the sweep.',
+  roadwolf:'It hunts by blood. Tessa’s Prepare stops the bleeding, or Mend clears it, and the wolf loses the scent.',
+  gulls:'While they flock, hits are halved and all three mob one hero. Sweep first, then pick them off.',
+  crabs:'A closed shell halves your hits and claws harder. Mara’s skill splits it; stop the other crab sheltering it.',
+  eel:'When it dives, everyone Guards. Still water brings it up open. Strike the water and it comes up in a frenzy.',
+  cutters:'Every second round they close on one hero. Guard with that hero, or Cover: no pin, and both are open next round.',
+  quell:'Each move has an answer. Guard the sweep, Cover or Signal Brine for the hook, and Gust the whistle, or a cutter screens him.',
+  lampreys:'Guard with the hero a lamprey is going for. If one latches on, Tag that hero out and it falls off, open.',
+  sentry:'Block the waking fist with Guard or Cover. The arm jams, and it takes full damage next round.',
+  divers:'The flare halves your hits. Gust or Harpoon stops it being lit; Gust or Tag puts it out.',
+  engine:'Pressure always comes before the Discharge. Gust or Harpoon the engine that round, and Tag or drain soaked heroes.',
+  stairward:'Bell wardens learn a beat. A second plain Attack in a row is halved and draws a pursuit, so mix in Guard, Skill or Tag.',
+  slag:'Hit the hounds while their ribs are dark, or cool them with Brine’s harpoon. Gust or Harpoon stops the Stoke.',
+  compact:'Drop the clerk first, or Gust the stamp. Every bound hero loses HP each round until the clerk falls.',
+  chimes:'Finish First low, then Second low, and High falls silent. Any other order hurts everyone and heals the rest.',
+  towerward:'West halves every hit on East, so drop West first. Guard, Cover or Gust East’s wind-up each round.',
+  gatebell:'Low notes set up the High note. Gust the first, Cover the stair on the second, and Guard or Prepare for the High. Hale’s fall softens it.',
+  cairn:'Block the charge with Guard or Cover and its collar is open next round. Let it through and it charges again.',
+  winch:'Take Answer to hold the rope, or Gust the drag. Mara’s skill breaks the guard’s shield.',
+  echoes:'Stop the second cry with Answer, Gust or Harpoon, or drop the first jay. Prepare wards off the ringing.',
+  drift:'It goes for whoever attacked last. End the round on the hero who will Guard next, and its antlers catch.',
+  weight:'Answer or Gust the hook, then Attack the open axle next round to stop the sweep.',
+  surveyor:'The drum keeps the rope tight: break it, or Answer it each time it pulls. Guard the hero he marks.',
+  haulage:'The pawl locks the drum, so hits on the winch are halved. Open the pawl first, then Brace the cart in round two.',
+  harrow:'Behind the shield wall he takes half and hits harder. Mara’s skill breaks it. So does sidestepping the thrust with Guard.'
+ };
+ const lesson=c=>lessons[c.road==='wolf'?'roadwolf':c.road||(c.key==='gate'?(c.boss?'sentinel':'warden'):c.kind)]||'';
+ return {lesson,record,plan,block,refresh,shelter,respond,stoke,replaceHero,read}
 })();

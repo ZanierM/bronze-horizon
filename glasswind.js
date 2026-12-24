@@ -193,14 +193,14 @@ const Glass=(()=>{
   pts.forEach(([x,y],i)=>{const id=STEPPE[i];svg+=mapPin(id,{x,y,name:names[i]},'visited',39,id===chartArea())});
   return svg+mapBorder(840,510)+'</svg>'
  }
- const advice=c=>c.secured?'Load safe. Break the winch.':c.lost?'Cargo lost. Stop the winch to save the crew.':!c.loose?'Attack the pawl. Brace the cart in round two.':c.round===1?'Pawl open. Brace the cart next round.':'Brace cart · Save the load instead of attacking.';
+ const advice=c=>c.secured?'Load safe. Break the winch.':c.lost?'Cargo lost. Stop the winch to save the crew.':!c.loose?'Attack the pawl: while it holds, hits on the winch are halved and the cable lashes harder. Brace the cart in round two.':c.round===1?'Pawl open. Brace the cart next round.':'Brace cart · Save the load instead of attacking.';
  Records.register([['glass-drive','Haulage winch','peak-drum','forge','Brace the cart before the second pull.'],['glass-pawl','Brake pawl','peak-cart','steel','Attack the pawl to free the brake.']]);
  FIGHTS.glass={
   party:saltParty,bench:saltBench,techs:true,chooseOrder:()=>true,area:()=> 'gScale',
   bg:()=> 'gScale',label:()=> 'The Weighhouse',assets:()=>['gScale','peak-drum','peak-cart',...['drum','cart'].flatMap(id=>[0,1,2].map(i=>'peak-'+id+'-'+i))],
   classes:()=>['salt-battle','arena-grounded','peak-battle','glass-battle'],heroClass:'salt-hero',heroAt:FIGHTS.frost.heroAt,
   foes:()=>[
-   {uid:'fr0',k:'drive',species:'glass-drive',name:'Haulage winch',short:'Winch',hp:340,aff:'forge',art:'peak-drum',x:64,bottom:23,h:30,anchored:true},
+   {uid:'fr0',k:'drive',species:'glass-drive',name:'Haulage winch',short:'Winch',hp:300,aff:'forge',art:'peak-drum',x:64,bottom:23,h:30,anchored:true},
    {uid:'fr1',k:'pawl',species:'glass-pawl',name:'Brake pawl',short:'Pawl',hp:64,aff:'steel',art:'peak-cart',x:83,bottom:24,h:21,anchored:true}
   ],
   setup(c){c.boss=true},
@@ -209,11 +209,16 @@ const Glass=(()=>{
    p.plan=saltWait(c.loose?'Unlatched':'Attack to unlatch');
    if(r===1)w.plan=saltWait(pell()?'Snag · Pell wedges the axle':'Snag · Wenna gets slack');
    else if(r===2)w.plan=saltStrike(t,32,'Drag 32 → '+c.heroes[t].name,{danger:true});
-   else if(r%2)w.plan={act:'sweep',targets:team,dmg:21,danger:true,chip:'Cable sweep 21 → all'};
-   else w.plan=saltStrike(t,36,'Snap 36 → '+c.heroes[t].name,{danger:true});
+   // While the pawl holds, the cable is wound tight and lashes harder.
+   else if(r%2){const d=c.loose?24:34;w.plan={act:'sweep',targets:team,dmg:d,danger:true,chip:'Cable sweep '+d+' → all'}}
+   else{const d=c.loose?38:48;w.plan=saltStrike(t,d,'Snap '+d+' → '+c.heroes[t].name,{danger:true})}
   },
   intent:c=>c.foes[0].plan.chip+' · '+(c.secured?'Safe':c.lost?'Load lost':c.loose?'Pawl open':'Attack pawl'),
   tip:advice,foeStrike:FIGHTS.frost.foeStrike,
+  // Latched, the pawl locks the drum's teeth, and the winch shrugs off half of everything.
+  halves:(c,f)=>f.k==='drive'&&!c.loose&&'The latched pawl locks the drum: halved.',
+  targetNote:(c,f)=>f.k==='drive'&&!c.loose?'Locked: halved until the pawl opens.':'',
+  foeTags:(c,f)=>f.k==='drive'&&!c.loose?'<em class="tag shield">Locked ½</em>':'',
   extraButtons:c=>c.loose&&c.round===2&&!c.secured?[['Brace cart',()=>menuBrace(c)]]:[],
   command:{brace(c,H,lines){
    c.secured=true;c.guards[c.actor]=true;c.foes[0].exposed=true;
