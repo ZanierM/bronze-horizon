@@ -260,7 +260,7 @@ function threatLine(c,hint){
   foes.find(f=>isDanger(f.plan))||foes.find(willAct)||foes[0];
  if(!first)return 'No enemy action pending';
  // Quell's hook is a timed response, including a confirmation when a counter is already set.
- if(first.k==='quell'&&first.plan.act==='hook')return first.short+' · '+first.plan.chip+(hint?' · '+hint:'');
+ if(first.k==='quell'&&first.plan.act==='hook')return first.short+' · '+withDamage(c,first,first.plan.chip)+(hint?' · '+hint:'');
  if(first.k==='engine'&&first.plan.act==='pressure'){
   if(hint?.startsWith('Gust the engine'))return 'Pressure building · Gust vents it';
   if(hint?.startsWith('Harpoon the engine'))return 'Pressure building · Harpoon jams it';

@@ -19,7 +19,8 @@ const dn=process.argv[2]||'desk';
   log(`battle ${tag}: ${sz} ${await page.evaluate(()=>document.querySelector('#unit-enemy')?.className+' '+document.querySelector('#unit-enemy')?.style.cssText)}`);await shot(page,`d_${dn}_b_${tag}`);
   await page.evaluate(()=>{window.__cut={};clearInterval(window.__iv);window.__iv=setInterval(()=>{if(mode!=='encounter')return;const v=view.getBoundingClientRect();for(const e of view.querySelectorAll('img.unit')){const r=e.getBoundingClientRect();const c=Math.round(Math.max(0,v.left-r.left,r.right-v.right,v.top-r.top));const k=e.id+(e.className.match(/lunge|pounce|hurt|intercept|brace/g)||[]).join('');if(c>3&&(!window.__cut[k]||c>window.__cut[k]))window.__cut[k]=c}},40)});
   for(let i=0;i<600&&await mode()==='encounter';i++){
-   const st=await page.evaluate(()=>{if(typeof combat!=='undefined'&&combat){combat.heroes?.forEach(h=>h.hp=Math.max(h.hp,h.max*.6))}return {busy,b:[...document.querySelectorAll('#panel .actions button')].map(b=>b.textContent)}});
+   const st=await page.evaluate(()=>{if(typeof combat!=='undefined'&&combat){combat.heroes?.forEach(h=>h.hp=Math.max(h.hp,h.max*.6))}return {mode,busy,b:[...document.querySelectorAll('#panel .actions button')].map(b=>b.textContent)}});
+   if(st.mode!=='encounter')break; // the victory card can come up between the two looks
    if(st.busy||!st.b.length){await page.waitForTimeout(150);continue}
    const pick=st.b.find(t=>/^Confirm/.test(t))||st.b.find(t=>/^Attack/.test(t))||st.b[0];
    await page.locator('#panel .actions button',{hasText:pick}).first().click();await page.waitForTimeout(160);

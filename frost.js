@@ -431,7 +431,7 @@ const Frost=(()=>{
     if(!r&&s().song)f.exposed=true;
     // Below half, the load breaks loose: no more sweeps to wait for, just the hook, every round.
     if(!c.swinging&&f.hp<=f.max/2){c.swinging=true;BossView.start(c,'Loose load')}
-    f.plan=r%2&&!c.swinging?sweep(32,'Sweep'):hit(t,HOOK_HIT,'Hook',{...late,chip:'Hook → '+c.heroes[t].name+' + Return 28'});break;
+    f.plan=r%2&&!c.swinging?sweep(32,'Sweep'):hit(t,HOOK_HIT,'Hook',{...late,chip:'Hook '+HOOK_HIT+' → '+c.heroes[t].name+' + Return 28'});break;
    case 'surveyor':{
     if(!c.rush&&f.hp<=f.max/2){c.rush=true;BossView.start(c,'Early pull')}
     const stage=r%3;

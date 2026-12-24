@@ -511,7 +511,7 @@ function saltPlans(c){
     const targets=alive.filter(i=>i>0);
     f.plan={act:'sweep',targets:targets.length?targets:alive,dmg:32,chip:'Chain sweep → '+(targets.length?targets:alive).map(i=>c.heroes[i].name).join(', '),noCover:true,danger:true};
    }else if(phase===1){
-    f.plan=c.craneBroken?saltStrike(t,14,'Crane jammed · Cutlass → '+name):{act:'hook',t,chip:'Hook → '+name,danger:true,windup:true};
+    f.plan=c.craneBroken?saltStrike(t,14,'Crane jammed · Cutlass → '+name):{act:'hook',t,dmg:HOOK,chip:'Hook → '+name,danger:true,windup:true};
    }else{
     f.plan=c.foes[2].hp>0?saltStrike(t,18,'Cutlass → '+name):{act:'whistle',t,chip:'Whistle → recruit cutter',danger:true,windup:true};
    }
