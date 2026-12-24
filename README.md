@@ -18,8 +18,9 @@ Then open <http://localhost:8123/>. The tests expect the game at this address.
 **Controls:** arrow keys or WASD to walk, E to act, and Enter or Space to choose in menus and battles. On touch screens, tap where to go or drag to
 steer, and tap the buttons in the panel. At the Long Span, use the ladder prompt or E to change levels. Walk to the loft door to enter. The game remembers which level you were on.
 
-**Menu** (under the Quest button): skills, the party and techniques, the world map, the battle speed (Normal or Fast,
-which plays battles at double speed) and the sound.
+**Menu** (under the Quest button): skills, party, techniques, map, keepsakes, hunts, equipment, journal and settings.
+On the world map, select a visited place and **Travel here** to go straight there while the road is open. Settings has
+battle speed, sound, atmosphere and **Save backup**, which copies your adventure to a file or code and restores it.
 
 ## How the code is laid out
 
@@ -35,8 +36,9 @@ which plays battles at double speed) and the sound.
 | `drowned.js` | Act I: the Drowned Station's areas, tide, people, side quests, fights and ending. |
 | `concord.js` | Concord, the Gate Bell and After Supper conversations. |
 | `frost.js`, `frost.css` | Frostbell Peaks, lamp loft, service chain and startup. |
+| `backup.js` | Save backup: copy the adventure to a file or code, and restore it. |
 | `company.js` | Party selection and reserves. |
-| `hearth.js`, `hearth-art.js`, `hearth.css` | Shared Work projects, companion scenes and pixel props. See UPDATE.md for prerequisites. |
+| `hearth.js`, `hearth-art.js`, `hearth.css` | Shared Work projects, companion scenes and pixel props. |
 | `assets/` | Art (WebP/PNG) and the Spectral font with its licence (`assets/fonts/`). |
 | `tools/` | Python scripts used to paint, pack and restyle some of the sprites. |
 | `tests/` | Playwright playtests and a balance simulator. See `tests/README.md`. |

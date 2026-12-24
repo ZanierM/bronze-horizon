@@ -177,6 +177,7 @@ function soundMix(){
   ['Battle speed',()=>{state.fast=!state.fast;save();refresh()}],
   ['Sound',()=>{state.mute=!state.mute;save();score.sync();refresh()}],
   ['Atmosphere',()=>{state.clearSky=!state.clearSky;save();LivingWorld.refresh();refresh()}],
+  ['Save backup',()=>Backup.open()],
   ['Back',()=>fieldMenu()]]);
  panel.classList.add('party-menu','settings-menu');
  const buttons=panel.querySelectorAll('button');

@@ -29,7 +29,9 @@ const {devices}=require('playwright');const {boot,talk}=require('./h.js');
   check(await page.evaluate(()=>mode==='victory'),'closing Skills returns to the victory card');
   check(/Learned: /.test(k.text),'the card says what was learned: '+k.text.replace(/\n+/g,' | '));
   check(k.buttons.some(b=>/^View /.test(b)&&b!==view),'and offers the next hero’s upgrade: '+k.buttons.join(' | '));
-  await page.locator('#panel .actions button',{hasText:'Continue'}).click();await talk(page);
+  await page.locator('#panel .actions button',{hasText:'Continue'}).click();
+  // The fight started from the title, so the field's art may still be loading.
+  await page.waitForFunction(()=>mode!=='loading'&&mode!=='victory',null,{timeout:15000});await talk(page);
   check(await page.evaluate(()=>mode==='field'),'Continue carries on to the field');
   const x=await xpOnce(page);check(x.xp===140&&x.hounds===1&&x.horse===1&&!x.dupes.length,'XP paid once: '+JSON.stringify(x));
   check(!errors.length,'errors '+errors);await browser.close()}

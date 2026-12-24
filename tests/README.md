@@ -76,3 +76,7 @@ Run `node tests/roads.js` for landscape and `PORTRAIT=1 node tests/roads.js` for
 ## Shared Work
 
 Run `node tests/hearth.js` with Wenna in landscape, then `PORTRAIT=1 node tests/hearth.js` with Pell, touch input and reduced motion. Each test opens all five sites, backs out, builds, checks the second conversation, changes the setup, and verifies XP, pair flags and the journal after a reload. The seeds exercise both tides and both Concord shifts.
+
+## Fast travel and save backup
+
+Run `node tests/travel-backup.js`. It travels between all seven regions, checks that closed roads and camp maps offer no travel, restores a save from a file and from a code, tries bad codes, and measures the title screen's download.

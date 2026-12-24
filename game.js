@@ -122,7 +122,7 @@ for(const [k,{n}] of Object.entries(FRAMESETS))for(let i=0;i<n;i++)art[k+'-'+i]=
 const FRAME_OF={blade:'rowan',hammer:'mara',wind:'ilyan',tessa:'tessa',harrow:'harrow',wolf:'wolf',milljaw:'milljaw','gate-0':'gate','horse-0':'horse'};
 const FRAME_KEYS=Object.entries(FRAMESETS).flatMap(([k,{n}])=>Array.from({length:n},(_,i)=>k+'-'+i));
 const needs={village:['plaza','townSteps','maraSteps','maraFace','rowanFace','bramSteps'],get grain(){return [state.harrowWon?'grainOpen':'grain','vossSteps','guardSteps','harrowSteps','townSteps','maraSteps','ilyanSteps','tessaSteps','pellSteps','wennaSteps','pipSteps','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace','vossFace']},get road(){return [state.harrowWon?'grainOpen':'grain','blade','hammer','wind','tessa','harrow','wolf','rowanFace','maraFace','ilyanFace','tessaFace']},mill:['mill','wolf','townSteps','maraSteps'],sky:['sky','bronze','sunward-0','bramSteps','townSteps','maraSteps','ilyanSteps','ilyanFace'],fight:['blade','hammer','rowanFace','maraFace'],bronze:['wind','ilyanFace','sky','bronze','beetle']};
-function gate(keys,fn){const miss=keys.filter(k=>!loaded[k]);if(!miss.length)return fn();cancelAnimationFrame(raf);held.clear();mode='loading';panel.className='';panel.innerHTML='<p>Loading…</p>';Promise.all(miss.map(load)).then(fn)}
+function gate(keys,fn){if(keys[0]!=='opening')beginPlay();const miss=keys.filter(k=>!loaded[k]);if(!miss.length)return fn();cancelAnimationFrame(raf);held.clear();mode='loading';panel.className='';panel.innerHTML='<p>Loading…</p>';Promise.all(miss.map(load)).then(fn)}
 function title(){gate(['opening'],titleNow)}
 function titleChapter(){
  if(PEAKS.includes(state.scene))return ['Act II · Frostbell Peaks',areas[state.scene].name];
@@ -257,7 +257,7 @@ function titleNow(){
  };
  controls(returning?chapter:'','',returning?(AT[partyArea()]||destination)+'<span class="opening-next">'+nextStep()+'</span>':'',[
   [returning?'Continue':'Begin adventure',()=>{sfx('ring');resume()}],
-  ...(returning?[['New adventure',startOver]]:[])
+  ...(returning?[['New adventure',startOver]]:[['Restore a save',()=>Backup.open(true)]])
  ]);
  panel.classList.add('opening-menu');showSaveWarning();
  if(returning){
@@ -556,7 +556,8 @@ function controlsHint(){
 const fieldAtlases=['objects','finds','vale','city'].map(name=>{
  const key='field20-'+name;art[key]='assets/field20/'+name+'.webp';return key
 });
-function openField(area,edge=null,msg='',after=null){gate([...fieldAtlases,...Hearth.needsFor(area),...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(DROWNED.includes(area)?drownNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])],()=>{openFieldNow(area,edge,msg);after?.()})}
+function fieldNeeds(area){return [...fieldAtlases,...Hearth.needsFor(area),...needs[area],...(SALTMERE.includes(area)?saltNeeds(area):[]),...(DROWNED.includes(area)?drownNeeds(area):[]),...(area==='village'&&state.ch3done?['pellSteps','wennaSteps','pipSteps']:[])]}
+function openField(area,edge=null,msg='',after=null){gate(fieldNeeds(area),()=>{openFieldNow(area,edge,msg);after?.();preloadNear(area)})}
 function openFieldNow(area,edge=null,msg=''){
  const previousArea=view.classList.contains('field')?field?.area:null;
  cancelAnimationFrame(raf);const a=areas[area],savedPos=state.position?.area===area&&edge===null?state.position:null;

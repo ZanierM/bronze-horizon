@@ -352,6 +352,9 @@ has named is ever labelled, so the map shows how big the world is without giving
   - Saltmere's harbour shows its boats freed after Quell.
   - The station keeps the tide it was left at, and its bell stays silenced or answering.
   - Bram remembers whether you carried the cake.
+- **Fast travel:** from the field Menu's world map, any visited region with an open route from here (`canTravel` in
+  `world.js`). It follows the same story gates as walking.
+- **Save backup:** `backup.js`. A restore keeps the save it replaces as the previous save.
 - **Backtracking:** you can walk all the way back: Aster ↔ mill lane ↔ mill ↔ sky road ↔ Grain Road ↔ Saltmere's five
   areas, and Brine's boat sails between Lighthouse Point and the station whenever you like.
 

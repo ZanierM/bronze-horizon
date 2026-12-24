@@ -281,7 +281,11 @@ function placeText(id) {
  return '<b>' + P.name + '.</b> ' + (visited(id) ? P.note : r && heard(id) ? r.from + ': “' + r.text + '”' : P.note);
 }
 // Open the map over whatever is on screen. done() runs when it is closed. With travel [from, to], a marker walks the road.
-function showWorldMap(done, travel = null, chart='world') {
+// Walking pace is optional once a road is open: any visited region with an open route from here can be travelled to.
+const ARRIVE={vale:'village',gate:'sky',grain:'grain',saltmere:'saltVillage',drowned:'dChannel',concord:'cStair',frostbell:'fPost'};
+function canTravel(id){const to=ARRIVE[id];return !!to&&visited(id)&&id!==placeHere()&&!!routeStep(chartArea(),to)}
+// go: opened while walking, so places can be travelled to.
+function showWorldMap(done, travel = null, chart='world', go = false) {
  const fr = view.parentElement; fr.querySelector('.world-map')?.remove();
  const was = mode; mode = 'map';
  const layer = document.createElement('div'); layer.className = 'world-map'; layer.innerHTML = mapSVG(travel); fr.append(layer);
@@ -290,12 +294,13 @@ function showWorldMap(done, travel = null, chart='world') {
   layer.innerHTML=chart==='world'?mapSVG():chart==='saltmere'?coastSVG():chart==='frostbell'?Frost.chart():districtSVG(chart==='concord');
  };
  if(chart!=='world')draw();
- const close = () => {
+ const travelTo = id => {close(false);menuFrom='camp';openField(ARRIVE[id])};
+ const close = (back=true) => {
   observer.disconnect();
   document.removeEventListener('keydown', onKey);
   layer.remove();
   mode = was;
-  done?.();
+  if(back)done?.();
  };
  const onKey = e => { if (e.key === 'Escape' && !travel) { e.preventDefault(); close() } };
  // Read actual panel geometry rather than assuming it stays the same height after selecting a marker.
@@ -319,12 +324,13 @@ function showWorldMap(done, travel = null, chart='world') {
      if(visited(key))buttons.push([chartNames[key],()=>change(key)]);
    }else buttons.push(['World map',()=>change('world')]);
   }
-  buttons.push([travel?'Continue':'Back',close]);
+  if(go&&world&&id&&canTravel(id))buttons.unshift(['Travel here',()=>travelTo(id)]);
+  buttons.push([travel?'Continue':'Back',()=>close()]);
   const title=id?(world?PLACES[id].name:areas[id].name):world?'The Bronze Roads':PLACES[chart].name;
   const route=id&&id!==here?routeStep(here,id):null;
   const notes=id?(world?placeText(id):coast?coastPlaceText(id):id===chartGoal()?guide(here).o.here:id===here?'The party is here.':route||'No open route from here.'):guide(here)?.text;
-  controls('Map',title,travel?mapBody():routeLegend(here)+'<span class="chart-notes">'+(notes||'Select a place to read its notes.')+'</span>',buttons);
-  if(!travel&&world&&goalChart()!=='world')panel.querySelector('button').insertAdjacentHTML('afterbegin',chartIcon(true));
+  controls('Map',title,travel?mapBody():routeLegend(here)+'<span class="chart-notes">'+(notes||'Select a place to read its notes.')+(!go||!world?'':!id?Object.keys(ARRIVE).some(canTravel)?' <em>Select a visited place to travel there.</em>':'':visited(id)&&id!==placeHere()&&!canTravel(id)?' <em>No open road there from here.</em>':'')+'</span>',buttons);
+  if(!travel&&world&&goalChart()!=='world')[...panel.querySelectorAll('button')].find(b=>b.textContent===chartNames[goalChart()])?.insertAdjacentHTML('afterbegin',chartIcon(true));
   fit();
  };
  const bindPlaces = () => layer.querySelectorAll('.map-place').forEach(g => {

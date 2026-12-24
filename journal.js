@@ -65,7 +65,7 @@ function openRoadBook(fromTitle=false,catchUp=false){
      const go=document.createElement('button');go.textContent=chartNames[goalChart()]||'World map';
      go.onclick=()=>{
       dlg.close();
-      showWorldMap(()=>{fieldMenu();openRoadBook(false,true)},null,goalChart());
+      showWorldMap(()=>{fieldMenu();openRoadBook(false,true)},null,goalChart(),true);
      };
      next.prepend(go);
     }
