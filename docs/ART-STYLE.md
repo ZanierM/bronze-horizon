@@ -46,6 +46,10 @@ treasure chests and finger signs. `tools/art/build-props.py` builds them all int
 **Make new small props there too**, from the same timber, brass, rope, lantern and cloth pieces, not from canvas
 rectangles, CSS shapes or smooth SVG. The kites, the 64 px inventory icons and the prompt icons matched and were kept.
 
+The waiting gestures (reading a letter, checking a brass wheel, sitting with a cup) are frames in `assets/idle.webp`,
+built from the walk sheets and the camp sprites by `tools/art/build-idle.py`. Add gestures there rather than drawing
+limbs or tools in code.
+
 Replaced in December 2026 (art pack 3, made from the hand-off brief):
 - Brine's, Pell's and Wenna's battle frames, redrawn at Rowan's scale (a 351 px canvas, `FRAMESETS` top .236) and
   matching their walk sheets and portraits: Pell young in his straw cap, Wenna in her purple starred headscarf.

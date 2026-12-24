@@ -84,3 +84,5 @@ Run `node tests/travel-backup.js`. It travels between all seven regions, checks 
 ## Glasswind
 
 Glasswind browser checks use the same server as the other field tests. Run `node tests/glasswind.js` for both fights, Tandem, eight story combinations and reload. Run `node tests/glasswind-routes.js` for Kettle Post, the repair, both paths, the shortcut and the district map.
+
+Run `node tests/travel-life.js` to check field animation in six locations, walking interruption, reduced motion and atmosphere refresh.

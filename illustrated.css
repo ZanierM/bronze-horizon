@@ -1411,3 +1411,6 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
   animation:roadBreath var(--breath-time) var(--breath-delay) ease-in-out infinite;
  }
 }
+
+#view .walker.travel-idle{background-image:none!important}
+.walker.travel-idle>canvas{display:block;width:100%;height:100%;pointer-events:none;image-rendering:inherit}
