@@ -7,14 +7,16 @@ const assert=require('node:assert/strict');
    await page.evaluate(r=>{
     Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:r==='pell'?'grain':'family',party:['rowan','mara','ilyan'],xp:1600});
     Object.assign(state.saltmere,{brine:true,recruit:r,done:true});
-    state.concord={wren:true};concordTalk();
+    state.concord={wren:true,cantor:r==='wenna'};concordTalk();
    },recruit);
    const click=name=>page.getByRole('button',{name,exact:true}).click({timeout:4000});
    await click('After supper');
    const labels=await page.locator('#panel button').allTextContents();
-   assert.equal(labels.length,5);
+   // The Cantor's empty chair is only noticed once he has been met.
+   const total=recruit==='wenna'?5:4;
+   assert.equal(labels.length,total+1);
    assert.match(labels[3],recruit==='pell'?/^Pell/:/^Wenna/);
-   for(const label of [...labels.slice(0,4),labels[0]+' ✓']){
+   for(const label of [...labels.slice(0,total),labels[0]+' ✓']){
     await click(label);
     await page.waitForFunction(()=>{
      if(mode==='dialog')document.querySelector('.dialog-advance')?.click();
@@ -22,7 +24,7 @@ const assert=require('node:assert/strict');
     },null,{polling:50,timeout:10000});
    }
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem(saveSlot)).concord);
-   assert.equal(Object.keys(saved.supper).length,4);
+   assert.equal(Object.keys(saved.supper).length,total);
    assert.ok(saved.wren);
    await click('Back');await click('Back');
    assert.deepEqual(errors,[]);

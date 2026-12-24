@@ -93,7 +93,7 @@ const Glass=(()=>{
  }
  function repair(){
   const g=s();
-  if(g.pattern)return chat([['','The child has sewn the split sun onto every return sling.']])();
+  if(g.pattern)return chat([['','The child has sewn the split sun onto every return sling. “The paper man liked this one best.”']])();
   const tryIt=right=>right?cityLines([['','The short rib slides under the long one. The tail lifts clear of the paving.'],['Rowan','The split sun. I’ll draw it in my journal.']],()=>finish('pattern','Split sun · Return line pattern',20)):menu('The kite rolls','The tail is heavier than the nose. Try setting the knot above the crossing.',[['Try again',repair],['Leave',back]]);
   menu('The child’s kite','The tail drags. Which way should the bridle knot move to lift it?',[
    ['Above the crossing',()=>tryIt(true)],['Toward the tail',()=>tryIt(false)],['Leave',back]])
@@ -112,7 +112,7 @@ const Glass=(()=>{
     ['Rowan',convoy?'I’ll carry a spare line through Spool Cut.':'I’ll find the driver on the ridge.']],()=>finish('returned',convoy?'Find the hut crews in Spool Cut.':'Look for the driver on Forkmast Ridge.')):repair,child);
    spot(45,'Test the brass reel',()=>{
     WindArt.lock();
-    cityLines([['','The child hums two notes. A third comes from the tower. A bronze tooth catches the reel.'],['Mara','The paper kite’s still up. No metal on that little wooden reel.']],()=>finish('tested','Two routes open east of the keeper.'))
+    cityLines([['','The child hums two notes. A third comes from the tower. A bronze tooth catches the reel.'],['Mara','The paper kite’s still up. No metal on that little wooden reel.'],['','“An old man listened to the tower all afternoon,” says the child. “He wrote it down on big paper.”']],()=>finish('tested','Two routes open east of the keeper.'))
    },WindArt.reel(45));
    const keeper=actor('city-worker',61);
    spot(61,g.rescue&&!g.done?'Deliver the roll call':'Talk to the yard keeper',g.rescue&&!g.done?()=>cityLines([

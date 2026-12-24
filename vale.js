@@ -752,7 +752,7 @@ function orenTalk() {
  const follow = () => ask(OREN, 'Oren straightens the cheese wheels nobody is buying.', [
   {q: 'Ask about the tollhouse', lines: [{...OREN, text: 'Nobody keeps it now. There’s a side door onto the reedbank. I bolted it from the inside the day I left, so the river folk wouldn’t wander in after dark.'}]},
   {q: 'Tell him about the ledger', when: () => v.ledger, once: true, lines: [{...ROWAN, text: 'Your ledger’s still on the desk. The last order has all three seals.'}, {...OREN, text: 'Then the last grain I ever passed went out the slow way. The fair way. Remember what a real order looks like, courier. You may need to tell one from a quick one.'}], after: () => award('oren2', 5, 'Told Oren about his ledger')},
-  {q: 'Ask about the bell', lines: [{...OREN, text: 'The First Bell? It hasn’t rung since I was a boy. When it did, every tower down the coast answered, one after another, like geese.'}]}
+  {q: 'Ask about the bell', lines: [{...OREN, text: 'The First Bell? It hasn’t rung since my grandmother was a girl. She said every tower down the coast answered, one after another, like geese.'}]}
  ]);
  if (v.oren) return follow();
  say([{text: 'Oren, who kept the old tollhouse before the roads went quiet, is minding his daughter’s cheese stall.'},
