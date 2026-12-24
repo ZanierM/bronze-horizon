@@ -36,7 +36,7 @@ const BossView=(()=>{
   else if(k==='bell'&&i===1&&(c.stairHeld||c.cover>=0)&&p.act==='summon')label='Stair held';
   else if(k==='engine'&&c.jammed&&i)label='Jammed';
   else if(k==='engine'&&c.vented&&i===1)label='Vented';
-  else if(k==='engine'&&p.act==='discharge'&&p.dmg>0&&p.dmg<=12)label='Half power';
+  else if(k==='engine'&&p.act==='discharge'&&p.dmg>0&&(c.vented||!daceUp(c)))label='Half power';
   else if(k==='engine'&&c.govBroken&&!i)label='Intake off';
   else if(p.act==='none')label=p.chip?.includes('balance')?'Off balance':'Stopped';
   else if(k==='quell'&&p.act==='strike')label='Cutlass';
@@ -92,7 +92,7 @@ const BossView=(()=>{
    hud.style.setProperty('--accent',designs[k][0]);
    const main=c.quietHUD?(focused||live[0]):base;
    if(main===base){
-    if((k==='frost'&&c.kind==='surveyor')||['hunt','bell','engine','quell','sentinel','harrow'].includes(k)){
+    if((k==='frost'&&['surveyor','weight'].includes(c.kind))||['hunt','bell','engine','quell','sentinel','harrow'].includes(k)){
      card.classList.add('half-mark');
      const line=document.createElement('i');line.className='half-notch';line.setAttribute('aria-hidden','true');card.append(line);
     }

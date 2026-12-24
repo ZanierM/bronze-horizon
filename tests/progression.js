@@ -25,7 +25,7 @@ const {boot}=require('./h.js');const {devices}=require('playwright');
  const gate=await ev(()=>{const T=TREE.ilyan,p=T.paths[0];state.xp=760;const a=nodeState('ilyan',1,p.tiers[1],p)[1];state.skills.ilyan=['Cutting Wind'];const b=nodeState('ilyan',1,p.tiers[1],p)[0];state.xp=520;const c=nodeState('ilyan',1,p.tiers[1],p)[1];state.skills.ilyan=[];return [a,b,c]});
  check(/Learn Cutting Wind first/.test(gate[0])&&gate[1]==='open'&&/level 5/.test(gate[2]),'Tempest needs Cutting Wind and party level 5: '+gate.join(' / '));
 
- const gust=await ev(()=>{state.xp=760;state.skills.ilyan=[];startEncounterNow(true,false);const c=combat,i=c.heroes.findIndex(h=>h.id==='ilyan'),f=c.foes[0];const before=heroDamage(c,c.heroes[i],'skill',f).dmg;state.skills.ilyan=['Cutting Wind'];const r=heroDamage(c,c.heroes[i],'skill',f);state.skills.ilyan=[];return [before,r.dmg,r.bonus.join(', ')]});
+ const gust=await ev(()=>{state.xp=760;state.skills.ilyan=[];startEncounterNow(true,false);const c=combat,i=c.heroes.findIndex(h=>h.id==='ilyan'),f=c.foes[0];c.loose=true;const before=heroDamage(c,c.heroes[i],'skill',f).dmg;state.skills.ilyan=['Cutting Wind'];const r=heroDamage(c,c.heroes[i],'skill',f);state.skills.ilyan=[];return [before,r.dmg,r.bonus.join(', ')]});
  check(gust[1]-gust[0]>=5&&/Cutting Wind/.test(gust[2]),'Cutting Wind adds to Gust: '+gust[0]+' → '+gust[1]+' ('+gust[2]+')');
 
  // Learn a skill from the Menu.

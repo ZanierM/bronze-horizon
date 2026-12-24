@@ -75,8 +75,8 @@ The Drowned Station is the model; reuse its code paths (`drowned.js`). Read its 
     counters shown on labels, and `opening`/`roundStart` beats.
   - Everyone stands on the ground: run the footing sweep (feet ticks on desktop and both phone orientations).
   - Keep each label clear of the expanded intent box.
-- **Balance:** `tests/sim.js` at the arrival XP. Only attacking barely wins or barely loses the boss; answering its
-  moves wins comfortably.
+- **Balance:** `tests/sim.js` at the arrival XP. Only attacking loses to the boss; answering
+  its moves wins comfortably.
 - **Side quests** end with keepsakes, listed in Menu › Keepsakes, read from the quest's own flag.
 
 ## Where this fits in the story
@@ -233,18 +233,18 @@ towers (Frostbell's out-of-turn bell; the Glasswind kites).
 
 | Enemy | Look | Affinity | What it teaches |
 |---|---|---|---|
-| Bell wardens (pair) | Crimson-tabarded wardens with a hand bell and a short mace | Steel | **The bell rhythm.** Every third round the city bell rings and the wardens act twice. A chip warns "Bell next round". Guard or Prepare that round; Ilyan's Gust (or Muffle) cancels their extra action. |
-| Slag hounds | Bronze-and-iron hounds with molten slag in their ribs, glowing | Forge | **Wait for them to cool.** While glowing, hitting them burns the attacker (8); they cool every other round. Brine's harpoon or a soaked hero (any water) cools one at once. |
-| Compact clerk (with two wardens) | A crimson clerk with a ledger and a heavy stamp | Steel | **Use the bench early.** The stamp marks a hero "Bound": a bound hero can't tag out and loses 5 HP a round. Tag before the stamp lands, or drop the clerk. |
-| Tuning drones | Three small bronze bells on legs, each with one note | Forge | **The signal.** They chime low, low, high. Break them in that order (low-low-high) and the last one shatters at once; out of order, they heal each other. Sets up the boss. |
+| Bell wardens (pair) | Crimson-tabarded wardens with a hand bell and a short mace | Steel | **The bell rhythm.** Every third round the city bell rings and the wardens act twice. A chip warns "Bell next round". Guard or Prepare that round; Ilyan's Gust (or Muffle) cancels their extra action. They also learn a beat: a hero's second plain Attack in a row is halved. |
+| Slag hounds | Bronze-and-iron hounds with molten slag in their ribs, glowing | Forge | **Wait for them to cool.** While glowing, hitting them burns the attacker (12); they cool every other round. Brine's harpoon or a soaked hero (any water) cools one at once. |
+| Compact clerk (with two wardens) | A crimson clerk with a ledger and a heavy stamp | Steel | **Use the bench early.** The stamp marks a hero "Bound": a bound hero can't tag out and loses 9 HP a round. Tag before the stamp lands, or drop the clerk. |
+| Tuning drones | Three small bronze bells on legs, each with one note | Forge | **The signal.** They chime low, low, high. Break them in that order (low-low-high) and the last one shatters at once; out of order, the clash hits the party and they heal each other. Sets up the boss. |
 | Provost Hale (boss) | A tall civic official in a crimson gown with a gold chain of office and a staff of keys | Steel | Works the Gate Bell's rope. See below. |
 | The Gate Bell (boss) | A huge bronze bell in a cage, with a heavy clapper | Forge | The signal and the turn order. See below. |
 
 **Boss cycle** (three rounds, repeating, like the engine's):
 1. **Low.** The bell rings the first note: the **foes act before the heroes** next round. A chip warns "Turn order:
    foes first". Ilyan's Gust on the bell (or Muffle) contests it: normal order.
-2. **Low.** The second note: the Provost calls two wardens up the stair. Pell's or Wenna's move, or Rowan covering
-   the stair, holds one off.
+2. **Low.** The second note: the Provost calls two wardens up the stair, and while they stand they steady the bell
+   (hits on it are halved). Pell's or Wenna's move, or Rowan covering the stair, keeps them both down.
 3. **High.** The third note hits everyone (ringing: no skills next round). Tessa's Prepare plugs ears; Guard halves
    it.
 
@@ -252,7 +252,7 @@ towers (Frostbell's out-of-turn bell; the Glasswind kites).
   the turn order again.
 - **The Provost** keeps the rhythm: while she stands, every note is full strength. If she's knocked out, the bell
   swings wild and the high note is halved.
-- **Balance:** any four heroes should win, each a different way. Only attacking barely wins or loses.
+- **Balance:** any four heroes should win, each a different way. Only attacking loses.
 
 ## Heroes in this region
 
@@ -325,7 +325,7 @@ The world map's `concord` becomes visited on arrival.
 - **The fights:**
   - each teaches its one thing;
   - the boss can be beaten by any four heroes in a different way;
-  - only attacking barely wins or loses (`tests/sim.js` at the arrival XP).
+  - only attacking loses (`tests/sim.js` at the arrival XP).
 - **The story:**
   - Wren is found (or her mark), the master bell's destination is learned, the choice is made, and Act I ends at the
     western gate;

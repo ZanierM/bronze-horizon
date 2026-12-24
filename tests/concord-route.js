@@ -2,7 +2,7 @@
 // moves between checkpoints inside a scene. Exits, encounters, commands, rewards,
 // dialogue and save writes all go through their production handlers.
 const assert=require('node:assert/strict');
-const {boot}=require('./h');
+const {boot}=require('./h');const {install}=require('./player');
 async function run(choice){
  const family=choice==='family',bell=family?'answer':'silence',ending=family?'bell':'open';
  const {browser,page,errors}=await boot({save:null,device:{viewport:family?{width:844,height:390}:{width:1280,height:800}}});
@@ -27,6 +27,7 @@ async function run(choice){
   };
   const exit=async(area,dir=1)=>{await page.evaluate(d=>{field.target=field.arrive=null;field.x=d===1?98:2;concordTick(field,null)},dir);await fieldReady(area)};
   const battle=async kind=>{
+   await install(page);
    await page.evaluate(k=>{const foe=field.foes.find(f=>f.kind===k);if(!foe)throw Error('Encounter missing: '+k);
     field.arrive=null;field.x=foe.x-foe.stop;concordTick(field,foe)},kind);
    await page.waitForFunction(k=>combat?.kind===k&&mode==='encounter',kind);
@@ -35,9 +36,8 @@ async function run(choice){
     if(mode==='field')return true;
     if(mode==='dialog'){document.querySelector('.dialog-advance')?.click();return false}
     if(busy||mode!=='encounter')return false;
-    const buttons=[...document.querySelectorAll('#panel button')].filter(b=>!b.disabled);
-    const action=buttons.find(b=>b.textContent.startsWith('Confirm'))||buttons.find(b=>b.textContent==='Attack');
-    action?.click();return false;
+    // An ungeared party wins by answering what each enemy shows, not by attacking.
+    player.next()?.click();return false;
    },null,{polling:20,timeout:45000});
    console.log(choice,kind,'won');
   };

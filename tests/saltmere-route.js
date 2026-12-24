@@ -1,7 +1,7 @@
 // Saltmere Coast playthrough: from the end of the Prologue to Brine's boat leaving, with every side quest.
-// Battles use a simple policy (Confirm, else the skill when ready, else Attack) and no healing help,
+// Battles are played by answering what each enemy shows (player.js), with no gear and no healing help,
 // so a loss here means the fight is too hard for a plain party. Usage: node tests/saltmere-route.js [desk|ip13L] [grain|family]
-const {boot,talk,walkTo,act,shot}=require('./h.js');const {devices}=require('playwright');
+const {boot,talk,walkTo,act,shot}=require('./h.js');const {press}=require('./player.js');const {devices}=require('playwright');
 const DEV={desk:{viewport:{width:1280,height:800}},ip13L:devices['iPhone 13 landscape'],ip13:devices['iPhone 13']};
 const dn=process.argv[2]||'desk',choice=process.argv[3]||'grain';
 (async()=>{const {browser,page,errors}=await boot({save:null,device:DEV[dn]});const log=s=>console.log(dn.padEnd(5),s);
@@ -18,8 +18,7 @@ const dn=process.argv[2]||'desk',choice=process.argv[3]||'grain';
     log(`battle ${kind} -> ${c.mode} (lowest hero HP ${minHp})`);return}
    minHp=Math.min(minHp,...c.hp.filter(h=>h>0));
    if(c.busy||!c.b.length){await page.waitForTimeout(150);continue}
-   const pick=c.b.find(t=>/^Confirm/.test(t))||(c.b.find(t=>/^Skill/.test(t))&&!c.b.some(t=>/⟳/.test(t))?null:null)||c.b.find(t=>/^Attack/.test(t))||c.b[0];
-   await page.locator('#panel .actions button',{hasText:pick}).first().click();await page.waitForTimeout(170);
+   await press(page);await page.waitForTimeout(170);
   }
   log(`battle ${kind} did not finish`);
  };
@@ -28,12 +27,12 @@ const dn=process.argv[2]||'desk',choice=process.argv[3]||'grain';
   if(m==='field')return;
   if(m==='approach'||m==='loading'){await page.waitForTimeout(400);continue}
   if(m==='encounter'){await fight();continue}
-  if(m==='dialog'){await talk(page,40);const b=await page.evaluate(()=>mode==='dialog'?[...document.querySelectorAll('#panel .actions button')].filter(b=>!b.disabled).map(b=>b.textContent):[]);if(b.length){const want=b.find(t=>pref.some(p=>t.includes(p)))||b[0];await page.locator('#panel .actions button',{hasText:want}).first().click();await page.waitForTimeout(400)}else await page.waitForTimeout(200);continue}
+  if(m==='dialog'){await talk(page,40);const b=await page.evaluate(()=>mode==='dialog'?[...document.querySelectorAll('#panel .actions button')].filter(b=>!b.disabled).map(b=>b.textContent):[]);if(b.length){const want=b.find(t=>pref.some(p=>t.includes(p)))||b[0];await page.locator('#panel .actions button',{hasText:want}).first().click({timeout:3000}).catch(()=>{});await page.waitForTimeout(400)}else await page.waitForTimeout(200);continue}
   const b=await page.evaluate(()=>[...document.querySelectorAll('#panel button')].filter(b=>!b.disabled).map(b=>b.textContent));
   if(m==='card'&&b.some(t=>/Return to Saltmere/.test(t)))return 'ending';
   const want=b.find(t=>pref.some(p=>t.includes(p)))||b.find(t=>/Continue|Leave|Back/.test(t))||b[0];
   if(!want){await page.waitForTimeout(300);continue}
-  await page.locator('#panel button',{hasText:want}).first().click();await page.waitForTimeout(500)}};
+  await page.locator('#panel button',{hasText:want}).first().click({timeout:3000}).catch(()=>{});await page.waitForTimeout(500)}};
  // Walk to the spot whose label matches, act on it and clear what follows.
  const use=async(label,pref=[])=>{
   const sp=await page.evaluate(l=>{const s=field.spots.find(s=>(!s.when||s.when())&&s.label.includes(l));return s&&{x:s.x,y:s.y}},label);

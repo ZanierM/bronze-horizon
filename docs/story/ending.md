@@ -227,7 +227,7 @@ Levels stop at 12 and stay there. New regions give **techniques** and **keepsake
 4. **Aster, Act III:** the five changed areas and errands.
 5. **Voss and the Quiet:** prototype the Quiet early, with stand-in art. It carries the ending and is the biggest risk.
 6. **The choice, the epilogue and credits.**
-7. **Balance:** add Act II and Act III to `tests/sim.js`, which stops at Concord today.
+7. **Balance:** add Act III to `tests/sim.js`, which covers everything up to the haulage winch today.
 
 ## Things to fix or settle
 

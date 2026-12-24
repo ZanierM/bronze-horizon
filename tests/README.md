@@ -42,32 +42,36 @@ Screenshots go to `tests/shots/` (not committed).
 | `drowned-fights.js` | Each station fight teaches its one thing and the answer works: tagging a latched hero out shakes the lamprey off; one sentry sleeps while the other wakes; the flare marks a hero for +8 and Ilyan's Gust or dropping its diver puts it out; the engine's Intake soaks the two nearest heroes, Mara drains it, Gust vents the Pressure, Brine's harpoon jams it, Dace down halves the Discharge, the governor breaks to Mara's skill, and the fed garrison sends two divers. |
 | `concord-route.js [grain family]` | Opens a completed station save, plays all six encounters via the battle commands, resolves every side quest and checks the saved ending. Checkpoint navigation is accelerated. |
 | `concord-layout.js` | Checks the five floor bands and six battle formations on four viewport sizes, including the Gate Bell with both extra wardens. |
-| `sim.js [runs]` | Balance simulator (below). |
+| `sim.js` | Balance simulator (below). |
 
 Each test prints `errors [...]` at the end: anything in it is a page error and a failure.
 
 ## Balance simulator
-`sim.js` plays every battle with fixed strategies, plus a random strategy many times, with animations
-and waits sped up. For each it prints the win rate, average rounds and HP left (as a share of the party's maximum),
-and writes `tests/sim-results.json`. `SKILLS='{"ilyan":["Cutting Wind"]}'` gives heroes learned skills and `XP=800` sets the party's XP, to check a build against a fight. Use `ONLY=Wolf` to run only the fights whose name contains "Wolf" (it's a pattern, so `ONLY='crab|Quell'` works too).
+`node tests/sim.js` plays all 33 battles in about 30 seconds and shows how much HP the party has left. It presses the
+same buttons a player would, with drawing and waits switched off, and writes `tests/sim-results.json`.
 
-Strategies: `attack` (only Attack, always at the first foe), `spread` (only Attack, each hit at the next foe in turn), `skill-first` (Skill whenever ready), `skill-guard` (Skill when ready,
-otherwise Guard), `gimmick` (uses the fight's special action at the right moment, Cover when Mara is
-threatened, otherwise skill-first), `random`.
-In Saltmere's fights `gimmick` follows the tips: Sweep the gulls, Mara's skill on the crabs' shells, Guard while the
-eel is under, and against Quell Guard the chain sweep when it would hurt, Cover or Signal Brine on the hook, Gust the whistle and
-break the crane's gear with Mara. At the Drowned Station it tags a latched hero out, hits the waking sentry, Gusts the
-flare, and against the Tide Engine takes Dace first, breaks the governor with Mara, Gusts or harpoons the engine at
-Pressure and Guards the Discharge when it would hurt. The station's fights run at 1200 XP (level 6).
+- **Two parties:** `ready` (a cheap three-piece kit, all skill points spent, masteries chosen) and `bare` (no gear or
+  skills), both at the XP the story gives by then.
+- **Three ways to play:** `attack` (only Attack), `skills` (a skill whenever one is ready, otherwise Attack) and
+  `answer` (reads what each enemy shows and responds: Guard, Cover, Gust, Tag and so on, as `decide` spells out).
+- **Reading a result:** `69% r9 -1` is a win in round 9 with 69% of the starting heroes' HP left and one hero down
+  along the way. Someone stepping in from the bench doesn't hide a fallen hero.
 
-Targets to aim for when tuning:
-- Early fights (Milljaw, hounds): `attack` wins.
-- Set-piece fights (Thorn Wolf, Sentinel, Harrow, Quell): `attack` loses or barely wins, and `gimmick` wins comfortably.
-- No single strategy wins every fight with most HP left.
-- Fights with a trick (Gate Beetle, gulls, crabs, eel, cutters): using the trick leaves clearly more HP (10 points or
-  more) than plain attacking. For the cutters the trick is focusing one, so compare `attack` (focused) with `spread`.
+Targets for the `ready` party (`TARGET` in the file). A `bare` party that answers must win every fight.
 
-Use `ONLY=Concord node tests/sim.js 5` for the six encounters at 1600 XP. Use `CONCORD_PARTIES=1 node tests/sim.js` for every legal four-hero opening party on both recruit branches, with normal bench replacements.
+| Fights | Attack alone leaves | Answering leaves |
+|---|---|---|
+| Gentle (the mill lane) | 40–100% | 80–100% |
+| Regular | 66% at most | 60–100% |
+| Bosses | loses | 40–95% |
+
+If a fight can be won without its trick, change what the trick does before adding HP.
+
+Options, as environment variables:
+- `ONLY='crab|Quell'` runs the fights whose name matches the pattern.
+- `CHECK=1` exits with an error when a target is missed.
+- `PARTIES=1` plays every legal opening four, with Pell and with Wenna, answering (about a minute and a half).
+- `TRACE='ready answer'` prints that party's fight round by round. With `PARTIES=1`, any value traces them all.
 
 ## Roads
 
