@@ -17,6 +17,7 @@ const FIGHTS={...Object.fromEntries(['stairward','slag','compact','chimes','towe
  warden:'state.joined=true;state.mage=true;startEncounterNow(false,true)',sentinel:'state.joined=true;state.mage=true;startEncounterNow(true,false)',
  harrow:'Object.assign(state,{joined:true,mage:true,tessa:true,party:["rowan","mara","tessa"]});startRoadNow("harrow")',
  gulls:salt('gulls'),crabs:salt('crabs'),eel:salt('eel'),cutters:salt('cutters'),quell:salt('quell',1),
+ haulage:drown('haulage').replace("startBattle('drowned'","state.concord={arrived:1,done:1};state.frostbell={arrived:1,briefed:1};state.glasswind={arrived:1,tested:1};startBattle('glass'"),
  lampreys:drown('lampreys'),sentry:drown('sentry'),divers:drown('divers'),engine:drown('engine')};
 const measure=({label,fight})=>{const R=e=>{const b=e.getBoundingClientRect();return {l:b.left,t:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}};
  const over=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));

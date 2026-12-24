@@ -62,3 +62,9 @@ PWL — Bell dings/chimes
 https://opengameart.org/content/bell-dingschimes
 bell uses bell_ding1.wav, lowered and layered with short echoes.
 The signal is three strikes of that sample, low, low, high.
+
+GLASSWIND STEPPE
+
+thread, steppe, tension, beacons and hearths were made for this game with
+the Sound generator. They are not from OpenGameArt and the CC0 notice above
+does not cover them.

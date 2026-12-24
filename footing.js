@@ -2,13 +2,13 @@
 // the current command, selected target or attack pose. Portrait uses stageDepth.
 const Footing=(()=>{
  // Back edge of the walkable strip, as a percentage down each painted scene.
- const decks={cairn:77,winch:77,echoes:76,drift:73,weight:73,surveyor:72,tusk:77,zephyr:66,keel:71,haven:73,socket:64,jaw:70,foil:77,canticle:81,milljaw:77,patrol:69,gate:71,wolf:71,hounds:57,warden:66,sentinel:65,
+ const decks={haulage:78,cairn:77,winch:77,echoes:76,drift:73,weight:73,surveyor:72,tusk:77,zephyr:66,keel:71,haven:73,socket:64,jaw:70,foil:77,canticle:81,milljaw:77,patrol:69,gate:71,wolf:71,hounds:57,warden:66,sentinel:65,
   road:69,gulls:74,crabs:73,eel:73,cutters:71,quell:69,lampreys:70,
   sentry:70,divers:64,engine:60,stairward:74,slag:77,compact:77,chimes:69,towerward:83,gatebell:81};
  function place(c){
   if(!c)return;
   // Place the deck at 74% in portrait using a 120% crop for Peaks and 150% for hunts.
-  if(c.key==='frost')view.style.setProperty('--peak-y',(6*decks[c.kind]-370)+'%');
+  if((c.key==='frost'||c.key==='glass'))view.style.setProperty('--peak-y',(6*decks[c.kind]-370)+'%');
   if(c.key==='hunt')view.style.setProperty('--hunt-y',(3*decks[c.kind]-148)+'%');
   if(!matchMedia('(orientation:landscape)').matches)return;
   const scene=view.classList.contains('road-battle')?'road':c.boss&&c.key==='gate'?'sentinel':c.key==='gate'?'warden':c.kind;
@@ -16,8 +16,8 @@ const Footing=(()=>{
   const H=view.clientHeight,W=view.clientWidth;
   if(!H||!W)return;
   const short=clamp((425-H)/105,0,1),four=c.heroes.length>=4;
-  const edge=c.key==='frost'?70-12*short:Math.min(lip,(four?65:67)-(four?10:6)*short);
-  if(c.key==='frost'){
+  const edge=(c.key==='frost'||c.key==='glass')?70-12*short:Math.min(lip,(four?65:67)-(four?10:6)*short);
+  if((c.key==='frost'||c.key==='glass')){
    // Keep the panorama intact. Align its deck with the rearmost fighter,
    // cropping equally on both sides and keeping the bottom edge covered.
    const scale=Math.max(W/H/ratios[c.def.area(scene)],edge/lip,(100-edge)/(100-lip));
@@ -66,7 +66,7 @@ const Footing=(()=>{
    compact:[[55,front],[73,right],[90,right+1]],gatebell:[null,[57,front-1],null,[47,back-3],[91,right]],
    towerward:[[58,front-1],[83,right]]
   };
-  if(c.key==='frost')positions[scene]=c.foes.length===1?[[72,right]]:[[60,front-1],[82,right]];
+  if((c.key==='frost'||c.key==='glass'))positions[scene]=c.foes.length===1?[[72,right]]:[[60,front-1],[82,right]];
   if(c.key==='hunt')positions[scene]=[[72,four?right:right+1]];
   if(scene==='hounds')stand('horse',86,59);
   for(const f of c.foes){

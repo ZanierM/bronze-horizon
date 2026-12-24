@@ -81,7 +81,7 @@ const Frost=(()=>{
   if(!a.brake)return at('fBelow',83,'Have Mara release the bronze brake.');
   if(!a.surveyor)return at('fCourt',65,'Stop Ansel at the Reply Court.','surveyor');
   if(!a.haul)return at('fCourt',84,'Meet Orra at the bell for the last haul.');
-  return at('fPost',78,a.briefed?'Frostbell complete. Explore the pass while the Glasswind road is closed.':'Ask Sister Orra at the post about the kite yard.')
+  return at('fPost',78,a.briefed?'Take the east trail to Glasswind.':'Ask Sister Orra at the post about the kite yard.')
  }
  function routes(){
   const a=s();
@@ -277,11 +277,16 @@ const Frost=(()=>{
    el.classList.add('coast-foe');fieldFoe(f,{kind,x,el,name,hint,warn:21,stop:10})
   }
   if(f.area==='fPost'){
+   if(a.haul)WindArt.provisions(a.haul==='families');
    const orra=figure('orra',78,19);
    spot(78,a.kit?'Talk to Sister Orra':'Orra · The blue rope',a.haul&&!a.briefed?()=>lines([
     ['Orra',a.haul==='families'?'Six families upstairs. Six empty seed bins. Send word to Aster before the thaw.':'The seed is safe. Kit takes letters down to the families every morning.'],
-    ['Orra',a.haul==='families'?'One of the watchers can guide you to the kite yard once the road opens.':'The provision cart owes you a ride to the kite yard once the road opens.']
-   ],()=>{commit({briefed:true});backToField('Frostbell complete · The Glasswind road is still closed.')}):a.kit?chat([['Orra',a.done?(a.haul==='families'?'All six lamps, right on time. The children draw little mills on their letters to Aster.':'Kit’s worn through both boots on the lower stair. His mother sends wool in every letter.'):'The Long Span is east. Wait for the second pull before you let go.']]):rescue,orra);
+    ['Orra',a.haul==='families'?'One of the watchers can guide you to the kite yard today.':'The provision cart owes you a ride to the kite yard today.']
+   ],()=>{commit({briefed:true});backToField('Glasswind is open · Meet the guide east of Orra.')}):a.kit?chat([['Orra',state.glasswind?.done?(state.glasswind.cargo?'The medicine reached the huts. Kit brought the signed receipt up with the mail.':'I’ve put fresh medicine on the morning cart. Kit will see it through to the huts.'):a.done?(a.haul==='families'?'All six lamps, right on time. The children draw little mills on their letters to Aster.':'Kit’s worn through both boots on the lower stair. His mother sends wool in every letter.'):'The Long Span is east. Wait for the second pull before you let go.']]):rescue,orra);
+   if(a.briefed){
+    const guide=npc('steppe-guide','city-worker-steps',91,y-1,-1,17);
+    spot(91,'Travel to Glasswind',Glass.depart,guide)
+   }
    spot(19,a.kit?'Rest by the kettle':'Look in the window',a.kit?stove:chat([['',open()?'Empty bowls. Someone has written six names in the frost.':'Flour sacks fill the bunks right up to the window.']]));
    if(a.kit){
     const kit=figure('kit',61,15,a.haul==='families'?2:0);
@@ -485,4 +490,4 @@ const Frost=(()=>{
  };
  return {chart,depart,routes,objective,setup,tick,text,notes,exit,answer,advice}
 })();
-bootGame();
+// Glasswind registers its areas before boot.

@@ -118,6 +118,7 @@ const score=(()=>{
     env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(volume,t+duration*.22);env.gain.linearRampToValueAtTime(0,t+duration);
     node.start(t);node.stop(t+duration);voices.add(node);node.onended=()=>voices.delete(node);
    }
+   if(STEPPE.includes(area))return;
    if(rain||coast||area==='sky')sound(rain?3200:coast?470:880,0,0,3.6,.065,true);
    if(station){sound(960,550,.1,.16,.034);sound(550,510,.28,.38,.013)}
    else if(city){sound(392,392,0,1.8,.018);sound(784,784,.02,.8,.009)}
@@ -129,11 +130,15 @@ const score=(()=>{
  }
  function field(area){
   atmosphere(area);
+  if(STEPPE.includes(area)){
+   const g=state.glasswind||{};
+   return theme(g.warning?(g.warning==='huts'?'hearths':'beacons'):area==='gYard'&&!g.tested?'thread':'steppe')
+  }
   theme(PEAKS.includes(area)?({fPost:'town',fSpan:'road',fRopes:'tower',fBelow:'station',fCourt:'tower'})[area]:CONCORD.includes(area)?(area==='cStair'?'town':area==='cTower'?'boss':state.concord?.shift==='curfew'?'coast':area==='cFoundry'?'station':area==='cHall'?'tower':'town'):area==='saltLight'||area==='sky'?'tower':DROWNED.includes(area)?'station':
    SALTMERE.includes(area)?'coast':['village','riverside','tollhouse'].includes(area)?'town':'road');
  }
  function battle(c){
-  theme(c.boss||['harrow','quell','engine'].includes(c.kind)?'boss':
+  theme(c.key==='glass'?'tension':c.boss||['harrow','quell','engine'].includes(c.kind)?'boss':
    c.warden||['wolf','sentry','divers','gate','compact','chimes'].includes(c.kind)?'danger':'battle');
   if(ctx&&effectsVolume())for(const id of ['slash','smash','claw','ward','wind','guard','heal','throw','win'])sample(id);
   play('draw');

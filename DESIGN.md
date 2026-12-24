@@ -243,9 +243,11 @@ From Concord, the party travels through Kettle Post, the Long Span, House of Rop
 
 After the winch patrol, the two ladders on the Long Span reach a maintenance walk. The lamp loft puzzle awards 25 XP once. Both the lit shutters and the service stair must be unlocked to ride the chain between the loft and Underbridge. The chain is optional.
 
+### Act II · Glasswind Steppe
+The party follows a shared brake line from Kite Yard to Signal Tor. Both approaches join at the Weighhouse. The cargo result and the warning are independent. The return journey leads to a different rescue for each warning, then reunites the crews at the yard.
+
 ### Later (planned, not designed in detail)
-- The world map already names the regions still to come once rumours reach them: Glasswind Steppe,
-  the Cinder Marches (seeded by the "OCHRE FOUNDRY" ingots in Saltmere's harbour) and the Mirewood.
+- The world map already names the regions still to come once rumours reach them: the Cinder Marches (seeded by the "OCHRE FOUNDRY" ingots in Saltmere's harbour) and the Mirewood.
 - **The Master Bell:** Aster's own bridge is closed by garrison order, and the familiar town square has changed. A
   confrontation with Voss in the master tower, where his bell signal controls the fight's turn order and Ilyan can
   contest it.
@@ -362,7 +364,7 @@ has named is ever labelled, so the map shows how big the world is without giving
 
 | Playable now | Planned |
 |---|---|
-| Prologue Parts I–III and Act II through Frostbell Peaks | Glasswind Steppe |
+| Prologue Parts I–III and Act II through Glasswind Steppe | Cinder Marches |
 | Act I, regions 1–3: Saltmere Coast, the Drowned Station and Concord | The other regions on the world map |
 | Six heroes (Pell or Wenna), party select, techniques with previews and respec | The Master Bell, the Voss fight and the ending |
 | Act I rotation: four fighters, bench, tag-ins and the bell | Aster's closed bridge (set up by Voss's line in Part III) |

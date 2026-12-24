@@ -9,7 +9,8 @@ const LATE={scene:'fPost',position:{area:'fPost',x:40,y:85},joined:true,mage:tru
  saltmere:{arrived:1,mark2:1,gulls:1,recruit:'wenna',brineMet:1,brine:1,flats:1,cutters:1,quell:1,cantor:1,mark3:1,done:1},
  drowned:{arrived:1,landed:1,lampreys:1,ione:1,pipes:1,wheel:1,sentry:1,divers:1,ledger:1,cantor:1,mark4:1,engine:1,bell:'answer',done:1,tide:'low'},
  concord:{arrived:1,landed:1,wardens:1,schedule:1,pit:1,clerk:1,drones:1,wren:1,cantor:1,hale:1,done:1,choice:'open',shift:'day'},
- frostbell:{arrived:true,kit:true,cairn:true,winch:true,echoes:true,rubbing:true,ropes:true,service:true,weight:true,brake:true,surveyor:true,haul:'families',done:true,briefed:true}};
+ frostbell:{arrived:true,kit:true,cairn:true,winch:true,echoes:true,rubbing:true,ropes:true,service:true,weight:true,brake:true,surveyor:true,haul:'families',done:true,briefed:true},
+ glasswind:{arrived:true,tested:true}};
 (async()=>{const fail=[];const check=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)fail.push(m)};
  const b=await chromium.launch();
  const open=async(save,device='iPhone 13 landscape')=>{const ctx=await b.newContext({...devices[device],permissions:['clipboard-read','clipboard-write'],acceptDownloads:true});const p=await ctx.newPage();const errs=[];
@@ -27,8 +28,8 @@ const LATE={scene:'fPost',position:{area:'fPost',x:40,y:85},joined:true,mage:tru
   check(!t.errs.length,'no errors '+t.errs);await t.ctx.close()}
  // Fast travel: every region from every other region.
  let t=await open(LATE),p=t.p;await press(p,'Continue');await fieldReady(p,'fPost');
- const PLACES={vale:'village',gate:'sky',grain:'grain',saltmere:'saltVillage',drowned:'dChannel',concord:'cStair',frostbell:'fPost'};
- for(const id of ['vale','frostbell','gate','drowned','grain','concord','saltmere','frostbell']){
+ const PLACES={vale:'village',gate:'sky',grain:'grain',saltmere:'saltVillage',drowned:'dChannel',concord:'cStair',frostbell:'fPost',glasswind:'gYard'};
+ for(const id of ['vale','frostbell','gate','drowned','grain','concord','saltmere','glasswind','vale','frostbell']){
   await p.evaluate(()=>fieldMenu());await press(p,'Map');await p.locator('.map-place[data-place='+id+']').click();
   if(id==='vale')await p.screenshot({path:SHOTS+'travel-map.png'});
   await press(p,'Travel here');await fieldReady(p,PLACES[id]);
@@ -37,9 +38,9 @@ const LATE={scene:'fPost',position:{area:'fPost',x:40,y:85},joined:true,mage:tru
  const offers=(setup)=>p.evaluate(setup).then(()=>p.waitForTimeout(400)).then(()=>p.evaluate(()=>{fieldMenu();[...panel.querySelectorAll('button')].find(b=>b.textContent==='Map').click();
   const out=[];for(const id of Object.keys(PLACES)){const g=document.querySelector('.map-place[data-place='+id+']');if(!g)continue;g.dispatchEvent(new MouseEvent('click'));if([...panel.querySelectorAll('button')].some(b=>b.textContent==='Travel here'))out.push(id)}
   [...panel.querySelectorAll('button')].at(-1).click();[...panel.querySelectorAll('button')].at(-1).click();return out}));
- let o=await offers(()=>{});check(o.length===6&&!o.includes('frostbell')&&!o.includes('glasswind'),'offered from Kettle Post: '+o);
+ let o=await offers(()=>{});check(o.length===7&&!o.includes('frostbell'),'offered from Kettle Post: '+o);
  // Concord's stair is shut until the wardens are passed: arriving there doesn't open the region beyond.
- o=await offers(()=>{state.frostbell={};Object.assign(state.concord,{done:0,wardens:0});openField('cStair')});check(o.length===5&&!o.includes('frostbell'),'before Frostbell: '+o);
+ o=await offers(()=>{state.frostbell={};state.glasswind={};Object.assign(state.concord,{done:0,wardens:0});openField('cStair')});check(o.length===5&&!o.includes('frostbell'),'before Frostbell: '+o);
  o=await offers(()=>{state.concord={};state.drowned={};state.saltmere.done=0;openField('saltVillage')});check(o.join()==='vale,gate,grain','before the station: '+o);
  await p.evaluate(()=>{showWorldMap(()=>{})});await p.locator('.map-place[data-place=vale]').click();
  check(!await p.evaluate(()=>/Travel here/.test(panel.innerText)),'no travel from an inn or camp map');

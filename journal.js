@@ -36,8 +36,9 @@ function roadNotes(save,area){
   if(d.ledger&&!d.valveOrder&&!d.engine)job('dVaults','Copy the valve order beside the reading desk.');
  }
  if(CONCORD.includes(area)&&c.bunk==='ledger')job('cFoundry','Give Jem his letter near the furnace.');
- Frost.notes(save.frostbell,note,job);
  Hearth.notes(save,note,job);
+ Frost.notes(save.frostbell,note,job);
+ Glass.notes(save,note,job);
  return {story,jobs};
 }
 function openRoadBook(fromTitle=false,catchUp=false){
@@ -50,6 +51,7 @@ function openRoadBook(fromTitle=false,catchUp=false){
  tabs[1].textContent+=' · '+jobs.length;
  function entry(label,text){
   const p=document.createElement('p'),b=document.createElement('b');
+  if(label==='Split sun ☀'){const kite=WindArt.kite(true);kite.className='journal-kite';p.append(kite)}
   b.textContent=label;p.append(b,document.createTextNode(text));body.append(p);return p;
  }
  function show(i){

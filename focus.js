@@ -23,10 +23,27 @@ const Focus=(()=>{
   if(m.round!==c.round){m.round=c.round;m.hits=new Map()}
   if(!m.hits.has(f))m.hits.set(f,new Map());
   const hits=m.hits.get(f);
-  if(links(c,h,f,cmd))gain(c,'link',lines);
+  const partner=[...hits].find(([id,skill])=>id!==h.id&&(skill||cmd==='skill'));
+  if(partner&&m.pairRound!==c.round){
+   m.pair=[partner[0],h.id];m.pairRound=c.round;
+   gain(c,'link',lines);
+   if(m.points===2)lines.push('Tandem ready in Focus.');
+  }
   hits.set(h.id,cmd==='skill'||hits.get(h.id));
  }
  const active=c=>c===combat&&mode==='encounter'&&!busy&&c.step==='cmd'&&c.heroes[c.actor]?.hp>0;
+ function tandem(c){
+  const m=c?.focus;
+  if(!m?.pair||m.pairRound<c.round-1||m.used===c.round||m.points!==2)return [];
+  const duo=m.pair.map(id=>c.heroes.find(h=>h.id===id));
+  if(!duo.every(h=>h?.hp&&!h.tandem))return [];
+  const bonded=Object.keys(Hearth.sites).some(a=>state.friendships?.[a]===true&&Hearth.project(a,state).pair.every(n=>m.pair.includes(n.toLowerCase())));
+  const power=bonded?10:8;
+  return [[1,'Tandem',duo.map(h=>h.name).join(' & ')+' · +'+power+' each on their next hit'+(bonded?' · Bonded':''),true,()=>{
+   for(const h of duo){h.tandem=power;spark(c.heroes.indexOf(h),'#ffe498','ward')}
+   m.pair=null
+  }]]
+ }
  function orders(c){
   const m=c?.focus,injured=c?.heroes.filter(h=>h.hp&&h.hp<h.max)||[];
   return [
@@ -35,7 +52,7 @@ const Focus=(()=>{
     const n=Math.min(rally(),h.max-h.hp);h.hp+=n;numberAt(c.heroes.indexOf(h),'+'+n)
    }}],
    [5,'Regroup','Reduce each active hero’s skill cooldown by one turn.',c?.cd.some((d,i)=>d>0&&c.heroes[i].hp),()=>c.heroes.forEach((h,i)=>{if(h.hp&&c.cd[i])c.cd[i]--})]
-  ].concat(c&&level()>=7?[Mastery.ultimate(c)]:[])
+  ].concat(c&&level()>=7?[Mastery.ultimate(c)]:[],tandem(c))
  }
  function spend(c,i){
   if(!active(c)||c.focus.points<2||c.focus.used===c.round)return false;
@@ -52,18 +69,22 @@ const Focus=(()=>{
   if(c&&L>=7)box.classList.add('ultimate-book');
   const next=c&&L>=7?(c.ultimate?'Ultimate used by '+HEROES[c.ultimate].name:!Mastery.path(c.heroes[c.actor].id)?'Equip a path in Skills › Mastery outside battle.':'One ultimate per fight · '+c.heroes[c.actor].name+'’s turn'):L<8?'Level '+(L+1)+' · '+milestones[L+1]+' in '+(LEVELS[L]-state.xp)+' XP':'Opening Focus · Start each fight with 1 charge.';
   box.innerHTML='<header><strong>Company Focus</strong><b>'+(m?m.points+' / 2':'Level '+L)+'</b><button autofocus>Close</button></header>'+
-   '<p><b>Link</b> Hit one foe with two heroes in a round. Include a damaging Skill. <b>Block</b> Guard or Cover an incoming hit. Each method earns 1 Focus per round.</p>'+
+   '<p><b>Link</b> Hit one foe with two heroes in a round. Include a damaging Skill to unlock Tandem through next round. <b>Block</b> Guard or Cover an incoming hit. Each method earns 1 Focus per round.</p>'+
    '<div class="cost">'+(m?.armed?'Drive armed · ':'')+(m&&m.used===c.round?m.last+' used · Orders return next round':ready?'Choose an order · No turn cost':'Spend 2 Focus · One order per round · Free action')+'</div><div class="orders"></div><div class="milestone">'+next+'</div>';
   const close=()=>{box.close();box.remove()};
   box.querySelector('button').onclick=close;
   box.oncancel=close;box.onkeydown=e=>e.stopPropagation();
   orders(c).forEach(([lv,name,desc,ok,apply,reason],i)=>{
    const b=document.createElement('button');
-   if(i===3)b.className='ultimate-order';
+   if(i===3&&name!=='Tandem')b.className='ultimate-order';
    b.disabled=!ready||L<lv||!ok;
    b.innerHTML='<strong>'+name+'</strong><em>'+desc+'</em><b>'+(L<lv?'Lv '+lv:!c?'Learned':!ok?(reason||['Armed','Full HP','No wait'][i]):ready?'Use ›':'◆ 2')+'</b>';
    b.onclick=()=>{close();spend(c,i)};
-   box.querySelector('.orders').append(b)
+   if(name==='Tandem'){
+    b.className='tandem-order';
+    b.firstChild.innerHTML=m.pair.map(id=>'<img alt="" src="'+art[HEROES[id].face]+'">').join('')+'<br>Tandem';
+    box.querySelector('.orders').prepend(b)
+   }else box.querySelector('.orders').append(b)
   });
   document.body.append(box);box.showModal()
  }
@@ -79,7 +100,7 @@ const Focus=(()=>{
   if(!active(c))return;
   const m=c.focus,b=document.createElement('button');
   el.setAttribute('role','group');b.className='focus-key';
-  b.textContent=(m.armed?'Drive +'+drive()+' · ':'')+'Focus '+m.points+'/2 ›';
+  b.textContent=(m.armed?'Drive +'+drive()+' · ':'')+'Focus '+m.points+'/2'+(tandem(c).length?' ✦':' ›');
   b.classList.toggle('full',m.points===2&&m.used!==c.round);
   b.onclick=e=>{e.stopPropagation();book(c)};
   turn.append(b)

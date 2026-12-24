@@ -3,7 +3,7 @@
 A turn-based pixel-art adventure that runs in the browser. You walk freely through each scene, every fight is
 turn-based, and each enemy announces its next move so you can plan the answer.
 
-**Playable through Frostbell Peaks.** Explore the Vale of Aster, finish the three-part Prologue, then travel through Saltmere Coast, the Drowned Station and Concord in Act I. Act II opens in Frostbell Peaks and ends for now after the last haul. Progress saves in this browser on the same site.
+**Playable through Glasswind Steppe.** Explore the Vale of Aster, finish the three-part Prologue, then travel through Saltmere Coast, the Drowned Station and Concord in Act I. Act II opens in Frostbell Peaks and continues through the dust front at Glasswind Steppe. Progress saves in this browser on the same site.
 
 ## Play it locally
 
@@ -35,8 +35,9 @@ battle speed, sound, atmosphere and **Save backup**, which copies your adventure
 | `saltmere.js` | Act I: Saltmere Coast's areas, heroes, fights and story flags. |
 | `drowned.js` | Act I: the Drowned Station's areas, tide, people, side quests, fights and ending. |
 | `concord.js` | Concord, the Gate Bell and After Supper conversations. |
-| `frost.js`, `frost.css` | Frostbell Peaks, lamp loft, service chain and startup. |
 | `backup.js` | Save backup: copy the adventure to a file or code, and restore it. |
+| `frost.js`, `frost.css` | Frostbell Peaks, lamp loft, service chain and last haul. |
+| `glasswind.js`, `glass-art.js`, `glasswind.css` | Glasswind Steppe, relay signals, the haulage winch and startup. |
 | `company.js` | Party selection and reserves. |
 | `hearth.js`, `hearth-art.js`, `hearth.css` | Shared Work projects, companion scenes and pixel props. |
 | `assets/` | Art (WebP/PNG) and the Spectral font with its licence (`assets/fonts/`). |
