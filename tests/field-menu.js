@@ -21,7 +21,7 @@ const {saltSetup,startSalt,click}=require('./salt.js');
  check(has(b,'Battle speed')&&has(b,'Sound')&&await page.evaluate(()=>document.querySelectorAll('#panel input[type=range]').length===2),'Settings: '+b.join(', ')+' and two volume sliders');
  await click(page,'Sound');check(await page.evaluate(()=>state.mute===true),'Sound turns off from Settings');
  await click(page,'Sound');check(await page.evaluate(()=>state.mute===false),'and back on');
- await click(page,'Back');check(has(await buttons(),'Settings'),'Back returns to the menu');
+ await click(page,/^Back$/);check(has(await buttons(),'Settings'),'Back returns to the menu');
  await click(page,'Close');check(await page.evaluate(()=>mode==='field'),'Close returns to walking');
 
  // Part III with four heroes: party and techniques, no map yet.
@@ -34,7 +34,7 @@ const {saltSetup,startSalt,click}=require('./salt.js');
  await click(page,'Party');await click(page,'Rowan');await click(page,'Ilyan');await click(page,'Done');
  check(has(await buttons(),'Settings')&&await page.evaluate(()=>state.party.includes('ilyan')&&!state.party.includes('rowan')),'Done swaps Ilyan in for Rowan and returns to the menu');
  await page.evaluate(b=>{state.party=b;save()},before);
- await click(page,'Techniques');await click(page,'Back');check(has(await buttons(),'Settings'),'Techniques returns to the menu');
+ await click(page,'Techniques');await click(page,/^Back$/);check(has(await buttons(),'Settings'),'Techniques returns to the menu');
  await click(page,'Close');
 
  // Saltmere: party, techniques and the map; nobody is healed.
@@ -51,7 +51,7 @@ const {saltSetup,startSalt,click}=require('./salt.js');
  check((await buttons()).some(x=>/Battle speed\s*·\s*Fast/.test(x)),'the button says Fast');
  const timed=()=>page.evaluate(async()=>{const t=performance.now();await pause(400);return performance.now()-t});
  check((await timed())>=380,'outside battle, waits keep their length');
- await click(page,'Back');await click(page,'Close');await startSalt(page,'cutters');
+ await click(page,/^Back$/);await click(page,'Close');await startSalt(page,'cutters');
  const fast=await timed();check(fast<300,'in battle on Fast, a 400 ms wait takes '+Math.round(fast)+' ms');
  await page.evaluate(()=>{state.fast=false});const normal=await timed();check(normal>=380,'in battle on Normal, it takes '+Math.round(normal)+' ms');
 

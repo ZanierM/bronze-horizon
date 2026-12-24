@@ -307,7 +307,7 @@ function fieldMenu(msg = '') {
   ...(state.joined ? [['Skills' + (freePoints() ? ' ●' : ''), () => openSkills(null, false, () => fieldMenu())]] : []),
   ...(canPick ? [['Party', fieldFormation]] : []),
   ...(hasTech ? [['Techniques', () => campTech()]] : []),
-  ...(hasMap ? [['Map', () => showWorldMap(() => fieldMenu())]] : []),
+  ...(hasMap ? [['Map', () => showWorldMap(() => fieldMenu(),null,'world',true)]] : []),
   ...(coast ? [['Keepsakes', () => {keepsakeMenu(() => fieldMenu());panel.classList.add('party-menu','keepsake-menu')}]] : []),
   ...(state.joined ? [['Hunts',Hunts.open]] : []),
   ['Equipment',Outfitter.open],['Journal',()=>openRoadBook()],['Settings',soundMix],['Close',close]]);
@@ -1188,6 +1188,23 @@ async function valeVictory(c) {
 }
 
 // ───────── Start ─────────
+// Pictures fetched ahead of need, three at a time, newest request first. Anything not here yet still loads when a
+// scene asks for it (gate in game.js).
+const ahead=[];let fetching=0,playing=false;
+function preload(keys){
+ ahead.unshift(...new Set(keys.filter(k=>art[k]&&!loading[k])));
+ while(fetching<3&&ahead.length){fetching++;(async()=>{while(ahead.length)await load(ahead.shift());fetching--})()}
+}
+// The areas one step away, so walking on doesn't stop to load.
+function preloadNear(area){preload(routeLinks().filter(l=>l[0]===area&&areas[l[1]]).flatMap(l=>fieldNeeds(l[1])))}
+// Runs once, when the player leaves the title screen: battle art for the regions reached so far, and offline play.
+// Hunts load on their own, and the station's art waits for the coast.
+function beginPlay(){
+ if(playing)return;playing=true;
+ const later=['assets/saltmere/','assets/concord/','assets/frost/','assets/hunts/',...(state.saltmere?.arrived?[]:['assets/drowned/'])];
+ setTimeout(()=>preload([...needs.vfight,'road',...needs.sky,...needs.bronze,...Object.keys(art).filter(k=>!later.some(prefix=>art[k]?.startsWith?.(prefix)))]),1500);
+ if(typeof Offline==='object')Offline.start();
+}
 function bootGame(){
 // All regional keys are registered before the preload queue starts.
 for(const k of Object.keys(art))if(/steps$/i.test(k))
@@ -1195,12 +1212,8 @@ for(const k of Object.keys(art))if(/steps$/i.test(k))
 migrateSave(); save(); updateSkillBadge();
 panel.innerHTML = '<p>Loading…</p>';
 title();
-{
- const queue = [...new Set([...needs.village, ...needs.cartroad, ...needs.vfight, ...needs.riverside, ...needs.pond, ...needs.mill, ...needs.tollhouse, 'road', ...needs.sky, ...needs.bronze, ...Object.keys(art).filter(k=>!['assets/saltmere/','assets/concord/','assets/frost/'].some(prefix=>art[k]?.startsWith?.(prefix)))])];
- let next = 0; const worker = () => next < queue.length && load(queue[next++]).then(worker);
- load('opening').then(() => { for (let i = 0; i < 3; i++) worker() });
-}
-
+// The title screen fetches only its own picture and the place the save opens in. The rest waits for play to begin.
+load('opening').then(()=>preload(fieldNeeds(partyArea()||'village')));
 }
 
 // The field shortcuts yield to dialogue, maps, native dialogs and combat.

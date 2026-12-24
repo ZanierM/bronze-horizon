@@ -48,6 +48,9 @@ const Offline=(()=>{
   const urls=[...everything(),...await named()];
   (reg.active||navigator.serviceWorker.controller)?.postMessage({type:'offline-save',urls,current:current()});
  }
+ // The full save is about 60 MB, so it waits for play to begin (or half a minute on the title screen).
+ let ready=false,wanted=false,begun=false;
+ function begin(){if(!begun&&!window.__offlineTest){begun=true;setTimeout(save,6000)}}
  function note(){
   if(!enabled)return '';
   if(!status.total)return 'Offline play · getting ready';
@@ -61,8 +64,8 @@ const Offline=(()=>{
    listeners.forEach(f=>f(note()));
   });
   addEventListener('load',()=>{
-   navigator.serviceWorker.register('sw.js').then(()=>setTimeout(save,window.__offlineTest?500:6000)).catch(()=>{});
+   navigator.serviceWorker.register('sw.js').then(()=>{ready=true;if(window.__offlineTest)setTimeout(save,500);else if(wanted)begin();else setTimeout(begin,30000)}).catch(()=>{});
   });
  }
- return {note,save,watch:f=>{listeners.add(f);return()=>listeners.delete(f)},get enabled(){return enabled}};
+ return {note,save,start(){wanted=true;if(ready)begin()},watch:f=>{listeners.add(f);return()=>listeners.delete(f)},get enabled(){return enabled}};
 })();

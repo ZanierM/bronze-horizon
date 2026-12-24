@@ -174,3 +174,11 @@ html body .frame .intent-pop:not([hidden]){z-index:1460}
 .frame #panel.settings-menu .offline-note{display:block;margin:2px 0 6px;font:600 13px/1.2 var(--ui);color:#a9e9d4;letter-spacing:.02em}
 /* Very short landscape phones (iPhone SE): the plan bar keeps a compact height so the command panel clears the foes. */
 @media (orientation:landscape) and (max-height:330px){html body .frame #view.battlefield~#panel[data-kind=turn] .turn-intent>summary{min-height:34px!important}}
+/* Save backup */
+.road-book.backup[open]{overflow:auto;gap:10px}
+.road-book.backup textarea{box-sizing:border-box;width:100%;height:64px;flex-shrink:0;resize:none;font:16px/1.3 monospace;color:#fff3d9;background:#101830;border:1px solid #ad905f;border-radius:4px;padding:7px;word-break:break-all}
+.road-book.backup nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.road-book.backup .backup-note{color:#a9e9d4}
+.road-book.backup .backup-note:empty{display:none}
+html body .frame #panel.settings-menu .actions button:last-child:nth-child(5){grid-column:1/-1}
+@media(orientation:landscape) and (max-height:500px){.road-book.backup[open]{width:min(92vw,560px);padding:14px 18px;gap:7px}.road-book.backup textarea{height:46px}.road-book.backup nav{grid-template-columns:repeat(4,minmax(0,1fr))}.road-book.backup nav:not(:has(button:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))}.road-book.backup nav:not(:has(button:nth-child(4))):has(button:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}.road-book.backup button{padding-inline:4px;font-size:15px}}
