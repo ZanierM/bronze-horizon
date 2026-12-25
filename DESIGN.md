@@ -54,12 +54,23 @@ gate, the second on the Cliff Road milestone ("She didn't walk. She sailed."), t
 
 The party levels up together, so a reserve hero never falls behind.
 
-- **Party levels 1–12** at 0 / 100 / 260 / 520 / 760 / 1150 / 1600 / 2150 / 2325 / 2500 / 2675 / 2850 XP. HP growth stops at level 3. Each of the fourteen branches has a level-7 capstone. Points are calculated from saved XP and skills, including XP earned before the cap rose.
-- **Skill trees for every hero:** two branches each. Each level after the first gives a skill point, but every hero
-  can learn all but one node, so each build leaves something out. Rowan's and Mara's trees have a third tier at
-  level 5; Ilyan, Tessa, Brine, Pell and Wenna have tiers at levels 3 and 5. Their techniques are separate and still
-  swapped at a camp, the inn or from the Menu.
-- **XP:** discoveries, rescues and the first win of each fight pay once.
+- **Levels 1–8 come from XP** (0 / 100 / 260 / 520 / 760 / 1150 / 1600 / 2150). **Levels 9–12 come from Act II's four big
+  wins,** one each: the Counterweight, Surveyor Ansel, the haulage winch and Glasswind's roll call. So Act II always has
+  levels left to give, however much was done before it. Past level 8 the game stops showing XP and names the next win.
+- **Every level gives something:** even levels (2–10) give every hero a skill to learn. Odd levels give the company a
+  gift: 3 Rally, 5 Regroup, 7 Ultimates, 9 a point of Focus at the start of each fight, 11 room for a third point, and
+  12 stronger ultimates. HP growth stops at level 3.
+- **Skills:** six per hero, in two branches of three that open at levels 2, 4 and 6. Every hero learns five, so each
+  build leaves one out. **No skill is a flat bonus.** It changes what a command does, or pays off when the player reads
+  the enemy (stops a wind-up, hits an open foe, blocks a hit). Any camp lets a hero forget and choose again. Techniques
+  are separate and swapped at a camp, the inn or from the Menu.
+- **Equipment:** a weapon, an armour and an accessory per hero. Each piece does one thing in a fight. Eight are for sale
+  for marks and the rest are found or won. Returning a piece refunds it in full.
+- **XP and marks:** discoveries, rescues and the first win of each fight pay once.
+- **Where it lives:** levels, skills and ultimates in `skills.js`, gear in `outfitter.js`. `tests/skills-gear.js` checks
+  that each one does what its text says, and fails if a new one has no check.
+- **Older saves:** update 36 replaced mastery paths, forging, crafting and gear sets with the above. A save from before
+  it keeps its level and every skill that still exists, gets its marks back, and is told once.
 
 - **Prologue:** four heroes; three fight at once. You pick the three at a camp fire and can swap them freely.
 - **Act I:** four heroes fight at once and up to two wait on the bench (see *Act I rotation* below). The inn is the
@@ -310,18 +321,18 @@ has named is ever labelled, so the map shows how big the world is without giving
   - **Shield wall:** the enemy takes half damage.
   - **Cracked:** +5 damage on the next hits.
 - **Road wolf** (the tutorial fight, with Tessa as a guest): it alternates a bleeding bite with a lunge. Prepare and Mend are what it teaches.
-- **Captain Harrow** (boss, 150 HP) repeats a three-round cycle:
-  1. **Shield wall** halves your hits. Mara's skill breaks it.
-  2. **Halberd thrust** at the back-line hero. Rowan's Cover takes it.
+- **Captain Harrow** (boss, 172 HP) repeats a three-round cycle:
+  1. **Halberd thrust** at the back-line hero. Rowan's Cover takes it. He shows the shield wall is next, so Mara's skill
+     is worth holding.
+  2. **Shield wall** halves your hits and makes his land harder. Mara's skill breaks it and leaves him open (+6).
   3. **Signal bell** hits everyone and deafens them. Ilyan's Gust knocks it away and drops the shield. Tessa's Prepare plugs ears, and Mend clears Deaf afterwards.
 
   Below half HP, his hits grow stronger. Any three heroes can win, but each team wins a different way.
 - **Mastery:** a road wolf rematch at camp (130 HP, frenzy). Winning grants **Steady Hands**: every hero's skill recharges a turn faster.
-- **Victory card:** after every win, the XP earned, a bar to the next level, and any level gained with who has a
-  skill point to spend. A level-up with points names one skill to learn now (what it does, and what it changes in
-  battle) and the next one coming, and offers **Spend skill points** beside Continue: Skills opens over the card and
-  returns to it, which then says what was learned. Rewards are paid once, when the card first shows. It waits for
-  Continue.
+- **Victory card:** after every win, the XP and marks earned, a bar to the next level (or the win that gives it), and any
+  level gained with what it brings. If a hero can learn a skill, the card names one and says what it does: **View** opens
+  Skills over the card and returns to it, which then says what was learned. Rewards are paid once, when the card first
+  shows. It waits for Continue.
 - **Defeat:** Retry (full health) or Step back to the field.
 - **Respec:** techniques and party are swapped freely at the camp fire, or from the field Menu (which doesn't heal).
 - **Battle speed and sound:** from the field Menu, available from the first step of the game. Fast plays battles at

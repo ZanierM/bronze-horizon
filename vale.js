@@ -48,9 +48,9 @@ function migrateSave() {
  // Fights that pay XP since the victory card: a save that has already won them gets it now, once.
  for (const [id, xp, won] of [['warden', 40, s.warden], ['sentinel', 100, s.bossWon], ['roadwolf', 40, s.wolfDown], ['harrow', 120, s.harrowWon], ['mastery', 40, s.steady]])
   if (won && !s.xpGot.includes(id)) { s.xpGot.push(id); s.xp += xp }
- if (s.v.migrated) return;
+ if (s.v.migrated) return trimUpgrades();
  s.v.migrated = 1;
- if (!legacy) return;
+ if (!legacy) return trimUpgrades();
  // A save from before the Vale: give it the region's fields with sensible values.
  if (s.position?.area === 'lane') s.position = {area: 'cartroad', x: s.position.x, y: 82};
  if (s.scene === 'lane' || s.scene === 'lesson') { s.scene = 'cartroad'; if (s.position?.area !== 'cartroad') s.position = null }
@@ -73,28 +73,38 @@ function migrateSave() {
  }
  if (s.joined) { s.v.intro = 1; give('parcel', 10) }
  else if (s.scene !== 'village' || s.lessons) s.v.intro = 1;
+ trimUpgrades();
+}
+// Update 36 made upgrades fewer. A save from before it keeps its level and gets back what it spent; the note waits
+// until the player is next in the field.
+function trimUpgrades() {
+ if (state.v.trimmed) return;
+ state.v.trimmed = 1;
+ const skills = Skills.migrate(state), gear = Outfitter.migrate(state);
+ if (skills || gear) state.v.trimNote = 1;
+}
+
+function trimNotice() {
+ delete state.v.trimNote; save();
+ const box = document.createElement('dialog'), free = partyIds().filter(h => points(h) > 0).length;
+ box.className = 'road-book restart'; box.setAttribute('aria-labelledby', 'trim-title');
+ box.innerHTML = '<strong id="trim-title">Upgrades are simpler now</strong><p>Each hero has six skills, and every one changes how they fight. Mastery paths, forging and crafting are gone. You keep your level, and every mark you spent on them is back in your purse.</p>' +
+  '<nav><button autofocus>Keep playing</button><button>' + (free ? 'Choose skills' : 'See skills') + '</button></nav>';
+ box.onkeydown = e => e.stopPropagation();
+ box.onclose = () => { box.remove(); if (pendingLevelUp !== null) levelUp(pendingLevelUp) };
+ const [stay, skills] = box.querySelectorAll('button');
+ stay.onclick = () => box.close(); skills.onclick = () => { box.close(); openSkills() };
+ document.body.append(box); box.showModal();
 }
 
 // ───────── Levels and experience ─────────
-// Party levels 1–12: about level 3 by the end of Part I, 4 in Part II, 5 at Harrow and 6 at Quell.
-const LEVELS = [0, 100, 260, 520, 760, 1150, 1600, 2150, 2325, 2500, 2675, 2850];
-const level = () => LEVELS.filter(x => state.xp >= x).length;
-// Health grows to level 3 and then holds, so the fights tuned there keep their balance; later levels add skills.
-const growth = () => Math.min(level(), 3) - 1;
-const hasSkill = (h, name) => !!state.skills?.[h]?.includes(name);
-const partyIds = () => ['rowan', ...(state.joined ? ['mara'] : []), ...(state.mage ? ['ilyan'] : []), ...(state.tessa ? ['tessa'] : []), ...saltRoster()];
-// A skill point per level after the first, but always one node fewer than the tree holds: every hero leaves one out.
-const treeSize = h => TREE[h]?.paths?.reduce((n, p) => n + p.tiers.length, 0) || 0;
-const points = h => Math.max(0, Math.min(level() - 1, treeSize(h) - 1) - (state.skills[h]?.length || 0));
-// What a hero's learned skills add: skill or attack damage, damage taken off each hit, healing, or a faster recharge.
-const perk = (h, kind) => (TREE[h]?.paths || []).flatMap(p => p.tiers).filter(t => t.perk?.[kind] && hasSkill(h, t.name)).reduce((n, t) => n + t.perk[kind], 0);
-const perkNames = (h, kind) => (TREE[h]?.paths || []).flatMap(p => p.tiers).filter(t => t.perk?.[kind] && hasSkill(h, t.name)).map(t => t.name);
 // Each discovery, rescue and first victory pays once, whatever is repeated or reloaded.
 function award(id, amount, label, announce = true) {
  if (state.xpGot.includes(id)) return false;
- const before = level(); state.xpGot.push(id); state.xp += amount; save();
- if (announce && amount) toast('+' + amount + ' XP · +2 marks · '+Workshop.drop([id])+' · ' + label,'coin');
- if (announce && level() > before) setTimeout(() => levelUp(level()), 700);
+ const before = level(), note = xpNote(amount); state.xpGot.push(id); state.xp += amount; save();
+ if (announce && amount) toast(note + '+2 marks · ' + label,'coin');
+ // The victory card shows its own level-up. Every other quiet reward leaves the news for the next step in the field.
+ if (level() > before) { if (announce) setTimeout(() => levelUp(level()), 700); else if (mode !== 'victory') pendingLevelUp = level() }
  updateSkillBadge(); return true;
 }
 function toast(text,icon) {
@@ -123,8 +133,7 @@ function levelUp(L) {
  const b = document.createElement('div'); b.className = 'levelup'; b.setAttribute('role', 'status');
  b.innerHTML = '<small>Party level</small><b>' + L + '</b>';
  const offer = affordableUpgrade();
- if(Mastery.milestones[L])b.insertAdjacentHTML('beforeend','<span>Mastery · '+Mastery.milestones[L]+'</span>');
- if(L===8)b.insertAdjacentHTML('beforeend','<span>Resolve · First Guard while hurt heals up to 8 HP per fight.</span>');
+ if (GIFTS[L] || !offer) b.insertAdjacentHTML('beforeend', '<span>' + giftText(L) + '</span>');
  if (offer) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -133,53 +142,19 @@ function levelUp(L) {
    if (mode === 'field') openSkills(offer.hero, false, null, offer);
   };
   b.append(button);
- } else if(L!==8&&!Mastery.milestones[L])b.insertAdjacentHTML('beforeend', '<span>Check your skill trees at camp.</span>');
+ }
  fr.append(b);
  setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 600) }, offer ? 7000 : 4300);
 }
 
-// ───────── The skill tree ─────────
-const TREE = {
- rowan: {base: ['Cover', 'Take an ally’s next single hit at half damage, then strike back for 8.'], paths: [
-  {path: 'Protection', tiers: [
-   {name: 'Brace', before: 'Cover redirects damage and side effects.', after: 'Cover blocks knock-down, pin, bleed and ringing.', lv: 2, text: 'Covering also blocks whatever comes with the hit: knock-downs, pins, bleeding, ringing ears.', ex: 'The Gate Beetle charges Mara. Rowan covers her and stays on his feet. Nobody is knocked flat.'},
-   {name: 'Bulwark', before: 'Cover takes half damage.', lv: 3, text: 'Cover takes the hit at a quarter instead of half.', ex: 'A 26-damage pounce at Mara costs Rowan 7 instead of 13.'},
-   {name: 'Iron Will', lv: 5, perk: {tough: 4}, text: 'Rowan takes 4 less damage from every hit.', ex: 'Harrow’s 12-damage bash costs Rowan 8.'}]},
-  {path: 'Counter', tiers: [
-   {name: 'Riposte', before: 'Cover counters for 8 damage.', lv: 2, text: 'A successful Cover strikes back for 14 instead of 8.', ex: 'Rowan takes the beetle’s charge for Mara and cuts back for 14.'},
-   {name: 'Rebuke', before: 'Cover counters without adding damage to the party’s next hit.', lv: 3, text: 'Each riposte knocks the enemy off balance: the party’s next hit deals +5.', ex: 'After Rowan’s riposte, Mara’s next blow lands 5 harder.'},
-   {name: 'Flurry', lv: 5, perk: {attack: 5}, text: 'Rowan’s Attack deals +5.', ex: 'A plain sword cut deals 16 instead of 11.'}]}]},
- mara: {base: ['Hammerfall', 'A heavy blow for 18 that cracks a shell. Any hammer blow knocks a hound off its line.'], paths: [
-  {path: 'Armour-breaking', tiers: [
-   {name: 'Split Shell', before: 'In the Vale, Hammerfall cracks shells.', after: 'Attack cracks shells too. Hammerfall hits armoured beetles for +6.', lv: 2, text: 'Mara’s plain Attack cracks shells too, and Hammerfall deals +6 to armoured beetles.', ex: 'The Gate Beetle shells up. Mara’s plain swing still lands in full instead of half.'},
-   {name: 'Deep Crack', before: 'Hammerfall has no lasting armour damage bonus in Vale battles.', lv: 3, text: 'Hammerfall leaves armour cracked: everyone deals +3 to that enemy for the rest of the battle.', ex: 'After one Hammerfall, every sword cut deals 3 more.'},
-   {name: 'Forge Weight', lv: 5, perk: {skill: 6}, text: 'Mara’s skill deals +6.', ex: 'Sunder hits for 25 instead of 19.'}]},
-  {path: 'Disruption', tiers: [
-   {name: 'Ringing Blow', before: 'Hammerfall can disrupt one hound.', after: 'Daze for −6 on the next attack. Disrupt two hounds.', lv: 2, text: 'Hammerfall dazes: the target’s next attack deals 6 less. Against a pack it also knocks the enemy beside it off its line.', ex: 'One Hammerfall stops both briar hounds: the lunge and the hound at the horse.'},
-   {name: 'Aftershock', before: 'Hammerfall dazes for one enemy attack.', lv: 3, text: 'The daze lasts for two attacks instead of one.', ex: 'The wolf’s next two attacks each deal 6 less, pounces included.'},
-   {name: 'Quick Hammer', lv: 5, perk: {cd: 1}, text: 'Mara’s skill recharges a turn faster.', ex: 'Sunder is ready again one turn after use instead of two.'}]}]},
- ilyan: {base: ['Gust', 'Interrupts a wind-up and knocks the enemy off balance.'], paths: [
-  {path: 'Gale', tiers: [
-   {name: 'Cutting Wind', lv: 3, perk: {skill: 5}, text: 'Gust deals +5.', ex: 'Gale hits for 21 instead of 16.'},
-   {name: 'Tempest', lv: 5, perk: {skill: 6}, text: 'Gust deals another +6.', ex: 'Gale hits for 27.'}]},
-  {path: 'Current', tiers: [
-   {name: 'Quick Breath', lv: 3, perk: {cd: 1}, text: 'Gust recharges a turn faster.', ex: 'Gust is ready one turn after use instead of two: every wind-up can be answered.'},
-   {name: 'Windward', lv: 5, perk: {tough: 4}, text: 'Ilyan takes 4 less damage from every hit.', ex: 'A 30-damage chain sweep costs Ilyan 26, or 13 when he guards.'}]}]},
- tessa: {base: ['Mend · Prepare', 'Mend heals and cures; Prepare pre-empts the next bleed or bell.'], paths: [
-  {path: 'Remedy', tiers: [
-   {name: 'Strong Mend', lv: 3, perk: {heal: 6}, text: 'Mend heals 6 more.', ex: 'Poultice restores 30 instead of 24; Field Kit restores 18 to everyone.'},
-   {name: 'Quick Hands', lv: 5, perk: {cd: 1}, text: 'Mend recharges a turn faster.', ex: 'Mend is ready one turn after use instead of two.'}]},
-  {path: 'Field craft', tiers: [
-   {name: 'Thick Satchel', lv: 3, perk: {tough: 4}, text: 'Tessa takes 4 less damage from every hit.', ex: 'The road wolf’s bite costs her 4 less.'},
-   {name: 'Staff Work', lv: 5, perk: {attack: 5}, text: 'Tessa’s Attack deals +5.', ex: 'Her staff hits for 12 instead of 7.'}]}]}
-};
+// ───────── The Skills screen (the skills themselves are in skills.js) ─────────
 function nodeState(h, tier, t, path) {
  const mine = state.skills[h] || [];
  if (mine.includes(t.name)) return ['learned', 'Learned'];
- if (level() < t.lv) return ['locked', 'Needs party level ' + t.lv+' · '+(LEVELS[t.lv-1]-state.xp)+' XP to go'];
+ if (level() < skillLevel(tier)) return ['locked', 'Opens at level ' + skillLevel(tier)];
  if (tier > 0 && !mine.includes(path.tiers[tier - 1].name)) return ['locked', 'Learn ' + path.tiers[tier - 1].name + ' first'];
- if (!points(h)) return ['locked', mine.length>=treeSize(h)-1?'Branch limit · reset at camp':LEVELS[level()]?(LEVELS[level()]-state.xp)+' XP to next point':'No skill point free'];
- return ['open', '1 skill point'];
+ if (!points(h)) return ['locked', mine.length >= treeSize(h) - 1 ? 'Five of six learned · forget one at camp to swap' : 'Next skill at level ' + 2 * (mine.length + 1)];
+ return ['open', 'Ready to learn'];
 }
 function affordableUpgrade() {
  // Put heroes with the most unspent points first. Keep roster order on ties.
@@ -192,27 +167,8 @@ function affordableUpgrade() {
  }
  return null;
 }
-function upgradeEffects(h, node, learned) {
- if (!node.perk) {
-  const after = node.after || node.text;
-  return [learned ? after : node.before, after];
- }
- const [[kind, gain]] = Object.entries(node.perk);
- const current = perk(h, kind), after = current + (learned ? 0 : gain);
- const describe = value => ({
-  attack: () => (HEROES[h].atk + Outfitter.stats(h).atk + value) + ' base Attack damage',
-  skill: () => '+' + value + ' skill damage',
-  heal: () => '+' + value + ' healing from Mend',
-  tough: () => '−' + value + ' damage taken per hit',
-  cd: () => {
-   const turns = Math.max(1, skillCd() - value);
-   return turns + (turns === 1 ? ' turn' : ' turns') + ' to recharge';
-  }
- })[kind]();
- return [describe(current), describe(after)];
-}
 function openSkills(h = null, camp = false, back = null, selection = null) {
- const ids = partyIds(); h = ids.includes(h) ? h : ids.find(x => points(x) > 0) || ids.find(Mastery.ready) || 'rowan';
+ const ids = partyIds(); h = ids.includes(h) ? h : ids.find(x => points(x) > 0) || 'rowan';
  cancelAnimationFrame(raf); held.clear(); if (field) { field.target = null; field.vx = field.vy = 0 }
  const was = mode; mode = 'skills';
  const fr = view.parentElement; fr.querySelector('.skills')?.remove(); fr.querySelector('.levelup')?.remove();
@@ -221,7 +177,6 @@ function openSkills(h = null, camp = false, back = null, selection = null) {
   ? [selection.pathIndex, selection.tierIndex] : null;
  const close = () => { panel.inert=false;box.remove(); document.removeEventListener('keydown', esc, true); updateSkillBadge(); mode = was === 'skills' ? 'field' : was; back ? back() : backToField() };
  const esc = e => {
-  if(document.querySelector('.master-book'))return;
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
   if(e.key==='Tab'){
    const buttons=[...box.querySelectorAll('button:enabled')].filter(b=>b.offsetWidth);
@@ -232,53 +187,36 @@ function openSkills(h = null, camp = false, back = null, selection = null) {
  };
  document.addEventListener('keydown', esc, true);
  const draw = () => {
-  const T = TREE[h], next = LEVELS[level()] ?? null;
-  let html = '<div class="sk-head"><img class="skill-portrait" src="'+art[HEROES[h].face]+'" alt=""><b>'+HEROES[h].name+'</b><span>Party level ' + level() + ' · ' + state.xp + (next ? ' / ' + next : '') + ' XP</span><button type="button" class="sk-mastery">Mastery'+(Mastery.ready(h)||Mastery.pending()?' ●':'')+'</button><button type="button" class="sk-close">Close</button></div><nav>' +
-   ids.map(x => '<button type="button" data-h="' + x + '" class="' + (x === h ? 'on' : '') + '">' + HEROES[x].name + (points(x) ? ' <i>' + points(x) + '</i>' : Mastery.ready(x)?' <i>◆</i>':'') + '</button>').join('') + '</nav>';
-  if (!pick) html += '<h2 class="skill-heading">Skills</h2><div class="sk-base"><small>Current skill</small><b>' + T.base[0] + '</b> · ' + T.base[1] + (level()>=8?' · Resolve heals up to 8 HP on the first Guard while hurt each fight.':'') + '</div>';
+  const T = TREE[h], L = level(), free = points(h);
+  let html = '<div class="sk-head"><img class="skill-portrait" src="'+art[HEROES[h].face]+'" alt=""><b>'+HEROES[h].name+'</b><span>Party level ' + L + ' · ' + nextLevel() + '</span><button type="button" class="sk-close">Close</button></div><nav>' +
+   ids.map(x => '<button type="button" data-h="' + x + '" class="' + (x === h ? 'on' : '') + '">' + HEROES[x].name + (points(x) ? ' <i>' + points(x) + '</i>' : '') + '</button>').join('') + '</nav>';
+  if (!pick) html += '<h2 class="skill-heading">Skills</h2><div class="sk-base"><small>Current skill</small><b>' + T.base[0] + '</b> · ' + T.base[1] + '</div>';
   else {
-   const path = T.paths[pick[0]], node = path.tiers[pick[1]];
-   const [status, why] = nodeState(h, pick[1], node, path);
-   const [current, after] = upgradeEffects(h, node, status === 'learned');
-   const cost = status === 'learned' ? 'Already learned' : '1 skill point · ' + points(h) + ' available';
-   html += '<section class="sk-preview sk-compare" aria-label="Upgrade comparison"><div class="sk-compare-head">'
-    + '<h2>' + node.name + '</h2>'
-    + (status === 'open' ? '<button type="button" class="sk-learn">Learn ' + node.name + '</button>' : '')
-    + '</div><dl>'
-    + '<div><dt>Current</dt><dd>' + current + '</dd></div>'
-    + '<div><dt>After upgrade</dt><dd>' + after + '</dd></div>'
-    + '<div><dt>Cost</dt><dd>' + cost + (status === 'locked' ? '<small>' + why + '</small>' : '') + '</dd></div></dl></section>';
+   const path = T.paths[pick[0]], node = path.tiers[pick[1]], [status, why] = nodeState(h, pick[1], node, path);
+   html += '<section class="sk-preview sk-compare" aria-label="' + node.name + '"><div class="sk-compare-head"><h2>' + node.name + '</h2>'
+    + (status === 'open' ? '<button type="button" class="sk-learn">Learn ' + node.name + '</button>' : '<small>' + why + '</small>')
+    + '</div><p>' + node.text + '</p><em>In battle: ' + node.ex + '</em></section>';
   }
-  if (T.tech) {
-   const opts = techOptions(h);
-   html += '<div class="sk-paths">' + opts.map(o => '<button type="button" data-tech="' + o + '" class="sk-node ' + (techOf(h) === o ? 'learned' : camp ? 'open' : 'locked') + '">' + CombatArt.skill(o) + '<b>' + o + '</b><i>' + (techOf(h) === o ? 'In use' : camp ? 'Swap here' : 'Swap at a camp') + '</i></button>').join('') + '</div>';
-   html += '<div class="sk-preview">' + opts.map(o => '<b>' + o + '</b>: ' + TECH[h][o]).join('<br>') + '<br><em>More branches open later in the journey.</em></div>';
-  } else {
-   html += '<div class="sk-paths">' + T.paths.map((p, pi) => '<div class="sk-path"><small>' + p.path + '</small>' + p.tiers.map((t, ti) => {
-    const [cls] = nodeState(h, ti, t, p);
-    const selected = pick?.[0] === pi && pick?.[1] === ti;
-    return '<button type="button" data-p="' + pi + '" data-t="' + ti + '" aria-pressed="' + selected + '" class="sk-node ' + cls + (selected ? ' sel' : '') + '">' + CombatArt.skill(t.name) + '<b>' + t.name + '</b><i>Lv ' + t.lv + ' · 1 pt</i></button>'
-   }).join('') + '</div>').join('') + '</div>';
-   if (pick) {
-    const node = T.paths[pick[0]].tiers[pick[1]];
-    html += '<div class="sk-preview sk-example"><em>In battle: ' + node.ex + '</em></div>';
-   } else {
-    html += '<div class="sk-preview">' + (points(h) ? HEROES[h].name + ' has ' + points(h) + ' skill point' + (points(h) > 1 ? 's' : '') + '. Choose a branch to see what changes before you spend it.' : (T.paths.map(p=>p.tiers.find(t=>!hasSkill(h,t.name))).filter(Boolean).map(t=>'Lv '+t.lv+' · '+t.name).join(' / ') || 'Every branch you can take is learned.')) +
-     (h === 'mara' ? '<br><em>Signature technique: ' + (state.v.end || state.complete ? (state.upgrade || 'Sunder') + ', learned at her own forge.' : 'Mara learns this at her own forge, not by levelling.') + '</em>' : TECH[h] && h !== 'rowan' ? '<br><em>Technique: ' + techOf(h) + '. Swap it at a camp, the inn or from the Menu (Techniques).</em>' : '') +
-     (camp ? '' : '<br><em>Learned skills can be reset at a camp: the forge, the orchard or a camp fire.</em>') + '</div>';
-   }
-   if (camp && state.skills[h]?.length) html += '<div class="sk-foot"><button type="button" class="sk-reset">Reset ' + HEROES[h].name + '’s choices</button></div>';
+  html += '<div class="sk-paths">' + T.paths.map((p, pi) => '<div class="sk-path"><small>' + p.path + '</small>' + p.tiers.map((t, ti) => {
+   const [cls] = nodeState(h, ti, t, p);
+   const selected = pick?.[0] === pi && pick?.[1] === ti;
+   return '<button type="button" data-p="' + pi + '" data-t="' + ti + '" aria-pressed="' + selected + '" class="sk-node ' + cls + (selected ? ' sel' : '') + '">' + CombatArt.skill(t.name) + '<b>' + t.name + '</b><i>Level ' + skillLevel(ti) + '</i></button>'
+  }).join('') + '</div>').join('') + '</div>';
+  if (!pick) {
+   const ult = Skills.ultimate(null, h);
+   html += '<div class="sk-preview">' + (free ? '<b>' + HEROES[h].name + ' can learn ' + (free > 1 ? free + ' skills' : 'a skill') + '.</b> Tap one to see what it does.' : L >= 10 ? 'Every hero leaves one skill out.' : 'A new skill at level ' + 2 * (skillSlots(h) + 1) + '. Tap one to see what it does.')
+    + (L < MAX_LEVEL ? '<br>Level ' + (L + 1) + ' · ' + giftText(L + 1) : '')
+    + '<br><em>Ultimate' + (L < 7 ? ' (level 7)' : '') + ' · ' + ult[1] + ': ' + ult[2] + '</em></div>';
   }
+  html += '<div class="sk-foot">' + (camp && state.skills[h]?.length ? '<button type="button" class="sk-reset">Forget ' + HEROES[h].name + '’s skills</button>' : camp ? '' : '<small>Skills can be swapped at any camp.</small>') + '</div>';
   box.innerHTML = html;
   box.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.h===h)));
   box.scrollTop = 0;
   box.querySelector('.sk-close').onclick = close;
-  box.querySelector('.sk-mastery').onclick=()=>Mastery.open(h,()=>{draw();box.querySelector('.sk-mastery').focus({preventScroll:true})});
   box.querySelectorAll('nav button').forEach(b => b.onclick = () => { h = b.dataset.h; pick = null; draw() });
   box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { pick = [+b.dataset.p, +b.dataset.t]; draw() });
-  box.querySelectorAll('[data-tech]').forEach(b => b.onclick = () => { if (!camp) return; (state.tech ??= {})[h] = b.dataset.tech; save(); draw() });
   box.querySelector('.sk-learn')?.addEventListener('click', () => { const t = T.paths[pick[0]].tiers[pick[1]]; (state.skills[h] ??= []).push(t.name); save(); sfx('ward'); toast(HEROES[h].name + ' learned ' + t.name); draw() });
-  box.querySelector('.sk-reset')?.addEventListener('click', () => { state.skills[h] = []; save(); pick = null; toast(HEROES[h].name + '’s skill points are free again'); draw() });
+  box.querySelector('.sk-reset')?.addEventListener('click', () => { state.skills[h] = []; save(); pick = null; toast(HEROES[h].name + ' can choose again'); draw() });
   (box.querySelector('.sk-learn') || box.querySelector('.sk-node.sel') || box.querySelector('.sk-node.open') || box.querySelector('.sk-close')).focus({preventScroll: true});
  };
  draw();
@@ -289,7 +227,7 @@ const skillsToggle = document.createElement('button');
 skillsToggle.id = 'skills-toggle'; skillsToggle.type = 'button'; skillsToggle.textContent = 'Menu';
 document.querySelector('#quest-toggle').after(skillsToggle);
 skillsToggle.onclick = () => { if (mode === 'field') fieldMenu() };
-const freePoints = () => Mastery.pending() || partyIds().some(h => points(h) > 0 || Mastery.ready(h));
+const freePoints = () => partyIds().some(h => points(h) > 0);
 function updateSkillBadge() {
  const free = freePoints();
  skillsToggle.classList.toggle('has-points', free); skillsToggle.classList.toggle('ready', true);
@@ -1041,7 +979,7 @@ function vTip(c) {
   if (p.act === 'charge' && p.t === 1 && coverable) return 'Cover takes the charge for Mara and tips the beetle over' + (hasSkill('rowan', 'Brace') ? ', and Brace keeps Rowan on his feet.' : '. Whoever takes it is knocked flat.');
   if (p.act === 'charge' && p.t === a) return 'Guard halves it and tips the beetle over, but ' + H.name + ' will be knocked flat.';
   if (p.tell === 'exposed') return H.id === 'mara' ? 'Hit the underside now: +8.' : 'Hit it while it’s over: +4.';
-  if (p.tell === 'shell') return H.id === 'mara' ? (hasSkill('mara', 'Split Shell') ? 'Split Shell: even Mara’s plain swing cracks the shell.' : 'Hammerfall cracks the shell; plain hits are halved.') : 'Sword cuts are halved by the shell. Guard to recharge Cover?';
+  if (p.tell === 'shell') return H.id === 'mara' ? (hasSkill('mara', 'Split Shell') ? 'Split Shell: Mara’s plain swing goes straight through. Hammerfall cracks it for everyone.' : 'Hammerfall cracks the shell; plain hits are halved.') : 'Sword cuts are halved by the shell. Guard to recharge Cover?';
  }
  if (c.kind === 'hounds') return H.id === 'mara' ? 'Hit the hound whose attack you want to stop.' : '';
  if (c.kind === 'wolf') {
@@ -1125,8 +1063,6 @@ FIGHTS.vale = {vale: true,
  afterHit(c, H, cmd, foe, lines) {
   if (H.id !== 'mara') return; const skill = cmd === 'skill';
   if (c.kind === 'hounds') { knock(c, foe, lines); if (skill && hasSkill('mara', 'Ringing Blow')) { const o = c.foes.find(x => x !== foe && x.hp > 0); if (o) knock(c, o, lines) } }
-  if (skill && hasSkill('mara', 'Ringing Blow') && foe.hp > 0) { foe.dazed = hasSkill('mara', 'Aftershock') ? 2 : 1; lines.push('It is dazed: its next attack' + (foe.dazed > 1 ? 's deal' : ' deals') + ' 6 less.') }
-  if (skill && hasSkill('mara', 'Deep Crack') && foe.hp > 0 && !foe.crack) { foe.crack = 1; lines.push('Deep Crack: everyone now deals +3 to it.') }
  },
  onShellBreak(c, foe) { if (foe.plan.t == null) return; foe.plan.tell = 'gnaw'; foe.plan.chip = 'Snap → ' + c.heroes[foe.plan.t].name; foe.plan.text = 'Its shell is broken. It can still snap.' },
  async foeTurn(c, f, lines) {

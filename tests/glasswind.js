@@ -3,7 +3,7 @@ const {boot,SHOTS,talk}=require('./h');
  const {page:p,browser,errors}=await boot({save:null,device:{viewport:{width:844,height:390},hasTouch:true,isMobile:true}});
  try{
  p.on('pageerror',e=>console.log(e.stack.slice(0,450)));
- await p.evaluate(()=>Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:'grain',xp:2400,fast:true,party:['rowan','mara','ilyan'],saltmere:{arrived:true,recruit:'pell',brine:true,done:true},drowned:{arrived:true,done:true},concord:{done:true},frostbell:{arrived:true,kit:true,haul:'families',briefed:true,done:true},glasswind:{arrived:true,tested:true}}));
+ await p.evaluate(()=>Object.assign(state,{joined:true,mage:true,tessa:true,ch3done:true,choice:'grain',xp:2400,xpGot:['frost/weight','frost/surveyor'],fast:true,party:['rowan','mara','ilyan'],saltmere:{arrived:true,recruit:'pell',brine:true,done:true},drowned:{arrived:true,done:true},concord:{done:true},frostbell:{arrived:true,kit:true,haul:'families',briefed:true,done:true},glasswind:{arrived:true,tested:true}}));
  const assert=require('node:assert/strict');
  const ev=(...a)=>p.evaluate(...a),wait=(fn,arg)=>p.waitForFunction(fn,arg,{timeout:6500});
  const enter=async a=>{await ev(a=>go(a,32),a);await wait(a=>mode==='field'&&field.area===a,a)};

@@ -1,6 +1,7 @@
 // Equipment, marks and the new journal tabs. Usage: node tests/equipment.js
 // - The Menu has Equipment. Marks start at 12 plus 2 per XP reward; buying spends them, a return refunds in full.
-// - Forging raises the item once; equipped gear changes the hero's HP and attack in battle.
+// - Later pieces wait for their level; equipped gear changes the hero's HP and attack in battle. (What each piece does
+//   is checked in tests/skills-gear.js.)
 // - The Bag tab acts on each item's own slot.
 // - A save with gear reloads with no warning; the journal shows Bestiary and Achievements; Atmosphere toggles and saves.
 const {boot,talk}=require('./h.js');const {devices}=require('playwright');
@@ -16,21 +17,22 @@ const {boot,talk}=require('./h.js');const {devices}=require('playwright');
  const btn=t=>page.locator('dialog.outfitter section button',{hasText:t}).first();
  await btn('Buy').click();await page.waitForTimeout(300);
  const bought=await page.evaluate(()=>({b:Outfitter.balance(),s:Outfitter.stats('rowan'),w:Outfitter.worn('rowan',0)}));
- check(bought.b===start-6&&bought.w===0&&bought.s.atk===2&&bought.s.hp===-4,'buying the sabre spends 6 and equips it: '+JSON.stringify(bought));
- await btn('Forge').click();await page.waitForTimeout(300);
- const forged=await page.evaluate(()=>({b:Outfitter.balance(),s:Outfitter.stats('rowan')}));
- check(forged.b===start-15&&forged.s.atk===3,'forging adds 1 attack for 9: '+JSON.stringify(forged));
- check(!(await btn('Forge').count()),'an item forges only once');
+ check(bought.b===start-6&&bought.w===0&&bought.s.atk===0&&bought.s.hp===0,'buying the sabre spends 6 and equips it: '+JSON.stringify(bought));
+ const later=await page.locator('dialog.outfitter section button',{hasText:/^Level \d/}).evaluateAll(bs=>bs.map(b=>b.textContent+(b.disabled?'':' open')));
+ check(later.join()==='Level 4,Level 7','later weapons wait for their level: '+later);
+ await page.locator('dialog.outfitter nav button',{hasText:'Armour'}).click();await btn('Buy').click();await page.waitForTimeout(300);
+ const both=await page.evaluate(()=>({b:Outfitter.balance(),s:Outfitter.stats('rowan')}));
+ check(both.b===start-11&&both.s.hp===4,'the quilted coat adds 4 HP for 5: '+JSON.stringify(both));
  // In battle, Rowan carries the gear.
  const fight=await page.evaluate(async()=>{document.querySelector('dialog.outfitter')?.close();startBattle('road');await new Promise(r=>setTimeout(r,2500));
   const r=combat.heroes.find(h=>h.id==='rowan');return {hp:r.max,atk:r.atk,base:HEROES.rowan.hp+6*growth()+Trails.bonus('rowan'),baseAtk:HEROES.rowan.atk}});
- check(fight.hp===fight.base-4&&fight.atk===fight.baseAtk+3,'battle uses the gear: '+JSON.stringify(fight));
+ check(fight.hp===fight.base+4&&fight.atk===fight.baseAtk,'battle uses the gear: '+JSON.stringify(fight));
  await page.evaluate(()=>{combat=null;mode='field';openField('village',40)});await page.waitForTimeout(1200);
  for(let i=0;i<5&&await page.evaluate(()=>mode!=='field');i++){await talk(page,30);await page.waitForTimeout(300)}
  await page.evaluate(()=>Outfitter.open());await page.waitForTimeout(300);
  await btn('Return').click();await page.waitForTimeout(300);
  const back=await page.evaluate(()=>({b:Outfitter.balance(),w:Outfitter.worn('rowan',0)}));
- check(back.b===start&&back.w===-1,'a return refunds the full cost, forging included: '+JSON.stringify(back));
+ check(back.b===start-5&&back.w===-1,'a return refunds the full cost: '+JSON.stringify(back));
  await btn('Buy').click();await page.waitForTimeout(300);await page.evaluate(()=>{document.querySelector('dialog.outfitter')?.close();save()});
  await page.reload();await page.waitForTimeout(1300);
  const re=await page.evaluate(()=>({warn:document.querySelector('.save-warning')?.textContent||'',w:Outfitter.worn('rowan',0)}));
@@ -51,7 +53,7 @@ const {boot,talk}=require('./h.js');const {devices}=require('playwright');
  await page.locator('dialog.outfitter section [data-item]',{hasText:'sabre'}).first().locator('button',{hasText:'Remove'}).click();await page.waitForTimeout(300);
  check(await page.evaluate(()=>Outfitter.worn('rowan',0)===-1),'Remove in the Bag takes the sabre off the weapon slot');
  await page.locator('dialog.outfitter section [data-item]',{hasText:'sabre'}).first().locator('button',{hasText:'Equip'}).click();await page.waitForTimeout(300);
- check(await page.evaluate(()=>Outfitter.worn('rowan',0)===0&&Outfitter.worn('rowan',1)===-1),'Equip in the Bag puts it back in the weapon slot only');
+ check(await page.evaluate(()=>Outfitter.worn('rowan',0)===0&&Outfitter.worn('rowan',1)===3),'Equip in the Bag puts it back in the weapon slot only');
  await page.evaluate(()=>document.querySelector('dialog.outfitter')?.close());
  check(!errors.length,'no errors '+errors.join(' | '));
  await browser.close();console.log(fail.length?'FAILED '+fail.length:'all passed');process.exit(fail.length?1:0)})();

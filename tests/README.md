@@ -28,13 +28,14 @@ Screenshots go to `tests/shots/` (not committed).
 | `prologue-layout.js [device,...] [fight,...]` | The same layout checks for every Prologue fight, from the Milljaw to the mastery spar, at the first turn, the Skill menu and the target screen. |
 | `saltmere-unaided.js [device]` | Plays every Saltmere battle on a landscape iPhone with no cheats, clicking the real buttons and following the tips. Every fight should be won. |
 | `field-menu.js` | The Menu button: what it offers at each point in the story (Skills, Party, Techniques, Map, Battle speed, Sound), that each screen returns to it, and that Fast battle speed halves waits in battle only. |
-| `progression.js` | Party levels 1–6, health holding at level 3, every hero's tree (all but one node learnable, tier gates), a skill changing battle damage, learning from the Menu, the victory card (XP, level bar, waits for Continue, no XP on a rematch) and XP for older saves. |
+| `progression.js` | Levels 1–8 from XP and 9–12 from Act II's big wins, health holding at level 3, every hero's six skills (five learnable, tier gates), learning from the Menu, the victory card (XP, level bar, waits for Continue, no XP on a rematch), XP for older saves, and a save from before update 36: level, skills and refunds, and the one-time notice. |
+| `skills-gear.js` | Every skill and every piece of gear does what its text says: single commands in a bare two-foe fight, with the upgrade and without. Fails if a new skill or piece has no check. |
 | `guidance.js` | Help for new players: talk markers over people (and gone after talking), a wider tap area on touch, the bench tip visible on a landscape phone, new commands glowing until used, damage-number tags, and the title's next step. |
 | `battle-readability.js [fights]` | Battle readability on phones, landscape (568×320, 750×342, 844×390) and portrait (320×568, 390×664), for every fight from the Milljaw to the Tide Engine and in every state (first turn and its tip, intent folded and open, Skill, target, Tag, Quell's hook and whistle). Fails if the command bar or the open intent covers a foe, its warning or its health plate; if a label (with an inline ▶ cursor) doesn't fit its button, a button is under 44×44 or outside the bar; if a party card is cut off; or if the short intent line runs past two lines. `GAME_URL` runs it against another build. |
 | `quick-attacks.js` | One press for a routine attack: Attack strikes the lone Milljaw at once (touch, keyboard, fast speed); the Briar Hounds keep the target screen with its preview, ◀ ▶ and Back; the submerged eel still asks first and warns that it bites back. |
 | `local-guidance.js` | The Quest panel and the title's Continue line point the way from where the party stands: after the Milljaw (East Cart Road, and back in Aster), around the mill sluice, after the Salt Flats back gate opens, at the harbour, after Quell, and on saves from older builds. |
 | `counters.js` | Counters and outcomes: the horse's label and the hound going for her warn that she bolts on the next snap, and the victory card says whether she was saved or lost; at Quell's hook the short line names the counter the party still has, his label shows it once set ("Brine ready", "Rowan covering"), and his turn says whether it worked. |
-| `levelup-shortcut.js` | The level-up card after the Briar Hounds offers Spend skill points with a skill to learn now and the next one; Skills returns to the card; Continue without spending keeps the points; a reload while the card is up pays nothing twice. |
+| `levelup-shortcut.js` | The level-up card after the Briar Hounds offers a skill to learn now, View opens Skills on it, and closing returns to the card with the next hero's; Continue without spending keeps the choice for later; a reload while the card is up pays nothing twice. |
 | `panel-anchor.js` | The battle panel holds its place through a whole round (commands, target, action, enemy turn, next commands): its left, right and bottom edges don't move, on desktop, iPad and iPhone 13 in landscape and portrait, in the Milljaw, the Briar Hounds and the toll cutters. |
 | `recruits.js` | Pell and Wenna join in a scene and the join message names their role; their first fight opens with their move (from the bench) and says how to use it again, once only; Brine drags the eel into the open as it resurfaces after its first dive, once; after Quell she joins saying what her line does. |
 | `keepsakes.js` | Each Saltmere side quest (Nessa's order, Ossin's fevers, Linn's sign, the store via Pell or Wenna) and each Drowned Station one (the damp lung, the voice in the pipes, the stores) ends naming its keepsake; Menu › Keepsakes lists them with hints for the rest, older saves included; and the battle effects work (the net catches one knockout a fight, willow bark +6 to Mend, the gull +3 on each hero's first hit, the bell restores half). |
@@ -50,8 +51,8 @@ Each test prints `errors [...]` at the end: anything in it is a page error and a
 `node tests/sim.js` plays all 33 battles in about 30 seconds and shows how much HP the party has left. It presses the
 same buttons a player would, with drawing and waits switched off, and writes `tests/sim-results.json`.
 
-- **Two parties:** `ready` (a cheap three-piece kit, all skill points spent, masteries chosen) and `bare` (no gear or
-  skills), both at the XP the story gives by then.
+- **Two parties:** `ready` (a cheap three-piece kit and every skill the level allows) and `bare` (no gear or skills),
+  both at the XP or level the story gives by then.
 - **Three ways to play:** `attack` (only Attack), `skills` (a skill whenever one is ready, otherwise Attack) and
   `answer` (reads what each enemy shows and responds: Guard, Cover, Gust, Tag and so on, as `decide` spells out).
 - **Reading a result:** `69% r9 -1` is a win in round 9 with 69% of the starting heroes' HP left and one hero down
@@ -64,6 +65,8 @@ Targets for the `ready` party (`TARGET` in the file). A `bare` party that answer
 | Gentle (the mill lane) | 40–100% | 80–100% |
 | Regular | 66% at most | 60–100% |
 | Bosses | loses | 40–95% |
+
+A boss should also punish using skills the moment they're ready: that may leave 70% at most.
 
 If a fight can be won without its trick, change what the trick does before adding HP.
 

@@ -1,5 +1,5 @@
 // The level-up card offers one upgrade directly. After the Briar Hounds take the party to level 2:
-// - "View <upgrade>" opens Skills on that upgrade (Current / After upgrade / Cost), it is learned, and closing Skills
+// - "View <skill>" opens Skills on that skill, saying what it does with an example, it is learned, and closing Skills
 //   returns to the same card, now saying what was learned and offering the next hero's upgrade; Continue then carries
 //   on to the field.
 // - Continue without spending leaves the points for later (the Menu badge shows them).
@@ -20,7 +20,7 @@ const {devices}=require('playwright');const {boot,talk}=require('./h.js');
   check(/can learn .+\. \S/s.test(k.text),'the card names the upgrade and what it does: '+k.text.replace(/\n+/g,' | '));
   await page.locator('#panel .actions button',{hasText:view}).click();await page.waitForTimeout(300);
   const sk=await page.evaluate(()=>({mode,compare:document.querySelector('.skills .sk-compare')?.innerText||''}));
-  check(sk.mode==='skills'&&/Current/.test(sk.compare)&&/After upgrade/.test(sk.compare)&&/Cost/.test(sk.compare),'View opens Skills on that upgrade, with Current, After upgrade and Cost: '+sk.compare.replace(/\n+/g,' | '));
+  check(sk.mode==='skills'&&sk.compare.includes(view.slice(5))&&/Learn /.test(sk.compare)&&/In battle: /.test(sk.compare),'View opens Skills on that skill, with what it does and an example: '+sk.compare.replace(/\n+/g,' | '));
   await page.locator('.skills .sk-learn').click();await page.waitForTimeout(150);
   const learned=await page.evaluate(()=>Object.values(state.skills).flat());
   check(learned.length===1,'a skill is learned: '+learned);

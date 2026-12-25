@@ -701,7 +701,7 @@ async function drownFoeTurn(c,f,lines){
  if(p.act==='latch'){
   const t=p.t,H=c.heroes[t],covering=coversSlot(c,t);
   if(!H||H.hp<=0)return true;
-  if(c.guards[t]&&!covering){Focus.block(c,lines);await drownFoeStrike(c,f,t,p,null,true);lines.push(cap(f.the)+' lunges at '+H.name+' but can’t get a grip on a raised guard.');return true}
+  if(c.guards[t]&&!covering){Focus.block(c,lines);Skills.blocked(c,t,lines);await drownFoeStrike(c,f,t,p,null,true);lines.push(cap(f.the)+' lunges at '+H.name+' but can’t get a grip on a raised guard.');return true}
   await foeAttack(c,f,lines);
   const V=covering?c.heroes.find(h=>h.id==='rowan'):H;
   if(f.hp>0&&V?.hp>0&&!c.foes.some(g=>g.hp>0&&g.latch===V.id)){f.latch=V.id;f.held=0;lines.push(cap(f.the)+' latches onto '+V.name+'.'+(c.bench?.some(b=>b.hp>0)?' Tag '+V.name+' out to shake it off.':''))}
@@ -752,10 +752,10 @@ async function drownFoeTurn(c,f,lines){
    const H=c.heroes[i];let d=p.dmg*(H.soaked?2:1);const notes=[];
    if(H.soaked)notes.push('soaked');
    if(H.prep){d=Math.max(0,d-4);H.prep=0;notes.push('ready')}
-   if(c.guards[i]&&d>0)Focus.block(c,lines);
-   if(c.guards[i]||H.cartShield){d=Math.ceil(d/2);notes.push('guarded')}
+   if(c.guards[i]&&d>0){Focus.block(c,lines);Skills.blocked(c,i,after)}
+   if(c.guards[i]||H.cartShield){d=Math.ceil(d/(c.guards[i]?Outfitter.guardShare(H.id):2));notes.push('guarded')}
    H.cartShield=false;
-   const tough=perk(H.id,'tough')+Outfitter.effects(H.id).tough;if(tough&&d>0)d=Math.max(1,d-tough);
+   const tough=Outfitter.tough(H.id);if(tough&&d>0)d=Math.max(1,d-tough);
    const caught=takeHit(c,H,d);numberAt(i,'−'+d);spark(i,'#e8f1ef','hit');
    parts.push(H.name+' '+d+(notes.length?' ('+notes.join(', ')+')':'')+(caught?' (Nessa’s net: 1 HP)':''));
    if(!H.hp){const u=document.getElementById('unit-'+i);if(u)u.style.opacity='.32';after.push(H.name+' falls.')}

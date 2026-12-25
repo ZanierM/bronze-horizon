@@ -553,7 +553,7 @@ questToggle.addEventListener('click',()=>{if(mode==='field'){field.goalStart=nul
 function controlsHint(){
  showObjective(field.showGoal!==false);
  positionFieldPrompt(field);
- if(pendingLevelUp!==null)levelUp(pendingLevelUp);
+ if(state.v?.trimNote)trimNotice();else if(pendingLevelUp!==null)levelUp(pendingLevelUp);
  const tip=matchMedia('(pointer:coarse)').matches?'Tap to walk or drag to steer':'Move with arrows or WASD · E to interact';
  hint.textContent=tip;if(state.joined||field.area!=='village')return;const t=document.createElement('small');t.className='controls-hint';t.textContent=tip;panel.append(t)
 }
@@ -1312,7 +1312,7 @@ function campTalk(){const seen=state.talks??=[];const ready=k=>!TALKS[k][2]||TAL
  const inn=typeof ACT1!=='undefined'&&REGIONS.includes(field?.area),mess=field?.area==='dGallery';
  say(TALKS[k][1],()=>{if(!seen.includes(k))seen.push(k);save();campMenu(i<0?(mess?'Everyone has talked. The lamps hiss over the long table.':inn?'Everyone has talked. The inn fire crackles.':'Everyone has talked. The fire crackles.'):TALKS[k][0]+(mess?' talked over supper at the Keepers’ Mess.':inn?' talked over supper at the inn.':' talked by the fire.'))})}
 function sentinelTrialMenu(){
- const reward=state.xpGot.includes('sentinelTrial')?'Mastered · Replay for practice.':'First win earns 60 XP.';
+ const reward=state.xpGot.includes('sentinelTrial')?'Mastered · Replay for practice.':'First win: '+xpNote(60)+'2 marks.';
  controls('Camp · Mastery','Sentinel · The double beat',
   'The Sentinel has 240 HP. Guard the two strikes, then use Mara’s hammer and Ilyan’s Gust to break the sweep. '+reward,
   [['Begin trial',()=>startSentinelTrial()],['Back',campMastery]]);
@@ -1320,8 +1320,7 @@ function sentinelTrialMenu(){
 function campMastery(){
  mode='camp';
  controls('Camp · Mastery','Mastery spars','<strong>Road wolf</strong> · '+(state.steady?'Steady Hands earned':'Win Steady Hands')+
-  (state.bossWon?'<br><strong>Sentinel</strong> · '+(state.xpGot?.includes('sentinelTrial')?'Practice only':'60 XP on first win'):'')+
-  '<br>Boss trials · Skills → Mastery → Trials',
+  (state.bossWon?'<br><strong>Sentinel</strong> · '+(state.xpGot?.includes('sentinelTrial')?'Practice only':xpNote(60)+'2 marks on first win'):''),
  [['Road wolf',wolfSpar],...(state.bossWon?[['Sentinel',sentinelTrialMenu]]:[]),['Back',campMenu]])
 }
 function wolfSpar(){controls('Camp · Mastery','Road wolf',(state.steady?'Already mastered. ':'')+'The road wolf is back, angrier: 130 HP and a frenzy that makes everyone bleed. Win for Steady Hands: every hero’s skill recharges a turn faster.',[['Spar',()=>startRoad('wolf',false,true)],['Back',campMastery]])}

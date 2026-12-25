@@ -21,7 +21,7 @@ const Hunts=(()=>{
   ['socket','Old Socket','steel',275,'drown-vaults-low','drowned.lampreys','Clear the lampreys',6,
    'Someone sealed the repair crew below the tide line. One wrench is still turning.',
    'Interrupt repairs with Gust or Harpoon. He carries two spare plates.',
-   'Ratchet pin',6,0,'Guard heals 4 HP','vest'],
+   'Ratchet pin',6,0,'The first Guard while hurt heals 4 HP','ratchet'],
   ['jaw','Lockjaw','forge',422,'drown-pipes-low','drowned.engine','Stop the Tide Engine',7,
    'The lock keeper built a mouth wide enough to swallow a stolen skiff.',
    'Tag the marked hero out to make the jaws miss, or Guard to jam them. The tail strikes harder below half.',
@@ -68,7 +68,7 @@ const Hunts=(()=>{
    }
    q('article').innerHTML='<div class="hunt-scene"><img alt="'+x.name+'" src="'+art[x.key]+'"></div><div><small>Lv '+x.lv+' · '+affName(x.aff)+' · '+x.hp+' HP</small><h3>'+x.name+'</h3><p>'+x.lore+'</p><p>'+x.note+'</p><strong>'+x.relic+'</strong> · '+x.effect+'</div>';
    q('article').scrollTop=0;q('.hunt-scene').style.backgroundImage='url("'+art[background(x)]+'")';
-   q('footer span').textContent=lock||(won?'Cleared · No repeat rewards':'First win · '+x.xp+' XP · 2 marks · Relic');
+   q('footer span').textContent=lock||(won?'Cleared · No repeat rewards':'First win · '+xpNote(x.xp)+'2 marks · Relic');
    const go=q('footer button');go.disabled=!!lock;go.textContent=lock?'Locked':won?'Rematch':'Hunt';
    go.onclick=()=>{if(!locked(x)){box.close();startBattle('hunt',{kind:x.id,area:field.area})}}
   }

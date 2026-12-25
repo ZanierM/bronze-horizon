@@ -1,8 +1,10 @@
 // Levels, skill trees and the victory card. Usage: node tests/progression.js
-// - Party levels 1–12 at 0 / 100 / 260 / 520 / 760 / 1150 / 1600 / 2150 / 2325 … 2850 XP (12 is the cap since Mastery);
-//   health stops growing at level 3.
-// - Every hero has a tree and can learn all but one node; second tiers need party level 5 and the tier before.
-// - Learned skills change battles (Gust's damage), and can be learned from the Menu's Skills screen.
+// - Party levels 1–8 at 0 / 100 / 260 / 520 / 760 / 1150 / 1600 / 2150 XP. XP alone never passes 8: levels 9–12 are one
+//   each from Act II's big wins. Health stops growing at level 3.
+// - Every hero has six skills and learns one at each even level, five in all; tiers open at levels 2, 4 and 6 and need
+//   the tier before. (tests/skills-gear.js checks what each skill does.)
+// - Skills can be learned from the Menu's Skills screen.
+// - A save from before update 36 keeps its level and the skills that still exist, gets its marks back and is told once.
 // - Winning shows the victory card with the XP earned and the level bar, and waits for Continue.
 // - Saves that won fights before they paid XP get that XP once.
 const {boot}=require('./h.js');const {devices}=require('playwright');
@@ -11,22 +13,19 @@ const {boot}=require('./h.js');const {devices}=require('playwright');
  const ev=f=>page.evaluate(f);
 
  const levels=await ev(()=>[0,99,100,259,260,519,520,759,760,1149,1150,1599,1600,2149,2150,2324,2325,2849,2850,5000].map(x=>{state.xp=x;return level()}));
- check(JSON.stringify(levels)==='[1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,11,12,12]','levels by XP: '+levels.join(','));
+ check(JSON.stringify(levels)==='[1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,8,8,8,8]','levels by XP: '+levels.join(','));
+ const wins=await ev(()=>{const got=state.xpGot;state.xpGot=[];state.xp=1700;const out=[level()];for(const [id] of MILESTONES){state.xpGot.push(id);out.push(level()+' '+nextLevel())}state.xpGot=got;return out});
+ check(wins.join('|')==='7|9 Next: beat Surveyor Ansel|10 Next: stop the haulage winch|11 Next: answer every name in Glasswind|12 Highest level','levels 9–12 come from the big wins: '+wins.join(' | '));
 
  await ev(()=>{Object.assign(state,{joined:true,complete:true,mage:true,tessa:true,ch2:true,ch3:true,xp:260,party:['rowan','mara','tessa']});for(const h in state.skills)state.skills[h]=[]});
  const hp3=await ev(()=>{startEncounterNow(true,false);return combat.heroes.map(h=>h.max)});
  const hp6=await ev(()=>{state.xp=1150;startEncounterNow(true,false);return combat.heroes.map(h=>h.max)});
  check(JSON.stringify(hp3)===JSON.stringify(hp6),'health at level 6 is the same as at level 3: '+hp6.join(','));
 
- const legacy=await ev(()=>{state.xp=2150;migrateSave();return Object.keys(TREE).map(id=>[points(id),TREE[id].paths.filter(p=>p.tiers.at(-1).lv===7).length])});
- check(legacy.length===7&&legacy.every(([p,n])=>n===2&&(p===5||p===7)),'all seven heroes have two capstones and their points on an old save');
- const pts=await ev(()=>({rowan:points('rowan'),ilyan:points('ilyan'),tessa:points('tessa'),sizeR:treeSize('rowan'),sizeI:treeSize('ilyan')}));
- check(pts.rowan===pts.sizeR-1&&pts.ilyan===pts.sizeI-1&&pts.tessa===pts.sizeI-1,'at level 8 each hero can learn all but one node: '+JSON.stringify(pts));
- const gate=await ev(()=>{const T=TREE.ilyan,p=T.paths[0];state.xp=760;const a=nodeState('ilyan',1,p.tiers[1],p)[1];state.skills.ilyan=['Cutting Wind'];const b=nodeState('ilyan',1,p.tiers[1],p)[0];state.xp=520;const c=nodeState('ilyan',1,p.tiers[1],p)[1];state.skills.ilyan=[];return [a,b,c]});
- check(/Learn Cutting Wind first/.test(gate[0])&&gate[1]==='open'&&/level 5/.test(gate[2]),'Tempest needs Cutting Wind and party level 5: '+gate.join(' / '));
-
- const gust=await ev(()=>{state.xp=760;state.skills.ilyan=[];startEncounterNow(true,false);const c=combat,i=c.heroes.findIndex(h=>h.id==='ilyan'),f=c.foes[0];c.loose=true;const before=heroDamage(c,c.heroes[i],'skill',f).dmg;state.skills.ilyan=['Cutting Wind'];const r=heroDamage(c,c.heroes[i],'skill',f);state.skills.ilyan=[];return [before,r.dmg,r.bonus.join(', ')]});
- check(gust[1]-gust[0]>=5&&/Cutting Wind/.test(gust[2]),'Cutting Wind adds to Gust: '+gust[0]+' → '+gust[1]+' ('+gust[2]+')');
+ const slots=await ev(()=>Object.keys(TREE).map(id=>[treeSize(id),...[1,2,4,6,8,10,12].map(L=>{state.xp=0;state.v.level=L;const n=points(id);delete state.v.level;return n})]));
+ check(slots.length===7&&slots.every(r=>r.join()==='6,0,1,2,3,4,5,5'),'all seven heroes have six skills and learn five, one at each even level: '+JSON.stringify(slots[0]));
+ const gate=await ev(()=>{const T=TREE.ilyan,p=T.paths[0];state.skills.ilyan=[];const at=(L,had)=>{state.v.level=L;state.skills.ilyan=had;const r=nodeState('ilyan',1,p.tiers[1],p);delete state.v.level;state.skills.ilyan=[];return r[0]==='open'?'open':r[1]};state.xp=0;return [at(4,[]),at(4,['Cutting Wind']),at(3,['Cutting Wind'])]});
+ check(/Learn Cutting Wind first/.test(gate[0])&&gate[1]==='open'&&/level 4/.test(gate[2]),'Tempest needs Cutting Wind and party level 4: '+gate.join(' / '));
 
  // Learn a skill from the Menu.
  await ev(()=>{state.xp=520;state.skills.ilyan=[];openField('village',40);updateSkillBadge()});await page.waitForTimeout(1200);
@@ -56,6 +55,24 @@ const {boot}=require('./h.js');const {devices}=require('playwright');
  // An older save that won the Sentinel and Harrow before they paid XP.
  const old=await ev(()=>{state={...fresh(),joined:true,complete:true,mage:true,warden:true,bossWon:true,ch3:true,wolfDown:true,harrowWon:true,xp:470,xpGot:['milljaw'],v:{migrated:1}};migrateSave();const a=state.xp;migrateSave();return [a,state.xp]});
  check(old[0]===470+40+100+40+120&&old[1]===old[0],'old saves get XP for fights they already won, once: '+old.join(' → '));
+
+ // Saves from before update 36, when there were mastery paths, a forge, crafting and levels to 12 by XP.
+ const trim=await ev(()=>{
+  const got=Array.from({length:60},(_,i)=>'x'+i),skills={rowan:['Riposte','Iron Will','Rebuke','Brace','Second Wind','Bulwark','Shield of the Road'],mara:['Forge Weight']};
+  state={...fresh(),joined:true,mage:true,tessa:true,xp:2700,xpGot:got,v:{migrated:1},skills,mastery:{rowan:{0:1,1:0}},barter:[2,1,0],smithed:1,kit:{rowan:{stock:{0:2,16:1,6:1},worn:{0:0,1:16,2:6}},mara:{stock:{25:2},worn:{0:25}}}};
+  migrateSave();const once={level:level(),rowan:state.skills.rowan,mara:state.skills.mara,free:points('mara'),marks:Outfitter.balance(),note:state.v.trimNote,worn:[0,1,2].map(s=>Outfitter.worn('rowan',s))};
+  delete state.v.trimNote;migrateSave();once.again=state.v.trimNote;
+  // Poorer than the new prices: the purse is topped up to zero, never below.
+  state={...fresh(),joined:true,xp:300,xpGot:['a'],v:{migrated:1},kit:{rowan:{stock:{4:1,0:1},worn:{1:4,0:0}}}};migrateSave();once.poor=Outfitter.balance();
+  state=fresh();migrateSave();once.fresh=state.v.trimNote;return once});
+ check(trim.level===11&&trim.rowan.join()==='Riposte,Rebuke,Brace,Second Wind,Bulwark'&&!trim.mara.length&&trim.free===5,'an old save keeps its level and the skills that still exist: '+JSON.stringify(trim));
+ check(trim.marks===12+120-6-4-14&&trim.worn.join()==='0,-1,6','forged, crafted and retired gear is refunded in full: '+trim.marks+' marks');
+ check(trim.note===1&&!trim.again&&!trim.fresh&&trim.poor===0,'it is told once, a new game never is, and nobody ends up in debt');
+ await ev(()=>{state={...fresh(),joined:true,xp:600,mastery:{rowan:{0:1}},v:{migrated:1,intro:1}};migrateSave();openField('village',40)});
+ await page.waitForSelector('dialog.restart[open]',{timeout:15000});
+ check(/simpler now/.test(await page.locator('dialog.restart').innerText()),'the notice shows in the field');
+ await page.locator('dialog.restart button',{hasText:'Choose skills'}).click();await page.waitForSelector('.skills .sk-node',{timeout:5000});
+ check(true,'and opens Skills');
 
  console.log('errors',errors);await browser.close();process.exit(fail.length||errors.length?1:0);
 })();

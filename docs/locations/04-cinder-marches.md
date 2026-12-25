@@ -184,7 +184,7 @@ the marsh river behind Aster. A rumour points to the Mirewood.
 
 ## Heroes and rewards
 
-Level stays capped at 12. Four techniques, each learned in the story:
+The level cap stays at 12, and every save that finishes Glasswind reaches it, so this region gives no levels. Four techniques, each learned in the story:
 
 | Hero | Technique† | Learned from |
 |---|---|---|

@@ -4,7 +4,7 @@
 //   ONLY='Quell|Harrow' node tests/sim.js                 fights whose name matches the pattern
 //   CHECK=1 node tests/sim.js                             exit 1 if a fight misses its target (below)
 //   PARTIES=1 ONLY='Quell' node tests/sim.js              every legal opening four, both recruits, answering only
-// Parties:  ready  the cheapest three-piece kit, every skill point spent and the masteries open at that level
+// Parties:  ready  the cheapest three-piece kit and every skill that level allows, learned in the order listed
 //           bare   no gear and no skills
 // Ways to play:
 //   attack  only Attack, always at the first foe standing
@@ -21,7 +21,7 @@ const road=`state.party=["rowan","mara","tessa"];`;
 const salt=(kind,pell=true)=>four+`Object.assign(state.saltmere,{arrived:true,pellShown:true${pell?',recruit:"pell",brineMet:true':''}});startBattleNow("saltmere",{kind:"${kind}",practice:true})`;
 const drown=(kind,choice='grain')=>four+`state.choice="${choice}";Object.assign(state.saltmere,{arrived:true,pellShown:true,wennaShown:true,recruit:"${choice==='grain'?'pell':'wenna'}",brineMet:true,brine:true,quell:true,done:true});state.drowned={arrived:true,tide:"low"};startBattleNow("drowned",{kind:"${kind}",practice:true})`;
 const late=(key,kind)=>four+`state.saltmere={arrived:1,brine:1,recruit:"pell",done:1};state.drowned={arrived:1,done:1};state.concord={arrived:1,${key==='concord'?'metHale:1':'done:1,choice:"open"'}};state.frostbell={arrived:1,kit:1};state.glasswind={arrived:1};startBattleNow("${key}",{kind:"${kind}"${key==='concord'?',practice:true':''}})`;
-// name, XP on arrival, how to start it, and its tier: gentle (Attack is meant to win), regular or boss.
+// name, XP on arrival (or [XP, level] once levels come from big wins), how to start it, and its tier: gentle (Attack is meant to win), regular or boss.
 const FIGHTS=[
  ['Milljaw',80,'startValeNow("milljaw")','gentle'],['Towpath Reedhorn',150,'startValeNow("patrol")','gentle'],
  ['Briar Hounds',150,'startValeNow("hounds")','gentle'],['Gate Beetle',280,'startValeNow("gate")','gentle'],
@@ -37,10 +37,11 @@ const FIGHTS=[
  ...[['stairward','Stair wardens'],['slag','Slag hounds'],['compact','Compact clerk'],['chimes','Chime drones'],['towerward','Tower wardens']].map(([k,n])=>[n,1600,late('concord',k),'regular']),
  ['Gate Bell',1600,late('concord','gatebell'),'boss'],
  ...[['cairn','Cairn ram'],['winch','Winch patrol'],['echoes','Echo jays'],['drift','Drift Hart']].map(([k,n])=>[n,2150,late('frost',k),'regular']),
- ['Counterweight',2150,late('frost','weight'),'boss'],['Surveyor Ansel',2150,late('frost','surveyor'),'boss'],
- ['Haulage winch',2325,late('glass','haulage'),'boss']];
-// Where each tier should land. Shares are the ready party's HP left; a loss counts as 0.
-const TARGET={gentle:{attack:[.4,1],answer:[.8,1]},regular:{attack:[0,.66],answer:[.6,1]},boss:{attack:[0,0],answer:[.4,.95]}};
+ ['Counterweight',2150,late('frost','weight'),'boss'],['Surveyor Ansel',[2150,9],late('frost','surveyor'),'boss'],
+ ['Haulage winch',[2150,10],late('glass','haulage'),'boss']];
+// Where each tier should land. Shares are the ready party's HP left; a loss counts as 0. A boss should also punish a
+// skill spent the moment it's ready.
+const TARGET={gentle:{attack:[.4,1],answer:[.8,1]},regular:{attack:[0,.66],answer:[.6,1]},boss:{attack:[0,0],skills:[0,.7],answer:[.4,.95]}};
 if(process.env.PARTIES){
  const base=FIGHTS.filter(f=>/saltmere|drowned|concord|frost|glass/.test(f[2])&&(!ONLY||new RegExp(ONLY,'i').test(f[0])));FIGHTS.length=0;
  for(const [name,xp,start,tier] of base)for(const [recruit,choice] of [['pell','grain'],['wenna','family']]){
@@ -59,11 +60,10 @@ for(const f of FIGHTS)if(process.env.PARTIES||!ONLY||new RegExp(ONLY,'i').test(f
 
 // Runs in the page: plays one fight to its end by pressing the buttons a player would.
 async function playFight({xp,start,party,play,trace}){
- state=fresh();migrateSave();state.xp=xp;state.party=['rowan','mara','ilyan'];
+ state=fresh();migrateSave();state.xp=[xp].flat()[0];state.v.level=[xp].flat()[1];state.party=['rowan','mara','ilyan'];
  if(party==='ready')for(const h of Object.keys(TREE)){
-  state.skills[h]=[];for(const p of TREE[h].paths)for(const n of p.tiers)if(points(h)>0&&level()>=n.lv)state.skills[h].push(n.name);
+  state.skills[h]=[];for(const p of TREE[h].paths)p.tiers.forEach((n,i)=>{if(nodeState(h,i,n,p)[0]==='open')state.skills[h].push(n.name)});
   (state.kit??={})[h]={stock:{0:1,3:1,6:1},worn:{0:0,1:3,2:6}};
-  if(level()>=3){(state.mastery??={})[h]={0:0};if(level()>=9)state.mastery[h][1]=0}
  }
  eval(start);const c=combat,log=[];let logged=0;const down=new Set();const start4=c.heroes.reduce((s,h)=>s+h.max,0);
  const wait=()=>new Promise(r=>setTimeout(r,0));
@@ -118,7 +118,7 @@ async function playFight({xp,start,party,play,trace}){
   for(const f of new Set(runs.map(r=>r.f))){const R=(p,k)=>results.get(f[0]+p+k),T=TARGET[f[3]];
    console.log(f[0].padEnd(22),f[3].padEnd(9),' ',['ready','bare'].map(p=>['attack','skills','answer'].map(k=>show(R(p,k)).padEnd(11)).join('')).join('   '));
    rows.push({name:f[0],tier:f[3],...Object.fromEntries(['ready','bare'].map(p=>[p,Object.fromEntries(['attack','skills','answer'].map(k=>{const {log,...r}=R(p,k);return [k,r]}))]))});
-   for(const k of ['attack','answer']){const h=R('ready',k).hp,[lo,hi]=T[k];if(h<lo-.005||h>hi+.005)misses.push(f[0]+': '+k+' leaves '+Math.round(h*100)+'%, target '+Math.round(lo*100)+'–'+Math.round(hi*100)+'%')}
+   for(const k of Object.keys(T)){const h=R('ready',k).hp,[lo,hi]=T[k];if(h<lo-.005||h>hi+.005)misses.push(f[0]+': '+k+' leaves '+Math.round(h*100)+'%, target '+Math.round(lo*100)+'–'+Math.round(hi*100)+'%')}
    if(!R('bare','answer').won)misses.push(f[0]+': a bare party that answers should win');
    if(TRACE)for(const p of ['ready','bare'])for(const k of ['attack','skills','answer'])if(new RegExp(TRACE).test(p+' '+k))console.log('--- '+p+' '+k+'\n'+R(p,k).log.join('\n'))
   }

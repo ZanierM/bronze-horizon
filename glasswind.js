@@ -15,8 +15,9 @@ const Glass=(()=>{
  }
  const back=()=>backToField(),chat=lines=>()=>cityLines(lines,back);
  function finish(key,msg,xp=0){
+  const note=xp?' · '+xpNote(xp)+'2 marks':'';
   if(xp)award('glass/'+key,xp,msg,false);
-  commit({[key]:true});openField(field.area,null,msg+(xp?' · +'+xp+' XP':''))
+  commit({[key]:true});openField(field.area,null,msg+note)
  }
  function depart(){
   persistField();
