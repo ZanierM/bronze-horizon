@@ -84,7 +84,7 @@ const Records=(()=>{
    ['Still water','Stop the Tide Engine.',state.drowned?.engine],
    ['The last watch','Defeat Hale and the Gate Bell.',state.concord?.hale],
    ['Made to measure','Equip a piece of gear.',state.fitted],
-   ['Under the hammer','Temper an item at the forge.',state.smithed],
+   ['Kitted out','Give one hero a weapon, an armour and an accessory.',state.smithed||Object.keys(state.kit||{}).some(h=>Outfitter.slots.every((_,s)=>Outfitter.worn(h,s)>=0))],
    ['A good eye','Find your first secret.',finds,1],
    ['Off the road','Find every hidden treasure.',finds,15],
    ['Two old roads','Defeat both hidden guardians.',Number(!!has('trail/village/58'))+Number(!!has('trail/grain/73')),2],

@@ -26,7 +26,7 @@ function testPlayer(){
   if(k==='hounds'){const at=foes.find(f=>f.plan.act==='horse');if(id==='mara'&&at&&!c.horse.bolted)return A(at,5)}
   if(k==='wolf'&&c.vale&&f0.plan.act==='pounce'&&strain(c))return {first:'Kick',pri:6};
   if(c.key==='gate'&&f0.plan.act==='sweep'){if(id==='mara'&&r)return S(f0,6);if(id==='ilyan'&&r&&c.loose)return S(f0,5)}
-  if(c.road==='harrow'&&id==='mara'&&r&&f0.shell)return S(f0,6);
+  if(c.road==='harrow'&&id==='mara'&&r)return f0.shell?S(f0,6):A(f0);
   if(k==='gulls'&&gullsFlocking(c))return {first:'Sweep',pri:6};
   if(k==='eel'&&f0.submerged)return G();
   if(k==='crabs'){const shut=foes.find(f=>f.plan?.act==='shelter'&&f.shell)||foes.find(f=>f.shell),open=foes.find(f=>!f.shell);if(id==='mara'&&r&&shut)return S(shut,6);if(open&&!coming.length)return HITS.includes(id)&&r?S(open):A(open)}

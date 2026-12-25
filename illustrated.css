@@ -553,6 +553,7 @@ html body .frame #panel.victory-card{left:50%!important;right:auto!important;top
 #panel.victory-card .vc-xp{color:#ffd25e;font-size:1.15em}
 #panel.victory-card .vc-level{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:8px 0 0;font:bold 12px/1.2 monospace;letter-spacing:.04em;color:#ecca86;text-transform:uppercase}
 #panel.victory-card .vc-level i{display:block;height:8px;border-radius:4px;background:#2b2440;box-shadow:inset 0 0 0 1px #8f744c;overflow:hidden}
+#panel.victory-card .vc-level i.none{visibility:hidden}
 #panel.victory-card .vc-level u{display:block;height:100%;background:linear-gradient(90deg,#d9a441,#ffd25e);animation:vc-fill .9s ease-out both}
 @keyframes vc-fill{from{width:0}}
 @media(prefers-reduced-motion:reduce){#panel.victory-card .vc-level u{animation:none}}
@@ -1032,12 +1033,6 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
 .skills .sk-compare{padding:7px 9px;border-color:#ecca8688}
 .sk-compare-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
 .sk-compare h2{margin:0;font:700 1.15em Georgia,serif;color:#ffdf90}
-.sk-compare dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.72fr);gap:8px;margin:0}
-.sk-compare dl>div+div{padding-left:8px;border-left:1px solid #ecca8655}
-.sk-compare dt{color:#ffdf90;font-weight:700;font-size:.92em}
-.sk-compare dd{margin:2px 0 0;font-size:.95em;line-height:1.25}
-.sk-compare dd small{display:block;margin-top:4px;color:#eec29f;font-size:.88em}
-.skills .sk-example{min-height:0}
 .frame:has(#panel:not([data-kind=field])) .levelup,.frame:has(.skills) .levelup{visibility:hidden}
 .levelup button{
  pointer-events:auto;min-height:44px;margin-top:6px;padding:5px 12px;cursor:pointer;
@@ -1370,8 +1365,6 @@ html body .frame .quiet-battle-hud~#panel[data-kind=turn] .turn-intent[open]>p{m
  #panel.victory-card .vc-level i{grid-row:2;grid-column:1/-1;height:6px}
  #panel.victory-card .vc-level span:last-child{text-align:right}
  #panel.victory-card .vc-up{line-height:1.22;margin-top:5px}
- .skills .sk-compare dd,.skills .sk-compare dt{overflow-wrap:anywhere}
- .skills .sk-compare dl{grid-template-columns:1fr 1.2fr 1fr}
 }
 
 #panel.opening-menu .save-summary .road-recap,.road-book button{

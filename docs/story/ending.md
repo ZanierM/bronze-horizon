@@ -217,7 +217,7 @@ Levels stop at 12 and stay there. New regions give **techniques** and **keepsake
 - **Wren** joins at the party's level. Forge, which only Mara has now. Skill: **Chalk Mark** (the next two heroes to hit
   the marked foe act a beat faster: their skills recharge a turn). Tag-in: **Three Taps** (clears one status from
   everyone). The bench grows from two to three.
-- After the ending, a rematch with Voss and with the Quiet under *Trials*.
+- After the ending, a rematch with Voss and with the Quiet at camp, beside the mastery spars.
 
 ## Build order
 

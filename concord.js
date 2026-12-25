@@ -43,16 +43,6 @@ const cityTech={
 };
 for(const [id,[name,desc]] of Object.entries(cityTech))TECH[id][name]=desc;
 const techOptions=h=>Object.keys(TECH[h]).filter(key=>key!==cityTech[h]?.[0]||state.tech?.earned?.[h]);
-const caps={
- rowan:[['Shield of the Road','Cover intercepts one hit.','Cover protects the first ally intercepted for the entire round.'],['Second Wind','A riposte damages the attacker.','A riposte also restores 8 HP to the ally covered.']],
- mara:[['Shatter','Her skill breaks a gear or governor.','It also shatters the clapper and adds 10 damage against bronze.'],['Concussion','A dazed foe deals less damage.','A hammer skill also cancels its wind-up.']],
- ilyan:[['Squall','Gust hits one target.','Every other foe takes half the damage.'],['Tailwind','Gust leaves the next ally at normal strength.','The next ally to attack this round hits for 6 more.']],
- tessa:[['Second Chance','A fallen ally needs a poultice.','Once per fight Mend revives a fallen ally with at least a third of their health.'],['Inoculate','Prepare protects against one hit.','Prepare protects against two hits.']],
- brine:[['Reel In','The harpoon interrupts a wind-up.','Each foe also loses its next action the first time it is harpooned.'],['Anchor','Brine can lose her footing.','Brine resists knockdown, pinning and soaking.']],
- pell:[['Landslide','A grain sack hits one foe.','A grain sack also hits every other foe in the front row.'],['Iron Axle','Cart Shield halves the next hit.','It also blocks statuses carried by that hit.']],
- wenna:[['Open Wound','A foe can recover from exposure.','Knife exposure lasts to the end of battle.'],['Quay Call','Rally strengthens the next hit.','Rally also restores 6 HP to every recipient.']]
-};
-for(const [hero,nodes] of Object.entries(caps))nodes.forEach(([name,before,after],i)=>TREE[hero].paths[i].tiers.push({name,before,after,lv:7,text:after,ex:after}));
 const anchoredHero=h=>h.id==='brine'&&hasSkill('brine','Anchor');
 const CITY_KEEPS=[
  ['burns','salve','The blackened salve tin','Tessa can equip Burn Salve.'],
@@ -291,7 +281,7 @@ const cityFights={
 const cityEnemies={
  bellward:['Bell warden','steel',68,24],slag:['Slag hound','forge',78,20],clerk:['Compact clerk','steel',72,24],
  low1:['First low','forge',50,15],low2:['Second low','forge',50,16],high:['High chime','forge',54,14],
- hale:['Provost Hale','steel',92,29],bell:['Gate Bell','forge',250,38],clapper:['Clapper','forge',31,10]
+ hale:['Provost Hale','steel',92,29],bell:['Gate Bell','forge',240,38],clapper:['Clapper','forge',31,10]
 };
 for(const id of [...Object.keys(cityEnemies).filter(k=>k!=='clapper'),'cooled']){
  const key='city-'+id;FRAMESETS[key]={n:3,top:.02};FRAME_OF[key]=key;
@@ -470,24 +460,13 @@ function courierTarget(c){
  }]]:[]);
  controls('Courier’s Mark','Who needs cover?','Once this fight. The current hero keeps their action.',[...choices,['Back',()=>{c.step='cmd';renderBattle()}]]);
 }
-function applyCapstoneHit(c,H,f,dmg,lines){
- if(H.id==='mara'){
-  if(techOf('mara')==='Temper')f.brittle=true;
-  if(f.plan?.windup&&hasSkill('mara','Concussion')){interrupt(f);lines.push('Concussion breaks the wind-up.')}
- }
- if(H.id==='ilyan'&&hasSkill('ilyan','Tailwind'))c.tailwind=H.id;
+// What the techniques learned in Concord do as they land. Learned skills are in skills.js.
+function techniqueHit(c,H,f,lines){
+ if(H.id==='mara'&&techOf('mara')==='Temper')f.brittle=true;
  if(H.id==='brine'){
-  if(hasSkill('brine','Reel In')&&!f.reeled){f.reeled=f.stunned=true;lines.push(f.short+' loses its next turn.')}
   if(techOf('brine')==='Sea Gate'){const row=f.row||(f.x<74?'front':'back');for(const other of visibleFoes(c)){
    if(other.anchored||(other.row||(other.x<74?'front':'back'))!==row)continue;
    other.row='back';other.x=Math.min(94,other.x+5);const el=document.getElementById('unit-'+other.uid);el.style.left=other.x+'%';
   }lines.push('The line pushes back the row.')}
- }
- if(H.id==='wenna'&&hasSkill('wenna','Open Wound'))f.openWound=true;
- const gust=H.id==='ilyan'&&hasSkill('ilyan','Squall');
- const sacks=H.id==='pell'&&hasSkill('pell','Landslide');
- if(gust||sacks)for(const other of visibleFoes(c)){
-  if(other===f||sacks&&(other.row==='back'||(!other.row&&other.x>74)))continue;
-  const n=gust?Math.ceil(dmg/2):dmg;other.hp=other.show=Math.max(0,other.hp-n);numberAt(other.uid,'−'+n);if(!other.hp)foeDown(other);
  }
 }

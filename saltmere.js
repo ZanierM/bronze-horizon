@@ -7,31 +7,7 @@ const saltHero = (id, name, hp, atk, role, techniques) => {
  AFF[id] = 'steel';
  TECH[id] = techniques;
  const [skill, desc] = Object.entries(techniques)[0];
- TREE[id] = {base:[skill,desc],paths:SALT_TREES[id]};
-};
-// The coast heroes' skill trees: two branches each, the second tier at party level 5.
-const SALT_TREES={
- brine:[
-  {path:'Harpoon',tiers:[
-   {name:'Long Line',lv:3,perk:{skill:5},text:'Brine’s harpoon deals +5.',ex:'Harpoon hits for 21 instead of 16.'},
-   {name:'Quick Reel',lv:5,perk:{cd:1},text:'Brine’s harpoon recharges a turn faster.',ex:'The harpoon is ready one turn after use instead of two.'}]},
-  {path:'Seamanship',tiers:[
-   {name:'Sea Legs',lv:3,perk:{tough:4},text:'Brine takes 4 less damage from every hit.',ex:'A cutter’s 8-damage cutlass costs her 4.'},
-   {name:'Boarding Hook',lv:5,perk:{attack:5},text:'Brine’s Attack deals +5.',ex:'A plain attack hits for 17 instead of 12.'}]}],
- pell:[
-  {path:'Haul',tiers:[
-   {name:'Strong Back',lv:3,perk:{attack:4},text:'Pell’s Attack deals +4.',ex:'A plain attack hits for 14 instead of 10.'},
-   {name:'Heavy Sack',lv:5,perk:{skill:6},text:'Grain Sack deals +6.',ex:'Grain Sack hits for 20 instead of 14.'}]},
-  {path:'Carter',tiers:[
-   {name:'Thick Coat',lv:3,perk:{tough:4},text:'Pell takes 4 less damage from every hit.',ex:'A crab’s 14-damage claw costs him 10.'},
-   {name:'Teamster',lv:5,perk:{cd:1},text:'Pell’s skill recharges a turn faster.',ex:'Cart Shield is ready one turn after use instead of two.'}]}],
- wenna:[
-  {path:'Knife',tiers:[
-   {name:'Gutting Stroke',lv:3,perk:{attack:4},text:'Wenna’s Attack deals +4.',ex:'A plain attack hits for 15 instead of 11.'},
-   {name:'Fillet',lv:5,perk:{skill:6},text:'Gutting Knife deals +6.',ex:'Gutting Knife hits for 23 instead of 17.'}]},
-  {path:'Harbour voice',tiers:[
-   {name:'Quick Call',lv:3,perk:{cd:1},text:'Wenna’s skill recharges a turn faster.',ex:'Rally is ready one turn after use instead of two.'},
-   {name:'Weathered',lv:5,perk:{tough:4},text:'Wenna takes 4 less damage from every hit.',ex:'The eel’s 16-damage strike costs her 12.'}]}]
+ TREE[id].base = [skill,desc];
 };
 saltHero('brine','Brine',60,12,'pulls enemies forward',{'Harpoon':'Damage a foe, pull it out of the back row and interrupt its wind-up.','Barbed Line':'A stronger harpoon throw that exposes the target.'});
 saltHero('pell','Pell',68,10,'shields allies',{'Grain Sack':'Throw a grain sack to damage and daze one foe.','Cart Shield':'Move a cart into place to halve the party’s next incoming hits.'});
@@ -539,8 +515,8 @@ function saltSkillPower(id){
 }
 function saltSupport(c,H,lines){
  if(H.id==='wenna'&&['Rally','Strike Call'].includes(techOf('wenna'))){
-  for(const i of aliveHeroes(c)){c.heroes[i].rally=(techOf('wenna')==='Strike Call'?6:4)+(Mastery.stat('wenna','rally')+Outfitter.effects('wenna').rally);if(hasSkill('wenna','Quay Call'))c.heroes[i].hp=Math.min(c.heroes[i].max,c.heroes[i].hp+6);spark(i,'#f7ce75','ward')}
-  c.strikeCall=techOf('wenna')==='Strike Call';lines.push('Wenna rallies the crew. Next hit +'+((c.strikeCall?6:4)+(Mastery.stat('wenna','rally')+Outfitter.effects('wenna').rally))+'.');return true;
+  for(const i of aliveHeroes(c)){c.heroes[i].rally=(techOf('wenna')==='Strike Call'?6:4)+Outfitter.rally();if(hasSkill('wenna','Quay Call'))c.heroes[i].hp=Math.min(c.heroes[i].max,c.heroes[i].hp+6);spark(i,'#f7ce75','ward')}
+  c.strikeCall=techOf('wenna')==='Strike Call';lines.push('Wenna rallies the crew. Next hit +'+((c.strikeCall?6:4)+Outfitter.rally())+'.');return true;
  }
  if(H.id==='pell'&&['Cart Shield','Ration Line'].includes(techOf('pell'))){
   for(const i of aliveHeroes(c)){c.heroes[i].cartShield=true;if(techOf('pell')==='Ration Line')c.heroes[i].hp=Math.min(c.heroes[i].max,c.heroes[i].hp+6);spark(i,'#adcef0','ward')}
@@ -655,7 +631,7 @@ async function saltFoeTurn(c,f,lines){
   const t=p.t,hero=c.heroes[t];
   if(!hero?.hp){lines.push('The hook finds no target.');return true;}
   if(coversSlot(c,t)){
-   c.cover=-1;Focus.block(c,lines);
+   Skills.blocked(c,c.cover,lines);c.cover=-1;Focus.block(c,lines);
    spark(t,'#ffdf91','slash');
    f.openNext=true;lines.push('Rowan steps in and cuts the line before the hook can lift '+hero.name+'. Quell stumbles on the slack: +6 per hit next round.');
    return true;

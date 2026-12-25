@@ -28,8 +28,9 @@ const Frost=(()=>{
  const cacheClue=()=>salt().recruit==='pell'?['Pell','One extra drum on that load. Look between the amber lamps for its packing crate.']:['Wenna','That knot belongs to Kit. He’s left a bag between the amber lamps.'];
  function commit(flags){Object.assign(state.frostbell??={},flags);save()}
  function finish(flag,msg,xp=0,value=true){
+  const note=xp?' · '+xpNote(xp)+'2 marks':'';
   commit({[flag]:value});if(xp)award('frost/'+flag,xp,msg,false);
-  openField(field.area,null,msg+(xp?' · +'+xp+' XP · 2 marks':''))
+  openField(field.area,null,msg+note)
  }
  function menu(title,body,actions){
   view.querySelector('.bell-signal')?.remove();panel.style.minHeight='';
@@ -321,7 +322,7 @@ const Frost=(()=>{
    ]:[['Mara','Dace stamped that pump number into the casing. Hold the paper flat.'],['','Graphite darkens the old serial. The keeper checks it against his key and unlocks the service stair.']],()=>finish('service','The service stair is open',25)));
    if(a.hoist&&a.service)spot(18,'Ride the chain to the loft',()=>ride(f,18,'fSpan',60,53,true),chain(18,81));
    if(!a.mail)spot(6,'Inspect the mailbag',()=>finish('mail','Washed-out address · Warm it by the kettle'));
-   if(!a.cache)spot(30,a.lamps?'Open the marked crate':'Search between lamps',()=>lines([cacheClue(),['','A dry packing crate holds bronze, flax and a scrap of the winding diagram.']],()=>finish('cache','Bronze and flax recovered',15)));
+   if(!a.cache)spot(30,a.lamps?'Open the marked crate':'Search between lamps',()=>lines([cacheClue(),['','A dry packing crate holds a carter’s purse and a scrap of the winding diagram.']],()=>finish('cache','A carter’s purse recovered',15)));
    if(!a.drift)spot(43,'Follow the hoofprints',()=>menu('Drift Hart · Elite','Its antlers track the last attacker’s place. Guard to wedge them in the rails. Reward · Blue enamel clasp.',[
     ['Challenge',()=>startBattle('frost',{kind:'drift'})],['Leave',back]]),figure('hart',43,16));
    if(a.service&&!a.weight)foe('weight');
@@ -382,7 +383,7 @@ const Frost=(()=>{
   if(f.k==='cart')f.plan={...f.plan,late:false,windup:false,chip:'Hook '+HOOK_HIT+' → '+c.heroes[f.plan.t].name};
   else f.plan=saltWait('Answered','The blue rope holds.');
   if(f.k==='drum')c.foes[0].openNext=true;
-  if(Outfitter.effects(H.id).traits.includes('enamel'))H.hp=Math.min(H.max,H.hp+6);
+  if(Outfitter.has(H.id,'enamel'))H.hp=Math.min(H.max,H.hp+6);
   lines.push(H.name+' holds the rope. No follow-up. +6 per hit next round.')
  }
  function advice(c){

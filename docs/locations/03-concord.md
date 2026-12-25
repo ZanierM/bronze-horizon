@@ -12,6 +12,9 @@ The sixth encounter is a two-warden rope guard before Hale. The Full Bowl and th
 
 ## How heroes keep growing
 
+*This is the plan as it was built for Concord. Update 36 replaced the levels and trees described here: see* The party *in
+[`DESIGN.md`](../../DESIGN.md).*
+
 The party reaches level 6 (the cap) during the Drowned Station, so XP after that does nothing. The plan:
 
 - **Raise the cap to 8.**

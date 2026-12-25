@@ -118,10 +118,10 @@ const Trails=(()=>{
    title.before(picture);picture.innerHTML=loot(s);box.classList.add('rewarded');
    if(!s.kind)picture.insertAdjacentHTML('afterbegin',tile('box'+s.region+'_1','lifting')+tile('box'+s.region+'_2','emptied'));
    
-   const before=level();award(id(s),xp(s),s.reward,false);if(level()>before)pendingLevelUp=level();sfx('reward');
+   const note=xpNote(xp(s));award(id(s),xp(s),s.reward,false);sfx('reward');
    title.textContent=s.reward;
    const gain=document.createElement('div');gain.className='find-gain';
-   gain.innerHTML='+'+xp(s)+' XP &nbsp; '+tile('coin')+' +2 marks · '+Workshop.drop([id(s)]);title.after(gain);
+   gain.innerHTML=note+tile('coin')+' +2 marks';title.after(gain);
    if(pattern(s)){
     const unlock=document.createElement('div');unlock.className='find-unlock';unlock.innerHTML=tile(patternArt(s))+'Equipment unlocked · '+pattern(s);msg.after(unlock)
    }
