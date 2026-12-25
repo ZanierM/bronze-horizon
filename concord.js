@@ -279,9 +279,9 @@ const cityFights={
  gatebell:['cTower','hale',140,66,'Hale and the Gate Bell','Low changes the order. Low calls wardens. High rings everyone’s ears.']
 };
 const cityEnemies={
- bellward:['Bell warden','steel',68,24],slag:['Slag hound','forge',78,20],clerk:['Compact clerk','steel',72,24],
- low1:['First low','forge',50,15],low2:['Second low','forge',50,16],high:['High chime','forge',54,14],
- hale:['Provost Hale','steel',92,29],bell:['Gate Bell','forge',240,38],clapper:['Clapper','forge',31,10]
+ bellward:['Bell warden','steel',78,24],slag:['Slag hound','forge',90,20],clerk:['Compact clerk','steel',82,24],
+ low1:['First low','forge',56,15],low2:['Second low','forge',56,16],high:['High chime','forge',62,14],
+ hale:['Provost Hale','steel',100,29],bell:['Gate Bell','forge',270,38],clapper:['Clapper','forge',31,10]
 };
 for(const id of [...Object.keys(cityEnemies).filter(k=>k!=='clapper'),'cooled']){
  const key='city-'+id;FRAMESETS[key]={n:3,top:.02};FRAME_OF[key]=key;
@@ -372,6 +372,7 @@ async function cityFoeTurn(c,f,lines){
  if(f.k==='clapper')return true;
  if(p.act==='signal'){c.foesFirst=!c.silent&&!c.clapperBroken;lines.push(c.foesFirst?'Low. The foes will act first next round.':'The signal fails.');return true}
  if(p.act==='summon'){
+  if(c.silent||c.cover>=0||c.stairHeld)Break.note(c,f,null,lines);
   if(c.silent){lines.push('The stair stays quiet.');return true}
   const count=c.cover>=0||c.stairHeld?0:c.clapperBroken?1:2;let brought=0;
   for(const guard of c.foes.slice(3)){if(!guard.hp&&brought<count){revealCityFoe(c,guard.i);guard.plan=saltWait('On the stair','');brought++}}

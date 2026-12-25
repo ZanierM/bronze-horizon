@@ -29,7 +29,8 @@ const BossView=(()=>{
   if(!cycle||!p||!f.hp)return null;
   const i=(c.round-1)%cycle.length;
   let label=cycle[i];
-  if(c.earlyResolved||c.enemyIndex>0)label='Acted';
+  if(Break.on(c))label='Broken';
+  else if(c.earlyResolved||c.enemyIndex>0)label='Acted';
   else if(p.counter==='core')label='Crush';
   else if(k==='bell'&&c.silent)label='Muffled';
   else if(k==='bell'&&!i&&c.clapperBroken)label='Signal broken';

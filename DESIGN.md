@@ -285,6 +285,16 @@ has named is ever labelled, so the map shows how big the world is without giving
   - The label over a foe names the move and its damage ("Claw 32 → Rowan"), and anything that halves hits is marked
     **½** on its plate and explained before the hit is confirmed.
   - The trick shows by round two. After a loss, the defeat card says what would have answered that enemy.
+- **Break bar:** one bar for the enemy's side, under their health plates: three notches for a boss, two for anyone else
+  (four for the Counterweight, whose every move has an answer). It pays for reading the enemy, never for plain damage.
+  - A move with an answer is marked with a gold **◆**. Block it (Guard, Cover or Answer; Prepare for bleeding and
+    ringing), stop it, slip it or give the fight's own answer, and a notch fills. So does splitting a shell, smashing a
+    weak point or silencing a chime in order. Each enemy move counts once, and each hero can fill one notch a round.
+  - **A full bar breaks everyone on their side.** What they were doing stops, shells and grips fall away, they can't act
+    for the rest of this round or the next, and every hit deals ×1.5. Then they recover and the bar starts empty.
+  - Bosses have the HP to be broken about once, twice for a party without gear. Attack alone never breaks a boss.
+  - A new move, enemy or shield must say how it fills the bar: `Break.worth` in `break.js` decides both the ◆ and the
+    notch, so the bar never moves by a rule the player can't see. A fight's own rules use `notches` and `onBreak`.
 - **Turn order:** heroes act in party order, then the enemy acts. The portraits along the top show the order and whose turn it is.
 - **Commands:** Attack, Skill and Guard. A skill needs two more turns to recharge after use (shown as "skill ⟳2"); Guard halves the next hit and recharges the skill a turn faster.
 - **Affinities:** Forge (Mara, Warden, Sentinel) beats Steel (Rowan, beetles, Harrow), Steel beats Wild (Ilyan, Tessa, hounds, wolves), Wild beats Forge. Heroes' hits are ×1.25 when strong and ×0.8 when weak; enemies' hits ignore affinity.
@@ -312,7 +322,7 @@ has named is ever labelled, so the map shows how big the world is without giving
   The damage number, the HP change, the spark and the target's flinch all land on contact (`ATTACK_BEATS` in
   `battle.js`).
 - **New commands** (Sweep, Kick, Tag, Signal Brine…) glow until the player has used each once.
-- **Damage numbers** say why a hit was bigger or smaller: strong, weak, halved, or shell/shield broken.
+- **Damage numbers** say why a hit was bigger or smaller: strong, weak, halved, or shell/shield broken, or ×1.5 on a broken enemy.
 - **Code:** every battle runs on one engine in `battle.js`. A fight is a definition in `FIGHTS` (party, foes and where they stand, what each foe telegraphs each round, tips, and hooks for its own rules); the Grain Road and East Gate definitions are in `battle.js`, the Vale's in `vale.js` and Saltmere's in `saltmere.js`. Cover, guard, cooldowns, dodges, statuses, previews, intent labels and the turn order work the same way in every fight. Balance is measured with `tests/sim.js`.
 - **Statuses:**
   - **Bleed:** 4 damage per round for 2 rounds.
@@ -321,14 +331,14 @@ has named is ever labelled, so the map shows how big the world is without giving
   - **Shield wall:** the enemy takes half damage.
   - **Cracked:** +5 damage on the next hits.
 - **Road wolf** (the tutorial fight, with Tessa as a guest): it alternates a bleeding bite with a lunge. Prepare and Mend are what it teaches.
-- **Captain Harrow** (boss, 172 HP) repeats a three-round cycle:
+- **Captain Harrow** (boss, 224 HP) repeats a three-round cycle:
   1. **Halberd thrust** at the back-line hero. Rowan's Cover takes it. He shows the shield wall is next, so Mara's skill
      is worth holding.
   2. **Shield wall** halves your hits and makes his land harder. Mara's skill breaks it and leaves him open (+6).
   3. **Signal bell** hits everyone and deafens them. Ilyan's Gust knocks it away and drops the shield. Tessa's Prepare plugs ears, and Mend clears Deaf afterwards.
 
   Below half HP, his hits grow stronger. Any three heroes can win, but each team wins a different way.
-- **Mastery:** a road wolf rematch at camp (130 HP, frenzy). Winning grants **Steady Hands**: every hero's skill recharges a turn faster.
+- **Mastery:** a road wolf rematch at camp (170 HP, frenzy). Winning grants **Steady Hands**: every hero's skill recharges a turn faster.
 - **Victory card:** after every win, the XP and marks earned, a bar to the next level (or the win that gives it), and any
   level gained with what it brings. If a hero can learn a skill, the card names one and says what it does: **View** opens
   Skills over the card and returns to it, which then says what was learned. Rewards are paid once, when the card first

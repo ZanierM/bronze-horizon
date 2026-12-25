@@ -435,7 +435,7 @@ function saltLineup(){const ids=partyIds(),l=[...new Set((state.lineup||state.pa
 const saltParty=()=>saltLineup().slice(0,4);
 const saltBench=()=>saltLineup().slice(4,6);
 // Four fighters instead of three: foes get about a third more health to match.
-const saltHp=n=>Math.round(n*1.3);
+const saltHp=n=>Math.round(n*1.5);
 function saltFoe(k,i,details){
  return {k,uid:'sf'+i,art:'salt-'+k,...details};
 }
@@ -443,7 +443,7 @@ const cutterStrike=(f,t,name)=>saltStrike(t,19,(f.species==='boom'?'Axe':'Cutlas
 const saltCutter=(i,x,b,hp=24)=>saltFoe('cutter',i,{...(i===1?{art:'roster-boom',species:'boom'}:{}),name:i===0?'Quay cutter':'Boom cutter',aff:'steel',hp,x,bottom:b,h:28});
 function saltFoes(o){return saltFoeList(o).map(f=>f.hp?{...f,hp:saltHp(f.hp)}:f)}
 function saltFoeList({kind}){
- if(kind==='gulls')return [0,1,2].map(i=>saltFoe('gulls',i,{art:'salt-gull'+i,name:['Lead gull','Bank gull','Shore gull'][i],aff:'wild',hp:36,x:[61,74,88][i],bottom:[44,38,34][i],h:17,cls:['salt-gull']}));
+ if(kind==='gulls')return [0,1,2].map(i=>saltFoe('gulls',i,{art:'salt-gull'+i,name:['Lead gull','Bank gull','Shore gull'][i],aff:'wild',hp:32,x:[61,74,88][i],bottom:[44,38,34][i],h:17,cls:['salt-gull']}));
  if(kind==='crabs')return [0,1].map(i=>saltFoe('crab',i,{...(i?{art:'roster-shore',species:'shore'}:{}),name:i?'Shore crab':'Barnacle crab',aff:'steel',hp:i?36:48,x:64+i*17,bottom:24-i*4,h:20,shell:true,shellName:'Raised shell'}));
  if(kind==='eel')return [saltFoe('eel',0,{name:'Tide eel',aff:'wild',hp:100,x:79,bottom:24,h:44})];
  if(kind==='cutters')return [saltCutter(0,66,25,58),saltCutter(1,83,21,64)];
@@ -625,19 +625,20 @@ async function saltEnemyStrike(c,f,who,plan,apply,miss){
 }
 const HOOK=36;
 async function saltFoeTurn(c,f,lines){
+ if(f.submerged&&!c.churned)Break.note(c,f,null,lines);
  if(f.k!=='quell')return false;
  const p=f.plan;
  if(p.act==='hook'){
   const t=p.t,hero=c.heroes[t];
   if(!hero?.hp){lines.push('The hook finds no target.');return true;}
   if(coversSlot(c,t)){
-   Skills.blocked(c,c.cover,lines);c.cover=-1;Focus.block(c,lines);
+   Break.note(c,f,'rowan',lines);Skills.blocked(c,c.cover,lines);c.cover=-1;Focus.block(c,lines);
    spark(t,'#ffdf91','slash');
    f.openNext=true;lines.push('Rowan steps in and cuts the line before the hook can lift '+hero.name+'. Quell stumbles on the slack: +6 per hit next round.');
    return true;
   }
   if(c.brineCover){
-   c.brineCover=false;
+   c.brineCover=false;Break.note(c,f,null,lines);
    spark(t,'#9ce8ff','slash');
    f.openNext=true;lines.push('Brine’s harpoon knocks the hook clear. '+hero.name+' stays on the quay, and Quell stumbles on the slack: +6 per hit next round.');
    return true;

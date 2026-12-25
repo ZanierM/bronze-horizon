@@ -3,7 +3,7 @@
 //   const {press}=require('./player');
 //   while(await press(page))await page.waitForTimeout(100);   plays until the fight leaves the screen
 // Ways to play: 'answer' (the default), 'attack' (only Attack), 'skills' (a skill whenever one is ready, else Attack).
-/* global combat,mode,busy,renderBattle,willAct,heroDamage,isDanger,strain,gullsFlocking,coversSlot,HEROES */
+/* global combat,mode,busy,renderBattle,willAct,heroDamage,isDanger,strain,gullsFlocking,coversSlot,HEROES,Break */
 function testPlayer(){
  let c=null,plan=null;
  const live=()=>combat.foes.filter(f=>f.hp>0&&!f.hidden);
@@ -22,6 +22,8 @@ function testPlayer(){
   const load=coming.reduce((n,f)=>n+power(f),0)*(H.soaked?2:1);
   if(id==='tessa'&&r&&hurt)return {first:'Skill',sub:'Mend',pri:3};
   if(id==='tessa'&&!H.ring&&wards&&!H.prep&&!c.heroes.some(h=>h.prep))return {first:'Skill',sub:'Prepare',pri:3};
+  // Broken: nothing is coming, so everyone hits. The chimes still have to fall in order.
+  if(Break.on(c)&&k!=='chimes')return HITS.includes(id)&&r?S():A();
   // Each fight's own answer.
   if(k==='hounds'){const at=foes.find(f=>f.plan.act==='horse');if(id==='mara'&&at&&!c.horse.bolted)return A(at,5)}
   if(k==='wolf'&&c.vale&&f0.plan.act==='pounce'&&strain(c))return {first:'Kick',pri:6};

@@ -2,35 +2,35 @@
 const Hunts=(()=>{
  const regions=['Old roads','Saltmere','Station','Concord'];
  const list=[
-  ['tusk','Barleytusk','wild',94,'lane','v.milljaw','Beat Milljaw',2,
+  ['tusk','Barleytusk','wild',108,'lane','v.milljaw','Beat Milljaw',2,
    'A trail of bronze husks runs from the split grain sacks to the hedgerow.',
    'Guard or Cover the rush to expose its flank next round.',
    'Harvest knot',5,0,'First hit +4','pin'],
-  ['zephyr','The Last Vane','steel',206,'gateCourt','bossWon','Defeat the Sentinel',3,
+  ['zephyr','The Last Vane','steel',237,'gateCourt','bossWon','Defeat the Sentinel',3,
    'Each dawn the empty armour turns to face the wind. Today it faces east.',
    'Gust stops the dive. Below half HP, block the return cut to open its guard.',
    'Vane feather',0,1,'+4 against wind-ups','lens','Crosswind'],
-  ['keel','Captain Keel','steel',218,'saltHarbour','saltmere.gulls','Clear the saltgulls',5,
+  ['keel','Captain Keel','steel',251,'saltHarbour','saltmere.gulls','Clear the saltgulls',5,
    'Keel still collects a crossing fee at the wreck of his own ship.',
    'Block the boarding cut to deny his broadside. Prepare against bleeding.',
    'Privateer’s coin',-4,1,'+3 against wounded foes','knife'],
-  ['haven','Walking Light','wild',356,'saltFlats','saltmere.quell','Defeat Quell',5,
+  ['haven','Walking Light','wild',409,'saltFlats','saltmere.quell','Defeat Quell',5,
    'The light that went missing from the point has walked back in on six legs.',
    'Break the shell with Mara. Interrupt the flare before the light calls a flood.',
    'Beacon glass',8,0,'Take 1 less damage per hit','haven','Spring tide'],
-  ['socket','Old Socket','steel',275,'drown-vaults-low','drowned.lampreys','Clear the lampreys',6,
+  ['socket','Old Socket','steel',316,'drown-vaults-low','drowned.lampreys','Clear the lampreys',6,
    'Someone sealed the repair crew below the tide line. One wrench is still turning.',
    'Interrupt repairs with Gust or Harpoon. He carries two spare plates.',
    'Ratchet pin',6,0,'The first Guard while hurt heals 4 HP','ratchet'],
-  ['jaw','Lockjaw','forge',422,'drown-pipes-low','drowned.engine','Stop the Tide Engine',7,
+  ['jaw','Lockjaw','forge',485,'drown-pipes-low','drowned.engine','Stop the Tide Engine',7,
    'The lock keeper built a mouth wide enough to swallow a stolen skiff.',
    'Tag the marked hero out to make the jaws miss, or Guard to jam them. The tail strikes harder below half.',
    'Sluice tooth',2,1,'+4 at half HP or less','bell','Undertow'],
-  ['foil','Scarlet Foil','steel',325,'cFoundry','concord.wardens','Clear the Water Gate',7,
+  ['foil','Scarlet Foil','steel',374,'cFoundry','concord.wardens','Clear the Water Gate',7,
    'A scarlet ribbon marks every duel she has won on the foundry steps.',
    'She reads basic attacks. Use skills or defend during her parry to leave her open.',
    'Silk tassel',-3,1,'Damaging skills +3','foil'],
-  ['canticle','Ninth Canticle','forge',500,'city-arena','concord.hale','Defeat Hale',8,
+  ['canticle','Ninth Canticle','forge',575,'city-arena','concord.hale','Defeat Hale',8,
    'Eight bells were cast for the tower. The ninth climbed out of its mould.',
    'Land two direct skills to silence the toll. Below half, break the new shell before the final peal.',
    'Quiet chime',7,0,'+5 against exposed foes','canticle','Final peal']
@@ -183,7 +183,7 @@ const Hunts=(()=>{
   },
   foeTurn(c,f,lines){
    const p=f.plan;
-   if(p.parry)c.openNext=true;
+   if(p.parry){c.openNext=true;Break.note(c,f,null,lines)}
    if(p.act==='beacon'){c.lit=true;lines.push('The beacon burns bright over the flats.')}
    else if(p.act==='patch'){
     const hp=Math.min(42,f.max-f.hp);f.hp+=hp;f.show=f.hp;f.shell=true;

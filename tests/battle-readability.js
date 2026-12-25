@@ -36,7 +36,7 @@ const measure=({label,fight})=>{const R=e=>{const b=e.getBoundingClientRect();re
  }
 
  for(const u of foes){const r=R(u),a=r.w*r.h;for(const [nm,box] of [['panel',P],['pop',PO]])if(box){const pc=over(r,box)/a;if(pc>(r.h>innerHeight*.4?.15:.06))issues.push(nm+' covers '+u.id+' '+Math.round(pc*100)+'%')}}
- for(const e of [...document.querySelectorAll('.intent,.enemy-plate')].filter(vis))for(const [nm,box] of [['panel',P],['pop',PO]])if(box&&over(R(e),box)>4)issues.push(nm+' covers '+e.className+' "'+e.textContent.slice(0,20)+'"');
+ for(const e of [...document.querySelectorAll('.intent,.enemy-plate,.break-bar')].filter(vis))for(const [nm,box] of [['panel',P],['pop',PO]])if(box&&over(R(e),box)>4)issues.push(nm+' covers '+e.className+' "'+e.textContent.slice(0,20)+'"');
  for(const b of [...panel.querySelectorAll('.actions button')].filter(vis)){const r=R(b);
   // The label's width, plus the ▶ cursor when it sits inline (a hidden inline cursor still takes its width).
   const range=document.createRange();range.selectNodeContents(b);const cs=getComputedStyle(b),inner=r.w-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),bf=getComputedStyle(b,'::before');
@@ -46,6 +46,11 @@ const measure=({label,fight})=>{const R=e=>{const b=e.getBoundingClientRect();re
   if(r.r>innerWidth+1||r.l<-1)issues.push('button "'+b.textContent+'" off screen');
   if(r.l<P.l-1||r.r>P.r+1)issues.push('button "'+b.textContent+'" outside the bar')}
  for(const e of document.querySelectorAll('#stats>span'))if(e.offsetParent&&e.scrollWidth>e.clientWidth+1)issues.push((e.querySelector('strong')?.textContent||'card')+' card cut off ('+e.clientWidth+'px, bar '+getComputedStyle(view.parentElement).getPropertyValue('--bar-w')+')');
+ // The break bar sits in clear air: off the plates, the labels, the turn order and everyone's sprites.
+ const bar=document.querySelector('.break-bar');if(!bar||!vis(bar))issues.push('break bar is missing');
+ else{const B=R(bar);if(B.l<0||B.r>innerWidth)issues.push('break bar runs off the screen');if(bar.scrollWidth>bar.clientWidth+1)issues.push('break bar is cut off');
+  for(const e of [...document.querySelectorAll('.badge,.enemy-plate,.foe-list,.intent,.threat,.turn-diamonds span,.turn-label')].filter(vis))if(over(B,R(e))>4)issues.push('break bar covers '+e.className+' "'+e.textContent.slice(0,16)+'"');
+  for(const u of [...document.querySelectorAll('img.unit')].filter(u=>vis(u)&&!u.classList.contains('down'))){const r=R(u);if(over(B,r)>r.w*r.h*.03)issues.push('break bar covers '+u.id)}}
  const sel=document.querySelector('.enemy-plate.selected');if(sel&&over(R(sel),P)>4)issues.push('selected plate covered');
  const sum=panel.querySelector('.turn-intent .sum-short');if(sum&&sum.offsetParent&&sum.getClientRects().length&&sum.getBoundingClientRect().height>34)issues.push('short line over two lines: '+sum.textContent);
  if(['engine','sentinel'].includes(fight)){

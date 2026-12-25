@@ -72,7 +72,7 @@ async function playFight({xp,start,party,play,trace}){
   for(const h of c.heroes)if(h.hp<=0)down.add(h.id);
   if(performance.now()-t0>6000)throw Error('stuck: '+c.key+' '+c.kind+' '+play+' round '+c.round+' step '+c.step+' busy '+busy+' actor '+c.actor+' plan '+JSON.stringify(player.plan)+' buttons '+[...document.querySelectorAll('#panel button')].map(b=>b.textContent+(b.disabled?'(off)':'')).join('/'));
   if(combat!==c||mode!=='encounter'||c.foes.every(f=>f.hp<=0)||c.heroes.every(h=>h.hp<=0)&&!c.bench?.some(b=>b.hp>0)||c.round>30)break;
-  if(trace&&!busy&&c.step==='cmd'&&c.round!==logged){logged=c.round;log.push('R'+c.round+' '+c.heroes.map(h=>h.name+' '+h.hp).join(', ')+' | '+player.live().map(f=>f.short+' '+f.hp+' ['+f.plan?.chip+(f.shell||c.def.halves?.(c,f)?' ½':'')+(f.exposed?' +6':'')+']').join(', '))}
+  if(trace&&!busy&&c.step==='cmd'&&c.round!==logged){logged=c.round;log.push('R'+c.round+' <'+(Break.on(c)?'BROKEN':c.bar.n+'/'+c.bar.size)+'> '+c.heroes.map(h=>h.name+' '+h.hp).join(', ')+' | '+player.live().map(f=>f.short+' '+f.hp+' ['+f.plan?.chip+(f.shell||c.def.halves?.(c,f)?' ½':'')+(f.exposed?' +6':'')+']').join(', '))}
   const b=player.next(play);
   if(b){if(trace&&!['Skill','Tag'].includes(b.textContent))log.push('  '+c.heroes[c.actor].name+' '+(b.textContent==='Confirm'?'> '+c.foes[c.sel].short:b.textContent));b.click()}
   await wait()
@@ -83,7 +83,7 @@ async function playFight({xp,start,party,play,trace}){
  const foe=c.foes.reduce((s,f)=>s+Math.max(0,f.hp),0)/c.foes.reduce((s,f)=>s+(f.max||0),0);
  for(let i=0;i<30;i++)await wait();combat=null;mode='title';document.querySelectorAll('dialog').forEach(d=>d.remove());
  for(const h of c.heroes)if(h.hp<=0)down.add(h.id);
- return {won,rounds:c.round,hp,foe,fell:down.size,log}
+ return {won,rounds:c.round,hp,foe,fell:down.size,breaks:c.bar.times,log}
 }
 (async()=>{
  const browser=await chromium.launch(),errors=[],results=new Map(),queue=runs.slice();
@@ -102,7 +102,7 @@ async function playFight({xp,start,party,play,trace}){
    for(const n of ['battleStats','battleMarks','showBattleIntent','fitCommandBar','stageDepth','keepInField','spark','numberAt','animateUnit','bellRing','pose','wheelJolt','paintTurnOrder'])if(typeof window[n]==='function')window[n]=()=>{};
    window.motion=async()=>{};window.strike=async(from,to,type,contact,recover)=>{contact?.();recover?.()};
    window.valeEnemyStrike=async(id,target,action,contact,miss)=>{if(!miss)contact?.()};
-   CombatArt.impact=CombatArt.number=()=>{};
+   CombatArt.impact=CombatArt.number=()=>{};Break.paint=()=>{};Break.call=async()=>{};
    // A fight stops at its result: no closing scene runs on into the next one.
    window.battleVictory=window.battleDefeat=()=>{}});
   await install(page);await page.evaluate('window.playFight='+playFight);
@@ -110,13 +110,13 @@ async function playFight({xp,start,party,play,trace}){
    results.set(name+job.party+job.play,await page.evaluate(o=>playFight(o),{xp,start,party:job.party,play:job.play,trace:!!TRACE}));if(process.env.TIMES)console.log(name,job.party,job.play,Date.now()-at)}
  }));
  await browser.close();
- const show=r=>r?(r.won?String(Math.round(r.hp*100)).padStart(3)+'%':'LOSS')+' r'+String(r.rounds).padEnd(2)+(r.fell&&r.won?'-'+r.fell:'  '):'';
+ const show=r=>r?(r.won?String(Math.round(r.hp*100)).padStart(3)+'%':'LOSS')+' r'+String(r.rounds).padEnd(2)+(r.fell&&r.won?'-'+r.fell:'  ')+' b'+r.breaks:'';
  const misses=[],rows=[];
  if(process.env.PARTIES){for(const {f} of runs){const r=results.get(f[0]+'readyanswer');console.log(f[0].padEnd(44),show(r));if(TRACE)console.log(r.log.join('\n'));if(!r.won)misses.push(f[0]+' is lost')}}
  else{
   console.log(''.padEnd(34)+'READY attack  skills     answer        BARE attack   skills     answer');
   for(const f of new Set(runs.map(r=>r.f))){const R=(p,k)=>results.get(f[0]+p+k),T=TARGET[f[3]];
-   console.log(f[0].padEnd(22),f[3].padEnd(9),' ',['ready','bare'].map(p=>['attack','skills','answer'].map(k=>show(R(p,k)).padEnd(11)).join('')).join('   '));
+   console.log(f[0].padEnd(22),f[3].padEnd(9),' ',['ready','bare'].map(p=>['attack','skills','answer'].map(k=>show(R(p,k)).padEnd(14)).join('')).join('   '));
    rows.push({name:f[0],tier:f[3],...Object.fromEntries(['ready','bare'].map(p=>[p,Object.fromEntries(['attack','skills','answer'].map(k=>{const {log,...r}=R(p,k);return [k,r]}))]))});
    for(const k of Object.keys(T)){const h=R('ready',k).hp,[lo,hi]=T[k];if(h<lo-.005||h>hi+.005)misses.push(f[0]+': '+k+' leaves '+Math.round(h*100)+'%, target '+Math.round(lo*100)+'–'+Math.round(hi*100)+'%')}
    if(!R('bare','answer').won)misses.push(f[0]+': a bare party that answers should win');
