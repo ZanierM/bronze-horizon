@@ -10,7 +10,7 @@ const {devices}=require('playwright');const {boot}=require('./h.js');
   const w=await page.evaluate(()=>({horse:document.querySelector('.horse-status')?.textContent||'',hound:[...document.querySelectorAll('.intent')].map(e=>e.className+'|'+e.textContent).find(t=>/→ Horse/.test(t))||'',short:document.querySelector('.sum-short')?.textContent||''}));
   // The labels stay short (a panic meter on the horse, "→ Horse" on the hound); the intent line spells it out.
   if(saved){check(/Panic ◆◇/.test(w.horse),'hounds: the horse’s label shows her panic one snap from bolting: '+w.horse);
-   check(/danger\|→ Horse/.test(w.hound),'hounds: the hound going for her is marked: '+w.hound);
+   check(/danger counts\|→ Horse/.test(w.hound),'hounds: the hound going for her is marked: '+w.hound);
    check(/Snap → horse · she bolts/.test(w.short),'hounds: the intent line says what happens: '+w.short);
    check(/she bolts/.test(w.short),'hounds: the short line carries the warning: '+w.short)}
   await page.evaluate(s=>{const c=combat;if(!s)c.horse.bolted=true;c.foes.forEach(f=>f.hp=0);battleVictory(c)},saved);

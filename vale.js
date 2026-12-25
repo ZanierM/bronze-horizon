@@ -883,7 +883,7 @@ const VFOE = {
  milljaw: {name: 'Milljaw Beetle', the: 'the Milljaw', aff: 'steel', art: 'milljaw', hp: 34, h: 14, r: .64, cls: 'beetle-foe'},
  gate: {name: 'Gate Beetle', the: 'the Gate Beetle', aff: 'steel', art: 'gate-0', hp: 84, h: 25, r: .76, armour: true, cls: 'beetle-foe'},
  hound: {name: 'Briar Hound', aff: 'wild', art: 'hound', hp: 34, h: 18, r: .49, cls: 'hound-foe'},
- wolf: {name: 'Thorn Wolf', the: 'the wolf', aff: 'wild', art: 'thorn-0', hp: 180, h: 37, r: 1.27, cls: 'wolf-foe'}
+ wolf: {name: 'Thorn Wolf', the: 'the wolf', aff: 'wild', art: 'thorn-0', hp: 220, h: 37, r: 1.27, cls: 'wolf-foe'}
 };
 function startVale(kind, retry = false, practice = false) { startBattle('vale', {kind, retry, practice}) }
 function startValeNow(kind, retry = false, practice = false) { startBattleNow('vale', {kind, retry, practice}) }

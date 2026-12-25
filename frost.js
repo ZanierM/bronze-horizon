@@ -358,15 +358,15 @@ const Frost=(()=>{
   surveyor:['fCourt',65,'Surveyor Ansel','While the drum turns, hits on Ansel are halved. Break the drum first, and Answer it when it pulls.', ['ansel','drum'],110]
  };
  const bestiary={
-  ram:['Cairn ram','peak-ram','wild',185,26,'Guard its charge to expose the collar.'],
-  guard:['Span guard','roster-guard','steel',109,28,'Mara can break the guard’s shield.'],
-  tender:['Line tender','city-clerk','steel',94,27,'Interrupt the drag or take Answer.'],
-  caller:['Echo jay','peak-jay','wild',105,20,'Its call primes the striped jay.'],
-  echo:['Striped jay','peak-jay','wild',117,21,'Prepare protects against the ringing echo.'],
-  hart:['Drift Hart','peak-hart','wild',300,36,'Guard the last attacker’s slot to trap its antlers.'],
-  cart:['Counterweight','peak-cart','forge',290,29,'Answer the hook. Strike the open axle to stop the sweep. Below half HP it hooks every round.'],
-  ansel:['Surveyor Ansel','peak-ansel','steel',400,32,'Roped to his drum, he takes half. His sweep moves up a round below half HP.'],
-  drum:['Winding drum','peak-drum','forge',90,20,'Break the drum to stop every delayed sweep.']
+  ram:['Cairn ram','peak-ram','wild',215,26,'Guard its charge to expose the collar.'],
+  guard:['Span guard','roster-guard','steel',125,28,'Mara can break the guard’s shield.'],
+  tender:['Line tender','city-clerk','steel',108,27,'Interrupt the drag or take Answer.'],
+  caller:['Echo jay','peak-jay','wild',120,20,'Its call primes the striped jay.'],
+  echo:['Striped jay','peak-jay','wild',135,21,'Prepare protects against the ringing echo.'],
+  hart:['Drift Hart','peak-hart','wild',340,36,'Guard the last attacker’s slot to trap its antlers.'],
+  cart:['Counterweight','peak-cart','forge',430,29,'Answer the hook. Strike the open axle to stop the sweep. Below half HP it hooks every round.'],
+  ansel:['Surveyor Ansel','peak-ansel','steel',450,32,'Roped to his drum, he takes half. His sweep moves up a round below half HP.'],
+  drum:['Winding drum','peak-drum','forge',100,20,'Break the drum to stop every delayed sweep.']
  };
  Records.register(Object.entries(bestiary).map(([k,[name,img,aff,,,note]])=>['peak-'+k,name,img,aff,note]));
  function foes(o){
@@ -457,6 +457,8 @@ const Frost=(()=>{
   assets(o){return [this.bg(o),...foes(o).flatMap(f=>[f.art,...[0,1,2].map(i=>f.art+'-'+i)]),'peak-ansel-face','peak-kit-face']},
   classes:o=>['salt-battle','arena-grounded','peak-battle','peak-'+o.kind],heroClass:'salt-hero',heroAt:i=>[[10,20,30,40][i],24,28],
   setup(c){c.boss=['weight','surveyor','drift'].includes(c.kind)},
+  // Every move the carriage makes has an answer, so it takes more of them to break it.
+  notches:c=>c.kind==='weight'?4:0,
   opening(c){
    if(c.retry||c.practice)return;
    if(c.kind==='winch')return battleBeat(c,'peak-kit-face','Kit · Answer','Choose Answer instead of Guard to stop the drag. The first hit still lands. The tender is exposed next round.');

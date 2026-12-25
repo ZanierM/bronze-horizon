@@ -132,6 +132,7 @@ const Tactics=(()=>{
  // Report current defences without committing a future block. An earlier
  // action may consume Cover before a later hit arrives.
  function read(c){
+  if(Break.on(c))return Break.advice();
   if(c.key==='glass')return Glass.advice(c);
   if(c.key==='frost')return Frost.advice(c);
   if(c.key==='hunt')return Hunts.advice(c);

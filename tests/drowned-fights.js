@@ -29,7 +29,7 @@ const SALT={arrived:1,mark2:1,gulls:1,brineMet:1,flats:1,cutters:1,quell:1,brine
  r=await page.evaluate(async()=>{const c=combat;c.round=2;c.guards=[];c.def.plans(c);const f=c.foes[1],t=f.plan.t,H=c.heroes[t],hp=H.hp;f.hp-=20;const fhp=f.hp;const lines=[];await c.def.foeTurn(c,f,lines);
   const first=hp-H.hp,healed=f.hp-fhp;c.round=3;c.def.plans(c);return {plan:f.plan.act,first,healed,next:f.plan.dmg,chip:f.plan.chip,halved:heroDamage(c,c.heroes[0],'attack',f).halved}});
  check(r.first===12&&r.healed===12&&r.next===19&&r.halved,'lampreys: the drain takes 12, heals the lamprey 12, grows to 19, and hits on it are halved: '+JSON.stringify(r));
- r=await page.evaluate(async()=>{const c=combat;const f=c.foes[1],id=f.latch,a=c.heroes.findIndex(h=>h.id===id);c.actor=a;c.acted=new Set();busy=false;c.step='cmd';await act('tag:0');
+ r=await page.evaluate(async()=>{const c=combat;c.bar.n=0;/* so this answer alone doesn't break them */const f=c.foes[1],id=f.latch,a=c.heroes.findIndex(h=>h.id===id);c.actor=a;c.acted=new Set();busy=false;c.step='cmd';await act('tag:0');
   return {latch:f.latch,plan:f.plan.chip,exposed:f.exposed,out:id,inn:c.heroes[a].id}});
  check(r.latch===null&&r.plan==='Shaken off'&&r.exposed,'lampreys: tagging '+r.out+' out for '+r.inn+' shakes the lamprey off, open to a hit');
  // Sentries.

@@ -91,7 +91,7 @@ const CombatArt=(()=>{
   layer.className='impact-art';layer.dataset.kind=kind;layer.width=layer.height=80;
   layer.setAttribute('aria-hidden','true');
   layer.style.left=pos.x+'px';layer.style.top=pos.y+'px';view.append(layer);
-  const g=layer.getContext('2d'),ms=kind==='heal'?560:kind==='break'?510:380;
+  const g=layer.getContext('2d'),ms=kind==='heal'?560:kind==='shatter'?680:kind==='break'?510:380;
   const clock=layer.animate([{opacity:1},{offset:.58,opacity:1},{opacity:0}],{duration:ms});
   clock.onfinish=clock.oncancel=()=>layer.remove();
   const dot=(x,y,c,w=1,h=w)=>{g.fillStyle=c;g.fillRect(Math.round(40+x),Math.round(40+y),w,h)};
@@ -118,6 +118,12 @@ const CombatArt=(()=>{
     for(let j=0;j<3;j++)for(let k=0;k<40;k++){
      const a=t*6+j*2.094+k*.044,r=7+23*q;
      dot(Math.cos(a)*r,Math.sin(a)*r*.55-j*4+3,k>33?'#f6fffe':kind==='ilyan'?mint:sky,k>20?2:1)
+    }
+   }else if(kind==='shatter'){
+    // Gold shards thrown wide, turning as they fall.
+    for(let j=0;j<18;j++){
+     const a=j*2.4,s=20+(j*7)%19,x=Math.cos(a)*s*q,y=Math.sin(a)*s*.7*q+16*t*t,k=(j+Math.floor(t*9))%3;
+     dot(x-1,y-1,'#3b1420',k?6:4,k===1?4:6);dot(x,y,j%3?gold:fire,k?4:2,k===1?2:4);dot(x,y,'#fffbe0',k?2:1,1)
     }
    }else if(kind==='break'||kind==='mara'||kind==='pell'){
     for(let j=0;j<11;j++){

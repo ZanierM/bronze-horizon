@@ -197,7 +197,7 @@ const Trails=(()=>{
    party:()=>wolf?['rowan','mara','tessa']:['rowan','mara'],
    setup(c,o){base.setup(c,{...o,practice:true,mastery:true})},
    classes:o=>[...base.classes(o),'trail-fight'],
-   foes:o=>base.foes(o).map(f=>({...f,art:wolf?'greyback-0':'sluice-0',name:s.boss,short:s.boss,the:s.boss,hp:wolf?185:115})),
+   foes:o=>base.foes(o).map(f=>({...f,art:wolf?'greyback-0':'sluice-0',name:s.boss,short:s.boss,the:s.boss,hp:wolf?210:125})),
    plans(c){
     base.plans(c);
     const f=c.foes[0],p=f.plan;

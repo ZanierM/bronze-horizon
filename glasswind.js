@@ -201,7 +201,7 @@ const Glass=(()=>{
   bg:()=> 'gScale',label:()=> 'The Weighhouse',assets:()=>['gScale','peak-drum','peak-cart',...['drum','cart'].flatMap(id=>[0,1,2].map(i=>'peak-'+id+'-'+i))],
   classes:()=>['salt-battle','arena-grounded','peak-battle','glass-battle'],heroClass:'salt-hero',heroAt:FIGHTS.frost.heroAt,
   foes:()=>[
-   {uid:'fr0',k:'drive',species:'glass-drive',name:'Haulage winch',short:'Winch',hp:300,aff:'forge',art:'peak-drum',x:64,bottom:23,h:30,anchored:true},
+   {uid:'fr0',k:'drive',species:'glass-drive',name:'Haulage winch',short:'Winch',hp:370,aff:'forge',art:'peak-drum',x:64,bottom:23,h:30,anchored:true},
    {uid:'fr1',k:'pawl',species:'glass-pawl',name:'Brake pawl',short:'Pawl',hp:64,aff:'steel',art:'peak-cart',x:83,bottom:24,h:21,anchored:true}
   ],
   setup(c){c.boss=true},

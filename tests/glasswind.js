@@ -1,4 +1,4 @@
-const {boot,SHOTS,talk}=require('./h');
+const {boot,SHOTS,talk}=require('./h');const {press}=require('./player');
 (async()=>{
  const {page:p,browser,errors}=await boot({save:null,device:{viewport:{width:844,height:390},hasTouch:true,isMobile:true}});
  try{
@@ -18,6 +18,8 @@ const {boot,SHOTS,talk}=require('./h');
   await wait(()=>mode==='victory'||mode==='encounter'&&!busy&&combat.step==='cmd');
   const data=await ev(()=>mode==='victory'?null:[combat.round,combat.actor,combat.foes[0].hp,combat.focus.points]);
   if(!data)break;
+  // Past the opening this checks, read the winch and answer it: attacking alone loses.
+  if(data[0]>2){while(await press(p))await p.waitForTimeout(20);break}
   if(i===2){
    await p.locator('.focus-key').click();
    await p.screenshot({path:SHOTS+'gw-tandem.png'});

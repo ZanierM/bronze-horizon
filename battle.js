@@ -64,7 +64,7 @@ const compactCombat=()=>matchMedia('(pointer:coarse), (max-width:950px)').matche
 // foes(o), heroAt(i), heroClass, layout(c), chooseOrder(c), plans(c), intent(c,H), tip(c,H),
 // skillNote(c,H), preButtons(c,H), extraButtons(c,H), command{name:fn}, afterHit(c,H,cmd,foe,lines),
 // onShellBreak(c,foe), onContact(c), foeTurn(c,f,lines), onIntercept(c), afterFoes(c,lines),
-// endRound(c), halves(c,f) (true: hits on f are halved), foeTags(c,f), extraStats(c), onStats(c), onRender(c), onMark(c,f,el), markInset(c,el),
+// notches(c) (how many answers break them, if not the usual), onBreak(c) (a broken enemy skips this round), endRound(c), halves(c,f) (true: hits on f are halved), foeTags(c,f), extraStats(c), onStats(c), onRender(c), onMark(c,f,el), markInset(c,el),
 // targetNote(c,f), enemyTitle(c), victory(c), retry(c), stepBack(c), defeatText, endPractice(c),
 // opening(c), roundStart(c), hint(c,H), markText(c,f), heroTags(c,h,i) (extra tags on a hero's card),
 // onTag(c,a,out,inn,lines) (after a tag-in move).
@@ -88,7 +88,7 @@ function startBattleNow(key,o={}){cancelAnimationFrame(raf);panel.replaceChildre
  const heroes=ids.map(make),bench=D.bench?D.bench(o).map(make):null;
  const foes=D.foes(o).map((f,i)=>({i,short:f.name,the:'the '+f.name.toLowerCase(),...f,max:f.hp,show:f.hp,plan:null,dazed:0,crack:0,exposed:false,shell:!!f.shell}));
  combat={key,def:D,vale:!!D.vale,kind:o.kind,retry:!!o.retry,practice:!!o.practice,party:ids,heroes,foes,cd:ids.map(()=>0),bench,benchCd:bench?.map(()=>0),fast:null,round:1,actor:-1,step:'cmd',sel:0,cover:-1,guards:[],weak:0};
- const c=combat;Focus.start(c);D.setup?.(c,o);view.parentElement.querySelectorAll('.toast,.levelup').forEach(e=>e.remove());
+ const c=combat;Focus.start(c);D.setup?.(c,o);Break.start(c);view.parentElement.querySelectorAll('.toast,.levelup').forEach(e=>e.remove());
  mode='encounter';score.battle(c);busy=false;selectSkill=false;screen(D.bg(o),placeName(D.label(o)));view.querySelector('.badge')?.classList.add('battle-place');view.classList.add('battlefield',...(D.classes?.(o)||[]));
  foes.forEach((f,i)=>{const el=unit(f.uid,f.art,f.x,f.bottom,f.h);el.classList.add(...(f.cls||[]));el.dataset.k=f.k;if(f.fh)el.style.setProperty('--fh',f.fh+'%');el.onclick=()=>pickFoe(i)});
  heroes.forEach((h,i)=>{const [x,b,ht]=D.heroAt(i,o);const el=unit(i,HEROES[h.id].art,x,b,ht);if(D.heroClass)el.classList.add(D.heroClass)});
@@ -97,7 +97,7 @@ function startBattleNow(key,o={}){cancelAnimationFrame(raf);panel.replaceChildre
  const opening=D.opening?.(c);
  if(opening)opening.then(()=>{if(combat===c)newRound(c)});else newRound(c)}
 // Each round: the foes choose their plans, then a fight may play a beat (Brine's harpoon) before the heroes act.
-function newRound(c=combat){c.enemyIndex=null;c.def.plans(c);Tactics.plan(c);c.acted=c.def.chooseOrder?.(c)?new Set():null;c.actor=-1;busy=true;
+function newRound(c=combat){c.enemyIndex=null;c.def.plans(c);Tactics.plan(c);Break.hold(c);c.acted=c.def.chooseOrder?.(c)?new Set():null;c.actor=-1;busy=true;
  if(c.foesFirst){c.foesFirst=false;return enemies(c,true)}
  const beat=c.def.roundStart?.(c);if(beat)beat.then(()=>{if(combat===c)advance(c)});else advance(c)}
 // A story beat inside a fight: one message with the speaker's portrait, held long enough to read (a tap skips it).
@@ -153,12 +153,13 @@ function heroDamage(c,H,cmd,foe){
  if(foe.crack){dmg+=3;bonus.push('cracked +3')}
  if(foe.exposed||foe.openWound){const e=foe.openBonus?foe.openBonus(H):6;dmg+=e;bonus.push((foe.openLabel||'open')+' +'+e)}
  const breaks=!!foe.shell&&!foe.unbreakable&&hammer&&skill,through=hammer&&hasSkill('mara','Split Shell');
- // A fight's own rule can halve a hit too, and returns the sentence that says why.
- const why=!foe.shell&&c.def.halves?.(c,foe,H,cmd),halved=!!foe.shell&&!breaks&&!through||!!why;if(halved)dmg=Math.ceil(dmg/2);
+ // A fight's own rule can halve a hit too, and returns the sentence that says why. Nothing shelters a broken enemy.
+ const broken=Break.on(c),why=!foe.shell&&!broken&&c.def.halves?.(c,foe,H,cmd),halved=!!foe.shell&&!breaks&&!through||!!why;if(halved)dmg=Math.ceil(dmg/2);
+ if(broken){dmg=Math.ceil(dmg*Break.POWER);bonus.push('broken ×'+Break.POWER)}
  const note=affNote(AFF[H.id],foe.aff);if(note)bonus.push(note);
- return {dmg:affDmg(dmg,AFF[H.id],foe.aff),bonus,breaks,halved,why}}
+ return {dmg:affDmg(dmg,AFF[H.id],foe.aff),bonus,breaks,halved,why,broken}}
 // The word under a damage number: why it was bigger or smaller than usual.
-function hitTag(H,foe,hit){if(hit.shatter)return 'broken!';if(hit.breaks)return foe.shellName==='Shield wall'?'shield broken!':'shell cracked!';if(hit.halved)return 'halved';const m=affMul(AFF[H.id],foe.aff);return m>1?'strong ×'+m:m<1?'weak ×'+m:''}
+function hitTag(H,foe,hit){if(hit.shatter)return 'broken!';if(hit.breaks)return foe.shellName==='Shield wall'?'shield broken!':'shell cracked!';if(hit.halved)return 'halved';if(hit.broken)return 'broken ×'+Break.POWER;const m=affMul(AFF[H.id],foe.aff);return m>1?'strong ×'+m:m<1?'weak ×'+m:''}
 // The short form fits one line on a phone: "24 dmg ×1.25 · 144 → 120 HP".
 const preview=(c,H,cmd,foe,short)=>{if(foe.submerged)return 'underwater: no damage, and it bites back';const hit=heroDamage(c,H,cmd,foe),skill=cmd==='skill';
  if(hit.halved)return hit.dmg+' dmg · halved · '+Math.max(0,foe.hp-hit.dmg)+' HP';
@@ -270,8 +271,11 @@ function showBattleIntent(c,tip=''){
  const H=c.heroes[c.actor],details=document.createElement('details'),summary=document.createElement('summary');
  const label=document.createElement('span'),description=document.createElement('p');
  // On an enemy's turn there is no hero to advise: the hint is empty (not false, which threatLine can't read as text).
- const hint=(c.step!=='target'&&c.enemyIndex==null&&H&&c.def.hint?.(c,H))||'';
- label.className='sum-short';label.textContent=threatLine(c,hint);details.className='turn-intent';
+ if(Break.on(c))tip='';
+ const hint=(c.step!=='target'&&c.enemyIndex==null&&H&&!Break.on(c)&&c.def.hint?.(c,H))||'';
+ label.className='sum-short';label.textContent=threatLine(c,hint);
+ const counts=!Break.on(c)&&pendingFoes(c).some(f=>Break.worth(f)&&label.textContent.replace('Target · ','').startsWith(f.short));
+ details.className='turn-intent'+(counts?' counts':'');
  summary.setAttribute('aria-label',label.textContent+' · Enemy details');
  // The disclosure holds the full enemy list, including HP and the names of secondary attackers.
  const lines=visibleFoes(c).map(f=>{
@@ -281,7 +285,7 @@ function showBattleIntent(c,tip=''){
   return '<span class="intent-entry"><b>'+f.short+'</b> · '+chip+hp+'</span>';
  });
  const context=!c.quietHUD&&visibleFoes(c).length===1&&(c.vale||c.key==='gate')&&c.enemyIndex==null&&H?c.def.intent?.(c,H):'';
- description.innerHTML=(advice?'<span class="intent-counter">'+advice+'</span>':'')+(!tactical&&hint&&hint!==tip&&!label.textContent.includes(hint)?'<span class="intent-counter">'+hint+'</span>':'')+lines.join('')+
+ description.innerHTML=(advice?'<span class="intent-counter">'+advice+'</span>':'')+(!tactical&&hint&&hint!==tip&&!label.textContent.includes(hint)?'<span class="intent-counter">'+hint+'</span>':'')+lines.join('')+(counts&&!(state.tips||[]).includes('break-bar')?'<span class="intent-counter">◆ Answer this move to fill the Break bar.</span>':'')+
   (tip?'<b class="tip">'+tip+'</b>':'')+(context?'<span class="intent-context">'+context+'</span>':'');
  if(!description.innerHTML)description.textContent=(c.step==='target'?c.foes[c.sel]:c.foes.find(f=>f.hp>0))?.plan?.text||'No further enemy actions.';
  summary.append(label);details.append(summary,description);panel.querySelector('.actions').before(details);
@@ -311,7 +315,7 @@ function placeIntentPop(){
  const F=frame.getBoundingClientRect(),P=panel.getBoundingClientRect(),vis=e=>e.offsetParent&&!e.hidden;
  const rects=(sel,w)=>[...view.querySelectorAll(sel)].filter(vis).map(e=>({r:e.getBoundingClientRect(),w,foe:w>=10}));
  const things=[...[...view.querySelectorAll('img.unit')].filter(e=>vis(e)&&!/^unit-\d$/.test(e.id)).map(e=>({r:e.getBoundingClientRect(),w:10,foe:true})),
-  ...rects('.foe-list',10),...rects('.intent',10),...rects('.enemy-plate',10),...rects('.target-ring',14),...rects('.threat',6),...rects('.turn-diamonds',3),...rects('.turn-label',3),
+  ...rects('.foe-list',10),...rects('.break-bar',10),...rects('.intent',10),...rects('.enemy-plate',10),...rects('.target-ring',14),...rects('.threat',6),...rects('.turn-diamonds',3),...rects('.turn-label',3),
   ...[...view.querySelectorAll('img.unit')].filter(e=>vis(e)&&/^unit-\d$/.test(e.id)).map(e=>({r:e.getBoundingClientRect(),w:1}))].filter(t=>t.w);
  const hudTop=Math.max(F.top+8,...[...view.querySelectorAll('.enemy-health,.badge')].filter(vis).map(e=>e.getBoundingClientRect().bottom+6));
  const left=F.left+8,floor=P.top-6,over=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
@@ -385,7 +389,7 @@ async function act(cmd,ti=null){
  const c=combat;if(busy||mode!=='encounter')return;busy=true;selectSkill=false;
  const D=c.def,a=c.actor,H=c.heroes[a],face=HEROES[H.id].face,lines=[];c.step='cmd';
  view.querySelectorAll('.cursor').forEach(e=>e.remove());c.foes.forEach(f=>document.getElementById('unit-'+f.uid)?.classList.remove('targeted','dim'));
- let foe=null,dmg=0,free=false,hit=null;
+ let foe=null,dmg=0,free=false,hit=null;const was=Break.look(c);
  if(c.kind==='gatebell'&&(cmd==='cover'||cmd==='skill'&&['pell','wenna'].includes(H.id)))c.stairHeld=true;
  if(cmd==='answer'&&c.key==='frost'){Frost.answer(c,H,lines);cmd='guard'}
  if(cmd==='guard'){
@@ -415,17 +419,17 @@ async function act(cmd,ti=null){
   Focus.hit(c,H,foe,cmd,hit,lines);
   if(skill&&H.id==='mara'&&sunders(c)){c.weak=2;if(foe.hp>0)lines.push((foe.k==='harrow'?'His':'Its')+' armour cracks: the next two hits deal +5.')}
   if(skill&&H.id==='ilyan'&&c.def.techs&&techOf('ilyan')==='Crosswind'){const j=aliveHeroes(c).filter(i=>i!==a).sort((x,y)=>c.cd[y]-c.cd[x])[0];if(j!=null&&c.cd[j]){c.cd[j]--;lines.push(c.heroes[j].name+'’s skill recharges a turn.')}}
-  const winding=!!foe.plan?.windup,was={winding,open:Skills.open(foe)};
+  const winding=!!foe.plan?.windup,before={winding,open:Skills.open(foe)};
   if(dmg){foe.brittle=false;if(c.tailwind!==H.id)c.tailwind=null}
   Skills.onHit(c,H,cmd,foe,dmg,lines);if(skill)techniqueHit(c,H,foe,lines);
   D.afterHit?.(c,H,cmd,foe,lines);
   if(cmd==='skill')saltHeroAfterHit(H,foe,lines);
-  Skills.answered(c,H,cmd,foe,was,lines);
+  Skills.answered(c,H,cmd,foe,before,lines);
   if(c.strikeCall&&winding&&foe.plan?.act==='none'){foe.stunned=true;c.strikeCall=false}
   if(foe.hp<=0)lines.push(cap(foe.the)+' is beaten.');
  }
  if(['skill','cover'].includes(cmd))Outfitter.skillUsed(c,H,lines);
- Tactics.refresh(c);
+ Tactics.refresh(c);Break.compare(c,was,H.id,lines);
  const msg=lines.join(' ');
  if(foe){
   controls('Action',H.name,H.name+(cmd==='skill'?' readies '+skillName(c,H.id)+'.':' moves to strike.'),[],face);
@@ -438,6 +442,7 @@ async function act(cmd,ti=null){
    if(hit.breaks){spark(foe.uid,'#8deaff','smash');D.onShellBreak?.(c,foe);battleMarks(c)}});
   if(foe.hp<=0)foeDown(foe);
  }else{controls('Action',H.name,msg,[],face);showBattleIntent(c);await pause(300)}
+ await Break.call(c);if(combat!==c)return;
  battleStats(c);battleMarks(c);skipHint();
  // A plain hit the player has seen before reads quickly; anything with more going on (a break, a knockout, a
  // tip-worthy bonus, a support move) keeps the longer hold.
@@ -470,7 +475,7 @@ async function foeAttack(c,f,lines){
  let targets=(p.targets||[p.t]).filter(up);if(!targets.length){lines.push(f.short+' loses the target.');return}
  const sweep=targets.length>1,t=targets[0],orig=c.heroes[t];
  const intercept=!sweep&&!p.noCover&&coversSlot(c,t);
- if(!sweep&&!intercept&&p.dodge&&c.guards[t]){await foeStrike(c,f,t,p,null,true);p.dodge(c,f,orig,lines);Focus.block(c,lines);Skills.blocked(c,t,lines);return}
+ if(!sweep&&!intercept&&p.dodge&&c.guards[t]){await foeStrike(c,f,t,p,null,true);Break.note(c,f,orig.id,lines);p.dodge(c,f,orig,lines);Focus.block(c,lines);Skills.blocked(c,t,lines);return}
  if(intercept){targets=[c.cover];D.onIntercept?.(c);if(hasSkill('rowan','Shield of the Road'))c.coverAlly=orig.id;else c.cover=-1;await motion(targets[0],[{transform:'none'},{transform:'translateX(75%)'},{transform:'translateX(55%)'}],220);spark(targets[0],'#ffd25e','ward')}
  if(p.ring)bellRing(f.uid);
  let dazed=0;if(f.dazed){dazed=6;f.dazed--}
@@ -480,6 +485,8 @@ async function foeAttack(c,f,lines){
   const tough=Outfitter.tough(H.id);if(tough&&d>0)d=Math.max(1,d-tough);return {i,H,d,ready,guarded}});
  let applied=false;const apply=()=>{if(applied)return;applied=true;for(const h of hits){h.caught=takeHit(c,h.H,h.d);numberAt(h.i,'−'+h.d,h.caught?'Saved':intercept?'Cover':h.guarded?'Guard':'');if(sweep&&h.i!==targets[0])spark(h.i,'#ffce78')}battleStats(c)};
  await foeStrike(c,f,targets[0],p,apply);apply();
+ // The bar only counts moves marked ◆, blocked or, for bleeding and ringing, warded off.
+ const met=Break.worth(f)&&(hits.find(h=>h.d>0&&(intercept||c.guards[h.i]))||(p.bleed||p.ring)&&hits.find(h=>h.ready));
  if(hits.some(h=>h.d>0&&(intercept||c.guards[h.i]))){Focus.block(c,lines);Tactics.block(c,p,lines)}
  const braced=intercept&&hasSkill('rowan','Brace'),verb=p.verb||VERB[p.act]||'strikes',after=[];let ringing=false;
  const parts=hits.map(({i,H,d,ready,guarded,caught})=>{let note=(dazed?' (dazed, −6)':'')+(guarded?' (guarded)':'')+(caught?' (Nessa’s net catches them at 1 HP)':'');const statusWard=braced||(H.cartShield&&hasSkill('pell','Iron Axle')),earWard=statusWard||Outfitter.has(H.id,'silk');H.prep=Math.max(0,(H.prep||0)-1);H.cartShield=false;
@@ -493,6 +500,7 @@ async function foeAttack(c,f,lines){
  for(const h of hits){if(h.d>0&&(intercept||c.guards[h.i]))Skills.blocked(c,h.i,lines);Outfitter.hurt(h.H,lines)}
  if(ringing)lines.push('Ears ringing: no skills next round.');
  Tactics.respond(c,f,intercept||!!c.guards[t],lines,hits.reduce((n,h)=>n+h.d,0));
+ if(met&&f.hp>0)Break.note(c,f,met.H.id,lines);
  const R=c.heroes[targets[0]];
  if(intercept&&R.hp>0&&R.down)lines.push('Knocked down, Rowan can’t strike back.');
  if(intercept&&R.hp>0&&!R.down){
@@ -503,11 +511,12 @@ async function foeAttack(c,f,lines){
   if(hasSkill('rowan','Rebuke')&&f.hp>0){c.weak=Math.max(c.weak,1);lines.push('Rebuke: it is off balance, so the next hit deals +5.')}
   if(f.hp<=0)foeDown(f)}}
 async function enemies(c,early=false){
- const D=c.def,lines=[];busy=true;
+ const D=c.def,lines=[];busy=true;let lost=false;
  for(const f of c.foes){
-  if(combat!==c)return;
+  if(combat!==c)return;await Break.call(c);
   if(f.hp<=0||!f.plan)continue;
   c.enemyIndex=f.i;
+  if(Break.on(c)){if(!lost){lost=true;if(c.broken===c.round)lines.push('Broken, they can’t answer. They find their feet again.')}continue}
   Tactics.refresh(c);
   if(willAct(f)){
    controls('Enemy turn',f.short,'',[]);showBattleIntent(c);
@@ -523,7 +532,7 @@ async function enemies(c,early=false){
   if(await D.foeTurn?.(c,f,lines))continue;
   if(f.plan.act==='none'){if(f.plan.line)lines.push(f.plan.line);continue}
   await foeAttack(c,f,lines);battleStats(c)}
- if(combat!==c)return;
+ await Break.call(c);if(combat!==c)return;
  c.enemyIndex=c.foes.length;clearMarks();
  D.afterFoes?.(c,lines);
  const bled=c.heroes.filter(h=>h.bleed&&h.hp>0);bled.forEach(h=>{const i=c.heroes.indexOf(h);h.hp=Math.max(0,h.hp-4);h.bleed--;numberAt(i,'−4','Bleed');if(!h.hp){const el=document.getElementById('unit-'+i);if(el)el.style.opacity='.32'}});
@@ -669,8 +678,8 @@ function battleStats(c){
  if(!enemyHUD){enemyHUD=document.createElement('div');enemyHUD.setAttribute('role','group');enemyHUD.className='enemy-health';enemyHUD.setAttribute('aria-label','Enemy health');view.append(enemyHUD)}
  const focused=c.step==='target'?c.foes[c.sel]:null;
  const plates=c.quietHUD?[foes.includes(focused)?focused:firstFoe].filter(Boolean):c.foes.filter(f=>!f.hidden);
- enemyHUD.innerHTML=plates.map(f=>'<div class="enemy-plate'+(c.step==='target'&&c.sel===f.i?' selected':'')+'"><strong>'+f.short+'</strong><small>HP '+f.show+'/'+f.max+'</small><meter aria-label="'+f.short+' health" min="0" max="'+f.max+'" value="'+f.show+'"></meter><div>'+(f.hp>0?(f.shell?tag((f.shellName||'Shell')+' ½','shield'):'')+(f.exposed?tag(f.openTag||(f.openBonus?'Open':'Open +6'),'foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(D.foeTags?.(c,f)||''):tag('Beaten'))+'</div></div>').join('');
- CombatArt.plates(c,stats,enemyHUD,focused);BossView.paint(c,enemyHUD,focused);
+ enemyHUD.innerHTML=plates.map(f=>'<div class="enemy-plate'+(c.step==='target'&&c.sel===f.i?' selected':'')+'"><strong>'+f.short+'</strong><small>HP '+f.show+'/'+f.max+'</small><meter aria-label="'+f.short+' health" min="0" max="'+f.max+'" value="'+f.show+'"></meter><div>'+(f.hp>0?(f.shell?tag((f.shellName||'Shell')+' ½','shield'):'')+(f.exposed&&!Break.on(c)?tag(f.openTag||(f.openBonus?'Open':'Open +6'),'foe'):'')+(f.dazed?tag('Dazed','ring'):'')+(f.crack?tag('Cracked','foe'):'')+(c.weak&&f===firstFoe?tag('Opening +5'+(c.weak>1?' ×'+c.weak:''),'foe'):'')+(!Break.on(c)&&D.foeTags?.(c,f)||''):tag('Beaten'))+'</div></div>').join('');
+ CombatArt.plates(c,stats,enemyHUD,focused);BossView.paint(c,enemyHUD,focused);Break.paint(c,enemyHUD);
  if(c.acted&&!busy&&c.step==='cmd')c.heroes.forEach((hero,i)=>{
   if(hero.hp<=0||c.acted.has(i)||i===c.actor)return;
   const tile=stats.children[i],button=document.createElement('button');button.className='choose-hero';button.textContent='Use '+hero.name;
@@ -708,7 +717,7 @@ function battleMarks(c){if(mode!=='encounter')return;
  clearMarks();
  placeEnemyHealth();
  const box=view.getBoundingClientRect(),placed=[],threats=new Map();
- const protectedBands=[...view.querySelectorAll('.badge,.turn-diamonds,.turn-label,.enemy-plate,.foe-list')].map(e=>e.getBoundingClientRect());
+ const protectedBands=[...view.querySelectorAll('.badge,.turn-diamonds,.turn-label,.enemy-plate,.foe-list,.break-bar')].map(e=>e.getBoundingClientRect());
  const above=(el,cls,text)=>{
   const r=el.getBoundingClientRect(),d=document.createElement('div');d.className=cls;d.textContent=text;
   const x=r.left+r.width/2-box.left;
@@ -743,7 +752,7 @@ function battleMarks(c){if(mode!=='encounter')return;
   const solo=['gate','road','vale'].includes(c.key)&&c.foes.length===1&&!!panel.querySelector('.turn-intent');
   const compactPond=c.kind==='hounds'&&c.step!=='target';
   if(!c.quietHUD&&!solo&&(!compactPond||p.act==='horse')&&(c.kind!=='hounds'||c.step!=='target'||c.sel===f.i)){
-   const intent=above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':'')+(el.classList.contains('targeted')?' selected':''),compactPond?'→ Horse':label);
+   const intent=above(el,'intent'+(c.boss?' boss-intent':'')+(danger?' danger':p.act==='none'?' open':'')+(Break.worth(f)&&!Break.on(c)?' counts':'')+(el.classList.contains('targeted')?' selected':''),compactPond?'→ Horse':label);
    intent.title=p.chip;
   }
   if(c.step==='target'&&c.sel===f.i&&!busy){
@@ -792,7 +801,7 @@ const windingUp=c=>c.foes.find(f=>f.hp>0&&f.plan?.windup);
 const interrupt=f=>{f.plan={act:'none',chip:'Wind-up interrupted',line:''}};
 // Each tag-in move: what the menu says, then what happens. a is the slot the hero arrives in; out is who left.
 async function tagHit(c,a,foe,dmg,lines,what){
- const H=c.heroes[a];dmg=affDmg(dmg,AFF[H.id],foe.aff);
+ const H=c.heroes[a];if(Break.on(c))dmg=Math.ceil(dmg*Break.POWER);dmg=affDmg(dmg,AFF[H.id],foe.aff);
  await heroStrike(c,a,foe,'attack',()=>{foe.hp=Math.max(0,foe.hp-dmg);foe.show=foe.hp;numberAt(foe.uid,'−'+dmg);battleStats(c)});
  if(dmg)Tactics.record(c,H,'tag',dmg,foe);
  lines.push(H.name+' '+what+': '+dmg+' damage to '+foe.the+'.');if(foe.hp<=0){foeDown(foe);lines.push(cap(foe.the)+' is beaten.')}}
@@ -862,8 +871,8 @@ FIGHTS.road={techs:true,
  bg:()=>state.harrowWon?'grainOpen':'grain',
  label:o=>o.kind==='wolf'?'GRAIN ROAD · ROAD WOLF':'TOLL GATE · CAPTAIN HARROW',
  classes:()=>['road-battle'],
- foes:o=>o.kind==='wolf'?[{k:'wolf',uid:'enemy',name:'Road wolf',aff:'wild',hp:o.mastery?150:118,art:'wolf',x:68,bottom:26,h:33,cls:['wolf','road-wolf']}]
-  :[{k:'harrow',uid:'enemy',name:'Captain Harrow',the:'Harrow',aff:'steel',hp:172,art:'harrow',x:68,bottom:26,h:58,cls:['harrow'],shellName:'Shield wall'}],
+ foes:o=>o.kind==='wolf'?[{k:'wolf',uid:'enemy',name:'Road wolf',aff:'wild',hp:o.mastery?170:132,art:'wolf',x:68,bottom:26,h:33,cls:['wolf','road-wolf']}]
+  :[{k:'harrow',uid:'enemy',name:'Captain Harrow',the:'Harrow',aff:'steel',hp:224,art:'harrow',x:68,bottom:26,h:58,cls:['harrow'],shellName:'Shield wall'}],
  heroAt:i=>[[12,28,44][i],22+(i%2)*2,36],heroClass:'road-hero',
  // The road is a narrow strip with wagons parked along its back edge: a shallow stagger keeps everyone on the paving.
  depth:.35,
@@ -946,7 +955,7 @@ FIGHTS.gate={
  setup(c,o){c.trial=!!o.trial;c.boss=!!o.boss;c.warden=!!o.warden;c.loose=c.delayed=c.staggered=false},
  bg:o=>o.boss?'sentinelCourt':'gateCourt',label:o=>o.trial?'Sentinel · Mastery':o.boss?'East Gate':'EAST GATE · WARDEN',
  classes:o=>o.boss?['sentinel-stage']:['warden-stage','arena-grounded'],
- foes:o=>[{...(o.boss?{k:'sentinel',name:'Sentinel',hp:o.trial?240:160,art:'bronzePlanted',x:84,bottom:42,h:60,cls:['sentinel']}:{k:'warden',name:'Bronze warden',hp:104,art:'sunward-0',x:79,bottom:21,h:20,cls:['small-foe','bronze-foe']}),uid:'enemy',aff:'forge',openLabel:'staggered',openTag:'Staggered +6'}],
+ foes:o=>[{...(o.boss?{k:'sentinel',name:'Sentinel',hp:o.trial?300:196,art:'bronzePlanted',x:84,bottom:42,h:60,cls:['sentinel']}:{k:'warden',name:'Bronze warden',hp:110,art:'sunward-0',x:79,bottom:21,h:20,cls:['small-foe','bronze-foe']}),uid:'enemy',aff:'forge',openLabel:'staggered',openTag:'Staggered +6'}],
  // The warden fight stands on the courtyard below the gate steps; the Sentinel's stage places its own heroes.
  heroAt:(i,o)=>[[10,25,41][i],o?.boss?44+(i%2)*2:19+(i%2)*3,36],
  layout:c=>{if(c.warden)sizeWarden()},

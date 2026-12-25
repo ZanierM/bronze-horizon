@@ -72,7 +72,7 @@ const Focus=(()=>{
   const at=Object.keys(GIFTS).map(Number).find(n=>n>L);
   const next=c&&L>=7?(c.ultimate?'Ultimate used by '+HEROES[c.ultimate].name:'One ultimate per fight · '+c.heroes[c.actor].name+'’s turn'):at?'Level '+at+' · '+GIFTS[at].join(' · '):'Every order learned.';
   box.innerHTML='<header><strong>Company Focus</strong><b>'+(m?m.points+' / '+cap():'Level '+L)+'</b><button autofocus>Close</button></header>'+
-   '<p><b>Link</b> Hit one foe with two heroes in a round. Include a damaging Skill to unlock Tandem through next round. <b>Block</b> Guard or Cover an incoming hit. Each method earns 1 Focus per round.</p>'+
+   '<p><b>Link</b> Hit one foe with two heroes in a round. Include a damaging Skill to unlock Tandem through next round. <b>Block</b> Guard or Cover an incoming hit. Each method earns 1 Focus per round.</p><p><b>Break</b> Answer moves marked <span class="gold">◆</span>. A full bar stops their next turn; hits deal ×1.5.</p>'+
    '<div class="cost">'+(m?.armed?'Drive armed · ':'')+(m&&m.used===c.round?m.last+' used · Orders return next round':ready?'Choose an order · No turn cost':'Spend '+COST+' Focus · One order per round · Free action')+'</div><div class="orders"></div><div class="milestone">'+next+'</div>';
   const close=()=>{box.close();box.remove()};
   box.querySelector('button').onclick=close;

@@ -14,18 +14,19 @@ const {boot}=require('./h.js');
    if(run)await page.evaluate(()=>campMastery());
    await press('Sentinel');await press('Begin trial');
    await page.waitForFunction(()=>mode==='encounter'&&!busy&&combat.trial);
-   assert.equal(await page.evaluate(()=>combat.foes[0].max),240);
+   assert.equal(await page.evaluate(()=>combat.foes[0].max),300);
    if(run)await page.evaluate(()=>combat.foes[0].hp=combat.foes[0].show=1);
-   for(let n=0;n<40;n++){
+   for(let n=0;n<60;n++){
     await page.waitForFunction(()=>mode==='victory'||(mode==='encounter'&&!busy&&combat.step==='cmd'));
     const turn=await page.evaluate(()=>{
      if(mode==='victory')return null;
      const {round,actor,foes,cd}=combat,{act,t}=foes[0].plan;
-     return {round,actor,act,t,available:!cd[actor]};
+     return {round,actor,act,t,available:!cd[actor],broken:Break.on(combat)};
     });
     if(!turn)break;
-    const {round,actor,act,t,available}=turn;
-    assert.equal(act,round%3?'strike':'sweep');
+    const {round,actor,act,t,available,broken}=turn;
+    // The rotation holds, apart from the rounds it loses to a break.
+    assert.equal(act,broken?'none':round%3?'strike':'sweep');
     if(act==='sweep'&&actor&&available){
      await press('Skill');await page.locator('#panel.battle-skill .actions button').first().click();
     }else await press(t===actor?'Guard':'Attack');
